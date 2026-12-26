@@ -32,7 +32,7 @@ label{display:block;font-size:12px;opacity:.8;margin-top:12px}
 input{font:inherit;width:100%;padding:10px;border-radius:10px;border:0;background:rgba(0,0,0,.35);color:#fff;text-align:center;user-select:text;-webkit-user-select:text}
 .lobby{margin:auto;width:min(340px,100%);text-align:center;overflow:auto}
 h1{margin:0 0 4px;font-size:28px}
-</style></head><body><div id="app"></div>
+</style><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style></head><body><div id="app"></div>
 <script src="cards.js"></script><script src="tarneb-regeln.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
@@ -88,17 +88,37 @@ if(window.supabase){
     if(back||!known)publish();
   });
   ch.on('broadcast',{event:'act'},function(m){if(isHost&&H.G&&m.payload.v===H.G.v)hostAct(String(m.payload.id),m.payload.a)});
+  ch.on('broadcast',{event:'leave'},function(m){
+    if(!isHost)return;var id=String(m.payload.id),p=H.seats.indexOf(id);
+    if(p>0){H.seats[p]=null;delete H.names[id];delete seen[id];publish()}
+  });
+  ch.on('broadcast',{event:'closed'},function(){
+    if(isHost)return;gone=true;
+    app.innerHTML='<div class="lobby">Der Gastgeber hat die Runde beendet.<div class="row"><a class="pill" href="index.html">Zu den Spielen</a></div></div>';
+  });
   ch.on('broadcast',{event:'view'},function(m){
     if(isHost)return;var n=m.payload,same=JSON.stringify(n)===JSON.stringify(view);view=n;if(!same)render();
   });
   ch.subscribe(function(st){live=st==='SUBSCRIBED';if(live){if(isHost)publish();else hello()}render()});
   setInterval(function(){
+    if(gone)return;
     if(!isHost){hello();return}
     if(H.G){var s=snapshot();if(JSON.stringify(s.away)!==JSON.stringify(view&&view.away)){publish();return}}
     view=snapshot();send('view',view);
   },2500);
 }
 if(isHost){view=snapshot();schedule()}
+/* ---------- Verlassen: zweimal tippen ---------- */
+var armed=false,armT=null,gone=false;
+function forget(k){try{localStorage.removeItem(k)}catch(e){}}
+function leaveBtn(){return '<button class="pill" id="leave">'+(armed?'Wirklich?':'Verlassen')+'</button>'}
+function leave(){
+  if(!armed){armed=true;render();armT=setTimeout(function(){armed=false;render()},3000);return}
+  clearTimeout(armT);clearTimeout(botT);gone=true;
+  if(isHost){send('closed',{});forget('tar_room');forget('tar_state_'+room);forget('tar_host_'+room)}
+  else send('leave',{id:me});
+  setTimeout(function(){location.href='index.html'},350);
+}
 /* ---------- Anzeige ---------- */
 function el(html){var d=document.createElement('div');d.innerHTML=html.trim();return d.firstChild}
 function face(c){return '<div class="card">'+CARD_FACES[c.s+'_'+c.r]+'</div>'}
@@ -114,7 +134,7 @@ function lobby(v){
   var mine=v?v.seats.indexOf(me):-1;
   var seats=v?[0,2,1,3].map(function(s){return '<div class="pill" style="margin-top:6px">Team '+(s%2?'B':'A')+': '+esc(nameOf(v,s,mine))+'</div>'}).join(''):'';
   function opt(k,val,t){return '<button data-k="'+k+'" data-v="'+val+'" class="'+(String(v.cfg[k])===String(val)?'on':'')+'">'+t+'</button>'}
-  app.innerHTML='<div class="top"><a class="pill" href="index.html">‹ Spiele</a></div><div class="lobby"><h1>Tarneb</h1><div>'+(live?(v?'':'Warte auf den Gastgeber …'):'Verbinde …')+'</div>'+
+  app.innerHTML='<div class="top"><a class="pill" href="index.html">‹ Spiele</a>'+leaveBtn()+'</div><div class="lobby"><h1>Tarneb</h1><div>'+(live?(v?'':'Warte auf den Gastgeber …'):'Verbinde …')+'</div>'+
     '<label>Dein Name</label><input id="nick" maxlength="12" value="'+esc(nick)+'">'+seats+
     (isHost?'<label>Bieten</label><div class="row">'+opt('once',false,'Überbieten')+opt('once',true,'Nur einmal')+'</div>'+
       '<label>Gebot geschafft gibt</label><div class="row">'+opt('exact',false,'Alle Stiche')+opt('exact',true,'Nur das Gebot')+'</div>'+
@@ -122,17 +142,18 @@ function lobby(v){
     '<div class="row"><button id="inv">Link an Freund</button>'+(isHost?'<button class="go" id="start">Los geht’s</button>':'')+'</div>'+
     (isHost?'<p style="font-size:12px;opacity:.7">Lass diese Seite offen, du bist der Gastgeber. Freie Plätze übernimmt der Computer.</p>':'')+'</div>';
   document.getElementById('nick').onchange=function(){nick=clean(this.value)||'Spieler';ls('sol_nick',nick);if(isHost){H.names[me]=nick;publish()}else hello()};
-  on('inv',invite);on('start',function(){H.G=newGame(H.cfg);publish()});
+  on('inv',invite);on('leave',leave);on('start',function(){H.G=newGame(H.cfg);publish()});
   app.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var k=b.dataset.k,x=b.dataset.v;H.cfg[k]=k==='target'?+x:x==='true';publish()}});
 }
 function render(){
+  if(gone)return;
   if(document.activeElement&&document.activeElement.id==='nick')return;
   var v=view;if(!v||!v.G){lobby(v);return}
   var G=v.G,mine=v.seats.indexOf(me);
   if(mine<0){app.innerHTML='<div class="lobby">'+(live?'Kein Platz frei, alle vier sind besetzt.':'Verbinde …')+'</div>';return}
   var my=mine%2,myTurn=G.turn===mine,h='';
   h+='<div class="top"><a class="pill" href="index.html">‹ Spiele</a><span class="pill">Wir <b>'+G.score[my]+'</b> · Sie <b>'+G.score[1-my]+'</b> (bis '+G.o.target+')</span>'+
-    '<span class="pill">'+(G.trump===null?'Runde '+G.round:'Tarneb '+SUITS[G.trump]+' · '+G.high)+'</span></div><div class="table">';
+    '<span class="pill">'+(G.trump===null?'Runde '+G.round:SUITS[G.trump]+' · '+G.high)+'</span>'+leaveBtn()+'</div><div class="table">';
   for(var i=0;i<4;i++){
     var s=(mine+i)%4,info=G.phase==='bid'?(G.said[s]||''):'';
     h+='<div class="who p'+i+(G.turn===s&&G.phase!=='end'?' turn':'')+'"><b>'+esc(nameOf(v,s,mine))+(v.away[s]?' (weg)':'')+'</b><small>'+(info||(G.hands[s].length+' Karten'))+(G.bidder===s?' · Ansage':'')+'</small></div>';
@@ -165,7 +186,7 @@ function render(){
   app.querySelectorAll('[data-trump]').forEach(function(b){b.onclick=function(){doAct({t:'trump',s:+b.dataset.trump})}});
   app.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){doAct({t:'card',s:+b.dataset.s,r:+b.dataset.r})}});
   on('next',function(){doAct({t:'next'})});
-  on('again',function(){H.G=null;publish()});
+  on('again',function(){H.G=null;publish()});on('leave',leave);
 }
 render();
 </script></body></html>
