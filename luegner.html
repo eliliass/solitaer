@@ -21,22 +21,17 @@
 <script src="fx.js"></script><script src="luegner-regeln.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
-var FARBE=['#f3c545','#37b9b4','#ff7a8a','#a98bff'],rolled=0,zweifel=null;
+var FARBE=['#f3c545','#37b9b4','#ff7a8a','#a98bff'];
 var SPIEL={name:'Lügner',kanal:'luegner',pre:'lue_',teams:false,
   farbe:function(s){return FARBE[s]},
-  lobby:function(){return '<ul class="regeln"><li>Leg 1 bis 4 Karten verdeckt ab und sag einen Wert an. Du darfst lügen.</li><li>Alle danach müssen denselben Wert ansagen oder passen.</li><li>Glaubst du es nicht, tipp auf „Lügner!“. Wer falsch liegt, nimmt den ganzen Stapel.</li><li>Wer zuerst keine Karten mehr hat, gewinnt.</li></ul>'},
+  lobby:function(){return '<ul class="regeln"><li>Leg 1 bis 4 Karten verdeckt ab und sag einen Wert an. Du darfst lügen.</li><li>Alle danach müssen denselben Wert ansagen oder passen.</li><li>Nur wer direkt danach dran ist, darf „Lügner!“ rufen. Wer falsch liegt, nimmt den ganzen Stapel.</li><li>Wer zuerst keine Karten mehr hat, gewinnt.</li></ul>'},
   plan:function(G){
     if(G.phase==='end')return;
     if(G.phase==='reveal'){botT=setTimeout(function(){act(G,0,{t:'clear'});publish()},3000+G.rev.cards.length*300);return}
     function bot(p){var id=H.seats[p];return !(id&&present(id))}
-    /* Nach jedem Zug überlegt jeder Computer genau einmal, ob er zweifelt. */
-    if(G.last&&rolled!==G.last.id){rolled=G.last.id;zweifel=null;var z=[1,2,3,0].filter(function(p){return p!==G.last.p&&bot(p)&&botDoubts(G,p)});
-      if(z.length)zweifel={id:G.last.id,p:z[Math.floor(Math.random()*z.length)],at:Date.now()+1500+Math.random()*1000}}
-    if(G.last&&zweifel&&zweifel.id===G.last.id){botT=setTimeout(function(){if(act(G,zweifel.p,{t:'doubt',id:zweifel.id}))publish()},Math.max(300,zweifel.at-Date.now()));return}
-    if(G.phase==='final'){botT=setTimeout(function(){act(G,0,{t:'accept'});publish()},7000);return}
-    if(!bot(G.turn))return;
-    var mensch=G.last&&[0,1,2,3].some(function(p){return p!==G.last.p&&!bot(p)});
-    botT=setTimeout(function(){act(G,G.turn,botAct(G,G.turn));publish()},!G.last?(G.moved?1900:3400):mensch?2500:1300);
+    if(!bot(G.turn)){if(G.phase==='final')botT=setTimeout(function(){act(G,G.turn,{t:'accept'});publish()},12000);return}
+    botT=setTimeout(function(){var p=G.turn;
+      act(G,p,botDoubts(G,p)?{t:'doubt',id:G.last.id}:G.phase==='final'?{t:'accept'}:botAct(G,p));publish()},G.phase==='final'?2600:!G.last?(G.moved?1900:3400):1500);
   }};
 </script><script src="tisch.js"></script><script>
 /* ---------- Spieltisch: wird einmal aufgebaut und danach nur noch bewegt ---------- */
@@ -53,7 +48,7 @@ function buildTable(){
   T.S=Stage($('#layer'),$('#fx'));T.seats=[0,1,2,3].map(function(r){return $('.r'+r)});
   on('leave',leave);measure();
   $('#layer').addEventListener('pointerdown',tap);
-  on('pass',function(){T.sent=view.G.v;knoepfe();doAct({t:'pass'})});
+  on('pass',function(){T.sent=view.G.v;knoepfe();doAct({t:view.G.phase==='final'?'accept':'pass'})});
   on('lug',function(b){if(!view.G.last)return;var id=view.G.last.id;spring(b,[{transform:'scale(1.35)'},{transform:'scale(1)'}],350,{f:'none'});doAct({t:'doubt',id:id})});
   on('lay',function(){if(view.G.rank===null)waehlen();else legen()});
 }
@@ -92,9 +87,9 @@ function waehlen(){
 function knoepfe(){
   var G=view.G,mine=view.seats.indexOf(me),n=Object.keys(T.sel).length,dran=G.phase==='play'&&G.turn===mine&&!T.busy&&!T.sent,l=document.getElementById('lay');
   var show=function(id,v){var b=document.getElementById(id),war=b.classList.contains('weg');b.classList.toggle('weg',!v);if(v&&war)spring(b,[{transform:'translateY(20px) scale(.6)',opacity:0},{transform:'none',opacity:1}],350,{f:'none'})};
-  show('pass',dran&&!!G.last);show('lay',dran);l.disabled=!n;
+  var ende=G.phase==='final'&&G.turn===mine&&!T.sent;show('pass',ende||(dran&&!!G.last));text(document.getElementById('pass'),ende?'Ich glaube es':'Passe');show('lay',dran);l.disabled=!n;
   text(l,!n?'Karten auswählen':G.rank===null?'Ansagen':n+' als '+werte(G.rank)+' legen');
-  var z=!!G.last&&G.last.p!==mine&&(G.phase==='play'||G.phase==='final')&&!T.busy;show('lug',z);document.getElementById('lug').classList.toggle('puls',z&&G.phase==='final');
+  var z=darfZweifeln(G,mine)&&!T.busy&&!T.sent;show('lug',z);document.getElementById('lug').classList.toggle('puls',z&&G.phase==='final');
 }
 function layHand(G){
   var mine=view.seats.indexOf(me),S=T.S,dran=G.phase==='play'&&G.turn===mine,seen={},neu=0,list=G.hands[mine];
@@ -177,7 +172,7 @@ function render(){
   }
   /* Plätze */
   for(i=0;i<4;i++){
-    var s=(mine+i)%4,e=T.seats[i],bot=!v.seats[s],n=nameOf(v,s,mine),active=G.turn===s&&!T.busy&&G.phase==='play';
+    var s=(mine+i)%4,e=T.seats[i],bot=!v.seats[s],n=nameOf(v,s,mine),active=G.turn===s&&!T.busy&&(G.phase==='play'||G.phase==='final');
     e.style.setProperty('--t',FARBE[s]);
     var av=e.querySelector('.av span'),mark=bot?'bot':(i?n:nick)[0].toUpperCase();if(av.dataset.m!==mark){av.dataset.m=mark;if(bot)av.innerHTML=ROBOT;else av.textContent=mark;if(!T.fresh)spring(e.querySelector('.av'),[{transform:'scale(.4)'},{transform:'scale(1)'}],450,{f:'none'})}
     var hc=G.hands[s].length,sm=e.querySelector('small');text(e.querySelector('b'),n+(v.away[s]?' (weg)':''));
@@ -195,8 +190,8 @@ function render(){
     layPile(G,mine);layHand(G);
     if(G.phase==='reveal')aufdecken(v,G,mine);
     var f=$('.frage');
-    if(G.phase==='final'){if(!f){f=document.createElement('div');f.className='frage';f.style.top=(T.cy-T.ch*.95)+'px';f.innerHTML=(G.last.p===mine?'Deine letzten Karten! Glauben sie dir?':esc(nameOf(v,G.last.p,mine))+' ist fertig. Glaubst du das?')+'<i></i>';$('#ui').appendChild(f);
-      spring(f,[{transform:'translateX(-50%) scale(.6)',opacity:0},{transform:'translateX(-50%)',opacity:1}],380);if(f.animate)f.lastChild.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:7000,fill:'both'})}}
+    if(G.phase==='final'){if(!f){f=document.createElement('div');f.className='frage';f.style.top=(T.cy-T.ch*.95)+'px';f.innerHTML=(G.last.p===mine?'Deine letzten Karten! Glaubt '+esc(nameOf(v,G.turn,mine))+' dir?':esc(nameOf(v,G.last.p,mine))+(G.turn===mine?' ist fertig. Glaubst du das?':' ist fertig. '+esc(nameOf(v,G.turn,mine))+' entscheidet'))+'<i></i>';$('#ui').appendChild(f);
+      spring(f,[{transform:'translateX(-50%) scale(.6)',opacity:0},{transform:'translateX(-50%)',opacity:1}],380);if(f.animate)f.lastChild.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:v.seats[G.turn]&&!v.away[G.turn]?12000:2600,fill:'both'})}}
     else if(f)f.remove();
     if(G.phase==='end'){if(T.stempel){T.stempel.remove();T.stempel=null}ergebnis(v,G,mine)}
     else if(T.panel.indexOf('wahl')!==0||G.phase!=='play'||G.turn!==mine)closePanel();

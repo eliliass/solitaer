@@ -34,7 +34,7 @@ function sit(id){
   for(i=0;i<3;i++){s=order[i];if(!present(H.seats[s])){H.seats[s]=id;return}}
 }
 function hostAct(id,a){
-  var p=H.seats.indexOf(id);if(p<0||!H.G||a.t==='clear'||a.t==='accept')return;
+  var p=H.seats.indexOf(id);if(p<0||!H.G||a.t==='clear')return;
   if(act(H.G,p,a))publish();
 }
 function doAct(a){if(isHost)hostAct(me,a);else send('act',{id:me,a:a,v:view.G.v})}
