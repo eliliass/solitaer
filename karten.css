@@ -1,5 +1,5 @@
 .c{position:absolute;left:calc(var(--cw)*-.5);top:calc(var(--ch)*-.5);width:var(--cw);height:var(--ch);will-change:transform;touch-action:none}
-.c>div{position:absolute;inset:0;border-radius:calc(var(--cw)*.11)}
-.c .sh{background:#14020799;opacity:.4;box-shadow:0 2px 8px 2px #14020799}
-.c .fa{background:linear-gradient(160deg,#fffefb,#f0e9da);overflow:hidden;box-shadow:inset 0 0 0 .5px #0003}
-.c .bk{visibility:hidden;background:repeating-linear-gradient(45deg,#ffffff14 0 2px,transparent 2px 7px),repeating-linear-gradient(-45deg,#ffffff14 0 2px,transparent 2px 7px),#12686b;border:2px solid #fbf6ea;box-shadow:inset 0 0 0 2px #12686b,inset 0 0 0 3px #ffffff55}
+.c>div{position:absolute;inset:0;border-radius:calc(var(--cw)*.1)}
+.c .sh{box-shadow:0 2px 7px #140207aa}.c .sh.hoch{box-shadow:4px 20px 20px #14020788}
+.c .fa{background:#f8f3e8}.c .fa i{position:absolute;inset:0;border-radius:inherit;background:url(karten.webp) 0 0/1300% 400%;box-shadow:inset 0 0 0 .5px #0004}
+.c .bk{visibility:hidden;background:url(rueck.webp) center/100% 100%}

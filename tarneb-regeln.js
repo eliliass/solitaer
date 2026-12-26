@@ -1,90 +1,75 @@
-/* Reine Spiellogik, ohne Anzeige */
+/* Syrisches Tarneb 41: reine Spiellogik, ohne Anzeige.
+   Jeder sagt einmal für sich an (2 bis 13), Tarneb ist die Farbe der letzten ausgeteilten Karte. */
 var SUITS=['♠','♥','♦','♣'],NAMES=['Pik','Herz','Karo','Kreuz'];
 function val(c){return c.r===1?14:c.r}
 function newDeal(G){
   var d=[],s,r,i,j,t;for(s=0;s<4;s++)for(r=1;r<=13;r++)d.push({s:s,r:r});
   for(i=51;i>0;i--){j=Math.floor(Math.random()*(i+1));t=d[i];d[i]=d[j];d[j]=t}
-  G.hands=[0,1,2,3].map(function(p){return d.slice(p*13,p*13+13).sort(function(a,b){return a.s-b.s||val(b)-val(a)})});
-  G.phase='bid';G.turn=(G.dealer+1)%4;G.high=0;G.bidder=null;G.passed=[0,0,0,0];G.acted=[0,0,0,0];G.said=['','','',''];
-  G.trump=null;G.trick=[];G.won=[0,0];G.lastWinner=null;G.result=null;
+  G.trump=d[51].s;G.n++;
+  G.hands=[0,1,2,3].map(function(p){return d.filter(function(c,i){return (G.dealer+1+i)%4===p}).sort(function(a,b){return a.s-b.s||val(b)-val(a)})});
+  G.phase='bid';G.turn=(G.dealer+1)%4;G.bids=[null,null,null,null];G.trick=[];G.won=[0,0,0,0];G.lastWinner=null;G.result=null;
 }
-function newGame(o){var G={o:o,score:[0,0],dealer:3,round:1,v:0,winner:null};newDeal(G);return G}
+function newGame(o){var G={o:o,score:[0,0,0,0],dealer:Math.floor(Math.random()*4),round:1,n:0,v:0,winner:null,note:''};newDeal(G);return G}
 function legal(G,p){
   var h=G.hands[p];if(!G.trick.length)return h;
   var f=h.filter(function(c){return c.s===G.trick[0].c.s});return f.length?f:h;
 }
 function best(G){
   var b=G.trick[0];
-  G.trick.forEach(function(x){
-    if(x.c.s===b.c.s){if(val(x.c)>val(b.c))b=x}else if(x.c.s===G.trump)b=x;
-  });
+  G.trick.forEach(function(x){if(x.c.s===b.c.s){if(val(x.c)>val(b.c))b=x}else if(x.c.s===G.trump)b=x});
   return b;
-}
-function afterBid(G){
-  var alive=[0,1,2,3].filter(function(p){return !G.passed[p]});
-  var all=G.acted.every(function(a){return a});
-  var over=G.o.once?all:(G.high===13||(all&&alive.length<=1));
-  if(over){
-    if(G.bidder===null){G.dealer=(G.dealer+1)%4;newDeal(G);G.note='Alle haben gepasst, neu gemischt.';return}
-    G.phase='trump';G.turn=G.bidder;return;
-  }
-  do{G.turn=(G.turn+1)%4}while(!G.o.once&&G.passed[G.turn]);
 }
 /* gibt true zurück, wenn die Aktion gültig war */
 function act(G,p,a){
   if(G.winner!==null)return false;
-  if(a.t==='next'){if(G.phase!=='end')return false;G.round++;G.dealer=(G.dealer+1)%4;newDeal(G);return true}
-  if(a.t==='clear'){if(G.phase!=='trickdone')return false;var w=G.lastWinner;G.trick=[];
-    if(G.hands[0].length){G.phase='play';G.turn=w}else finish(G);return true}
+  if(a.t==='next'){if(G.phase!=='end')return false;G.round++;G.dealer=(G.dealer+1)%4;G.note='';newDeal(G);return true}
+  if(a.t==='clear'){if(G.phase!=='trickdone')return false;G.trick=[];
+    if(G.hands[0].length){G.phase='play';G.turn=G.lastWinner}else finish(G);return true}
   if(p!==G.turn)return false;
-  G.note='';
   if(G.phase==='bid'&&a.t==='bid'){
-    var n=a.n|0;
-    if(n){if(n<7||n>13||n<=G.high)return false;G.high=n;G.bidder=p;G.said[p]=String(n)}
-    else{G.passed[p]=1;G.said[p]='Passe'}
-    G.acted[p]=1;afterBid(G);return true;
-  }
-  if(G.phase==='trump'&&a.t==='trump'){
-    if(!(a.s>=0&&a.s<4))return false;G.trump=a.s|0;G.phase='play';G.turn=G.bidder;G.said=['','','',''];return true;
+    var n=a.n|0;if(n<2||n>13)return false;G.bids[p]=n;G.note='';
+    if(G.bids.some(function(b){return b===null})){G.turn=(p+1)%4;return true}
+    var sum=G.bids.reduce(function(x,y){return x+y},0);
+    if(sum<11){G.dealer=(G.dealer+1)%4;newDeal(G);G.note='Nur '+sum+' angesagt, neu gemischt.';return true}
+    G.phase='play';G.turn=(G.dealer+1)%4;return true;
   }
   if(G.phase==='play'&&a.t==='card'){
     var c=legal(G,p).filter(function(x){return x.s===a.s&&x.r===a.r})[0];if(!c)return false;
     G.hands[p].splice(G.hands[p].indexOf(c),1);G.trick.push({p:p,c:c});
-    if(G.trick.length===4){var b=best(G);G.lastWinner=b.p;G.won[b.p%2]++;G.phase='trickdone';G.turn=b.p}
+    if(G.trick.length===4){var b=best(G);G.lastWinner=b.p;G.won[b.p]++;G.phase='trickdone';G.turn=b.p}
     else G.turn=(p+1)%4;
     return true;
   }
   return false;
 }
 function finish(G){
-  var t=G.bidder%2,o=1-t,made=G.won[t]>=G.high,d=[0,0];
-  if(made)d[t]=G.o.exact?G.high:G.won[t];else{d[t]=-G.high;d[o]=G.won[o]}
-  G.score[0]+=d[0];G.score[1]+=d[1];G.result={team:t,made:made,d:d};G.phase='end';
-  var a=G.score[0],b=G.score[1];
-  if(Math.max(a,b)>=G.o.target&&a!==b)G.winner=a>b?0:1;
+  var d=G.bids.map(function(b,p){return G.won[p]>=b?b:-b}),s=G.score;
+  d.forEach(function(x,p){s[p]+=x});G.result={d:d};G.phase='end';
+  /* Ein Team gewinnt, wenn einer 41 erreicht und der Partner über null steht. */
+  var ok=[0,1].map(function(t){return (s[t]>=G.o.target&&s[t+2]>0)||(s[t+2]>=G.o.target&&s[t]>0)}),sum=[s[0]+s[2],s[1]+s[3]];
+  if(ok[0]&&ok[1])G.winner=sum[0]===sum[1]?null:sum[0]>sum[1]?0:1;else if(ok[0]||ok[1])G.winner=ok[0]?0:1;
 }
 /* Computergegner */
 function botAct(G,p){
-  var h=G.hands[p];
-  function suit(s){return h.filter(function(c){return c.s===s})}
-  function strength(s){var t=suit(s),x=t.length*0.75;t.forEach(function(c){x+=c.r===1?1:c.r===13?0.7:c.r===12?0.4:0});
-    h.forEach(function(c){if(c.s!==s)x+=c.r===1?0.9:c.r===13?0.5:0});return x}
-  var bs=0;for(var s=1;s<4;s++)if(strength(s)>strength(bs))bs=s;
+  var h=G.hands[p],T=G.trump;
   if(G.phase==='bid'){
-    var can=Math.floor(strength(bs)+2),n=Math.max(7,G.high+1);
-    if(G.bidder!==null&&G.bidder%2===p%2)n=Math.max(n,G.high+2);
-    return{t:'bid',n:(n<=can&&n<=13)?n:0};
+    var x=0,tr=h.filter(function(c){return c.s===T}).length;
+    for(var s=0;s<4;s++){
+      var f=h.filter(function(c){return c.s===s}),n=f.length;
+      f.forEach(function(c){var v=val(c);x+=s===T?(v===14?1:v===13?.85:v===12?.65:v===11?.45:.22):(v===14?.85:v===13&&n>1?.55:v===12&&n>2?.2:0)});
+      if(s===T)x+=Math.max(0,n-4)*.55;else if(n<2&&tr>1)x+=n?.35:.7;
+    }
+    return{t:'bid',n:Math.max(2,Math.min(13,Math.floor(x+.25)))};
   }
-  if(G.phase==='trump')return{t:'trump',s:bs};
-  var l=legal(G,p).slice().sort(function(a,b){return (a.s===G.trump)-(b.s===G.trump)||val(a)-val(b)}),c;
+  var l=legal(G,p).slice().sort(function(a,b){return (a.s===T)-(b.s===T)||val(a)-val(b)}),want=G.won[p]<G.bids[p],mate=(p+2)%4,c;
   if(!G.trick.length){
-    c=l.filter(function(x){return x.r===1&&x.s!==G.trump})[0];
-    if(!c&&G.bidder%2===p%2){var tr=l.filter(function(x){return x.s===G.trump});if(tr.length>2)c=tr[tr.length-1]}
-    if(!c)c=l[0];
+    if(want)c=l.filter(function(k){return k.r===1&&k.s!==T})[0]||l.filter(function(k){return k.r===1})[0]||l.filter(function(k){return k.r===13&&k.s!==T})[0];
+    c=c||l[0];
   }else{
-    var b=best(G),partner=b.p%2===p%2;
-    var wins=l.filter(function(x){return x.s===b.c.s?val(x)>val(b.c):x.s===G.trump});
-    c=(!partner&&wins.length)?wins[0]:l[0];
+    var b=best(G),wins=l.filter(function(k){return k.s===b.c.s?val(k)>val(b.c):k.s===T}),lastP=G.trick.length===3;
+    var helps=b.p===mate&&G.won[mate]<G.bids[mate]&&(lastP||val(b.c)>12);
+    if(wins.length&&!helps&&(want||b.p!==mate))c=lastP||wins[0].s===T&&b.c.s!==T?wins[0]:wins[wins.length-1];
+    else c=l[0];
   }
   return{t:'card',s:c.s,r:c.r};
 }

@@ -5,38 +5,41 @@
 <meta name="robots" content="noindex"><title>Spieleabend</title>
 <script>/* alte Einladungslinks zum Solitär-Duell */if(/[?&]raum=/.test(location.search))location.replace('solitaer.html'+location.search)</script>
 <link rel="stylesheet" href="karten.css"><style>
-@view-transition{navigation:auto}
 :root{--cw:92px;--ch:131px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}html,body{margin:0;height:100%;overflow:hidden}
 body{background:radial-gradient(120% 90% at 50% 25%,#722635,#581a28 62%,#3e101b);color:#fff;font-family:-apple-system,system-ui,sans-serif}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top) + 16px) 22px calc(env(safe-area-inset-bottom) + 16px)}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(env(safe-area-inset-top) + 16px) 22px calc(env(safe-area-inset-bottom) + 16px)}
 #layer,#fx{position:absolute;inset:0;pointer-events:none}.c{pointer-events:auto;cursor:pointer}#fx{z-index:3}
 .star{position:absolute;left:50%;width:520px;height:520px;margin:-260px;opacity:.1;animation:spin 90s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
 .fan{height:210px;flex:none;width:100%}
 h1{margin:0;font-size:40px;letter-spacing:-.03em;line-height:1}h1 span{display:inline-block;animation:let .6s cubic-bezier(.3,1.5,.5,1) both}@keyframes let{from{opacity:0;transform:translateY(26px) rotate(12deg) scale(.6)}}
 p{margin:0 0 6px;opacity:.75}
-a{position:relative;z-index:4;width:min(350px,100%);height:104px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-radius:24px;background:linear-gradient(160deg,#ffffff24,#ffffff0d);box-shadow:inset 0 1px #ffffff40,0 16px 34px #0005;color:#fff;text-decoration:none;overflow:hidden;animation:up .7s cubic-bezier(.2,1.2,.4,1) .45s both;transition:scale .15s}
-a+a{animation-delay:.56s}a:active{scale:.96}@keyframes up{from{opacity:0;transform:translateY(60px)}}
+a{position:relative;z-index:4;width:min(350px,100%);height:92px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-radius:24px;background:linear-gradient(160deg,#ffffff24,#ffffff0d);box-shadow:inset 0 1px #ffffff40,0 16px 34px #0005;color:#fff;text-decoration:none;overflow:hidden;animation:up .7s cubic-bezier(.2,1.2,.4,1) .45s both;transition:scale .15s}
+a+a{animation-delay:.54s}a+a+a{animation-delay:.63s}a:active{scale:.96}@keyframes up{from{opacity:0;transform:translateY(60px)}}
 a b{display:block;font-size:24px;letter-spacing:-.01em;margin-bottom:3px}a span{font-size:13.5px;opacity:.8}
 a.go{z-index:9;animation:go .42s cubic-bezier(.5,0,.8,.4) forwards}@keyframes go{to{transform:scale(1.5);opacity:0}}
 .aus h1,.aus p,.aus a:not(.go){opacity:0;transition:opacity .2s;animation:none}
-.mini{position:relative;width:92px;height:92px;flex:none}
+.mini{position:relative;width:92px;height:92px;margin:-10px 0;flex:none}
 .mini i{position:absolute;left:33px;top:27px;width:27px;height:38px;border-radius:4px;background:linear-gradient(#fffefb,#ebdfc6);box-shadow:0 2px 6px #0007;display:grid;place-items:center;color:#17181d}.mini svg{width:15px;height:15px;fill:currentColor}.mini .r{color:#d11a2a}
 .t i{animation:stich 4.4s cubic-bezier(.3,1.1,.4,1) infinite both;--e:translate(0,0)}
 .t i:nth-child(1){--a:translate(0,60px);--b:translate(0,15px) rotate(4deg)}.t i:nth-child(2){--a:translate(70px,0);--b:translate(18px,0) rotate(-6deg);animation-delay:.28s}
 .t i:nth-child(3){--a:translate(0,-70px);--b:translate(0,-15px) rotate(3deg);animation-delay:.56s}.t i:nth-child(4){--a:translate(-70px,0);--b:translate(-18px,0) rotate(-4deg);animation-delay:.84s}
 @keyframes stich{0%{transform:var(--a) rotate(-50deg);opacity:0}12%,52%{transform:var(--b);opacity:1}62%{transform:none;opacity:1}74%,100%{transform:translate(0,80px) scale(.6);opacity:0}}
+.l .z{background:repeating-linear-gradient(45deg,#ffffff22 0 2px,transparent 2px 5px),#12686b;border:1.5px solid #fbf6ea}.l i:nth-child(1){transform:translate(-20px,3px) rotate(-14deg)}.l i:nth-child(2){transform:translate(20px,3px) rotate(14deg)}.l i:nth-child(3){box-shadow:0 0 0 2px #ff4d62,0 0 14px #ff4d62;animation:luege 3.6s ease-in-out infinite}
+@keyframes luege{0%,38%{transform:translateY(-4px) rotateY(90deg)}0%{transform:translateY(0) rotateY(90deg)}50%,84%{transform:translateY(-7px) scale(1.25)}96%,100%{transform:rotateY(90deg)}}
 .k i{left:6px;top:8px;animation:leg 4.4s cubic-bezier(.3,1.1,.4,1) infinite both}
 .k i:nth-child(1){--b:translate(0,0)}.k i:nth-child(2){--b:translate(18px,13px);animation-delay:.18s}.k i:nth-child(3){--b:translate(36px,26px);animation-delay:.36s}.k i:nth-child(4){--b:translate(54px,39px);animation-delay:.54s}
 @keyframes leg{0%{transform:translate(70px,-60px) rotate(60deg);opacity:0}12%,70%{transform:var(--b);opacity:1}84%,100%{transform:translate(54px,-60px);opacity:0}}
-@media(max-height:640px){.fan{height:160px}:root{--cw:72px;--ch:102px}h1{font-size:32px}a{height:92px}}
+@media(max-height:740px){.fan{height:156px}:root{--cw:74px;--ch:105px}h1{font-size:34px}a{height:88px}#app{gap:10px}}
+@media(max-height:600px){.fan{height:110px}:root{--cw:52px;--ch:74px}h1{font-size:28px}a{height:78px}p{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="p" viewBox="0 0 100 100"><path d="M50 3C50 3 7 38 7 62C7 76 18 85 30 85C38 85 44 81 47 75C46 87 42 93 33 97L67 97C58 93 54 87 53 75C56 81 62 85 70 85C82 85 93 76 93 62C93 38 50 3 50 3Z"/></symbol><symbol id="h" viewBox="0 0 100 100"><path d="M50 94C20 68 4 50 4 31C4 16 16 6 29 6C39 6 47 12 50 21C53 12 61 6 71 6C84 6 96 16 96 31C96 50 80 68 50 94Z"/></symbol></svg>
 <div id="app"><svg class="star" viewBox="-100 -100 200 200" fill="none" stroke="#ffe2a8" stroke-width="1"><rect x="-62" y="-62" width="124" height="124"/><rect x="-62" y="-62" width="124" height="124" transform="rotate(45)"/><circle r="96"/><rect x="-33" y="-33" width="66" height="66"/><rect x="-33" y="-33" width="66" height="66" transform="rotate(45)"/></svg>
 <div id="layer"></div><canvas id="fx"></canvas>
 <div class="fan"></div><h1 aria-label="Spieleabend"></h1><p>Was spielt ihr?</p>
-<a href="tarneb.html"><div><b>Tarneb</b><span>2 gegen 2, mit Freunden<br>und Computer</span></div><div class="mini t" aria-hidden="true"><i><svg><use href="#p"/></svg></i><i class="r"><svg><use href="#h"/></svg></i><i><svg><use href="#p"/></svg></i><i class="r"><svg><use href="#h"/></svg></i></div></a>
+<a href="tarneb.html"><div><b>Tarneb</b><span>Syrisch, bis 41, 2 gegen 2</span></div><div class="mini t" aria-hidden="true"><i><svg><use href="#p"/></svg></i><i class="r"><svg><use href="#h"/></svg></i><i><svg><use href="#p"/></svg></i><i class="r"><svg><use href="#h"/></svg></i></div></a>
+<a href="luegner.html"><div><b>Lügner</b><span>Bluffen, zweifeln, erwischen</span></div><div class="mini l" aria-hidden="true"><i class="z"></i><i class="z"></i><i class="r"><svg><use href="#h"/></svg></i></div></a>
 <a href="solitaer.html"><div><b>Solitär</b><span>Allein oder im Duell</span></div><div class="mini k" aria-hidden="true"><i><svg><use href="#p"/></svg></i><i class="r"><svg><use href="#h"/></svg></i><i><svg><use href="#p"/></svg></i><i class="r"><svg><use href="#h"/></svg></i></div></a></div>
 <script src="fx.js"></script><script>
 var h=document.querySelector('h1');'Spieleabend'.split('').forEach(function(c,i){var s=document.createElement('span');s.textContent=c;s.style.animationDelay=(.15+i*.035)+'s';h.appendChild(s)});
@@ -44,11 +47,11 @@ var S=Stage(document.getElementById('layer'),document.getElementById('fx')),fan=
 function mid(){var r=document.querySelector('.fan').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*.52}}
 function star(){document.querySelector('.star').style.top=mid().y+'px'}star();
 function open(w){var m=mid(),cw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw'));fan.forEach(function(c,i){var u=i-(N-1)/2;c.u=u;S.to(c,{x:m.x+u*cw*.55+tilt*(12+u*4),y:m.y+u*u*cw*.075,r:u*11+tilt*5,s:1,o:1,f:ready?0:180,h:0},{R:.55,z:.72,wait:w?i*.05:0,zi:10+i})})}
-function deck(){var k=['0_1','1_1','3_1','2_1'];if(!window.CARD_FACES)return k;var a=Object.keys(CARD_FACES),o=['0_1','1_13','3_12','2_1','1_11'];if(!deck.n){deck.n=1;return o}for(var r=[];r.length<N;){var x=a[Math.floor(Math.random()*a.length)];if(r.indexOf(x)<0)r.push(x)}return r}
+function deck(){var a=Object.keys(CARD_FACES),o=['0_1','1_13','3_12','2_1','1_11'];if(!deck.n){deck.n=1;return o}for(var r=[];r.length<N;){var x=a[Math.floor(Math.random()*a.length)];if(r.indexOf(x)<0)r.push(x)}return r}
 var m0=mid();for(var i=0;i<N;i++)fan.push(S.add('',{x:m0.x,y:-160,r:-60+i*30,f:180,s:.8}));
 open(true);
-/* Die Bilder der Karten laden nach, dann drehen sich die Karten um. */
-var js=document.createElement('script');js.src='cards.js';js.onload=function(){document.body.insertAdjacentHTML('beforeend',CARD_DEFS);setTimeout(show,650)};document.body.appendChild(js);
+/* Sobald das Kartenbild geladen ist, drehen sich die Karten um. */
+var bild=new Image();bild.src='karten.webp';(bild.decode?bild.decode():Promise.resolve()).catch(function(){}).then(function(){setTimeout(show,650)});
 function show(){var d=deck();ready=true;fan.forEach(function(c,i){c.fa.innerHTML=CARD_FACES[d[i]];S.to(c,{f:0},{R:.5,z:.75,wait:i*.08,v:{h:500}})});setTimeout(function(){busy=false;var m=mid();S.ring(m.x,m.y,50,230,'#ffd566',{al:.5,lw:4});S.sparks(m.x,m.y,30,'#ffd566',520)},620)}
 /* Fächer antippen: neu mischen */
 document.getElementById('layer').addEventListener('pointerdown',function(){if(busy)return;busy=true;var m=mid();

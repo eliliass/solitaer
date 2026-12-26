@@ -1,9 +1,12 @@
 /* Kartenphysik und Effekte: jede Karte hängt an Federn, dadurch ist jede Bewegung jederzeit umlenkbar. */
 var REDUCE=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+/* Alle 52 Karten liegen fertig gemalt in einem Bild. Das Handy muss beim Fliegen nichts neu zeichnen. */
+var CARD_FACES={};(function(){for(var s=0;s<4;s++)for(var r=1;r<14;r++)CARD_FACES[s+'_'+r]='<i style="background-position:'+((r-1)/12*100).toFixed(3)+'% '+(s/3*100).toFixed(3)+'%"></i>'})();
+var CARD_DEFS='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="s0" viewBox="0 0 100 100"><path d="M50 3C50 3 7 38 7 62C7 76 18 85 30 85C38 85 44 81 47 75C46 87 42 93 33 97L67 97C58 93 54 87 53 75C56 81 62 85 70 85C82 85 93 76 93 62C93 38 50 3 50 3Z"></path></symbol><symbol id="s1" viewBox="0 0 100 100"><path d="M50 94C20 68 4 50 4 31C4 16 16 6 29 6C39 6 47 12 50 21C53 12 61 6 71 6C84 6 96 16 96 31C96 50 80 68 50 94Z"></path></symbol><symbol id="s2" viewBox="0 0 100 100"><path d="M50 2C60 22 76 38 90 50C76 62 60 78 50 98C40 78 24 62 10 50C24 38 40 22 50 2Z"></path></symbol><symbol id="s3" viewBox="0 0 100 100"><circle cx="50" cy="27" r="22"></circle><circle cx="26" cy="62" r="22"></circle><circle cx="74" cy="62" r="22"></circle><path d="M50 45L40 97L60 97Z"></path><rect x="38" y="50" width="24" height="22"></rect></symbol></svg>';
 function Stage(layer,canvas){
-  var S={cards:[],parts:[],w:0,h:0},ctx=canvas.getContext('2d'),last=0,running=false,PR=['x','y','r','s','f','h','o'],dirty=false;
+  var S={cards:[],parts:[],w:0,h:0,q:1},ctx=canvas.getContext('2d'),last=0,slow=0,running=false,PR=['x','y','r','s','f','h','o'],dirty=false;
   S.size=function(){
-    S.w=layer.clientWidth;S.h=layer.clientHeight;var d=Math.min(2,window.devicePixelRatio||1);
+    S.w=layer.clientWidth;S.h=layer.clientHeight;var d=Math.min(1.5,window.devicePixelRatio||1);
     canvas.width=S.w*d;canvas.height=S.h*d;canvas.style.width=S.w+'px';canvas.style.height=S.h+'px';ctx.setTransform(d,0,0,d,0,0);
   };
   function wake(){if(!running){running=true;last=performance.now();requestAnimationFrame(tick)}}
@@ -37,8 +40,8 @@ function Stage(layer,canvas){
     c.el.style.transform='translate3d('+p.x.toFixed(2)+'px,'+(p.y-p.h).toFixed(2)+'px,0) perspective(620px) rotateX('+tx.toFixed(2)+'deg) rotateY('+(p.f+ty).toFixed(2)+'deg) rotate('+p.r.toFixed(2)+'deg) scale('+(Math.max(0,p.s)*(1+Math.max(0,p.h)*.0035)).toFixed(4)+')';
     if(back!==c.back){c.back=back;c.fa.style.visibility=back?'hidden':'visible';c.bk.style.visibility=back?'visible':'hidden'}
     var o=Math.max(0,Math.min(1,p.o));if(o!==c.lo){c.lo=o;c.el.style.opacity=o}
-    var hh=Math.max(0,p.h);
-    if(hh>.3||c.lh){c.lh=hh>.3;c.sh.style.transform='translate('+(hh*.15).toFixed(1)+'px,'+(hh*.95).toFixed(1)+'px) scale('+(1-Math.min(.12,hh*.002)).toFixed(3)+')';c.sh.style.opacity=Math.min(.75,.4+hh*.01).toFixed(2)}
+    /* Der Schatten hat nur zwei Stufen: jede Änderung würde die Karte neu malen. */
+    var up=p.h>(c.up?5:11);if(up!==!!c.up){c.up=up;c.sh.className=up?'sh hoch':'sh'}
   }
   function step(c,dt){
     if(c.wait>0){c.wait-=dt;return true}
@@ -55,13 +58,15 @@ function Stage(layer,canvas){
     draw(c);return moving||c.drag;
   }
   function tick(now){
-    var dt=Math.min(.034,Math.max(.001,(now-last)/1000)),busy=false;last=now;
+    var dt=Math.min(.034,Math.max(.001,(now-last)/1000)),busy=false,roh=now-last;last=now;
+    /* Kommt das Handy nicht mit, werden es weniger Funken. Die Bewegungen bleiben gleich. */
+    slow=slow*.93+(roh<200?roh:16)*.07;if(slow>24&&S.q>.4){S.q=Math.max(.4,S.q-.2);slow=16}
     S.cards.slice().forEach(function(c){if(c.awake||c.drag){c.awake=step(c,dt);if(c.awake)busy=true}});
     if(S.parts.length||dirty){
       ctx.clearRect(0,0,S.w,S.h);dirty=S.parts.length>0;
       S.parts=S.parts.filter(function(q){return paint(q,dt)});if(S.parts.length)busy=true;else if(dirty)busy=true;
     }
-    if(busy)requestAnimationFrame(tick);else running=false;
+    if(busy)requestAnimationFrame(tick);else{running=false;canvas.style.display='none'}
   }
   /* ---- Funken, Ringe, Konfetti ---- */
   function paint(q,dt){
@@ -85,7 +90,7 @@ function Stage(layer,canvas){
     }
     ctx.restore();return true;
   }
-  function put(q){if(REDUCE)return;q.a=0;S.parts.push(q);wake()}
+  function put(q){if(REDUCE||(q.type!=='ring'&&Math.random()>S.q))return;q.a=0;canvas.style.display='block';S.parts.push(q);wake()}
   S.ring=function(x,y,r0,r1,col,o){o=o||{};put({type:'ring',x:x,y:y,r0:r0,r1:r1,col:col,lw:o.lw||4,al:o.al||.8,life:o.life||.55,wait:o.wait||0})};
   S.sparks=function(x,y,n,col,sp,wait){for(var i=0;i<n;i++){var a=Math.random()*6.283,v=sp*(.35+Math.random()*.65);
     put({type:'spark',x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:260,drag:.94,col:col,sz:1.2+Math.random()*2,life:.35+Math.random()*.45,wait:wait||0})}};
