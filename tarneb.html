@@ -48,7 +48,7 @@ function clean(s){return String(s||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').trim()
 var nick=clean(ls('sol_nick'))||'Spieler';
 /* Host-Zustand: seats[i] = Spieler-ID oder null (Computer) */
 var H={seats:[me,null,null,null],names:{},G:null,cfg:{once:false,exact:false,target:41}},seen={},view=null,live=false,ch=null,botT=null;
-if(isHost){try{var s=JSON.parse(ls('tar_state_'+room)||'null');if(s&&s.seats)H=s}catch(e){}H.names[me]=nick}
+if(isHost){try{var s=JSON.parse(ls('tar_state_'+room)||'null');if(s&&s.seats)H=s}catch(e){}H.names[me]=nick;H.cfg.target=41;if(H.G)H.G.o.target=41}
 function send(ev,p){if(live)ch.send({type:'broadcast',event:ev,payload:p})}
 function present(id){return id===me||Date.now()-(seen[id]||0)<20000}
 function snapshot(){
@@ -118,7 +118,7 @@ function lobby(v){
     '<label>Dein Name</label><input id="nick" maxlength="12" value="'+esc(nick)+'">'+seats+
     (isHost?'<label>Bieten</label><div class="row">'+opt('once',false,'Überbieten')+opt('once',true,'Nur einmal')+'</div>'+
       '<label>Gebot geschafft gibt</label><div class="row">'+opt('exact',false,'Alle Stiche')+opt('exact',true,'Nur das Gebot')+'</div>'+
-      '<label>Spiel bis</label><div class="row">'+opt('target',31,'31')+opt('target',41,'41')+opt('target',61,'61')+'</div>':'')+
+      '<label>Gespielt wird bis 41</label>':'')+
     '<div class="row"><button id="inv">Link an Freund</button>'+(isHost?'<button class="go" id="start">Los geht’s</button>':'')+'</div>'+
     (isHost?'<p style="font-size:12px;opacity:.7">Lass diese Seite offen, du bist der Gastgeber. Freie Plätze übernimmt der Computer.</p>':'')+'</div>';
   document.getElementById('nick').onchange=function(){nick=clean(this.value)||'Spieler';ls('sol_nick',nick);if(isHost){H.names[me]=nick;publish()}else hello()};
