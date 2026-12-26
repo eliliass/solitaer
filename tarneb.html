@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex"><title>Tarneb</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:radial-gradient(120% 90% at 50% 25%,#722635,#581a28 62%,#3e101b);color:#fff;font-family:-apple-system,system-ui,sans-serif;touch-action:manipulation}
+#app{position:fixed;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);display:flex;flex-direction:column;max-width:760px;margin:auto;padding:8px}
+button{font:inherit;color:#fff;border:0;border-radius:12px;background:rgba(0,0,0,.32);padding:11px 14px;font-weight:600}
+button.go{background:#e8b923;color:#2a1a00}button:disabled{opacity:.35}button.on{outline:2px solid #e8b923}
+a{color:#fff;text-decoration:none}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:13px}
+.pill{background:rgba(0,0,0,.28);border-radius:10px;padding:7px 10px}
+.table{flex:1;position:relative;min-height:0}
+.who{position:absolute;text-align:center;font-size:13px;background:rgba(0,0,0,.28);border-radius:10px;padding:6px 9px;min-width:74px}
+.who.turn{outline:2px solid #e8b923}.who b{display:block}.who small{opacity:.75}
+.p2{top:6px;left:50%;transform:translateX(-50%)}.p1{right:0;top:25%}.p3{left:0;top:25%}.p0{bottom:4px;left:50%;transform:translateX(-50%)}
+.tc{position:absolute;width:62px;height:88px;left:50%;top:44%;margin:-44px 0 0 -31px;animation:in .22s ease-out}
+.t0{transform:translateY(58px)}.t1{transform:translateX(56px)}.t2{transform:translateY(-58px)}.t3{transform:translateX(-56px)}
+@keyframes in{from{opacity:0;scale:1.25}}
+.card{background:linear-gradient(#fffdf8,#f1ebdd);border-radius:7px;box-shadow:0 2px 6px rgba(0,0,0,.45);overflow:hidden;width:100%;height:100%}
+.hand{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding-top:6px}
+.hand button{padding:0;background:none;border-radius:7px;aspect-ratio:100/142}
+.hand button:disabled{opacity:1;filter:brightness(.5)}.hand.idle button{filter:none}
+.mid{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(300px,82%);text-align:center}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.panel{background:rgba(30,6,12,.9);border-radius:16px;padding:14px}
+.trumps button{font-size:30px;width:60px;background:#fffdf8;color:#111}.trumps .red{color:#d11a2a}
+label{display:block;font-size:12px;opacity:.8;margin-top:12px}
+input{font:inherit;width:100%;padding:10px;border-radius:10px;border:0;background:rgba(0,0,0,.35);color:#fff;text-align:center;user-select:text;-webkit-user-select:text}
+.lobby{margin:auto;width:min(340px,100%);text-align:center;overflow:auto}
+h1{margin:0 0 4px;font-size:28px}
+</style></head><body><div id="app"></div>
+<script src="cards.js"></script><script src="tarneb-regeln.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+document.body.insertAdjacentHTML('beforeend',CARD_DEFS);
+var app=document.getElementById('app'),qs=new URLSearchParams(location.search);
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function rnd(n){var a='abcdefghjkmnpqrstuvwxyz23456789',s='',i;for(i=0;i<n;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+var room=(qs.get('raum')||'').replace(/[^a-z0-9]/g,'').slice(0,12);
+if(!room){room=ls('tar_room')||rnd(8);ls('tar_room',room);ls('tar_host_'+room,'1');history.replaceState(null,'','?raum='+room)}
+var isHost=ls('tar_host_'+room)==='1';
+var me=ls('tar_id')||rnd(10);ls('tar_id',me);
+function clean(s){return String(s||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').trim().slice(0,12)}
+var nick=clean(ls('sol_nick'))||'Spieler';
+/* Host-Zustand: seats[i] = Spieler-ID oder null (Computer) */
+var H={seats:[me,null,null,null],names:{},G:null,cfg:{once:false,exact:false,target:41}},seen={},view=null,live=false,ch=null,botT=null;
+if(isHost){try{var s=JSON.parse(ls('tar_state_'+room)||'null');if(s&&s.seats)H=s}catch(e){}H.names[me]=nick}
+function send(ev,p){if(live)ch.send({type:'broadcast',event:ev,payload:p})}
+function present(id){return id===me||Date.now()-(seen[id]||0)<20000}
+function snapshot(){
+  return{seats:H.seats,names:H.names,cfg:H.cfg,G:H.G,away:H.seats.map(function(id){return !!id&&!present(id)})};
+}
+function publish(){
+  if(!isHost)return;
+  if(H.G)H.G.v++;
+  ls('tar_state_'+room,JSON.stringify(H));
+  view=JSON.parse(JSON.stringify(snapshot()));send('view',view);render();schedule();
+}
+/* Computer und abwesende Spieler ziehen, Stiche werden abgeräumt */
+function schedule(){
+  clearTimeout(botT);var G=H.G;if(!G||G.winner!==null||G.phase==='end')return;
+  if(G.phase==='trickdone'){botT=setTimeout(function(){act(G,0,{t:'clear'});publish()},1500);return}
+  var id=H.seats[G.turn];if(id&&present(id))return;
+  botT=setTimeout(function(){act(G,G.turn,botAct(G,G.turn));publish()},800);
+}
+function sit(id){
+  if(H.seats.indexOf(id)>=0)return;
+  var order=[2,1,3],i,s;
+  for(i=0;i<3;i++){s=order[i];if(!H.seats[s]){H.seats[s]=id;return}}
+  for(i=0;i<3;i++){s=order[i];if(!present(H.seats[s])){H.seats[s]=id;return}}
+}
+function hostAct(id,a){
+  var p=H.seats.indexOf(id);if(p<0||!H.G||a.t==='clear')return;
+  if(act(H.G,p,a))publish();
+}
+function doAct(a){if(isHost)hostAct(me,a);else send('act',{id:me,a:a,v:view.G.v})}
+function hello(){send('hello',{id:me,n:nick})}
+if(window.supabase){
+  ch=window.supabase.createClient('https://vunklfxqbhqsrdhwxoam.supabase.co','sb_publishable_jBqJFlmKtstGITYgK_JvTg_2dENA4-y',{auth:{persistSession:false}})
+    .channel('tarneb-'+room,{config:{broadcast:{self:false}}});
+  ch.on('broadcast',{event:'hello'},function(m){
+    if(!isHost)return;var p=m.payload,id=String(p.id),back=!present(id),known=H.names[id]===clean(p.n)&&H.seats.indexOf(id)>=0;
+    seen[id]=Date.now();H.names[id]=clean(p.n)||'Spieler';sit(id);
+    if(back||!known)publish();
+  });
+  ch.on('broadcast',{event:'act'},function(m){if(isHost&&H.G&&m.payload.v===H.G.v)hostAct(String(m.payload.id),m.payload.a)});
+  ch.on('broadcast',{event:'view'},function(m){
+    if(isHost)return;var n=m.payload,same=JSON.stringify(n)===JSON.stringify(view);view=n;if(!same)render();
+  });
+  ch.subscribe(function(st){live=st==='SUBSCRIBED';if(live){if(isHost)publish();else hello()}render()});
+  setInterval(function(){
+    if(!isHost){hello();return}
+    if(H.G){var s=snapshot();if(JSON.stringify(s.away)!==JSON.stringify(view&&view.away)){publish();return}}
+    view=snapshot();send('view',view);
+  },2500);
+}
+if(isHost){view=snapshot();schedule()}
+/* ---------- Anzeige ---------- */
+function el(html){var d=document.createElement('div');d.innerHTML=html.trim();return d.firstChild}
+function face(c){return '<div class="card">'+CARD_FACES[c.s+'_'+c.r]+'</div>'}
+function nameOf(v,seat,mine){var id=v.seats[seat];if(!id)return 'Computer';if(seat===mine)return 'Du';return v.names[id]||'Spieler'}
+function esc(s){return String(s).replace(/[<>&"]/g,'')}
+function invite(b){
+  var url=location.origin+location.pathname+'?raum='+room;
+  if(navigator.share){navigator.share({title:'Tarneb',url:url}).catch(function(){});return}
+  navigator.clipboard.writeText(url).then(function(){b.textContent='Link kopiert'},function(){prompt('Link kopieren:',url)});
+}
+function on(id,f){var e=document.getElementById(id);if(e)e.onclick=function(){f(e)}}
+function lobby(v){
+  var mine=v?v.seats.indexOf(me):-1;
+  var seats=v?[0,2,1,3].map(function(s){return '<div class="pill" style="margin-top:6px">Team '+(s%2?'B':'A')+': '+esc(nameOf(v,s,mine))+'</div>'}).join(''):'';
+  function opt(k,val,t){return '<button data-k="'+k+'" data-v="'+val+'" class="'+(String(v.cfg[k])===String(val)?'on':'')+'">'+t+'</button>'}
+  app.innerHTML='<div class="top"><a class="pill" href="index.html">‹ Spiele</a></div><div class="lobby"><h1>Tarneb</h1><div>'+(live?(v?'':'Warte auf den Gastgeber …'):'Verbinde …')+'</div>'+
+    '<label>Dein Name</label><input id="nick" maxlength="12" value="'+esc(nick)+'">'+seats+
+    (isHost?'<label>Bieten</label><div class="row">'+opt('once',false,'Überbieten')+opt('once',true,'Nur einmal')+'</div>'+
+      '<label>Gebot geschafft gibt</label><div class="row">'+opt('exact',false,'Alle Stiche')+opt('exact',true,'Nur das Gebot')+'</div>'+
+      '<label>Spiel bis</label><div class="row">'+opt('target',31,'31')+opt('target',41,'41')+opt('target',61,'61')+'</div>':'')+
+    '<div class="row"><button id="inv">Link an Freund</button>'+(isHost?'<button class="go" id="start">Los geht’s</button>':'')+'</div>'+
+    (isHost?'<p style="font-size:12px;opacity:.7">Lass diese Seite offen, du bist der Gastgeber. Freie Plätze übernimmt der Computer.</p>':'')+'</div>';
+  document.getElementById('nick').onchange=function(){nick=clean(this.value)||'Spieler';ls('sol_nick',nick);if(isHost){H.names[me]=nick;publish()}else hello()};
+  on('inv',invite);on('start',function(){H.G=newGame(H.cfg);publish()});
+  app.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var k=b.dataset.k,x=b.dataset.v;H.cfg[k]=k==='target'?+x:x==='true';publish()}});
+}
+function render(){
+  if(document.activeElement&&document.activeElement.id==='nick')return;
+  var v=view;if(!v||!v.G){lobby(v);return}
+  var G=v.G,mine=v.seats.indexOf(me);
+  if(mine<0){app.innerHTML='<div class="lobby">'+(live?'Kein Platz frei, alle vier sind besetzt.':'Verbinde …')+'</div>';return}
+  var my=mine%2,myTurn=G.turn===mine,h='';
+  h+='<div class="top"><a class="pill" href="index.html">‹ Spiele</a><span class="pill">Wir <b>'+G.score[my]+'</b> · Sie <b>'+G.score[1-my]+'</b> (bis '+G.o.target+')</span>'+
+    '<span class="pill">'+(G.trump===null?'Runde '+G.round:'Tarneb '+SUITS[G.trump]+' · '+G.high)+'</span></div><div class="table">';
+  for(var i=0;i<4;i++){
+    var s=(mine+i)%4,info=G.phase==='bid'?(G.said[s]||''):'';
+    h+='<div class="who p'+i+(G.turn===s&&G.phase!=='end'?' turn':'')+'"><b>'+esc(nameOf(v,s,mine))+(v.away[s]?' (weg)':'')+'</b><small>'+(info||(G.hands[s].length+' Karten'))+(G.bidder===s?' · Ansage':'')+'</small></div>';
+  }
+  G.trick.forEach(function(x){h+='<div class="tc t'+((x.p-mine+4)%4)+'">'+face(x.c)+'</div>'});
+  if(G.trump!==null&&G.phase!=='end')h+='<div style="position:absolute;left:0;top:6px" class="pill">Stiche '+G.won[my]+' : '+G.won[1-my]+'</div>';
+  if(G.phase==='bid'){
+    h+='<div class="mid"><div class="panel">';
+    if(myTurn){h+='Wie viele Stiche holt ihr?<div class="row">';for(var n=7;n<=13;n++)h+='<button data-bid="'+n+'"'+(n<=G.high?' disabled':'')+'>'+n+'</button>';h+='<button data-bid="0">Passe</button></div>'}
+    else h+=esc(nameOf(v,G.turn,mine))+' überlegt …';
+    if(G.note)h+='<p style="font-size:12px;opacity:.7">'+G.note+'</p>';
+    h+='</div></div>';
+  }else if(G.phase==='trump'){
+    h+='<div class="mid"><div class="panel">';
+    if(myTurn){h+='Welche Farbe ist Tarneb?<div class="row trumps">';for(var k=0;k<4;k++)h+='<button data-trump="'+k+'" aria-label="'+NAMES[k]+'" class="'+(k===1||k===2?'red':'')+'">'+SUITS[k]+'</button>';h+='</div>'}
+    else h+=esc(nameOf(v,G.turn,mine))+' wählt das Tarneb …';
+    h+='</div></div>';
+  }else if(G.phase==='end'){
+    var r=G.result,we=r.team===my,f=function(x){return (x>0?'+':'')+x};
+    h+='<div class="mid"><div class="panel"><b style="font-size:20px">'+(G.winner!==null?(G.winner===my?'Ihr habt gewonnen!':'Die anderen haben gewonnen'):((we?'Ihr habt':'Sie haben')+' das Gebot '+(r.made?'geschafft':'verpasst')))+'</b>'+
+      '<p>Wir '+f(r.d[my])+' · Sie '+f(r.d[1-my])+'</p><div class="row">'+(G.winner===null?'<button class="go" id="next">Nächste Runde</button>':(isHost?'<button class="go" id="again">Neues Spiel</button>':''))+'</div></div></div>';
+  }
+  h+='</div>';
+  var playing=G.phase==='play'&&myTurn,ok=playing?legal(G,mine):[];
+  h+='<div class="hand'+(playing?'':' idle')+'">'+G.hands[mine].map(function(c){
+    var can=ok.some(function(x){return x.s===c.s&&x.r===c.r});
+    return '<button data-s="'+c.s+'" data-r="'+c.r+'"'+(can?'':' disabled')+'>'+face(c)+'</button>'}).join('')+'</div>';
+  app.innerHTML=h;
+  app.querySelectorAll('[data-bid]').forEach(function(b){b.onclick=function(){doAct({t:'bid',n:+b.dataset.bid})}});
+  app.querySelectorAll('[data-trump]').forEach(function(b){b.onclick=function(){doAct({t:'trump',s:+b.dataset.trump})}});
+  app.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){doAct({t:'card',s:+b.dataset.s,r:+b.dataset.r})}});
+  on('next',function(){doAct({t:'next'})});
+  on('again',function(){H.G=null;publish()});
+}
+render();
+</script></body></html>
