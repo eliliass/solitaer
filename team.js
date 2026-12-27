@@ -10,11 +10,12 @@ function code(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'').sli
 function clean(s){return String(s||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').trim().slice(0,12)}
 var page=location.pathname.split('/').pop()||'index.html',start=page==='index.html';
 var me=ls('tar_id')||rnd(10);ls('tar_id',me);
-var team=json('team'),frisch=false;
+var team=json('team'),frisch=false,ZAHL=/^\d{4}$/;
+if(team&&!ZAHL.test(team.code)){team=null;ls('team',null);ls('team_pick',null);ls('team_seen',null)}
 function save(){ls('team',team?JSON.stringify(team):null)}
 /* Einladungslink ?team=CODE */
 var qs=new URLSearchParams(location.search),inv=code(qs.get('team'));
-if(inv){if(!team||team.code!==inv){team={code:inv,lead:false,j:Date.now()};save();frisch=true}history.replaceState(null,'',location.pathname)}
+if(ZAHL.test(inv)){if(!team||team.code!==inv){team={code:inv,lead:false,j:Date.now()};save();frisch=true}history.replaceState(null,'',location.pathname)}
 
 var ch=null,client=null,live=false,leute={},born=Date.now(),geht=false;
 function ich(){return{id:me,n:clean(ls('sol_nick'))||'Spieler',lead:team.lead,j:team.j,at:page,pick:team.lead?json('team_pick'):null,ts:born}}
@@ -94,7 +95,7 @@ function blatt(){
     '<input id="tname" maxlength="12" placeholder="Dein Name">'+
     (!team||team.lead?'<button class="gold" id="tlink">Link an Freunde</button>':'')+
     (team?'<small>Team-Code: '+team.code+'</small>':'')+
-    (!team||!team.lead?'<div class="row2"><input id="tcode" maxlength="12" placeholder="Code eingeben" autocapitalize="off" autocorrect="off"><button id="tjoin">Beitreten</button></div>':'')+
+    (!team||!team.lead?'<div class="row2"><input id="tcode" maxlength="4" placeholder="Code eingeben" inputmode="numeric" pattern="[0-9]*"><button id="tjoin">Beitreten</button></div>':'')+
     (team?'<button id="traus">'+(team.lead?'Team auflösen':'Team verlassen')+'</button>':'')+'<button id="tzu">Fertig</button></div>';
   document.body.appendChild(b);
   function el(i){return b.querySelector('#'+i)}
@@ -102,13 +103,15 @@ function blatt(){
   el('tname').oninput=function(){ls('sol_nick',clean(this.value)||null);track();zeigen()};
   el('tzu').onclick=zu;b.onclick=function(e){if(e.target===b)zu()};
   if(el('tlink'))el('tlink').onclick=function(){
-    var k=this;if(!team){team={code:rnd(8),lead:true,j:Date.now()};save();verbinden();zeigen()}
+    var k=this;if(!team){team={code:String(1000+Math.floor(Math.random()*9000)),lead:true,j:Date.now()};save();
+      /* kurze Codes kommen wieder vor: alten Spielstand unter dieser Nummer wegräumen */
+      ['t41_','lue_'].forEach(function(p){ls(p+'state_'+team.code,null);ls(p+'host_'+team.code,null)});ls('team_pick',null);verbinden();zeigen()}
     var url=location.origin+location.pathname+'?team='+team.code;
     if(navigator.share)navigator.share({title:'Komm in mein Team',url:url}).catch(function(){});
     else navigator.clipboard.writeText(url).then(function(){k.textContent='Link kopiert'},function(){prompt('Link kopieren:',url)});
   };
   if(el('tjoin'))el('tjoin').onclick=function(){
-    var c=code(el('tcode').value);if(c.length!==8){el('tcode').value='';el('tcode').placeholder='8 Zeichen';return}
+    var c=code(el('tcode').value);if(!ZAHL.test(c)){el('tcode').value='';el('tcode').placeholder='4 Ziffern';return}
     if(team)raus();zu();team={code:c,lead:false,j:Date.now()};save();verbinden();zeigen();
   };
   if(el('traus'))el('traus').onclick=verlassen;
