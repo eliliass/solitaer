@@ -19,6 +19,10 @@ function best(G){
   G.trick.forEach(function(x){if(x.c.s===b.c.s){if(val(x.c)>val(b.c))b=x}else if(x.c.s===G.trump)b=x});
   return b;
 }
+/* Ab 30 eigenen Punkten muss man mindestens 3 ansagen, ab 40 mindestens 4. */
+function mindest(G,p){var s=G.score[p];return s>=40?4:s>=30?3:2}
+/* Ansagen ab 5 zählen doppelt, gewonnen wie verloren. */
+function wert(b){return b>=5?b*2:b}
 /* gibt true zurück, wenn die Aktion gültig war */
 function act(G,p,a){
   if(G.winner!==null)return false;
@@ -27,7 +31,7 @@ function act(G,p,a){
     if(G.hands[0].length){G.phase='play';G.turn=G.lastWinner}else finish(G);return true}
   if(p!==G.turn)return false;
   if(G.phase==='bid'&&a.t==='bid'){
-    var n=a.n|0;if(n<2||n>13)return false;G.bids[p]=n;G.note='';
+    var n=a.n|0;if(n<mindest(G,p)||n>13)return false;G.bids[p]=n;G.note='';
     if(G.bids.some(function(b){return b===null})){G.turn=(p+1)%4;return true}
     var sum=G.bids.reduce(function(x,y){return x+y},0);
     if(sum<11){G.dealer=(G.dealer+1)%4;newDeal(G);G.note='Nur '+sum+' angesagt, neu gemischt.';return true}
@@ -43,7 +47,7 @@ function act(G,p,a){
   return false;
 }
 function finish(G){
-  var d=G.bids.map(function(b,p){return G.won[p]>=b?b:-b}),s=G.score;
+  var d=G.bids.map(function(b,p){return G.won[p]>=b?wert(b):-wert(b)}),s=G.score;
   d.forEach(function(x,p){s[p]+=x});G.result={d:d};G.phase='end';
   /* Ein Team gewinnt, wenn einer 41 erreicht und der Partner über null steht. */
   var ok=[0,1].map(function(t){return (s[t]>=G.o.target&&s[t+2]>0)||(s[t+2]>=G.o.target&&s[t]>0)}),sum=[s[0]+s[2],s[1]+s[3]];
@@ -59,7 +63,7 @@ function botAct(G,p){
       f.forEach(function(c){var v=val(c);x+=s===T?(v===14?1:v===13?.85:v===12?.65:v===11?.45:.22):(v===14?.85:v===13&&n>1?.55:v===12&&n>2?.2:0)});
       if(s===T)x+=Math.max(0,n-4)*.55;else if(n<2&&tr>1)x+=n?.35:.7;
     }
-    return{t:'bid',n:Math.max(2,Math.min(13,Math.floor(x+.25)))};
+    return{t:'bid',n:Math.max(mindest(G,p),Math.min(13,Math.floor(x+.25)))};
   }
   var l=legal(G,p).slice().sort(function(a,b){return (a.s===T)-(b.s===T)||val(a)-val(b)}),want=G.won[p]<G.bids[p],mate=(p+2)%4,c;
   if(!G.trick.length){
@@ -73,4 +77,4 @@ function botAct(G,p){
   }
   return{t:'card',s:c.s,r:c.r};
 }
-if(typeof module!=='undefined')module.exports={newGame:newGame,act:act,botAct:botAct,legal:legal};
+if(typeof module!=='undefined')module.exports={newGame:newGame,act:act,botAct:botAct,legal:legal,mindest:mindest,wert:wert};

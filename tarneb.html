@@ -5,12 +5,12 @@
 <meta name="robots" content="noindex"><title>Tarneb 41</title>
 <link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>html{background:#49141f!important}html.app #app{top:calc(env(safe-area-inset-top) + 16px)}@media (min-width:700px) and (min-height:700px){html.app #app{top:calc(env(safe-area-inset-top) + 34px)}}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 </head><body><div id="app"></div>
-<script src="fx.js"></script><script src="tarneb-regeln.js"></script>
+<script src="fx.js"></script><script src="tarneb-regeln.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 var SPIEL={name:'Tarneb 41',kanal:'tarneb41',pre:'t41_',teams:true,cfg:{target:41},
   farbe:function(s){return s%2?'var(--teal)':'var(--gold)'},
-  lobby:function(){return '<ul class="regeln"><li>Syrisches Tarneb: Die letzte ausgeteilte Karte bestimmt die Tarneb-Farbe.</li><li>Jeder sagt einmal an, wie viele Stiche er selbst holt, 2 bis 13. Zusammen müssen es mindestens 11 sein.</li><li>Geschafft: Deine Ansage kommt zu deinen Punkten. Verpasst: Sie wird abgezogen.</li><li>Euer Team gewinnt, wenn einer 41 hat und der Partner über null steht.</li></ul>'},
+  lobby:function(){return '<ul class="regeln"><li>Syrisches Tarneb: Die letzte ausgeteilte Karte bestimmt die Tarneb-Farbe.</li><li>Jeder sagt einmal an, wie viele Stiche er selbst holt, 2 bis 13. Ab 30 Punkten mindestens 3, ab 40 mindestens 4. Zusammen müssen es mindestens 11 sein.</li><li>Geschafft: Deine Ansage kommt zu deinen Punkten. Verpasst: Sie wird abgezogen. Ab 5 zählt sie doppelt (5 sind 10 Punkte).</li><li>Euer Team gewinnt, wenn einer 41 hat und der Partner über null steht.</li></ul>'},
   plan:function(G){
     if(G.winner!==null||G.phase==='end')return;
     if(G.phase==='trickdone'){botT=setTimeout(function(){act(G,0,{t:'clear'});publish()},3300);return}
@@ -208,7 +208,7 @@ function render(){
     else if(!T.take&&G.trick.length)T.won=G.won.slice();
     if(G.phase==='bid'&&myTurn){
       var sum=0,offen=0;G.bids.forEach(function(b){if(b===null)offen++;else sum+=b});
-      var h='Wie viele Stiche holst du?<p>'+(offen===4?'Du sagst als Erster an':'Bisher zusammen '+sum+(offen===1&&sum<9?', unter 11 wird neu gemischt':''))+'</p><div class="nums">';for(i=2;i<=13;i++)h+='<button data-bid="'+i+'">'+i+'</button>';
+      var h='Wie viele Stiche holst du?<p>'+(offen===4?'Du sagst als Erster an':'Bisher zusammen '+sum+(offen===1&&sum<9?', unter 11 wird neu gemischt':''))+(mindest(G,mine)>2?'<br>Du hast '+G.score[mine]+' Punkte: mindestens '+mindest(G,mine):'')+'</p><div class="nums">';var ab=mindest(G,mine);for(i=ab;i<=13;i++)h+='<button data-bid="'+i+'">'+i+(i>=5?'<small style="display:block;font-size:11px;opacity:.6;line-height:1">'+wert(i)+' P</small>':'')+'</button>';
       openPanel('bid'+G.n,h+'</div>');
     }
     else if(G.phase==='end')result(G,my);
