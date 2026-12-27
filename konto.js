@@ -46,9 +46,9 @@ function zuschneiden(quelle,alt,fertig){
     function zu(){b.remove();frei()}
     b.querySelector('.nein').onclick=function(){zu();fertig(undefined)};
     b.querySelector('.gold').onclick=function(){
-      var a=document.createElement('canvas'),h=a.getContext('2d'),px=256,q=.85,s='',k=seite();
+      var a=document.createElement('canvas'),h=a.getContext('2d'),px=384,q=.86,s='',k=seite();
       do{a.width=a.height=px;h.imageSmoothingQuality='high';h.drawImage(img,x-k/2,y-k/2,k,k,0,0,px,px);s=a.toDataURL('image/jpeg',q);
-        if(q>.6)q-=.08;else px-=32}while(s.length>32000&&px>96);
+        if(q>.62)q-=.08;else px-=32}while(s.length>39000&&px>96);
       var o=document.createElement('canvas'),m=Math.min(1,900/Math.max(img.width,img.height));
       o.width=Math.round(img.width*m);o.height=Math.round(img.height*m);o.getContext('2d').drawImage(img,0,0,o.width,o.height);
       var merk={src:datei?o.toDataURL('image/jpeg',.85):quelle,x:x/img.width,y:y/img.height,z:z};
@@ -177,10 +177,10 @@ function profil(){
         });
       }
       var kopie=new Image();
-      kopie.onload=function(){if(kopie.naturalWidth<200&&el('pfh'))el('pfh').textContent='Altes, unscharfes Bild: tippe darauf und wähle es neu'};
+      kopie.onload=function(){if(kopie.naturalWidth<300&&el('pfh'))el('pfh').textContent='Altes, unscharfes Bild: tippe darauf und wähle es neu'};
       if(bildOk(ich.bild))kopie.src=ich.bild;
       el('pfoto').onclick=function(){
-        if(!bildOk(ich.bild)||(!original()&&kopie.naturalWidth<200)){el('pdatei').click();return}
+        if(!bildOk(ich.bild)||(!original()&&kopie.naturalWidth<300)){el('pdatei').click();return}
         el('pwahl').hidden=!el('pwahl').hidden;
       };
       el('pedit').onclick=function(){el('pwahl').hidden=true;var o=original();if(o)schneiden(o.src,o);else schneiden(ich.bild)};

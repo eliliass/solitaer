@@ -144,16 +144,15 @@ function wegraeumen(v,G,mine){
   if(rel>0){
     /* erst in eine Reihe, dann umdrehen, dann als Stapel zum Spieler */
     var weg=Object.keys(T.pile).map(function(k){var c=T.pile[k];delete T.pile[k];c.el.className='c';return c});
-    var breit=Math.min(T.cw*1.06,(T.W*.84)/Math.max(weg.length,1)),p=T.pos[rel];
-    weg.forEach(function(c,j){S.to(c,{x:T.cx+(j-(weg.length-1)/2)*breit,y:T.cy,r:0,s:.92,h:6},{R:.34,z:.9,zi:80+j,wait:j*.012})});
-    later(520,function(){weg.forEach(function(c,j){S.to(c,{f:180,h:14},{R:.3,z:.85,wait:j*.025})})});
-    later(950,function(){weg.forEach(function(c,j){var v=Math.min(j,12)*1.2;S.to(c,{x:p.x+v,y:p.y-v,s:.4,r:0,f:180,h:0},{R:.55,z:1});later(560,function(){S.to(c,{o:0},{R:.14,z:1});later(160,function(){S.kill(c)})})})});
+    var p=T.pos[rel];
+    weg.forEach(function(c,j){S.to(c,{x:T.cx,y:T.cy-Math.min(j,10),r:0,s:.95,h:6},{R:.34,z:1,zi:80+j})});
+    later(430,function(){weg.forEach(function(c){S.to(c,{x:p.x,y:p.y,s:.3,r:0,f:180,h:0},{R:.55,z:1});later(430,function(){S.to(c,{o:0},{R:.2,z:1});later(200,function(){S.kill(c)})})})});
   }
   Object.keys(T.pile).forEach(function(k){
     if(own[k])return;var c=T.pile[k],w=i++*.022;delete T.pile[k];c.el.className='c';
     {S.to(c,{x:-T.cw*1.5,y:T.cy-T.ch*.5,r:-240,f:180,h:0},{R:.55,z:1,wait:w});later(w*1000+560,function(){S.kill(c)})}
   });
-  if(rel>0)later(1500,function(){var p=T.pos[rel];S.ring(p.x,p.y,18,70,'#ff4d62',{lw:5});spring(T.seats[rel].querySelector('.av'),[{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],420,{e:'ease-out',f:'none'})});
+  if(rel>0)later(880,function(){var p=T.pos[rel];S.ring(p.x,p.y,18,70,'#ff4d62',{lw:5});spring(T.seats[rel].querySelector('.av'),[{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],420,{e:'ease-out',f:'none'})});
   if(to===-1&&G.moved&&!T.fresh&&G.phase==='play')hinweis('Alle passen. '+(G.turn===mine?'Du fängst neu an':esc(nameOf(v,G.turn,mine))+' fängt neu an'));
 }
 function hinweis(t){var e=document.createElement('div');e.className='says';e.textContent=t;e.style.top=(T.cy-20)+'px';$('#ui').appendChild(e);spring(e,[{transform:'translateX(-50%) scale(.6)',opacity:0},{transform:'translateX(-50%)',opacity:1}],350);later(1700,function(){var a=spring(e,[{opacity:1},{opacity:0}],200);if(a)a.onfinish=function(){e.remove()};else e.remove()})}

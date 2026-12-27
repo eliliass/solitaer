@@ -13,7 +13,7 @@ var SPIEL={name:'Tarneb 41',kanal:'tarneb41',pre:'t41_',teams:true,cfg:{target:4
   lobby:function(){return '<ul class="regeln"><li>Syrisches Tarneb: Die letzte ausgeteilte Karte bestimmt die Tarneb-Farbe.</li><li>Jeder sagt einmal an, wie viele Stiche er selbst holt, 2 bis 13. Ab 30 Punkten mindestens 3, ab 40 mindestens 4. Zusammen müssen es mindestens 11 sein.</li><li>Geschafft: Deine Ansage kommt zu deinen Punkten. Verpasst: Sie wird abgezogen. Ab 5 zählt sie doppelt (5 sind 10 Punkte).</li><li>Euer Team gewinnt, wenn einer 41 hat und der Partner über null steht.</li></ul>'},
   plan:function(G){
     if(G.winner!==null||G.phase==='end')return;
-    if(G.phase==='trickdone'){botT=setTimeout(function(){act(G,0,{t:'clear'});publish()},3300);return}
+    if(G.phase==='trickdone'){botT=setTimeout(function(){act(G,0,{t:'clear'});publish()},2800);return}
     var id=H.seats[G.turn];if(id&&present(id))return;
     botT=setTimeout(function(){act(G,G.turn,botAct(G,G.turn));publish()},
       G.phase==='bid'?(G.bids.some(function(b){return b!==null})?1000:5200):850);
@@ -89,15 +89,14 @@ function finishTrick(v,G,mine){
     var e=document.createElement('div');e.className='says'+(we?'':' them');e.textContent=name+' den Stich';e.style.top=(T.cy+T.ch*.93+16)+'px';$('#ui').appendChild(e);T.says=e;
     spring(e,[{transform:'translateX(-50%) translateY(14px) scale(.7)',opacity:0},{transform:'translateX(-50%)',opacity:1}],380);
   });
-  later(1350,function(){if(!T.take)return;cards.forEach(function(c,i){c.el.classList.remove('dim','win');S.to(c,{x:T.cx+(i-(cards.length-1)/2)*T.cw*1.06,y:T.cy,r:0,s:.95,h:6},{R:.3,z:.9,zi:80+i})})});
-  later(1800,function(){if(!T.take)return;cards.forEach(function(c,i){S.to(c,{f:180,h:14},{R:.3,z:.85,wait:i*.06})})});
-  later(2200,takeTrick);
+  later(1150,function(){if(!T.take)return;cards.forEach(function(c){var w=c===win;c.el.classList.remove('dim','win');S.to(c,{x:T.cx,y:T.cy,r:0,s:1,h:w?10:4},{R:.34,z:1,zi:w?90:80})})});
+  later(1600,takeTrick);
 }
 function takeTrick(){
   var k=T.take;if(!k)return;T.take=null;T.trick={};var S=T.S,p=T.pos[k.rel];
   if(T.says){var e=T.says;T.says=null;var a=spring(e,[{opacity:1,transform:'translateX(-50%)'},{opacity:0,transform:'translateX(-50%) scale(.85)'}],200,{e:'ease-in'});if(a)a.onfinish=function(){e.remove()};else e.remove()}
-  k.cards.forEach(function(c,i){c.el.classList.remove('dim','win');S.to(c,{x:p.x+i*1.5,y:p.y-i*1.5,s:.4,r:0,f:180,h:0},{R:.55,z:1});later(560,function(){S.to(c,{o:0},{R:.14,z:1});later(160,function(){S.kill(c)})})});
-  later(520,function(){
+  k.cards.forEach(function(c){c.el.classList.remove('dim','win');S.to(c,{x:p.x,y:p.y,s:.3,r:0,f:180,h:0},{R:.55,z:1});later(430,function(){S.to(c,{o:0},{R:.2,z:1});later(200,function(){S.kill(c)})})});
+  later(440,function(){
     var col=k.rel%2?TEAL:GOLD,av=T.seats[k.rel].querySelector('.av');S.ring(p.x,p.y,18,60,col,{lw:5});S.sparks(p.x,p.y,16,col,320);
     spring(av,[{transform:'scale(1)'},{transform:'scale(1.3)'},{transform:'scale(.95)'},{transform:'scale(1)'}],420,{e:'ease-out',f:'none'});
     T.won=k.won;if(view&&view.G)render();spring(T.seats[k.rel].querySelector('small'),[{transform:'scale(1.7)'},{transform:'scale(1)'}],450,{f:'none'});
