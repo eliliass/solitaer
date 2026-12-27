@@ -176,7 +176,9 @@ function profil(){
           }).catch(function(){el('pfh').textContent='Keine Verbindung'});
         });
       }
-      var kopie=new Image();if(bildOk(ich.bild))kopie.src=ich.bild;
+      var kopie=new Image();
+      kopie.onload=function(){if(kopie.naturalWidth<200&&el('pfh'))el('pfh').textContent='Altes, unscharfes Bild: tippe darauf und wähle es neu'};
+      if(bildOk(ich.bild))kopie.src=ich.bild;
       el('pfoto').onclick=function(){
         if(!bildOk(ich.bild)||(!original()&&kopie.naturalWidth<200)){el('pdatei').click();return}
         el('pwahl').hidden=!el('pwahl').hidden;
