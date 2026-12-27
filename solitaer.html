@@ -14,8 +14,10 @@ html,body{margin:0;height:100%}
 body{--t1:#1c7d4c;--t2:#0a3b25;--t3:#06261a;background:radial-gradient(circle at 50% 20%,var(--t1),var(--t2) 70%,var(--t3));color:#fff;font-family:-apple-system,system-ui,"Segoe UI",sans-serif;overflow:hidden;touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.dust,.flame{display:none!important}}
 </style>
-<meta name="theme-color" content="#3e101b"><style>body{background-color:#5c1d2b}</style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><style>.g.sp .bHome{display:none}</style><style>html{background:#3e101b!important}html.app #stage{padding-top:calc(env(safe-area-inset-top) + 16px)}@media (min-width:700px) and (min-height:700px){html.app #stage{padding-top:calc(env(safe-area-inset-top) + 34px)}}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<meta name="theme-color" content="#3e101b"><style>body{background-color:#5c1d2b}</style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><style>.g.sp .bHome{display:none}</style><style>html{background:#49141f!important}html.app #stage{padding-top:calc(env(safe-area-inset-top) + 16px)}@media (min-width:700px) and (min-height:700px){html.app #stage{padding-top:calc(env(safe-area-inset-top) + 34px)}}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <style>.g.t:not(.w):not(.sp) .bar{max-width:680px}@media (min-width:700px) and (min-height:1000px){.g.t:not(.sp) .board{margin-top:6vh}}</style>
+<style>.g.t:not(.sp) .opp{padding:4px 18px}.g.t:not(.sp) .opp.on{display:flex;align-items:center;gap:18px}.g.t:not(.sp) .opkt{gap:22px}.g.t:not(.sp) .opkt div{display:flex;align-items:baseline;gap:8px}.g.t:not(.sp) .opkt b{font-size:38px}.g.t:not(.sp) .ozeit{font-size:22px}
+@media (max-width:760px){.g.t:not(.sp) .opp.on{display:block}}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1464,7 +1466,7 @@ function mkGame(root,opts){
     if(!wide&&!opts.sp){used=16;['.hud','.cbar','.opp','.bar'].forEach(function(s){var e=q(s);if(e&&e.offsetHeight)used+=e.offsetHeight+6})}
     var availH=wide?RH-6:RH-used;
     var cw=Math.floor((avW-gap*6)/7);
-    cw=Math.max(26,Math.min(cw,Math.floor((availH-gap*3)/(2.65*1.42)),150));
+    cw=Math.max(26,Math.min(cw,Math.floor((availH-gap*3)/((RW>=700&&!opts.sp?3.7:2.65)*1.42)),150));
     var ch=Math.round(cw*1.42);
     L.cw=cw;L.ch=ch;L.gap=gap;L.X=function(c){return c*(cw+gap)};L.sx=0;L.sy=0;
     root.style.setProperty('--cw',cw+'px');root.style.setProperty('--ch',ch+'px');
@@ -1500,6 +1502,8 @@ function mkGame(root,opts){
       var luft=RW>=700&&!opts.sp?Math.min(1.35,Math.max(1,avail/(ch*2.6))):1;
       var dOff=ch*.14*luft,uOff=ch*.3*luft;
       var need=ch+down*dOff+Math.max(upc-1,0)*uOff;
+      /* wird es eng, rücken zuerst die verdeckten Karten zusammen, die offenen bleiben lesbar */
+      if(need>avail&&down){dOff=Math.max(ch*.06,dOff-(need-avail)/down);need=ch+down*dOff+Math.max(upc-1,0)*uOff}
       var k=need>avail?Math.max(avail-ch,10)/Math.max(need-ch,1):1;
       var y=tabTop,lastY=tabTop;
       for(qq=0;qq<col.length;qq++){
@@ -1730,6 +1734,7 @@ function mkGame(root,opts){
   }
   var api={
     newGame:newGame,render:render,resize:function(){if(alive){resizeCanvases();render(true)}},
+    stand:function(){return{G:G,secs:secs}},
     progress:function(){return{found:G?foundCount():0,score:G?G.score:0,moves:G?G.moves:0,secs:secs,done:won}},
     renderOpp:renderOpp,showResult:showResult,hideResult:hideResult,resultOpen:resultOpen,
     lock:lock,countdown:countdown,pause:pause,resume:resume,destroy:destroy,
@@ -1797,8 +1802,29 @@ function others(){
   return room.peers().filter(function(p){return !p.isMe&&p.kind==='viewer'});
 }
 function meP(){var a=room?room.peers():[];for(var i=0;i<a.length;i++)if(a[i].sameTab)return a[i];return null}
+/* Duell-Stand auf dem Gerät merken, damit man nach dem Verlassen weiterspielen kann */
+var PID='';try{PID=localStorage.getItem('sol_pid')||Math.random().toString(36).slice(2,12);localStorage.setItem('sol_pid',PID)}catch(e){PID=Math.random().toString(36).slice(2,12)}
+function duellMerken(){
+  if(!duel||!duel.ende||!solo)return;var s=solo.stand();
+  try{localStorage.setItem('sol_duell',JSON.stringify({raum:ROOM,round:duel.round,seed:duel.seed,draw:duel.draw,limit:duel.limit,ende:duel.ende,fertig:duel.fertig,vorbei:duel.vorbei,stand:duel.stand,G:s.G,secs:s.secs}))}catch(e){}
+}
+function duellWeiter(){
+  var m=null;try{m=JSON.parse(localStorage.getItem('sol_duell')||'null')}catch(e){}
+  if(!m||duel||m.raum!==ROOM||!validG(m.G)||!(Date.now()<m.ende+600000))return;
+  var d=duel={round:m.round,seed:m.seed,draw:m.draw,limit:m.limit,ende:m.ende,stand:m.stand||{},fertig:!!m.fertig,vorbei:!!m.vorbei,iv:null};
+  myRound=d.round;soloOpts.manageResult=true;
+  solo.setDraw(d.draw);solo.newGame(d.seed,{G:m.G,secs:m.secs|0});
+  var pr=solo.progress();
+  pres({game:'duel',pid:PID,round:d.round,seed:d.seed,draw:d.draw,limit:d.limit,nick:nick,found:pr.found,score:pr.score,moves:pr.moves,secs:pr.secs,done:d.fertig});
+  if(d.fertig)solo.lock();
+  if(!d.vorbei)d.iv=setInterval(duelTick,500);
+  solo.renderOpp();
+}
+window.addEventListener('pagehide',duellMerken);
+document.addEventListener('visibilitychange',function(){if(document.hidden)duellMerken()});
 function pubProgress(){
   if(!duel||!solo)return;
+  duellMerken();
   solo.renderOpp();
   var now=Date.now();
   if(now-lastPub<350){clearTimeout(pubT);pubT=setTimeout(function(){lastPub=0;pubProgress()},420);return}
@@ -1809,7 +1835,7 @@ function duelPeers(){
   var out=[];
   others().forEach(function(p){
     var pr=p.presence||{};
-    if(duel&&pr.game==='duel'&&pr.round===duel.round)out.push({peer:p.peer,n:cleanNick(pr.nick)||'Gegner',score:clampInt(pr.score,0,1e7),done:pr.done===true});
+    if(duel&&pr.game==='duel'&&pr.round===duel.round)out.push({peer:pr.pid||p.peer,n:cleanNick(pr.nick)||'Gegner',score:clampInt(pr.score,0,1e7),done:pr.done===true});
   });
   return out;
 }
@@ -1826,10 +1852,10 @@ function startDuel(seed,draw,round,limit){
   closeModals();solo.hideResult();
   solo.setDraw(draw);
   solo.newGame(seed);
-  pres({game:'duel',round:round,seed:seed,draw:draw,limit:limit,nick:nick,found:0,score:0,moves:0,secs:0,done:false});
+  pres({game:'duel',pid:PID,round:round,seed:seed,draw:draw,limit:limit,nick:nick,found:0,score:0,moves:0,secs:0,done:false});
   solo.countdown(function(){
     if(duel!==d)return;
-    d.ende=Date.now()+limit*1000;
+    d.ende=Date.now()+limit*1000;duellMerken();
     d.iv=setInterval(duelTick,500);solo.renderOpp();
   });
   solo.renderOpp();
@@ -1846,6 +1872,7 @@ function duelTick(){
 function leaveDuel(){
   if(!duel)return;
   clearInterval(duel.iv);duel=null;soloOpts.manageResult=false;
+  try{localStorage.removeItem('sol_duell')}catch(e){}
   pres({game:'solo',done:false,found:0,score:0,moves:0,secs:0});
   solo.renderOpp();
 }
@@ -1864,6 +1891,7 @@ function duelFertig(zeitUm){
   var pr=solo.progress();
   Konto.buchen(pr.score,1,0);
   pres({found:pr.found,score:pr.score,moves:pr.moves,secs:pr.secs,done:true});
+  duellMerken();
   solo.renderOpp();
   if(zeitUm)return;
   var d=duel;
@@ -1883,7 +1911,7 @@ function duelText(){
 function duelZeigen(){var t=duelText();solo.showResult(t.titel,t.text,{rev:true,again:'Beenden'});return t}
 function duelEnde(){
   if(!duel||duel.vorbei)return;
-  duel.vorbei=true;clearInterval(duel.iv);
+  duel.vorbei=true;clearInterval(duel.iv);duellMerken();
   if(duelZeigen().sieg)Konto.buchen(0,0,1);
 }
 function duelCheck(){
@@ -1951,6 +1979,7 @@ function connectRoom(){
       room.onPeers(onPeers);
       room.onConnection(function(){renderDuelPanel()});
       pres({nick:nick,game:'solo',round:0});
+      duellWeiter();
       renderDuelPanel();
     }catch(e){roomState='off';room=null;renderDuelPanel()}
   };
