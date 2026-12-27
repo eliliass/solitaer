@@ -1,7 +1,7 @@
 /* Team: einmal einladen, dann gehen alle mit dem Teamleiter ins Spiel. Läuft auf allen Seiten. */
 (function(){
 var SB='https://vunklfxqbhqsrdhwxoam.supabase.co',KEY='sb_publishable_jBqJFlmKtstGITYgK_JvTg_2dENA4-y';
-var LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+var LIB='supabase.js?v=2121';
 var SPIELE={'tarneb.html':{name:'Tarneb',pre:'t41_'},'luegner.html':{name:'Lügner',pre:'lue_'},'solitaer.html':{name:'Solitär'}};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
 function json(k){try{return JSON.parse(ls(k)||'null')}catch(e){return null}}
@@ -41,12 +41,12 @@ function folgen(){
   ls('team_seen',String(c.pick.t));
   /* schon am richtigen Tisch (außer die Runde wurde dort beendet) */
   if(page===g&&code(new URLSearchParams(location.search).get('raum'))===team.code&&!window.gone)return;
-  geht=true;toast(clean(c.n)+' startet '+s.name);
+  geht=true;if(window.Ton)Ton.spiel('start');toast(clean(c.n)+' startet '+s.name);
   setTimeout(function(){location.href=g+'?raum='+team.code},900);
 }
 function verbinden(){
   if(!team||ch)return;
-  if(!window.supabase){var t=document.createElement('script');t.src=LIB;t.onload=verbinden;document.head.appendChild(t);return}
+  if(!window.supabase){var t=document.createElement('script');t.src=LIB;t.onload=verbinden;t.onerror=function(){t.remove();setTimeout(verbinden,5000)};document.head.appendChild(t);return}
   client=client||window.supabase.createClient(SB,KEY,{auth:{persistSession:false}});
   ch=client.channel('team-'+team.code,{config:{presence:{key:me},broadcast:{self:false}}});
   ch.on('presence',{event:'sync'},sync);
@@ -104,7 +104,7 @@ function einladung(e){
   function fertig(){ls('einl_t',String(e.t));b.remove();postWeg()}
   ja.onclick=function(){fertig();if(start)beitreten(e.code);else location.href='./?team='+e.code};
   nein.onclick=fertig;
-  b.appendChild(s);b.appendChild(ja);b.appendChild(nein);document.body.appendChild(b);
+  b.appendChild(s);b.appendChild(ja);b.appendChild(nein);document.body.appendChild(b);if(window.Ton)Ton.spiel('ruf');
   setTimeout(function(){b.remove()},60000);
 }
 function post(){
@@ -113,7 +113,7 @@ function post(){
     if(e&&e.code&&ZAHL.test(e.code)&&String(e.t)!==ls('einl_t')&&!(team&&team.code===e.code))einladung(e);
   }).catch(function(){});
 }
-setInterval(post,5000);setTimeout(post,800);
+setInterval(post,12000);setTimeout(post,800);
 document.addEventListener('visibilitychange',post);
 
 /* ---------- Anzeige ---------- */
@@ -128,12 +128,19 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '#tblatt input{user-select:text;-webkit-user-select:text;min-width:0}#tblatt .gold{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}#tblatt small{opacity:.65;font-size:12px}#tblatt .row2{display:flex;gap:8px}#tblatt .row2 button{width:auto;flex:none}#tblatt>div{max-height:100%;overflow:auto}'+
 '#tfreunde{display:flex;flex-direction:column;gap:6px;max-height:190px;overflow:auto;flex:none}#tblatt .fz{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;text-align:left;padding-left:6px}#tblatt .fz button{width:auto;padding:9px 14px;font-size:14px}'+
 '#tein{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 44px);transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:8px;background:#24070ff7;color:#fff;font:600 14px -apple-system,system-ui,sans-serif;padding:8px 8px 8px 14px;border-radius:16px;box-shadow:0 8px 24px #000a,inset 0 0 0 1px #f3c54566;white-space:nowrap}#tein button{font:700 14px -apple-system,system-ui,sans-serif;border:0;border-radius:11px;padding:9px 12px;background:#fff1;color:#fff;margin:0;width:auto}#tein button.gold{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}'+
+'@media(min-width:700px) and (min-height:900px){#team{gap:14px!important}#team button{width:54px!important;height:54px!important;font-size:22px!important}}'+
+/* quer auf dem Handy ist kein Platz für Hand und Tisch */
+'@media(orientation:landscape) and (max-height:480px) and (min-width:560px){body::after{content:"Dreh dein Handy hochkant";position:fixed;inset:0;z-index:5000;display:grid;place-items:center;background:#3e101b;color:#fff;font:700 21px -apple-system,system-ui,sans-serif}}'+
 '#ttoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 56px);transform:translateX(-50%);z-index:30;background:#24070ff2;color:#fff;font:600 14px -apple-system,system-ui,sans-serif;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px #0008,inset 0 0 0 1px #f3c54566;white-space:nowrap}'+
 '</style>');
+/* Seiten auf dem Gerät behalten: öffnet sofort und Solitär geht auch ohne Netz */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+var warenDa=0;
 function toast(t){var o=document.getElementById('ttoast');if(o)o.remove();var e=document.createElement('div');e.id='ttoast';e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},2600)}
 var leiste=null,unter=null;
 function zeigen(){
   if(!leiste)return;var a=team?liste():[],i,html='';
+  if(warenDa&&a.length>warenDa&&window.Ton)Ton.spiel('gut');warenDa=a.length;
   function innen(b,n){return bildOk(b)?'<img src="'+b+'" alt="">':n}
   for(i=0;i<4;i++){var p=a[i];
     if(p){var n=clean(p.n)||'Spieler';html+='<button class="'+(p.id===me?'ich':'')+'" aria-label="'+n+'">'+innen(p.b,n[0].toUpperCase())+'</button>'}

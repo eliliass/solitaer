@@ -3,10 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex"><title>Tarneb 41</title>
-<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>html{background:#49141f!important}html.app #app{top:calc(env(safe-area-inset-top) + 16px)}@media (min-width:700px) and (min-height:700px){html.app #app{top:calc(env(safe-area-inset-top) + 34px)}}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>html{background:#49141f!important}html.app #app{top:calc(env(safe-area-inset-top) + 16px)}@media (min-width:700px) and (min-height:700px){html.app #app{top:calc(env(safe-area-inset-top) + 34px)}}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 </head><body><div id="app"></div>
-<script src="fx.js"></script><script src="tarneb-regeln.js?v=2"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="ton.js?v=1"></script><script src="konto.js?v=10"></script><script src="fx.js"></script><script src="tarneb-regeln.js?v=2"></script>
 <script>
 var SPIEL={name:'Tarneb 41',kanal:'tarneb41',pre:'t41_',teams:true,cfg:{target:41},
   farbe:function(s){return s%2?'var(--teal)':'var(--gold)'},
@@ -18,22 +17,22 @@ var SPIEL={name:'Tarneb 41',kanal:'tarneb41',pre:'t41_',teams:true,cfg:{target:4
     botT=setTimeout(function(){act(G,G.turn,botAct(G,G.turn));publish()},
       G.phase==='bid'?(G.bids.some(function(b){return b!==null})?1000:5200):850);
   }};
-</script><script src="tisch.js?v=5"></script><script>
+</script><script src="tisch.js?v=7"></script><script>
 /* ---------- Spieltisch: wird einmal aufgebaut und danach nur noch bewegt ---------- */
 function buildTable(){
   app.className='';
-  app.innerHTML='<div class="top"><a class="pill" href="index.html" aria-label="Alle Spiele">‹</a><div class="pill runde"></div><div class="pill badge"></div>'+leaveBtn()+'</div>'+
+  app.innerHTML='<div class="top"><a class="pill" href="index.html" aria-label="Alle Spiele">‹</a><div class="pill runde"></div><div class="pill badge"></div><span class="luft"></span>'+TONK+leaveBtn()+'</div>'+
     '<div class="table"><div class="light"></div>'+
     '<svg class="star" viewBox="-100 -100 200 200" fill="none" stroke="#ffe2a8" stroke-width="1.6"><rect x="-62" y="-62" width="124" height="124"/><rect x="-62" y="-62" width="124" height="124" transform="rotate(45)"/><circle r="96"/><circle r="47"/><rect x="-33" y="-33" width="66" height="66"/><rect x="-33" y="-33" width="66" height="66" transform="rotate(45)"/></svg>'+
     [0,1,2,3].map(function(r){return '<div class="seat r'+r+(r%2?'':' we')+'"><div class="av"><span></span><div class="dots"><i></i><i></i><i></i></div><div class="siege"></div></div><div><b></b><small></small></div><div class="bub"></div></div>'}).join('')+
     '</div><div class="room"></div><div id="layer"></div><canvas id="fx"></canvas><div id="ui"></div>';
   T={timers:[],hand:{},trick:{},deal:null,busy:false,fresh:true,won:null,score:null,trump:null,panel:'',doneKey:'',pend:0};
   T.S=Stage($('#layer'),$('#fx'));T.seats=[0,1,2,3].map(function(r){return $('.r'+r)});
-  on('leave',leave);measure();
+  on('leave',leave);Ton.malen();measure();
   $('#layer').addEventListener('pointerdown',grab);
 }
 function measure(){
-  var W=app.clientWidth,Hh=app.clientHeight,cw=Math.min(96,(W-20)/5.85,Hh*.118),ch=cw*1.42;
+  var W=app.clientWidth,Hh=app.clientHeight,cw=Math.min(122,(W-20)/5.85,Hh*.118),ch=cw*1.42;
   document.documentElement.style.setProperty('--cw',cw.toFixed(1)+'px');document.documentElement.style.setProperty('--ch',ch.toFixed(1)+'px');
   T.mass=W+'x'+Hh;T.cw=cw;T.ch=ch;T.W=W;$('.room').style.height=(ch*1.6+14)+'px';
   T.S.size();
@@ -53,6 +52,7 @@ function slot(i,n){
 /* ---- Karte auf den Tisch ---- */
 function impact(c,rel,cut,suit){
   var q=spot(rel);if(c.dead)return;
+  Ton.spiel(cut?'trumpf':'karte',{links:[0,.45,0,-.45][rel],laut:rel?.8:1});
   T.S.ring(q.x,q.y,T.cw*.4,T.cw*1.05,'#fff1cf',{al:.35,lw:3,life:.35});
   if(cut){T.S.ring(q.x,q.y,20,T.W*.55,GOLD,{lw:7,life:.65});T.S.ring(q.x,q.y,10,T.W*.35,'#fff',{lw:3,life:.5,wait:.07});T.S.sparks(q.x,q.y,46,GOLD,760);kick(9);
     var g=document.createElement('div');g.className='medal'+(isRed(suit)?' red':'');g.innerHTML=glyph(suit);g.style.left=q.x+'px';g.style.top=q.y+'px';$('#ui').appendChild(g);
@@ -79,12 +79,13 @@ function throwIn(c,rel,i,v){
 function finishTrick(v,G,mine){
   var key=G.n+'-'+G.won.join();if(T.doneKey===key)return;T.doneKey=key;
   var rel=(G.lastWinner-mine+4)%4,we=rel%2===0,S=T.S,cards=Object.keys(T.trick).map(function(k){return T.trick[k]}),win=cards.filter(function(c){return c.rel===rel})[0];
-  var name=G.lastWinner===mine?'Du bekommst':esc(nameOf(v,G.lastWinner,mine))+(rel===2?' (dein Partner)':!v.seats[G.lastWinner]?(rel===1?' rechts':' links'):'')+' bekommt';
+  var name=G.lastWinner===mine?'Du bekommst':esc(nameOf(v,G.lastWinner,mine))+(rel===2?' (dein Partner)':'')+' bekommt';
   T.take={cards:cards,rel:rel,won:G.won.slice()};
   later(520,function(){
     if(!win||win.dead)return;var q=spot(rel);
     cards.forEach(function(c){if(c!==win){c.el.classList.add('dim');S.to(c,{s:.93},{R:.3,z:1})}});
     win.el.classList.add('win');win.el.style.setProperty('--gl',we?'#f3c545':'#37d0ca');S.to(win,{s:1.2,r:0,h:12},{R:.32,z:.6,zi:80});
+    Ton.spiel(we?'stich':'weg',{laut:rel===0?1:.75});
     S.ring(q.x,q.y,T.cw*.5,T.cw*1.7,we?GOLD:TEAL,{lw:4});S.sparks(q.x,q.y,we?26:14,we?GOLD:TEAL,480);
     var e=document.createElement('div');e.className='says'+(we?'':' them');e.textContent=name+' den Stich';e.style.top=(T.cy+T.ch*.93+16)+'px';$('#ui').appendChild(e);T.says=e;
     spring(e,[{transform:'translateX(-50%) translateY(14px) scale(.7)',opacity:0},{transform:'translateX(-50%)',opacity:1}],380);
@@ -93,7 +94,7 @@ function finishTrick(v,G,mine){
   later(1600,takeTrick);
 }
 function takeTrick(){
-  var k=T.take;if(!k)return;T.take=null;T.trick={};var S=T.S,p=T.pos[k.rel];
+  var k=T.take;if(!k)return;T.take=null;T.trick={};var S=T.S,p=T.pos[k.rel];Ton.spiel('schub',{laut:.8,links:[0,.5,0,-.5][k.rel]});
   if(T.says){var e=T.says;T.says=null;var a=spring(e,[{opacity:1,transform:'translateX(-50%)'},{opacity:0,transform:'translateX(-50%) scale(.85)'}],200,{e:'ease-in'});if(a)a.onfinish=function(){e.remove()};else e.remove()}
   k.cards.forEach(function(c){c.el.classList.remove('dim','win');S.to(c,{x:p.x,y:p.y,s:.3,r:0,f:180,h:0},{R:.55,z:1});later(430,function(){S.to(c,{o:0},{R:.2,z:1});later(200,function(){S.kill(c)})})});
   later(440,function(){
@@ -108,7 +109,7 @@ function slam(s){
   var b=$('.badge').getBoundingClientRect(),a=app.getBoundingClientRect(),bx=b.left-a.left+20-T.cx,by=b.top-a.top+b.height/2-T.cy;
   spring(m,[{transform:'scale(4.5) rotate(-40deg)',opacity:0,easing:'cubic-bezier(.6,0,.9,.6)'},{transform:'scale(.92) rotate(0deg)',opacity:1,offset:.2,easing:'ease-out'},{transform:'scale(1.06)',offset:.3},{transform:'scale(1)',offset:.38},{transform:'scale(1)',offset:.72,easing:'cubic-bezier(.5,0,.3,1)'},{transform:'translate('+bx+'px,'+by+'px) scale(.2)',opacity:1}],1650,{e:'linear',hold:900});
   spring(m.querySelector('span'),[{opacity:0},{opacity:0,offset:.2},{opacity:1,offset:.3},{opacity:1,offset:.68},{opacity:0,offset:.74},{opacity:0}],1650,{e:'linear',hold:900});
-  later(330,function(){var S=T.S;kick(12);S.ring(T.cx,T.cy,60,T.W*.8,GOLD,{lw:9,life:.75});S.ring(T.cx,T.cy,60,T.W*.55,'#fff',{lw:4,life:.6,wait:.08});S.sparks(T.cx,T.cy,70,GOLD,900);
+  later(330,function(){var S=T.S;Ton.spiel('trumpf');kick(12);S.ring(T.cx,T.cy,60,T.W*.8,GOLD,{lw:9,life:.75});S.ring(T.cx,T.cy,60,T.W*.55,'#fff',{lw:4,life:.6,wait:.08});S.sparks(T.cx,T.cy,70,GOLD,900);
     spring($('.star'),[{opacity:.75,transform:'scale(1.12) rotate(0deg)'},{opacity:.13,transform:'scale(1) rotate(45deg)'}],1300,{e:'ease-out',f:'none'})});
   later(1640,function(){m.remove();badge(s);spring($('.badge'),[{transform:'scale(1.5)'},{transform:'scale(1)'}],400,{f:'none'});var x=b.left-a.left+b.width/2,y=b.top-a.top+b.height/2;T.S.sparks(x,y,18,GOLD,260)});
 }
@@ -119,6 +120,8 @@ function result(G,my){
   if(!openPanel('end'+G.n,'<h2>'+(ende?(G.winner===my?'Ihr habt gewonnen!':'Die anderen haben gewonnen'):d[mine]>0?'Ansage geschafft!':'Ansage verpasst')+'</h2><div class="stand vier"><div class="kopf"><span></span><i>Stiche</i><i></i><i>Punkte</i></div>'+
     [0,2,1,3].map(function(i){var p=(mine+i)%4;return '<div class="'+(i%2?'die':'wir')+'"><span>'+esc(nameOf(view,p,mine))+(i===2?' (Partner)':'')+'</span><i>'+G.won[p]+' von '+G.bids[p]+'</i><i class="'+(d[p]>0?'gut':'schlecht')+'">'+(d[p]>0?'+':'')+d[p]+'</i><b>'+(G.score[p]-d[p])+'</b></div>'}).join('')+'</div><div class="row">'+
     (!ende?'<button class="go" id="next">Nächste Runde</button>':(isHost?'<button class="go" id="again">Neues Spiel</button>':''))+'</div>'))return;
+  Ton.spiel(ende?(good?'sieg':'schade'):good?'frei':'weg',{nach:.2});
+  if(ende)werten(G.gid&&G.gid+G.n,good?500:0,good);
   on('next',function(){doAct({t:'next'})});on('again',function(){H.G=null;lobbySeen=null;publish()});
   var S=T.S,cols=[GOLD,TEAL,'#ff6f7d','#fff7e6','#ffa94d'],p=T.pan;
   later(450,function(){var b=p.querySelectorAll('.stand b');[0,2,1,3].forEach(function(i,k){var q=(mine+i)%4;count(b[k],G.score[q]-d[q],G.score[q])})});
@@ -129,8 +132,8 @@ function result(G,my){
 /* ---- Karte antippen, ziehen oder werfen ---- */
 function grab(e){
   if(!T||T.busy||T.held)return;var el=e.target.closest('.c'),c=el&&find(el);if(!c)return;e.preventDefault();var S=T.S;
-  if(!c.ok){S.to(c,{},{R:.3,z:.35,v:{r:(Math.random()<.5?-1:1)*170}});return}
-  T.held=c;var x0=e.clientX,y0=e.clientY,px=c.p.x,py=c.p.y,hist=[{x:x0,y:y0,t:e.timeStamp}],moved=false,id=e.pointerId;
+  if(!c.ok){Ton.spiel('nein');S.to(c,{},{R:.3,z:.35,v:{r:(Math.random()<.5?-1:1)*170}});return}
+  Ton.spiel('nimm');T.held=c;var x0=e.clientX,y0=e.clientY,px=c.p.x,py=c.p.y,hist=[{x:x0,y:y0,t:e.timeStamp}],moved=false,id=e.pointerId;
   try{el.setPointerCapture(id)}catch(_){}
   S.to(c,{s:1.14,h:16,r:0},{R:.22,z:.8,zi:90});
   function move(m){if(m.pointerId!==id)return;var dx=m.clientX-x0,dy=m.clientY-y0;if(!moved&&Math.hypot(dx,dy)<8)return;moved=true;
@@ -214,10 +217,11 @@ function render(){
     else closePanel();
     if(T.pan){T.pan.querySelectorAll('[data-bid]').forEach(function(b){b.onclick=function(){doAct({t:'bid',n:+b.dataset.bid})}});}
   }
+  dranTon(myTurn&&!T.busy&&(G.phase==='bid'||G.phase==='play'));
   T.fresh=false;
 }
 window.addEventListener('resize',function(){if(!T)return;measure();if(T.busy||!view.G)return;
   for(var k in T.trick){var c=T.trick[k],q=spot(c.rel);T.S.to(c,{x:q.x,y:q.y})}if(T.pan)T.pan.style.top=T.cy+'px';layHand(view.G)});
 
 los();
-</script><script src="team.js?v=7"></script></body></html>
+</script><script src="team.js?v=8"></script></body></html>

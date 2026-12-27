@@ -1,6 +1,32 @@
-/* Nur für Benachrichtigungen: zeigt Einladungen an, auch wenn die App zu ist. Speichert nichts zwischen. */
-self.addEventListener('install',function(){self.skipWaiting()});
-self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
+/* 1. Seiten und Bilder auf dem Gerät behalten. Immer erst im Netz nach der neuen Version fragen,
+      nur ohne (oder bei sehr langsamem) Netz kommt die gemerkte. So bleibt niemand auf einer alten Version hängen.
+   2. Einladungen als Benachrichtigung zeigen, auch wenn die App zu ist. */
+var LAGER='spieleabend-3';
+var ALLES=['./','index.html','solitaer.html','tarneb.html','luegner.html','ton.js','fx.js','konto.js','team.js','tisch.js','tisch.css','karten.css','tarneb-regeln.js','luegner-regeln.js','karten.webp','rueck.webp','icon-180.png','manifest.json'];
+self.addEventListener('install',function(e){
+  self.skipWaiting();
+  e.waitUntil(caches.open(LAGER).then(function(c){return Promise.all(ALLES.map(function(u){return c.add(new Request(u,{cache:'no-cache'})).catch(function(){})}))}));
+});
+self.addEventListener('activate',function(e){
+  e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==LAGER}).map(function(n){return caches.delete(n)}))}).then(function(){return self.clients.claim()}));
+});
+self.addEventListener('fetch',function(e){
+  var r=e.request,u=new URL(r.url);
+  if(r.method!=='GET'||u.origin!==self.location.origin||u.href.indexOf(self.registration.scope)!==0)return;
+  var key=u.origin+u.pathname;
+  e.respondWith(caches.open(LAGER).then(function(c){
+    var netz=fetch(r.url,{cache:'no-cache',credentials:'same-origin'}).then(function(a){if(a.ok&&!a.redirected)c.put(key,a.clone());return a});
+    return c.match(key).then(function(alt){
+      if(!alt)return netz;
+      /* Bilder ändern sich nie unbemerkt: sofort aus dem Lager */
+      if(/\.(webp|png|jpg)$/.test(u.pathname)){netz.catch(function(){});return alt}
+      return new Promise(function(ok){
+        var t=setTimeout(function(){ok(alt)},3500);
+        netz.then(function(a){clearTimeout(t);ok(a.ok?a:alt)},function(){clearTimeout(t);ok(alt)});
+      });
+    });
+  }));
+});
 self.addEventListener('push',function(e){
   var d={};try{d=e.data.json()}catch(x){}
   e.waitUntil(self.registration.showNotification(d.titel||'Spieleabend',{body:d.text||'',icon:'icon-180.png',tag:'einladung',data:{url:d.url||'./'}}));

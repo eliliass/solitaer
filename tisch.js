@@ -6,6 +6,9 @@ var room=(qs.get('raum')||'').replace(/[^a-z0-9]/g,'').slice(0,12);
 if(!room){room=ls(SPIEL.pre+'room')||rnd(8);ls(SPIEL.pre+'room',room);ls(SPIEL.pre+'host_'+room,'1');history.replaceState(null,'','?raum='+room)}
 var isHost=ls(SPIEL.pre+'host_'+room)==='1';
 var me=ls('tar_id')||rnd(10);ls('tar_id',me);
+/* Wer allein gegen Computer spielt, braucht keine Verbindung. Online geht es erst mit Einladung, Team oder Link. */
+var online=!isHost||/^\d{4}$/.test(room)||ls(SPIEL.pre+'online_'+room)==='1';
+function onlineGehen(){if(online)return;online=true;ls(SPIEL.pre+'online_'+room,'1');verbinde();if(!view||!view.G)render()}
 function clean(s){return String(s||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').trim().slice(0,12)}
 var nick=clean(ls('sol_nick'))||'Spieler';
 /* Gemeinsamer Online-Tisch für alle Kartenspiele. Das Spiel meldet sich vorher mit SPIEL an (Name, Kanal, Tempo, Optionen). */
@@ -17,7 +20,7 @@ var BILDER={};
 function bildVon(v,seat){var id=v.seats[seat],b=id&&BILDER[id];return bildOk(b)?b:null}
 function hat(){var o={},k;for(k in BILDER)if(BILDER[k])o[k]=BILDER[k].length;return o}
 var H={seats:[me,null,null,null],names:{},bilder:{},G:null,cfg:SPIEL.cfg||{}},seen={},view=null,live=false,ch=null,botT=null;
-if(isHost){try{var s=JSON.parse(ls(SPIEL.pre+'state_'+room)||'null');if(s&&s.seats)H=s}catch(e){}H.names[me]=nick;}
+if(isHost){try{var s=JSON.parse(ls(SPIEL.pre+'state_'+room)||'null');if(s&&s.seats)H=s;if(H.seats.some(function(id){return id&&id!==me}))online=true}catch(e){}H.names[me]=nick;}
 if(isHost){BILDER=H.bilder=H.bilder||{};BILDER[me]=meinBild}
 function send(ev,p){if(live)ch.send({type:'broadcast',event:ev,payload:p})}
 function present(id){return id===me||Date.now()-(seen[id]||0)<20000}
@@ -51,8 +54,13 @@ function hello(){
   for(k in h)if(!BILDER[k]||BILDER[k].length!==h[k])p.fehlt=1;
   send('hello',p);
 }
+var laedt=false,versuch=0;
 function verbinde(){
-  if(!window.supabase)return;
+  if(!online||ch)return;
+  if(!window.supabase){
+    if(laedt)return;laedt=true;var t=document.createElement('script');t.src='supabase.js?v=2121';
+    t.onload=function(){laedt=false;verbinde()};t.onerror=function(){laedt=false;t.remove();setTimeout(verbinde,Math.min(15000,1500*++versuch))};document.head.appendChild(t);return;
+  }
   ch=window.supabase.createClient('https://vunklfxqbhqsrdhwxoam.supabase.co','sb_publishable_jBqJFlmKtstGITYgK_JvTg_2dENA4-y',{auth:{persistSession:false}})
     .channel(SPIEL.kanal+'-'+room,{config:{broadcast:{self:false}}});
   ch.on('broadcast',{event:'hello'},function(m){
@@ -91,14 +99,17 @@ function leaveBtn(){return '<button class="pill" id="leave">'+(armed?'Wirklich?'
 function leave(){
   if(!armed){armed=true;render();armT=setTimeout(function(){armed=false;render()},3000);return}
   clearTimeout(armT);clearTimeout(botT);gone=true;
-  if(isHost){send('closed',{});forget(SPIEL.pre+'room');forget(SPIEL.pre+'state_'+room);forget(SPIEL.pre+'host_'+room)}
+  if(isHost){send('closed',{});forget(SPIEL.pre+'room');forget(SPIEL.pre+'state_'+room);forget(SPIEL.pre+'host_'+room);forget(SPIEL.pre+'online_'+room)}
   else send('leave',{id:me});
   setTimeout(function(){location.href='index.html'},350);
 }
 /* ---------- Anzeige ---------- */
-function nameOf(v,seat,mine){var id=v.seats[seat];if(!id)return 'Computer';if(seat===mine)return 'Du';return v.names[id]||'Spieler'}
+/* Computer haben am Tisch einen Namen, das Robotergesicht zeigt, wer keiner ist */
+var BOTS=['Karim','Layla','Sami','Nour'];
+function nameOf(v,seat,mine){var id=v.seats[seat];if(!id)return v.G?BOTS[seat]:'Computer';if(seat===mine)return 'Du';return v.names[id]||'Spieler'}
 function esc(s){return String(s).replace(/[<>&"]/g,'')}
 function invite(b){
+  onlineGehen();
   var url=location.origin+location.pathname+'?raum='+room;
   if(navigator.share){navigator.share({title:SPIEL.name,url:url}).catch(function(){});return}
   navigator.clipboard.writeText(url).then(function(){b.textContent='Link kopiert'},function(){prompt('Link kopieren:',url)});
@@ -107,6 +118,8 @@ function on(id,f){var e=document.getElementById(id);if(e)e.onclick=function(){f(
 /* ---------- Gemeinsame Anzeige ---------- */
 var lobbySeen=null;
 var T=null,GOLD='#ffd566',TEAL='#5fe0da',ROBOT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="16" height="11" rx="3.5"/><path d="M12 8V4.5M9 13v1M15 13v1"/><circle cx="12" cy="3.6" r="1" fill="currentColor"/></svg>';
+var TONK='<button class="pill tonk" data-stumm></button>';
+/* Wer neu am Tisch sitzt, wird kurz angekündigt */
 function lobby(v){
   tearDown();
   var mine=v?v.seats.indexOf(me):-1,first=!lobbySeen,old=lobbySeen||{};lobbySeen={};
@@ -114,13 +127,14 @@ function lobby(v){
     return '<div class="'+(neu?'neu':'')+'" style="--t:'+SPIEL.farbe(s)+'"><small>'+(SPIEL.teams?'Team '+(s%2?'B':'A'):'Platz '+(s+1))+'</small>'+(bildVon(v,s)?'<img class="lbild" src="'+bildVon(v,s)+'" alt="">':'')+esc(n)+'</div>'}).join('')+'</div>':'';
   function opt(k,val,t){return '<button data-k="'+k+'" data-v="'+val+'" class="'+(String(v.cfg[k])===String(val)?'on':'')+'">'+t+'</button>'}
   app.className=first?'fresh':'';
-  app.innerHTML='<div class="top"><a class="pill" href="index.html">‹ Spiele</a>'+leaveBtn()+'</div><div class="lobby"><h1>'+SPIEL.name+'</h1><div>'+(live?(v?'':'Warte auf den Gastgeber …'):'Verbinde …')+'</div>'+
+  app.innerHTML='<div class="top"><a class="pill" href="index.html">‹ Spiele</a><span class="luft"></span>'+TONK+leaveBtn()+'</div><div class="lobby"><h1>'+SPIEL.name+'</h1><div>'+(!online?'':live?(v?'':'Warte auf den Gastgeber …'):'Verbinde …')+'</div>'+
     '<label>Dein Name</label><input id="nick" maxlength="12" value="'+esc(nick)+'">'+seats+
     (SPIEL.lobby?SPIEL.lobby(v,opt):'')+
     '<div class="row"><button id="inv">Link an Freund</button>'+(isHost?'<button class="go" id="start">Los geht’s</button>':'')+'</div>'+
     (isHost?'<p style="font-size:12px;opacity:.7">Lass diese Seite offen, du bist der Gastgeber. Freie Plätze übernimmt der Computer.</p>':'')+'</div>';
+  Ton.malen();if(app.querySelector('.sitz .neu'))Ton.spiel('gut');
   document.getElementById('nick').onchange=function(){nick=clean(this.value)||'Spieler';ls('sol_nick',nick);if(isHost){H.names[me]=nick;publish()}else hello()};
-  on('inv',invite);on('leave',leave);on('start',function(){H.G=newGame(H.cfg);publish()});
+  on('inv',invite);on('leave',leave);on('start',function(){H.G=newGame(H.cfg);H.G.gid=rnd(8);publish()});
   app.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var k=b.dataset.k,x=b.dataset.v;H.cfg[k]=k==='target'?+x:x==='true';publish()}});
 }
 function isRed(s){return s===1||s===2}
@@ -154,16 +168,21 @@ function deal(G,mine,fertig){
   }
   [0,1].forEach(function(k){
     later(260+k*330,function(){all.forEach(function(c){var l=c.i%2?1:-1;S.to(c,{x:x+l*T.cw*.62,r:l*9},{R:.24,z:.8})})});
+    later(270+k*330,function(){Ton.spiel('mischen',{laut:.8,hoch:1.18})});
     later(430+k*330,function(){all.forEach(function(c){S.to(c,{x:x,r:0},{R:.2,z:.85,wait:c.i*.0035})});S.ring(x,y,20,90,'#ffe2a8',{al:.25,lw:2})});
   });
   later(960,function(){all.forEach(function(c){
-    var w=c.i*.036;
+    var w=c.i*.036;Ton.spiel('gib',{nach:w+.09,laut:c.own>=0?.9:.45,links:c.own>=0?0:(c.rel-2)*-.5});
     if(c.own>=0){var t=slot(c.own,13);S.to(c,{x:t.x,y:t.y,r:t.r,s:1,f:0},{R:.46,z:.8,wait:w,v:{h:700,r:160}});var key=list[c.own].s+'-'+list[c.own].r;T.hand[key]=c;c.key=key;
       later(w*1000+90,function(){S.z(c,t.z)})}
     else{var p=T.pos[c.rel];S.to(c,{x:p.x,y:p.y,s:.36,r:(c.rel-2)*40+360,o:1},{R:.42,z:1,wait:w,v:{h:500}});later(w*1000+330,function(){S.to(c,{o:0},{R:.2,z:1});later(200,function(){S.kill(c)})})}
   })});
   later(960+37*36+430,function(){var los=function(){T.busy=false;if(view&&view.G)render()};if(fertig)fertig(los);else los()});
 }
+/* Klingt genau dann, wenn man neu an der Reihe ist */
+function dranTon(ja){if(ja&&!T.warDran&&!T.fresh)Ton.spiel('dran',{nach:.12});T.warDran=ja}
+/* Sieg und Punkte zählen im Profil, aber jede Runde nur einmal (auch nach Neuladen) */
+function werten(key,punkte,sieg){if(!key||ls('gebucht')===key)return;ls('gebucht',key);if(window.Konto)Konto.buchen(punkte,1,sieg?1:0)}
 function find(el){for(var k in T.hand)if(T.hand[k].el===el)return T.hand[k]}
 /* Das iPad meldet nach dem Wiederöffnen manchmal erst eine falsche Größe und sagt dann nicht Bescheid:
    dann lägen die Handkarten unter dem Bildschirm. Deshalb selbst nachmessen. */
