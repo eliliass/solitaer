@@ -75,6 +75,48 @@ function buchen(punkte,spiele,siege){
 }
 window.addEventListener('online',senden);setTimeout(senden,500);
 
+/* ---------- Benachrichtigungen bei Einladungen ---------- */
+var FN='https://vunklfxqbhqsrdhwxoam.supabase.co/functions/v1/spiel-push';
+var kannPush='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+var iphone=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var sw=null,vapid=null;
+function bytes(s){s=atob((s+'==='.slice((s.length+3)%4)).replace(/-/g,'+').replace(/_/g,'/'));var a=new Uint8Array(s.length),i;for(i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+function vorbereiten(){
+  if(!kannPush)return Promise.resolve(null);
+  if(!vapid)fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"aktion":"schluessel"}'}).then(function(r){return r.json()}).then(function(r){vapid=r.key||null}).catch(function(){});
+  return sw=sw||navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready}).catch(function(){sw=null;return null});
+}
+function abo(){return vorbereiten().then(function(r){return r?r.pushManager.getSubscription():null})}
+function melden(a){return rpc('spiel_push_an',{p_name:ich.name,p_token:ich.token,p_sub:a.toJSON()}).then(function(r){if(r.fehler)throw r.fehler})}
+function pushAus(){
+  var wer=ich;
+  return abo().then(function(a){
+    if(!a)return;
+    if(wer)rpc('spiel_push_aus',{p_name:wer.name,p_token:wer.token,p_endpoint:a.endpoint}).catch(function(){});
+    return a.unsubscribe();
+  }).catch(function(){});
+}
+function pushKnopf(k,hinweis){
+  if(!kannPush){
+    k.hidden=true;
+    if(iphone&&!navigator.standalone)hinweis.textContent='Für Benachrichtigungen: Teilen → „Zum Home-Bildschirm“, dann dort anmelden.';
+    return;
+  }
+  var an=false;
+  function zeig(){k.textContent=an?'Benachrichtigungen aus':'Benachrichtigungen an'}
+  zeig();abo().then(function(a){an=!!a&&Notification.permission==='granted';zeig()});
+  k.onclick=function(){
+    if(an){pushAus().then(function(){an=false;zeig();hinweis.textContent=''});return}
+    if(!vapid){vorbereiten();hinweis.textContent='Moment, gleich nochmal tippen';return}
+    /* Das iPhone fragt nur, wenn die Frage direkt aus dem Tippen kommt */
+    Notification.requestPermission().then(function(p){
+      if(p!=='granted'){hinweis.textContent='Erlaube Benachrichtigungen in den iPhone-Einstellungen.';return}
+      return vorbereiten().then(function(r){return r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(vapid)})})
+        .then(melden).then(function(){an=true;zeig();hinweis.textContent='Du wirst jetzt benachrichtigt.'});
+    }).catch(function(){hinweis.textContent='Das hat nicht geklappt'});
+  };
+}
+
 /* ---------- Profil auf dem Startbildschirm ---------- */
 function zahl(n){return Number(n||0).toLocaleString('de-DE')}
 function profil(){
@@ -97,7 +139,7 @@ function profil(){
   function zu(){var b=document.getElementById('pblatt');if(b)b.remove()}
   k.onclick=function(){
     zu();var b=document.createElement('div');b.id='pblatt';
-    b.innerHTML=ich?'<div><button class="foto" id="pfoto" aria-label="Profilbild ändern"></button><input type="file" id="pdatei" accept="image/*" hidden><div id="pwahl" hidden><button id="pedit">Bild bearbeiten</button><button id="pneufoto">Neues Foto</button></div><small id="pfh">Zum Ändern auf das Bild tippen</small><b id="pn"></b><div class="gross">'+zahl(ich.punkte)+'</div><small>Punkte</small><small>'+zahl(ich.spiele)+' Spiele · '+zahl(ich.siege)+' Siege</small><b>Freunde-Rangliste</b><ol id="prang"></ol><input id="pfr" maxlength="12" placeholder="Name vom Freund" autocapitalize="off" autocorrect="off"><button id="pplus">Freund hinzufügen</button><small id="pf"></small><button id="pzu">Fertig</button><button id="pab">Abmelden</button></div>'
+    b.innerHTML=ich?'<div><button class="foto" id="pfoto" aria-label="Profilbild ändern"></button><input type="file" id="pdatei" accept="image/*" hidden><div id="pwahl" hidden><button id="pedit">Bild bearbeiten</button><button id="pneufoto">Neues Foto</button></div><small id="pfh">Zum Ändern auf das Bild tippen</small><b id="pn"></b><div class="gross">'+zahl(ich.punkte)+'</div><small>Punkte</small><small>'+zahl(ich.spiele)+' Spiele · '+zahl(ich.siege)+' Siege</small><b>Freunde-Rangliste</b><ol id="prang"></ol><input id="pfr" maxlength="12" placeholder="Name vom Freund" autocapitalize="off" autocorrect="off"><button id="pplus">Freund hinzufügen</button><small id="pf"></small><button id="ppush">Benachrichtigungen an</button><small id="pph"></small><button id="pzu">Fertig</button><button id="pab">Abmelden</button></div>'
       :'<div><b>Dein Profil</b><input id="pname" maxlength="12" placeholder="Name" autocomplete="username"><input id="ppin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="PIN (4 bis 6 Ziffern)"><small id="pf"></small><button class="gold" id="pin">Anmelden</button><button id="pneu">Neues Konto</button><button id="pzu">Später</button></div>';
     document.body.appendChild(b);
     function el(i){return b.querySelector('#'+i)}
@@ -143,7 +185,7 @@ function profil(){
       el('pneufoto').onclick=function(){el('pwahl').hidden=true;el('pdatei').click()};
       el('pdatei').onchange=function(){var d=this.files[0];this.value='';if(d)schneiden(d)};
     }
-    if(ich){rang();el('pplus').onclick=function(){var n=el('pfr').value.trim();if(n)rang(n)};el('pn').textContent=ich.name;el('pab').onclick=function(){ich=null;set('konto',null);set('konto_offen',null);set('konto_foto',null);neu();zu();sagAllen()};return}
+    if(ich){pushKnopf(el('ppush'),el('pph'));rang();el('pplus').onclick=function(){var n=el('pfr').value.trim();if(n)rang(n)};el('pn').textContent=ich.name;el('pab').onclick=function(){pushAus();ich=null;set('konto',null);set('konto_offen',null);set('konto_foto',null);neu();zu();sagAllen()};return}
     function los(n){
       el('pf').textContent='Moment …';
       rpc('spiel_konto',{p_name:el('pname').value,p_pin:el('ppin').value,p_neu:n}).then(function(r){
@@ -154,6 +196,7 @@ function profil(){
     }
     el('pin').onclick=function(){los(false)};el('pneu').onclick=function(){los(true)};
   };
+  if(ich&&kannPush&&Notification.permission==='granted')abo().then(function(a){if(a&&ich)return melden(a)}).catch(function(){});
   /* aktuellen Stand holen */
   function bildHolen(){
     var wer=ich;if(!wer)return;

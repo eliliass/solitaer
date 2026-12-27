@@ -86,7 +86,9 @@ function freundeZeigen(box){
       k.onclick=function(){
         gruenden();k.disabled=true;
         rpc('spiel_einladen',wer({p_an:x.name,p_code:team.code})).then(function(a){
-          k.textContent=a.fehler?a.fehler:'Eingeladen';setTimeout(function(){k.disabled=false;k.textContent='Einladen'},5000);
+          k.textContent=a.fehler?a.fehler:'Eingeladen';
+          /* dem Freund auch eine Benachrichtigung schicken, falls seine App zu ist */
+          var w2=wer({});if(!a.fehler&&w2)fetch(SB+'/functions/v1/spiel-push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({aktion:'senden',name:w2.p_name,token:w2.p_token,an:x.name}),keepalive:true}).catch(function(){});setTimeout(function(){k.disabled=false;k.textContent='Einladen'},5000);
         }).catch(function(){k.disabled=false;k.textContent='Keine Verbindung'});
       };
       z.appendChild(p);z.appendChild(n);z.appendChild(k);box.appendChild(z);

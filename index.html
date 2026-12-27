@@ -42,7 +42,7 @@ a.go{z-index:9;animation:go .42s cubic-bezier(.5,0,.8,.4) forwards}@keyframes go
 <a href="tarneb.html"><div><b>Tarneb</b><span>Syrisch, bis 41, 2 gegen 2</span></div><div class="mini t" aria-hidden="true"><i><svg><use href="#p"/></svg></i><i class="r"><svg><use href="#h"/></svg></i><i><svg><use href="#p"/></svg></i><i class="r"><svg><use href="#h"/></svg></i></div></a>
 <a href="luegner.html"><div><b>Lügner</b><span>Bluffen, zweifeln, erwischen</span></div><div class="mini l" aria-hidden="true"><i class="z"></i><i class="z"></i><i class="r"><svg><use href="#h"/></svg></i></div></a>
 <a href="solitaer.html"><div><b>Solitär</b><span>Allein oder im Duell</span></div><div class="mini k" aria-hidden="true"><i><svg><use href="#p"/></svg></i><i class="r"><svg><use href="#h"/></svg></i><i><svg><use href="#p"/></svg></i><i class="r"><svg><use href="#h"/></svg></i></div></a></div>
-<script src="fx.js"></script><script src="konto.js?v=6"></script><script>
+<script src="fx.js"></script><script src="konto.js?v=7"></script><script>
 var h=document.querySelector('h1');'Spieleabend'.split('').forEach(function(c,i){var s=document.createElement('span');s.textContent=c;s.style.animationDelay=(.15+i*.035)+'s';h.appendChild(s)});
 var S=Stage(document.getElementById('layer'),document.getElementById('fx')),fan=[],ready=false,busy=true,N=5,tilt=0;
 function mid(){var r=document.querySelector('.fan').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*.52}}
@@ -66,4 +66,4 @@ document.querySelectorAll('a').forEach(function(a){a.addEventListener('click',fu
   setTimeout(function(){location.href=a.href},360)})});
 window.addEventListener('pageshow',function(e){if(e.persisted){document.body.className='';document.querySelectorAll('a').forEach(function(a){a.classList.remove('go')});open(true)}});
 window.addEventListener('resize',function(){S.size();star();open()});
-</script><script src="team.js?v=6"></script></body></html>
+</script><script src="team.js?v=7"></script></body></html>
