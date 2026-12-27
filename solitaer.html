@@ -14,7 +14,9 @@ html,body{margin:0;height:100%}
 body{--t1:#1c7d4c;--t2:#0a3b25;--t3:#06261a;background:radial-gradient(circle at 50% 20%,var(--t1),var(--t2) 70%,var(--t3));color:#fff;font-family:-apple-system,system-ui,"Segoe UI",sans-serif;overflow:hidden;touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.dust,.flame{display:none!important}}
 </style>
-<meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><style>.g.sp .bHome{display:none}</style></head>
+<meta name="theme-color" content="#3e101b"><style>body{background-color:#5c1d2b}</style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><style>.g.sp .bHome{display:none}</style><style>html{background:#3e101b!important}html.app #stage{padding-top:calc(env(safe-area-inset-top) + 16px)}@media (min-width:700px) and (min-height:700px){html.app #stage{padding-top:calc(env(safe-area-inset-top) + 34px)}}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<style>.g.t:not(.w):not(.sp) .bar{max-width:680px}@media (min-width:700px) and (min-height:1000px){.g.t:not(.sp) .board{margin-top:6vh}}</style>
+</head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="s0" viewBox="0 0 100 100"><path d="M50 3C50 3 7 38 7 62C7 76 18 85 30 85C38 85 44 81 47 75C46 87 42 93 33 97L67 97C58 93 54 87 53 75C56 81 62 85 70 85C82 85 93 76 93 62C93 38 50 3 50 3Z"/></symbol>
@@ -1450,7 +1452,7 @@ function mkGame(root,opts){
     if(!alive||!G)return;
     var RW=root.clientWidth,RH=root.clientHeight;
     if(!RW||!RH)return;
-    var wide=RW>=900&&RW/RH>1.15;
+    var wide=RW>=900&&RW/RH>1.15&&RH<600;
     root.classList.toggle('w',wide);root.classList.toggle('t',RW>=700);
     var sideW=opts.cmp?190:216;
     root.style.setProperty('--sw',sideW+'px');
@@ -1495,7 +1497,8 @@ function mkGame(root,opts){
       html.push(slotHtml('t'+t,L.X(t),tabTop,''));
       var down=0,upc=0,qq;
       for(qq=0;qq<col.length;qq++){if(col[qq].up)upc++;else down++}
-      var dOff=ch*.14,uOff=ch*.3;
+      var luft=RW>=700&&!opts.sp?Math.min(1.35,Math.max(1,avail/(ch*2.6))):1;
+      var dOff=ch*.14*luft,uOff=ch*.3*luft;
       var need=ch+down*dOff+Math.max(upc-1,0)*uOff;
       var k=need>avail?Math.max(avail-ch,10)/Math.max(need-ch,1):1;
       var y=tabTop,lastY=tabTop;
