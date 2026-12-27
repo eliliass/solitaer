@@ -33,7 +33,7 @@ var SPIEL={name:'Lügner',kanal:'luegner',pre:'lue_',teams:false,
     botT=setTimeout(function(){var p=G.turn;
       act(G,p,botDoubts(G,p)?{t:'doubt',id:G.last.id}:G.phase==='final'?{t:'accept'}:botAct(G,p));publish()},G.phase==='final'?2600:!G.last?(G.moved?1900:3400):1500);
   }};
-</script><script src="tisch.js"></script><script>
+</script><script src="tisch.js?v=3"></script><script>
 /* ---------- Spieltisch: wird einmal aufgebaut und danach nur noch bewegt ---------- */
 function werte(k){return VIELE[k]||k+'er'}
 function kurz(k){return {1:'A',11:'J',12:'Q',13:'K'}[k]||k}
@@ -55,7 +55,7 @@ function buildTable(){
 function measure(){
   var W=app.clientWidth,Hh=app.clientHeight,cw=Math.min(96,(W-20)/5.85,Hh*.112),ch=cw*1.42,R=document.documentElement.style;
   R.setProperty('--cw',cw.toFixed(1)+'px');R.setProperty('--ch',ch.toFixed(1)+'px');
-  T.cw=cw;T.ch=ch;T.W=W;$('.room').style.height=(ch*1.72+66)+'px';T.S.size();
+  T.mass=W+'x'+Hh;T.cw=cw;T.ch=ch;T.W=W;$('.room').style.height=(ch*1.72+66)+'px';T.S.size();
   var a=app.getBoundingClientRect(),top=$('.table').getBoundingClientRect().top-a.top,up=T.seats[2].offsetTop+T.seats[2].offsetHeight;
   T.top=top;T.cx=W/2;T.cy=top+(up+T.seats[0].offsetTop)/2-8;T.handY=Hh-14-ch*.5;
   [1,3].forEach(function(r){T.seats[r].style.top=(T.cy-top-38)+'px'});

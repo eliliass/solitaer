@@ -17,7 +17,7 @@ var SPIEL={name:'Tarneb 41',kanal:'tarneb41',pre:'t41_',teams:true,cfg:{target:4
     botT=setTimeout(function(){act(G,G.turn,botAct(G,G.turn));publish()},
       G.phase==='bid'?(G.bids.some(function(b){return b!==null})?1000:5200):850);
   }};
-</script><script src="tisch.js"></script><script>
+</script><script src="tisch.js?v=3"></script><script>
 /* ---------- Spieltisch: wird einmal aufgebaut und danach nur noch bewegt ---------- */
 function buildTable(){
   app.className='';
@@ -34,7 +34,7 @@ function buildTable(){
 function measure(){
   var W=app.clientWidth,Hh=app.clientHeight,cw=Math.min(96,(W-20)/5.85,Hh*.118),ch=cw*1.42;
   document.documentElement.style.setProperty('--cw',cw.toFixed(1)+'px');document.documentElement.style.setProperty('--ch',ch.toFixed(1)+'px');
-  T.cw=cw;T.ch=ch;T.W=W;$('.room').style.height=(ch*1.6+14)+'px';
+  T.mass=W+'x'+Hh;T.cw=cw;T.ch=ch;T.W=W;$('.room').style.height=(ch*1.6+14)+'px';
   T.S.size();
   var a=app.getBoundingClientRect(),t=$('.table').getBoundingClientRect(),top=t.top-a.top,me0=T.seats[0].offsetTop,up=T.seats[2].offsetTop+T.seats[2].offsetHeight;
   T.cx=W/2;T.cy=top+(up+me0)/2-8;T.handY=Hh-8-ch*.5-ch*.56-6;

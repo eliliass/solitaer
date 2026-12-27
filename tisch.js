@@ -149,4 +149,9 @@ function deal(G,mine,fertig){
   later(960+37*36+430,function(){var los=function(){T.busy=false;if(view&&view.G)render()};if(fertig)fertig(los);else los()});
 }
 function find(el){for(var k in T.hand)if(T.hand[k].el===el)return T.hand[k]}
+/* Das iPad meldet nach dem Wiederöffnen manchmal erst eine falsche Größe und sagt dann nicht Bescheid:
+   dann lägen die Handkarten unter dem Bildschirm. Deshalb selbst nachmessen. */
+function passt(){if(T&&!document.hidden&&T.mass!==app.clientWidth+'x'+app.clientHeight)window.dispatchEvent(new Event('resize'))}
+['visibilitychange','pageshow','focus'].forEach(function(e){window.addEventListener(e,passt,true)});
+document.addEventListener('visibilitychange',passt);setInterval(passt,400);
 function los(){if(isHost)view=snapshot();render();verbinde();if(isHost)schedule()}
