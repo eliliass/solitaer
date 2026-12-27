@@ -7,7 +7,7 @@ function rpc(f,body){return fetch(SB+f,{method:'POST',headers:{apikey:KEY,'Conte
 var ich=json('konto'),neu=function(){},laeuft=false;
 /* Der Server schickt beim Punktestand kein Bild mit: das vorhandene behalten. */
 function merke(r){if(ich&&ich.name===r.name&&r.bild===undefined)r.bild=ich.bild;ich=r;set('konto',r)}
-function bildOk(s){return typeof s==='string'&&s.length<=9000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s)}
+function bildOk(s){return typeof s==='string'&&s.length<=40000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s)}
 function rund(el,name,bild){
   el.textContent='';
   if(bildOk(bild)){var i=document.createElement('img');i.src=bild;i.alt='';el.appendChild(i)}else el.textContent=String(name||'?')[0].toUpperCase();
@@ -46,9 +46,9 @@ function zuschneiden(quelle,alt,fertig){
     function zu(){b.remove();frei()}
     b.querySelector('.nein').onclick=function(){zu();fertig(undefined)};
     b.querySelector('.gold').onclick=function(){
-      var a=document.createElement('canvas'),h=a.getContext('2d'),px=96,q=.82,s='',k=seite();
-      do{a.width=a.height=px;h.drawImage(img,x-k/2,y-k/2,k,k,0,0,px,px);s=a.toDataURL('image/jpeg',q);
-        if(q>.5)q-=.1;else px-=16}while(s.length>8800&&px>=48);
+      var a=document.createElement('canvas'),h=a.getContext('2d'),px=256,q=.85,s='',k=seite();
+      do{a.width=a.height=px;h.imageSmoothingQuality='high';h.drawImage(img,x-k/2,y-k/2,k,k,0,0,px,px);s=a.toDataURL('image/jpeg',q);
+        if(q>.6)q-=.08;else px-=32}while(s.length>32000&&px>96);
       var o=document.createElement('canvas'),m=Math.min(1,900/Math.max(img.width,img.height));
       o.width=Math.round(img.width*m);o.height=Math.round(img.height*m);o.getContext('2d').drawImage(img,0,0,o.width,o.height);
       var merk={src:datei?o.toDataURL('image/jpeg',.85):quelle,x:x/img.width,y:y/img.height,z:z};
@@ -134,8 +134,9 @@ function profil(){
           }).catch(function(){el('pfh').textContent='Keine Verbindung'});
         });
       }
+      var kopie=new Image();if(bildOk(ich.bild))kopie.src=ich.bild;
       el('pfoto').onclick=function(){
-        if(!bildOk(ich.bild)){el('pdatei').click();return}
+        if(!bildOk(ich.bild)||(!original()&&kopie.naturalWidth<200)){el('pdatei').click();return}
         el('pwahl').hidden=!el('pwahl').hidden;
       };
       el('pedit').onclick=function(){el('pwahl').hidden=true;var o=original();if(o)schneiden(o.src,o);else schneiden(ich.bild)};

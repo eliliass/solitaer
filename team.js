@@ -12,7 +12,7 @@ var page=location.pathname.split('/').pop()||'index.html',start=page==='index.ht
 var me=ls('tar_id')||rnd(10);ls('tar_id',me);
 var team=json('team'),frisch=false,ZAHL=/^\d{4}$/;
 if(team&&!ZAHL.test(team.code)){team=null;ls('team',null);ls('team_pick',null);ls('team_seen',null)}
-function bildOk(s){return typeof s==='string'&&s.length<=9000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s)}
+function bildOk(s){return typeof s==='string'&&s.length<=40000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s)}
 function meinBild(){var k=json('konto');return k&&bildOk(k.bild)?k.bild:null}
 function save(){ls('team',team?JSON.stringify(team):null)}
 /* Einladungslink ?team=CODE */

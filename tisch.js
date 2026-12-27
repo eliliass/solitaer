@@ -10,15 +10,19 @@ function clean(s){return String(s||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').trim()
 var nick=clean(ls('sol_nick'))||'Spieler';
 /* Gemeinsamer Online-Tisch für alle Kartenspiele. Das Spiel meldet sich vorher mit SPIEL an (Name, Kanal, Tempo, Optionen). */
 /* Host-Zustand: seats[i] = Spieler-ID oder null (Computer) */
-function bildOk(s){return typeof s==='string'&&s.length<=9000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s)}
+function bildOk(s){return typeof s==='string'&&s.length<=40000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s)}
 var meinBild=(function(){try{var k=JSON.parse(ls('konto')||'null');return k&&bildOk(k.bild)?k.bild:null}catch(e){return null}})();
-function bildVon(v,seat){var id=v.seats[seat],b=id&&v.bilder&&v.bilder[id];return bildOk(b)?b:null}
+/* Bilder sind groß und ändern sich selten: sie gehen nur einzeln raus, nicht mit jedem Spielstand */
+var BILDER={};
+function bildVon(v,seat){var id=v.seats[seat],b=id&&BILDER[id];return bildOk(b)?b:null}
+function hat(){var o={},k;for(k in BILDER)if(BILDER[k])o[k]=BILDER[k].length;return o}
 var H={seats:[me,null,null,null],names:{},bilder:{},G:null,cfg:SPIEL.cfg||{}},seen={},view=null,live=false,ch=null,botT=null;
-if(isHost){try{var s=JSON.parse(ls(SPIEL.pre+'state_'+room)||'null');if(s&&s.seats)H=s}catch(e){}H.bilder=H.bilder||{};H.names[me]=nick;H.bilder[me]=meinBild;}
+if(isHost){try{var s=JSON.parse(ls(SPIEL.pre+'state_'+room)||'null');if(s&&s.seats)H=s}catch(e){}H.names[me]=nick;}
+if(isHost){BILDER=H.bilder=H.bilder||{};BILDER[me]=meinBild}
 function send(ev,p){if(live)ch.send({type:'broadcast',event:ev,payload:p})}
 function present(id){return id===me||Date.now()-(seen[id]||0)<20000}
 function snapshot(){
-  return{seats:H.seats,names:H.names,bilder:H.bilder,cfg:H.cfg,G:H.G,away:H.seats.map(function(id){return !!id&&!present(id)})};
+  return{seats:H.seats,names:H.names,hat:hat(),cfg:H.cfg,G:H.G,away:H.seats.map(function(id){return !!id&&!present(id)})};
 }
 function publish(){
   if(!isHost)return;
@@ -41,24 +45,33 @@ function hostAct(id,a){
   if(act(H.G,p,a))publish();
 }
 function doAct(a){if(isHost)hostAct(me,a);else send('act',{id:me,a:a,v:view.G.v})}
-function hello(){send('hello',{id:me,n:nick,b:meinBild})}
+function hello(){
+  var p={id:me,n:nick},h=view&&view.hat,k;
+  if(meinBild&&(!h||h[me]!==meinBild.length))p.b=meinBild;
+  for(k in h)if(!BILDER[k]||BILDER[k].length!==h[k])p.fehlt=1;
+  send('hello',p);
+}
 function verbinde(){
   if(!window.supabase)return;
   ch=window.supabase.createClient('https://vunklfxqbhqsrdhwxoam.supabase.co','sb_publishable_jBqJFlmKtstGITYgK_JvTg_2dENA4-y',{auth:{persistSession:false}})
     .channel(SPIEL.kanal+'-'+room,{config:{broadcast:{self:false}}});
   ch.on('broadcast',{event:'hello'},function(m){
     if(!isHost)return;var p=m.payload,id=String(p.id),back=!present(id),known=H.names[id]===clean(p.n)&&H.seats.indexOf(id)>=0;
-    seen[id]=Date.now();H.names[id]=clean(p.n)||'Spieler';H.bilder[id]=bildOk(p.b)?p.b:null;sit(id);
-    if(back||!known)publish();
+    seen[id]=Date.now();H.names[id]=clean(p.n)||'Spieler';var neu=bildOk(p.b)&&BILDER[id]!==p.b;if(neu)BILDER[id]=p.b;sit(id);
+    if(neu||p.fehlt)send('bilder',BILDER);
+    if(back||!known||neu)publish();
   });
   ch.on('broadcast',{event:'act'},function(m){if(isHost&&H.G&&(m.payload.v===H.G.v||m.payload.a.t==='doubt'))hostAct(String(m.payload.id),m.payload.a)});
   ch.on('broadcast',{event:'leave'},function(m){
     if(!isHost)return;var id=String(m.payload.id),p=H.seats.indexOf(id);
-    if(p>0){H.seats[p]=null;delete H.names[id];delete H.bilder[id];delete seen[id];publish()}
+    if(p>0){H.seats[p]=null;delete H.names[id];delete BILDER[id];delete seen[id];publish()}
   });
   ch.on('broadcast',{event:'closed'},function(){
     if(isHost)return;gone=true;tearDown();
     app.innerHTML='<div class="lobby">Der Gastgeber hat die Runde beendet.<div class="row"><a class="pill" href="index.html">Zu den Spielen</a></div></div>';
+  });
+  ch.on('broadcast',{event:'bilder'},function(m){
+    if(isHost)return;var k,p=m.payload;for(k in p)if(bildOk(p[k]))BILDER[k]=p[k];if(view)render();
   });
   ch.on('broadcast',{event:'view'},function(m){
     if(isHost)return;var n=m.payload,same=JSON.stringify(n)===JSON.stringify(view);view=n;if(!same)render();
