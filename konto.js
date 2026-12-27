@@ -29,7 +29,7 @@ function profil(){
   '#pblatt{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#0009;padding:16px;color:#fff;font-family:-apple-system,system-ui,sans-serif}'+
   '#pblatt>div{width:min(330px,100%);background:#24070f;border-radius:24px;padding:18px 16px;box-shadow:0 24px 60px #000a,inset 0 1px #fff3;display:flex;flex-direction:column;gap:9px;text-align:center}'+
   '#pblatt input,#pblatt button{font:600 16px -apple-system,system-ui,sans-serif;color:#fff;border:0;border-radius:12px;background:#fff1;padding:12px;width:100%;margin:0;text-align:center}#pblatt input{user-select:text;-webkit-user-select:text}'+
-  '#pblatt .gold{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}#pblatt small{opacity:.7;font-size:12px}#pblatt .gross{font-size:54px;font-weight:800;color:#ffd566;line-height:1.1;font-variant-numeric:tabular-nums}</style>');
+  '#pblatt .gold{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}#pblatt small{opacity:.7;font-size:12px}#pblatt>div{max-height:100%;overflow:auto}#pblatt ol{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto;flex:none}#pblatt li{display:grid;grid-template-columns:28px 1fr auto 34px;align-items:center;gap:6px;padding:4px 4px 4px 8px;border-radius:10px;text-align:left;min-height:38px}#pblatt li.ich{background:#ffd5661f;color:#ffd566}#pblatt li span:nth-child(3){font-weight:700;font-variant-numeric:tabular-nums}#pblatt li button{padding:6px 0;background:none;opacity:.6}#pblatt .gross{font-size:54px;font-weight:800;color:#ffd566;line-height:1.1;font-variant-numeric:tabular-nums}</style>');
   var k=document.createElement('button');k.id='pknopf';document.body.appendChild(k);
   neu=function(){
     if(!ich){k.textContent='Anmelden';return}
@@ -39,12 +39,28 @@ function profil(){
   function zu(){var b=document.getElementById('pblatt');if(b)b.remove()}
   k.onclick=function(){
     zu();var b=document.createElement('div');b.id='pblatt';
-    b.innerHTML=ich?'<div><b id="pn"></b><div class="gross">'+zahl(ich.punkte)+'</div><small>Punkte</small><small>'+zahl(ich.spiele)+' Spiele · '+zahl(ich.siege)+' Siege</small><button id="pzu">Fertig</button><button id="pab">Abmelden</button></div>'
+    b.innerHTML=ich?'<div><b id="pn"></b><div class="gross">'+zahl(ich.punkte)+'</div><small>Punkte</small><small>'+zahl(ich.spiele)+' Spiele · '+zahl(ich.siege)+' Siege</small><b>Freunde-Rangliste</b><ol id="prang"></ol><input id="pfr" maxlength="12" placeholder="Name vom Freund" autocapitalize="off" autocorrect="off"><button id="pplus">Freund hinzufügen</button><small id="pf"></small><button id="pzu">Fertig</button><button id="pab">Abmelden</button></div>'
       :'<div><b>Dein Profil</b><input id="pname" maxlength="12" placeholder="Name" autocomplete="username"><input id="ppin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="PIN (4 bis 6 Ziffern)"><small id="pf"></small><button class="gold" id="pin">Anmelden</button><button id="pneu">Neues Konto</button><button id="pzu">Später</button></div>';
     document.body.appendChild(b);
     function el(i){return b.querySelector('#'+i)}
     b.onclick=function(e){if(e.target===b)zu()};el('pzu').onclick=zu;
-    if(ich){el('pn').textContent=ich.name;el('pab').onclick=function(){ich=null;set('konto',null);set('konto_offen',null);neu();zu()};return}
+    function rang(freund,weg){
+      var wer=ich;el('pf').textContent=freund?'Moment …':'';
+      rpc('spiel_freunde',{p_name:wer.name,p_token:wer.token,p_freund:freund||null,p_weg:!!weg}).then(function(r){
+        if(r.fehler){el('pf').textContent=r.fehler;return}
+        el('pf').textContent=r.liste.length<2?'Noch keine Freunde. Gib oben den Namen ein.':'';
+        if(freund)el('pfr').value='';
+        var o=el('prang');o.textContent='';
+        r.liste.forEach(function(x,i){
+          var li=document.createElement('li');if(x.ich)li.className='ich';
+          [(i+1)+'.',x.name,zahl(x.punkte)+' P'].forEach(function(t){var s=document.createElement('span');s.textContent=t;li.appendChild(s)});
+          var w=document.createElement(x.ich?'span':'button');w.className='weg';
+          if(!x.ich){w.textContent='✕';w.setAttribute('aria-label',x.name+' entfernen');w.onclick=function(){if(confirm(x.name+' aus der Rangliste entfernen?'))rang(x.name,true)}}
+          li.appendChild(w);o.appendChild(li);
+        });
+      }).catch(function(){el('pf').textContent='Keine Verbindung'});
+    }
+    if(ich){rang();el('pplus').onclick=function(){var n=el('pfr').value.trim();if(n)rang(n)};el('pn').textContent=ich.name;el('pab').onclick=function(){ich=null;set('konto',null);set('konto_offen',null);neu();zu()};return}
     function los(n){
       el('pf').textContent='Moment …';
       rpc('spiel_konto',{p_name:el('pname').value,p_pin:el('ppin').value,p_neu:n}).then(function(r){

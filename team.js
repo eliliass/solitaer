@@ -65,7 +65,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)trac
 document.head.insertAdjacentHTML('beforeend','<style>'+
 '#team{position:relative;z-index:4;display:flex;gap:10px;flex:none;animation:up .7s cubic-bezier(.2,1.2,.4,1) .4s both;transition:opacity .2s}.aus #team{opacity:0;animation:none}'+
 '#team button{width:38px;height:38px;border-radius:50%;border:0;padding:0;font:700 16px -apple-system,system-ui,sans-serif;background:#2a0a12;color:#37b9b4;box-shadow:inset 0 0 0 1.5px currentColor;cursor:pointer;transition:scale .15s}'+
-'#team button:active{scale:.9}#team button.ich{color:#f3c545}#team button.frei{background:none;color:#fff6;box-shadow:none;border:1.5px dashed #fff4;font-weight:400;font-size:20px}'+
+'#team button:active{scale:.9}#team button.ich{color:#f3c545}#team button.frei{background:linear-gradient(#fff8,#fff8) center/13px 1.5px no-repeat,linear-gradient(#fff8,#fff8) center/1.5px 13px no-repeat;box-shadow:none;border:1.5px dashed #fff4}'+
 '#tblatt{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:#0008;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);color:#fff;font-family:-apple-system,system-ui,sans-serif}'+
 '#tblatt>div{width:min(350px,100%);background:#24070f;border-radius:24px;padding:18px 16px;box-shadow:0 24px 60px #000a,inset 0 1px #fff3;display:flex;flex-direction:column;gap:9px;text-align:center}'+
 '#tblatt input,#tblatt button{font:600 16px -apple-system,system-ui,sans-serif;color:#fff;border:0;border-radius:12px;background:#fff1;padding:12px;width:100%;margin:0;text-align:center}'+
@@ -79,7 +79,7 @@ function zeigen(){
   for(i=0;i<4;i++){var p=a[i];
     if(p){var n=clean(p.n)||'Spieler';html+='<button class="'+(p.id===me?'ich':'')+'" aria-label="'+n+'">'+n[0].toUpperCase()+'</button>'}
     else if(!team&&i===0){var m=clean(ls('sol_nick'));html+='<button class="ich" aria-label="Du">'+(m?m[0].toUpperCase():'♠')+'</button>'}
-    else html+='<button class="frei" aria-label="Freund einladen">+</button>';
+    else html+='<button class="frei" aria-label="Freund einladen"></button>';
   }
   if(leiste.dataset.h!==html){leiste.dataset.h=html;leiste.innerHTML=html}
   var t='Was spielt ihr?';
