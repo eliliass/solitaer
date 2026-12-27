@@ -61,6 +61,56 @@ function verlassen(){
 }
 document.addEventListener('visibilitychange',function(){if(!document.hidden)track()});
 
+/* ---------- Freunde direkt einladen ---------- */
+function rpc(f,body){return fetch(SB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function wer(extra){var k=json('konto');if(!k)return null;extra.p_name=k.name;extra.p_token=k.token;return extra}
+function gruenden(){
+  if(team)return;team={code:String(1000+Math.floor(Math.random()*9000)),lead:true,j:Date.now()};save();
+  /* kurze Codes kommen wieder vor: alten Spielstand unter dieser Nummer wegräumen */
+  ['t41_','lue_'].forEach(function(p){ls(p+'state_'+team.code,null);ls(p+'host_'+team.code,null)});ls('team_pick',null);verbinden();zeigen();
+}
+function beitreten(c){if(team&&team.code===c)return;if(team)raus();zu();team={code:c,lead:false,j:Date.now()};save();verbinden();zeigen()}
+function freundeZeigen(box){
+  var w=wer({});
+  if(!w){box.innerHTML='<small>Melde dich oben rechts an, dann kannst du Freunde direkt einladen.</small>';return}
+  box.innerHTML='<small>Lade Freunde …</small>';
+  rpc('spiel_freunde',w).then(function(r){
+    var f=(r.liste||[]).filter(function(x){return !x.ich});
+    box.innerHTML=f.length?'':'<small>Füge Freunde oben rechts in deinem Profil hinzu.</small>';
+    f.forEach(function(x){
+      var z=document.createElement('div');z.className='fz';var n=document.createElement('span');n.textContent=x.name;
+      var k=document.createElement('button');k.className='gold';k.textContent='Einladen';
+      k.onclick=function(){
+        gruenden();k.disabled=true;
+        rpc('spiel_einladen',wer({p_an:x.name,p_code:team.code})).then(function(a){
+          k.textContent=a.fehler?a.fehler:'Eingeladen';setTimeout(function(){k.disabled=false;k.textContent='Einladen'},5000);
+        }).catch(function(){k.disabled=false;k.textContent='Keine Verbindung'});
+      };
+      z.appendChild(n);z.appendChild(k);box.appendChild(z);
+    });
+  }).catch(function(){box.innerHTML='<small>Keine Verbindung</small>'});
+}
+function postWeg(){var w=wer({p_weg:true});if(w)rpc('spiel_post',w).catch(function(){})}
+function einladung(e){
+  if(document.getElementById('tein'))return;
+  var b=document.createElement('div');b.id='tein';var s=document.createElement('span');s.textContent=clean(e.von)+' lädt dich ein';
+  var ja=document.createElement('button');ja.className='gold';ja.textContent='Annehmen';
+  var nein=document.createElement('button');nein.textContent='Nein';
+  function fertig(){ls('einl_t',String(e.t));b.remove();postWeg()}
+  ja.onclick=function(){fertig();if(start)beitreten(e.code);else location.href='./?team='+e.code};
+  nein.onclick=fertig;
+  b.appendChild(s);b.appendChild(ja);b.appendChild(nein);document.body.appendChild(b);
+  setTimeout(function(){b.remove()},60000);
+}
+function post(){
+  var w=wer({});if(!w||document.hidden)return;
+  rpc('spiel_post',w).then(function(e){
+    if(e&&e.code&&ZAHL.test(e.code)&&String(e.t)!==ls('einl_t')&&!(team&&team.code===e.code))einladung(e);
+  }).catch(function(){});
+}
+setInterval(post,5000);setTimeout(post,800);
+document.addEventListener('visibilitychange',post);
+
 /* ---------- Anzeige ---------- */
 document.head.insertAdjacentHTML('beforeend','<style>'+
 '#team{position:relative;z-index:4;display:flex;gap:10px;flex:none;animation:up .7s cubic-bezier(.2,1.2,.4,1) .4s both;transition:opacity .2s}.aus #team{opacity:0;animation:none}'+
@@ -69,7 +119,9 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '#tblatt{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:#0008;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);color:#fff;font-family:-apple-system,system-ui,sans-serif}'+
 '#tblatt>div{width:min(350px,100%);background:#24070f;border-radius:24px;padding:18px 16px;box-shadow:0 24px 60px #000a,inset 0 1px #fff3;display:flex;flex-direction:column;gap:9px;text-align:center}'+
 '#tblatt input,#tblatt button{font:600 16px -apple-system,system-ui,sans-serif;color:#fff;border:0;border-radius:12px;background:#fff1;padding:12px;width:100%;margin:0;text-align:center}'+
-'#tblatt input{user-select:text;-webkit-user-select:text;min-width:0}#tblatt .gold{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}#tblatt small{opacity:.65;font-size:12px}#tblatt .row2{display:flex;gap:8px}#tblatt .row2 button{width:auto;flex:none}'+
+'#tblatt input{user-select:text;-webkit-user-select:text;min-width:0}#tblatt .gold{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}#tblatt small{opacity:.65;font-size:12px}#tblatt .row2{display:flex;gap:8px}#tblatt .row2 button{width:auto;flex:none}#tblatt>div{max-height:100%;overflow:auto}'+
+'#tfreunde{display:flex;flex-direction:column;gap:6px;max-height:190px;overflow:auto;flex:none}#tblatt .fz{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;text-align:left;padding-left:6px}#tblatt .fz button{width:auto;padding:9px 14px;font-size:14px}'+
+'#tein{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 44px);transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:8px;background:#24070ff7;color:#fff;font:600 14px -apple-system,system-ui,sans-serif;padding:8px 8px 8px 14px;border-radius:16px;box-shadow:0 8px 24px #000a,inset 0 0 0 1px #f3c54566;white-space:nowrap}#tein button{font:700 14px -apple-system,system-ui,sans-serif;border:0;border-radius:11px;padding:9px 12px;background:#fff1;color:#fff;margin:0;width:auto}#tein button.gold{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}'+
 '#ttoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 56px);transform:translateX(-50%);z-index:30;background:#24070ff2;color:#fff;font:600 14px -apple-system,system-ui,sans-serif;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px #0008,inset 0 0 0 1px #f3c54566;white-space:nowrap}'+
 '</style>');
 function toast(t){var o=document.getElementById('ttoast');if(o)o.remove();var e=document.createElement('div');e.id='ttoast';e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},2600)}
@@ -92,27 +144,26 @@ function blatt(){
   zu();var b=document.createElement('div');b.id='tblatt';
   var namen=team?liste().map(function(p){return clean(p.n)+(p.lead?' (Leiter)':'')}).join(', '):'';
   b.innerHTML='<div><b>Dein Team</b>'+(namen?'<small>'+namen+'</small>':'')+
-    '<input id="tname" maxlength="12" placeholder="Dein Name">'+
+    '<input id="tname" maxlength="12" placeholder="Dein Name"><div id="tfreunde"></div>'+
     (!team||team.lead?'<button class="gold" id="tlink">Link an Freunde</button>':'')+
     (team?'<small>Team-Code: '+team.code+'</small>':'')+
     (!team||!team.lead?'<div class="row2"><input id="tcode" maxlength="4" placeholder="Code eingeben" inputmode="numeric" pattern="[0-9]*"><button id="tjoin">Beitreten</button></div>':'')+
     (team?'<button id="traus">'+(team.lead?'Team auflösen':'Team verlassen')+'</button>':'')+'<button id="tzu">Fertig</button></div>';
   document.body.appendChild(b);
   function el(i){return b.querySelector('#'+i)}
+  freundeZeigen(el('tfreunde'));
   el('tname').value=clean(ls('sol_nick'));
   el('tname').oninput=function(){ls('sol_nick',clean(this.value)||null);track();zeigen()};
   el('tzu').onclick=zu;b.onclick=function(e){if(e.target===b)zu()};
   if(el('tlink'))el('tlink').onclick=function(){
-    var k=this;if(!team){team={code:String(1000+Math.floor(Math.random()*9000)),lead:true,j:Date.now()};save();
-      /* kurze Codes kommen wieder vor: alten Spielstand unter dieser Nummer wegräumen */
-      ['t41_','lue_'].forEach(function(p){ls(p+'state_'+team.code,null);ls(p+'host_'+team.code,null)});ls('team_pick',null);verbinden();zeigen()}
+    var k=this;gruenden();
     var url=location.origin+location.pathname+'?team='+team.code;
     if(navigator.share)navigator.share({title:'Komm in mein Team',url:url}).catch(function(){});
     else navigator.clipboard.writeText(url).then(function(){k.textContent='Link kopiert'},function(){prompt('Link kopieren:',url)});
   };
   if(el('tjoin'))el('tjoin').onclick=function(){
     var c=code(el('tcode').value);if(!ZAHL.test(c)){el('tcode').value='';el('tcode').placeholder='4 Ziffern';return}
-    if(team)raus();zu();team={code:c,lead:false,j:Date.now()};save();verbinden();zeigen();
+    beitreten(c);
   };
   if(el('traus'))el('traus').onclick=verlassen;
 }
