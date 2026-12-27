@@ -12,13 +12,15 @@ var page=location.pathname.split('/').pop()||'index.html',start=page==='index.ht
 var me=ls('tar_id')||rnd(10);ls('tar_id',me);
 var team=json('team'),frisch=false,ZAHL=/^\d{4}$/;
 if(team&&!ZAHL.test(team.code)){team=null;ls('team',null);ls('team_pick',null);ls('team_seen',null)}
+function bildOk(s){return typeof s==='string'&&s.length<=9000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s)}
+function meinBild(){var k=json('konto');return k&&bildOk(k.bild)?k.bild:null}
 function save(){ls('team',team?JSON.stringify(team):null)}
 /* Einladungslink ?team=CODE */
 var qs=new URLSearchParams(location.search),inv=code(qs.get('team'));
 if(ZAHL.test(inv)){if(!team||team.code!==inv){team={code:inv,lead:false,j:Date.now()};save();frisch=true}history.replaceState(null,'',location.pathname)}
 
 var ch=null,client=null,live=false,leute={},born=Date.now(),geht=false;
-function ich(){return{id:me,n:clean(ls('sol_nick'))||'Spieler',lead:team.lead,j:team.j,at:page,pick:team.lead?json('team_pick'):null,ts:born}}
+function ich(){return{id:me,n:clean(ls('sol_nick'))||'Spieler',lead:team.lead,j:team.j,at:page,pick:team.lead?json('team_pick'):null,ts:born,b:meinBild()}}
 function track(){if(live&&team)ch.track(ich())}
 function liste(){
   var a=Object.keys(leute).filter(function(k){return k!==me}).map(function(k){return leute[k].d});
@@ -79,6 +81,7 @@ function freundeZeigen(box){
     box.innerHTML=f.length?'':'<small>Füge Freunde oben rechts in deinem Profil hinzu.</small>';
     f.forEach(function(x){
       var z=document.createElement('div');z.className='fz';var n=document.createElement('span');n.textContent=x.name;
+      var p=document.createElement('i');if(bildOk(x.bild)){var im=document.createElement('img');im.src=x.bild;im.alt='';p.appendChild(im)}else p.textContent=x.name[0].toUpperCase();
       var k=document.createElement('button');k.className='gold';k.textContent='Einladen';
       k.onclick=function(){
         gruenden();k.disabled=true;
@@ -86,7 +89,7 @@ function freundeZeigen(box){
           k.textContent=a.fehler?a.fehler:'Eingeladen';setTimeout(function(){k.disabled=false;k.textContent='Einladen'},5000);
         }).catch(function(){k.disabled=false;k.textContent='Keine Verbindung'});
       };
-      z.appendChild(n);z.appendChild(k);box.appendChild(z);
+      z.appendChild(p);z.appendChild(n);z.appendChild(k);box.appendChild(z);
     });
   }).catch(function(){box.innerHTML='<small>Keine Verbindung</small>'});
 }
@@ -115,6 +118,7 @@ document.addEventListener('visibilitychange',post);
 document.head.insertAdjacentHTML('beforeend','<style>'+
 '#team{position:relative;z-index:4;display:flex;gap:10px;flex:none;animation:up .7s cubic-bezier(.2,1.2,.4,1) .4s both;transition:opacity .2s}.aus #team{opacity:0;animation:none}'+
 '#team button{width:38px;height:38px;border-radius:50%;border:0;padding:0;font:700 16px -apple-system,system-ui,sans-serif;background:#2a0a12;color:#37b9b4;box-shadow:inset 0 0 0 1.5px currentColor;cursor:pointer;transition:scale .15s}'+
+'#team button{overflow:hidden}#team button img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box}#tblatt .fz i{width:30px;height:30px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#fff2;font-style:normal;flex:none}#tblatt .fz i img{width:100%;height:100%;object-fit:cover}#tblatt .fz span{flex:1}'+
 '#team button:active{scale:.9}#team button.ich{color:#f3c545}#team button.frei{background:linear-gradient(#fff8,#fff8) center/13px 1.5px no-repeat,linear-gradient(#fff8,#fff8) center/1.5px 13px no-repeat;box-shadow:none;border:1.5px dashed #fff4}'+
 '#tblatt{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:#0008;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);color:#fff;font-family:-apple-system,system-ui,sans-serif}'+
 '#tblatt>div{width:min(350px,100%);background:#24070f;border-radius:24px;padding:18px 16px;box-shadow:0 24px 60px #000a,inset 0 1px #fff3;display:flex;flex-direction:column;gap:9px;text-align:center}'+
@@ -128,9 +132,10 @@ function toast(t){var o=document.getElementById('ttoast');if(o)o.remove();var e=
 var leiste=null,unter=null;
 function zeigen(){
   if(!leiste)return;var a=team?liste():[],i,html='';
+  function innen(b,n){return bildOk(b)?'<img src="'+b+'" alt="">':n}
   for(i=0;i<4;i++){var p=a[i];
-    if(p){var n=clean(p.n)||'Spieler';html+='<button class="'+(p.id===me?'ich':'')+'" aria-label="'+n+'">'+n[0].toUpperCase()+'</button>'}
-    else if(!team&&i===0){var m=clean(ls('sol_nick'));html+='<button class="ich" aria-label="Du">'+(m?m[0].toUpperCase():'♠')+'</button>'}
+    if(p){var n=clean(p.n)||'Spieler';html+='<button class="'+(p.id===me?'ich':'')+'" aria-label="'+n+'">'+innen(p.b,n[0].toUpperCase())+'</button>'}
+    else if(!team&&i===0){var m=clean(ls('sol_nick'));html+='<button class="ich" aria-label="Du">'+innen(meinBild(),m?m[0].toUpperCase():'♠')+'</button>'}
     else html+='<button class="frei" aria-label="Freund einladen"></button>';
   }
   if(leiste.dataset.h!==html){leiste.dataset.h=html;leiste.innerHTML=html}
@@ -188,5 +193,6 @@ if(start){
   window.dispatchEvent(new Event('resize'));
   if(frisch&&!clean(ls('sol_nick')))blatt();
 }
+window.addEventListener('konto',function(){zeigen();track()});
 verbinden();
 })();

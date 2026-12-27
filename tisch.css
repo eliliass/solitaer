@@ -20,7 +20,7 @@ button.go{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00;box-shadow:0
 .seat{position:absolute;width:96px;text-align:center;font-size:12.5px;line-height:1.25;--t:var(--teal)}
 .seat.we{--t:var(--gold)}
 .av{position:relative;width:44px;height:44px;margin:0 auto 4px;border-radius:50%;background:#2a0a12;box-shadow:inset 0 0 0 2px var(--t),0 4px 12px #0006;display:grid;place-items:center;font-size:19px;font-weight:700;color:var(--t)}
-.av svg{width:25px;height:25px}
+.av svg{width:25px;height:25px}.av img{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);border-radius:50%;object-fit:cover}.lbild{display:inline-block;width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:-6px;margin-right:6px}
 .av::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid transparent;border-top-color:#fff;border-right-color:var(--t);border-bottom-color:var(--t);opacity:0;transition:opacity .3s}
 .turn .av::before{opacity:1;animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
 .seat b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.seat small{opacity:.75;white-space:nowrap}

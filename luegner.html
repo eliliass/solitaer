@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex"><title>Lügner</title>
-<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
 .seat small.knapp{color:#ff97a3;opacity:1;font-weight:700}
 .r1 .bub{left:auto;right:4px;transform-origin:100% 0;transform:scale(0)}.r3 .bub{left:4px;transform-origin:0 0;transform:scale(0)}.r1 .bub.on,.r3 .bub.on{transform:none}
 .bub{font-size:15px}.bub.wut{background:#e0263c;color:#fff;font-size:19px}
@@ -34,7 +34,7 @@ var SPIEL={name:'Lügner',kanal:'luegner',pre:'lue_',teams:false,
     botT=setTimeout(function(){var p=G.turn;
       act(G,p,botDoubts(G,p)?{t:'doubt',id:G.last.id}:G.phase==='final'?{t:'accept'}:botAct(G,p));publish()},G.phase==='final'?2600:!G.last?(G.moved?1900:3400):1500);
   }};
-</script><script src="tisch.js?v=3"></script><script>
+</script><script src="tisch.js?v=4"></script><script>
 /* ---------- Spieltisch: wird einmal aufgebaut und danach nur noch bewegt ---------- */
 function werte(k){return VIELE[k]||k+'er'}
 function kurz(k){return {1:'A',11:'J',12:'Q',13:'K'}[k]||k}
@@ -141,12 +141,19 @@ function wegraeumen(v,G,mine){
   if(T.stempel){var e=T.stempel;T.stempel=null;var a=spring(e,[{opacity:1},{opacity:0,transform:'scale(.8)'}],200,{e:'ease-in'});if(a)a.onfinish=function(){e.remove()};else e.remove()}
   var to=G.moved?G.moved.to:-1,S=T.S,rel=to<0?-1:(to-mine+4)%4,i=0,own={};
   if(rel===0)G.hands[mine].forEach(function(c){own[c.s+'-'+c.r]=1});
+  if(rel>0){
+    /* erst in eine Reihe, dann umdrehen, dann als Stapel zum Spieler */
+    var weg=Object.keys(T.pile).map(function(k){var c=T.pile[k];delete T.pile[k];c.el.className='c';return c});
+    var breit=Math.min(T.cw*1.06,(T.W*.84)/Math.max(weg.length,1)),p=T.pos[rel];
+    weg.forEach(function(c,j){S.to(c,{x:T.cx+(j-(weg.length-1)/2)*breit,y:T.cy,r:0,s:.92,h:6},{R:.34,z:.9,zi:80+j,wait:j*.012})});
+    later(520,function(){weg.forEach(function(c,j){S.to(c,{f:180,h:14},{R:.3,z:.85,wait:j*.025})})});
+    later(950,function(){weg.forEach(function(c,j){var v=Math.min(j,12)*1.2;S.to(c,{x:p.x+v,y:p.y-v,s:.4,r:0,f:180,h:0},{R:.55,z:1});later(560,function(){S.to(c,{o:0},{R:.14,z:1});later(160,function(){S.kill(c)})})})});
+  }
   Object.keys(T.pile).forEach(function(k){
     if(own[k])return;var c=T.pile[k],w=i++*.022;delete T.pile[k];c.el.className='c';
-    if(rel<=0){S.to(c,{x:-T.cw*1.5,y:T.cy-T.ch*.5,r:-240,f:180,h:0},{R:.55,z:1,wait:w});later(w*1000+560,function(){S.kill(c)})}
-    else{var p=T.pos[rel];S.to(c,{x:p.x,y:p.y,s:.28,r:c.p.r+200,f:180,h:0},{R:.42,z:1,wait:w,v:{h:300}});later(w*1000+340,function(){S.to(c,{o:0},{R:.15,z:1});later(150,function(){S.kill(c)})})}
+    {S.to(c,{x:-T.cw*1.5,y:T.cy-T.ch*.5,r:-240,f:180,h:0},{R:.55,z:1,wait:w});later(w*1000+560,function(){S.kill(c)})}
   });
-  if(rel>0)later(400,function(){var p=T.pos[rel];S.ring(p.x,p.y,18,70,'#ff4d62',{lw:5});spring(T.seats[rel].querySelector('.av'),[{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],420,{e:'ease-out',f:'none'})});
+  if(rel>0)later(1500,function(){var p=T.pos[rel];S.ring(p.x,p.y,18,70,'#ff4d62',{lw:5});spring(T.seats[rel].querySelector('.av'),[{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],420,{e:'ease-out',f:'none'})});
   if(to===-1&&G.moved&&!T.fresh&&G.phase==='play')hinweis('Alle passen. '+(G.turn===mine?'Du fängst neu an':esc(nameOf(v,G.turn,mine))+' fängt neu an'));
 }
 function hinweis(t){var e=document.createElement('div');e.className='says';e.textContent=t;e.style.top=(T.cy-20)+'px';$('#ui').appendChild(e);spring(e,[{transform:'translateX(-50%) scale(.6)',opacity:0},{transform:'translateX(-50%)',opacity:1}],350);later(1700,function(){var a=spring(e,[{opacity:1},{opacity:0}],200);if(a)a.onfinish=function(){e.remove()};else e.remove()})}
@@ -175,7 +182,7 @@ function render(){
   for(i=0;i<4;i++){
     var s=(mine+i)%4,e=T.seats[i],bot=!v.seats[s],n=nameOf(v,s,mine),active=G.turn===s&&!T.busy&&(G.phase==='play'||G.phase==='final');
     e.style.setProperty('--t',FARBE[s]);
-    var av=e.querySelector('.av span'),mark=bot?'bot':(i?n:nick)[0].toUpperCase();if(av.dataset.m!==mark){av.dataset.m=mark;if(bot)av.innerHTML=ROBOT;else av.textContent=mark;if(!T.fresh)spring(e.querySelector('.av'),[{transform:'scale(.4)'},{transform:'scale(1)'}],450,{f:'none'})}
+    var av=e.querySelector('.av span'),bild=bot?null:bildVon(v,s),mark=bot?'bot':bild||(i?n:nick)[0].toUpperCase();if(av.dataset.m!==mark){av.dataset.m=mark;if(bot)av.innerHTML=ROBOT;else if(bild)av.innerHTML='<img src="'+bild+'" alt="">';else av.textContent=mark;if(!T.fresh)spring(e.querySelector('.av'),[{transform:'scale(.4)'},{transform:'scale(1)'}],450,{f:'none'})}
     var hc=G.hands[s].length,sm=e.querySelector('small');text(e.querySelector('b'),n+(v.away[s]?' (weg)':''));
     text(sm,i===0&&active?(G.last?'Du bist dran':'Du fängst an'):hc<4&&hc?'nur noch '+hc+'!':hc+' Karten');sm.classList.toggle('knapp',hc<4&&!T.busy);
     var si=e.querySelector('.siege');text(si,'★'+G.wins[s]);si.classList.toggle('on',G.wins[s]>0);
@@ -203,4 +210,4 @@ function render(){
 window.addEventListener('resize',function(){if(!T)return;measure();if(T.busy||!view.G)return;var i=0;
   if(view.G.phase!=='reveal')for(var k in T.pile){var q=platz(k,i++);T.S.to(T.pile[k],{x:q.x,y:q.y})}if(T.pan)T.pan.style.top=T.cy+'px';layHand(view.G)});
 los();
-</script><script src="team.js?v=4"></script></body></html>
+</script><script src="team.js?v=5"></script></body></html>

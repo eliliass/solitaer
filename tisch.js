@@ -10,12 +10,15 @@ function clean(s){return String(s||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').trim()
 var nick=clean(ls('sol_nick'))||'Spieler';
 /* Gemeinsamer Online-Tisch für alle Kartenspiele. Das Spiel meldet sich vorher mit SPIEL an (Name, Kanal, Tempo, Optionen). */
 /* Host-Zustand: seats[i] = Spieler-ID oder null (Computer) */
-var H={seats:[me,null,null,null],names:{},G:null,cfg:SPIEL.cfg||{}},seen={},view=null,live=false,ch=null,botT=null;
-if(isHost){try{var s=JSON.parse(ls(SPIEL.pre+'state_'+room)||'null');if(s&&s.seats)H=s}catch(e){}H.names[me]=nick;}
+function bildOk(s){return typeof s==='string'&&s.length<=9000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s)}
+var meinBild=(function(){try{var k=JSON.parse(ls('konto')||'null');return k&&bildOk(k.bild)?k.bild:null}catch(e){return null}})();
+function bildVon(v,seat){var id=v.seats[seat],b=id&&v.bilder&&v.bilder[id];return bildOk(b)?b:null}
+var H={seats:[me,null,null,null],names:{},bilder:{},G:null,cfg:SPIEL.cfg||{}},seen={},view=null,live=false,ch=null,botT=null;
+if(isHost){try{var s=JSON.parse(ls(SPIEL.pre+'state_'+room)||'null');if(s&&s.seats)H=s}catch(e){}H.bilder=H.bilder||{};H.names[me]=nick;H.bilder[me]=meinBild;}
 function send(ev,p){if(live)ch.send({type:'broadcast',event:ev,payload:p})}
 function present(id){return id===me||Date.now()-(seen[id]||0)<20000}
 function snapshot(){
-  return{seats:H.seats,names:H.names,cfg:H.cfg,G:H.G,away:H.seats.map(function(id){return !!id&&!present(id)})};
+  return{seats:H.seats,names:H.names,bilder:H.bilder,cfg:H.cfg,G:H.G,away:H.seats.map(function(id){return !!id&&!present(id)})};
 }
 function publish(){
   if(!isHost)return;
@@ -38,20 +41,20 @@ function hostAct(id,a){
   if(act(H.G,p,a))publish();
 }
 function doAct(a){if(isHost)hostAct(me,a);else send('act',{id:me,a:a,v:view.G.v})}
-function hello(){send('hello',{id:me,n:nick})}
+function hello(){send('hello',{id:me,n:nick,b:meinBild})}
 function verbinde(){
   if(!window.supabase)return;
   ch=window.supabase.createClient('https://vunklfxqbhqsrdhwxoam.supabase.co','sb_publishable_jBqJFlmKtstGITYgK_JvTg_2dENA4-y',{auth:{persistSession:false}})
     .channel(SPIEL.kanal+'-'+room,{config:{broadcast:{self:false}}});
   ch.on('broadcast',{event:'hello'},function(m){
     if(!isHost)return;var p=m.payload,id=String(p.id),back=!present(id),known=H.names[id]===clean(p.n)&&H.seats.indexOf(id)>=0;
-    seen[id]=Date.now();H.names[id]=clean(p.n)||'Spieler';sit(id);
+    seen[id]=Date.now();H.names[id]=clean(p.n)||'Spieler';H.bilder[id]=bildOk(p.b)?p.b:null;sit(id);
     if(back||!known)publish();
   });
   ch.on('broadcast',{event:'act'},function(m){if(isHost&&H.G&&(m.payload.v===H.G.v||m.payload.a.t==='doubt'))hostAct(String(m.payload.id),m.payload.a)});
   ch.on('broadcast',{event:'leave'},function(m){
     if(!isHost)return;var id=String(m.payload.id),p=H.seats.indexOf(id);
-    if(p>0){H.seats[p]=null;delete H.names[id];delete seen[id];publish()}
+    if(p>0){H.seats[p]=null;delete H.names[id];delete H.bilder[id];delete seen[id];publish()}
   });
   ch.on('broadcast',{event:'closed'},function(){
     if(isHost)return;gone=true;tearDown();
@@ -95,7 +98,7 @@ function lobby(v){
   tearDown();
   var mine=v?v.seats.indexOf(me):-1,first=!lobbySeen,old=lobbySeen||{};lobbySeen={};
   var seats=v?'<div class="sitz">'+[0,1,2,3].map(function(s){var n=nameOf(v,s,mine),neu=old[s]&&old[s]!==n;lobbySeen[s]=n;
-    return '<div class="'+(neu?'neu':'')+'" style="--t:'+SPIEL.farbe(s)+'"><small>'+(SPIEL.teams?'Team '+(s%2?'B':'A'):'Platz '+(s+1))+'</small>'+esc(n)+'</div>'}).join('')+'</div>':'';
+    return '<div class="'+(neu?'neu':'')+'" style="--t:'+SPIEL.farbe(s)+'"><small>'+(SPIEL.teams?'Team '+(s%2?'B':'A'):'Platz '+(s+1))+'</small>'+(bildVon(v,s)?'<img class="lbild" src="'+bildVon(v,s)+'" alt="">':'')+esc(n)+'</div>'}).join('')+'</div>':'';
   function opt(k,val,t){return '<button data-k="'+k+'" data-v="'+val+'" class="'+(String(v.cfg[k])===String(val)?'on':'')+'">'+t+'</button>'}
   app.className=first?'fresh':'';
   app.innerHTML='<div class="top"><a class="pill" href="index.html">‹ Spiele</a>'+leaveBtn()+'</div><div class="lobby"><h1>'+SPIEL.name+'</h1><div>'+(live?(v?'':'Warte auf den Gastgeber …'):'Verbinde …')+'</div>'+
