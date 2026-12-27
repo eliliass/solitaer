@@ -18,13 +18,13 @@
 .frage{position:absolute;left:50%;transform:translateX(-50%);background:#24070ff2;border-radius:16px;padding:10px 16px 14px;font-weight:700;text-align:center;font-size:15px;white-space:nowrap;box-shadow:0 12px 30px #0008;overflow:hidden}.frage i{position:absolute;left:0;bottom:0;height:5px;width:100%;background:#ff4d62;transform-origin:0 0}
 .raenge{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}.raenge button{padding:12px 0;font-size:18px}.raenge .no{grid-column:span 2;font-size:14px;background:#fff2}.raenge .hab{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}
 </style></head><body><div id="app"></div>
-<script src="fx.js"></script><script src="luegner-regeln.js"></script>
+<script src="fx.js"></script><script src="luegner-regeln.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 var FARBE=['#f3c545','#37b9b4','#ff7a8a','#a98bff'];
 var SPIEL={name:'Lügner',kanal:'luegner',pre:'lue_',teams:false,
   farbe:function(s){return FARBE[s]},
-  lobby:function(){return '<ul class="regeln"><li>Leg 1 bis 4 Karten verdeckt ab und sag einen Wert an. Du darfst lügen.</li><li>Alle danach müssen denselben Wert ansagen oder passen.</li><li>Nur wer direkt danach dran ist, darf „Lügner!“ rufen. Wer falsch liegt, nimmt den ganzen Stapel.</li><li>Wer zuerst keine Karten mehr hat, gewinnt.</li></ul>'},
+  lobby:function(){return '<ul class="regeln"><li>Leg 1 bis 4 Karten verdeckt ab und sag einen Wert an. Du darfst lügen.</li><li>Ass darf man nicht ansagen. Asse musst du als etwas anderes ausgeben.</li><li>Alle danach müssen denselben Wert ansagen oder passen.</li><li>Nur wer direkt danach dran ist, darf „Lügner!“ rufen. Wer falsch liegt, nimmt den ganzen Stapel.</li><li>Wer zuerst keine Karten mehr hat, gewinnt.</li></ul>'},
   plan:function(G){
     if(G.phase==='end')return;
     if(G.phase==='reveal'){botT=setTimeout(function(){act(G,0,{t:'clear'});publish()},3000+G.rev.cards.length*300);return}
@@ -80,7 +80,7 @@ function gewaehlt(){return Object.keys(T.sel).map(function(k){var a=k.split('-')
 function legen(k){var c=gewaehlt();if(!c.length||T.sent)return;T.sent=view.G.v;closePanel();var a={t:'lay',c:c};if(k)a.k=k;knoepfe();doAct(a)}
 function waehlen(){
   var c=gewaehlt(),hab={},h='Was sagst du an?<p>Du legst '+c.length+(c.length>1?' Karten':' Karte')+' verdeckt</p><div class="raenge">';c.forEach(function(x){hab[x.r]=1});
-  [2,3,4,5,6,7,8,9,10,11,12,13,1].forEach(function(k){h+='<button data-k="'+k+'" aria-label="'+werte(k)+'" class="'+(hab[k]?'hab':'')+'">'+kurz(k)+'</button>'});
+  [2,3,4,5,6,7,8,9,10,11,12,13].forEach(function(k){h+='<button data-k="'+k+'" aria-label="'+werte(k)+'" class="'+(hab[k]?'hab':'')+'">'+kurz(k)+'</button>'});
   if(!openPanel('wahl'+Object.keys(T.sel),h+'<button class="no" data-k="0">Zurück</button></div>'))return;
   T.pan.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){if(+b.dataset.k)legen(+b.dataset.k);else closePanel()}});
 }

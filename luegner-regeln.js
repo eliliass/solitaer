@@ -37,7 +37,7 @@ function act(G,p,a){
     return true;
   }
   if(a.t==='lay'){
-    var k=G.rank===null?a.k|0:G.rank,h=G.hands[p],cs=[];if(k<1||k>13||!Array.isArray(a.c)||a.c.length<1||a.c.length>4)return false;
+    var k=G.rank===null?a.k|0:G.rank,h=G.hands[p],cs=[];if(k<2||k>13||!Array.isArray(a.c)||a.c.length<1||a.c.length>4)return false;
     for(var i=0;i<a.c.length;i++){var f=h.filter(function(x){return x.s===a.c[i].s&&x.r===a.c[i].r&&cs.indexOf(x)<0})[0];if(!f)return false;cs.push(f)}
     if(G.rank===null)G.said=['','','',''];
     G.hands[p]=h.filter(function(x){return cs.indexOf(x)<0});G.rank=k;G.pile.push({p:p,cards:cs});G.last={p:p,cards:cs,id:++G.id};G.passes=0;G.said[p]=sageAn(cs.length,k);
@@ -60,7 +60,10 @@ function botAct(G,p){
   var h=G.hands[p],by={},i;h.forEach(function(c){(by[c.r]=by[c.r]||[]).push(c)});
   function junk(not,n){return h.filter(function(c){return c.r!==not}).sort(function(a,b){return by[a.r].length-by[b.r].length||Math.random()-.5}).slice(0,n)}
   if(G.rank===null){
-    var ks=Object.keys(by).sort(function(a,b){return by[b].length-by[a].length||Math.random()-.5}),k=+ks[0],c=by[k].slice();
+    var ks=Object.keys(by).filter(function(x){return x!=='1'}).sort(function(a,b){return by[b].length-by[a].length||Math.random()-.5});
+    /* nur noch Asse auf der Hand: als irgendwas anderes ausgeben */
+    if(!ks.length)return{t:'lay',k:2+Math.floor(Math.random()*12),c:h.slice(0,4)};
+    var k=+ks[0],c=by[k].slice();
     if(c.length<4&&h.length>c.length+1&&Math.random()<.24)c=c.concat(junk(k,1));
     return{t:'lay',k:k,c:c};
   }
