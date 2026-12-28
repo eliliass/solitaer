@@ -178,19 +178,16 @@ function deal(G,mine,fertig){
   }
   [0,1].forEach(function(k){
     later(260+k*330,function(){all.forEach(function(c){var l=c.i%2?1:-1;S.to(c,{x:x+l*T.cw*.62,r:l*9},{R:.24,z:.8})})});
-    later(270+k*330,function(){Ton.spiel('mischen',{laut:.8,hoch:1.18})});
     later(430+k*330,function(){all.forEach(function(c){S.to(c,{x:x,r:0},{R:.2,z:.85,wait:c.i*.0035})});S.ring(x,y,20,90,'#ffe2a8',{al:.25,lw:2})});
   });
   later(960,function(){all.forEach(function(c){
-    var w=c.i*.036;Ton.spiel('gib',{nach:w+.09,laut:c.own>=0?.9:.45,links:c.own>=0?0:(c.rel-2)*-.5});
+    var w=c.i*.036;if(c.own>=0)Ton.spiel('gib',{nach:w+.09,laut:.6});
     if(c.own>=0){var t=slot(c.own,13);S.to(c,{x:t.x,y:t.y,r:t.r,s:1,f:0},{R:.46,z:.8,wait:w,v:{h:700,r:160}});var key=list[c.own].s+'-'+list[c.own].r;T.hand[key]=c;c.key=key;
       later(w*1000+90,function(){S.z(c,t.z)})}
     else{var p=T.pos[c.rel];S.to(c,{x:p.x,y:p.y,s:.36,r:(c.rel-2)*40+360,o:1},{R:.42,z:1,wait:w,v:{h:500}});later(w*1000+330,function(){S.to(c,{o:0},{R:.2,z:1});later(200,function(){S.kill(c)})})}
   })});
   later(960+37*36+430,function(){var los=function(){T.busy=false;if(view&&view.G)render()};if(fertig)fertig(los);else los()});
 }
-/* Klingt genau dann, wenn man neu an der Reihe ist */
-function dranTon(ja){if(ja&&!T.warDran&&!T.fresh)Ton.spiel('dran',{nach:.12});T.warDran=ja}
 /* Sieg und Punkte zählen im Profil, aber jede Runde nur einmal (auch nach Neuladen) */
 function werten(key,punkte,sieg){if(!key||ls('gebucht')===key)return;ls('gebucht',key);if(window.Konto)Konto.buchen(punkte,1,sieg?1:0)}
 function find(el){for(var k in T.hand)if(T.hand[k].el===el)return T.hand[k]}

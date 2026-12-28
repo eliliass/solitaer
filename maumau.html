@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Mau-Mau – Spieleabend</title>
 <link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=5"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
 
-</style><style>html{background:#49141f!important}html.app #app{top:calc(env(safe-area-inset-top) + 16px)}@media (min-width:700px) and (min-height:700px){html.app #app{top:calc(env(safe-area-inset-top) + 34px)}}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<link rel="stylesheet" href="weich.css?v=1"><script src="weich.js?v=1"></script></head><body><div id="app"></div>
-<script src="ton.js?v=1"></script><script src="konto.js?v=11"></script><script src="fx.js?v=1"></script><script src="maumau-regeln.js?v=1"></script>
+</style><style>html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="weich.css?v=2"><script src="weich.js?v=2"></script></head><body><div id="app"></div>
+<script src="ton.js?v=2"></script><script src="konto.js?v=12"></script><script src="fx.js?v=1"></script><script src="maumau-regeln.js?v=1"></script>
 <script>
 /* Mau-Mau: Ablage in der Mitte, daneben der Stapel zum Ziehen */
 var SPIEL={name:'Mau-Mau',kanal:'maumau',pre:'mau_',teams:false,
@@ -31,7 +31,7 @@ var SPIEL={name:'Mau-Mau',kanal:'maumau',pre:'mau_',teams:false,
     if(k[0]==='d'){if(!G.gezogen)tu({t:'draw'});return}
     var x=vonKey(k);if(!G.hands[m].some(function(y){return key(y)===k}))return;
     if(!geht(G,x)){nein(c);return}
-    Ton.spiel('nimm');if(x.r!==11||G.hands[m].length===1){tu({t:'lay',c:x});return}
+    if(x.r!==11||G.hands[m].length===1){tu({t:'lay',c:x});return}
     T.wahl={};T.wahl[k]=1;ordne(this.karten(G,m));closePanel();
     openPanel('wahl'+k,'Welche Farbe wünschst du dir?<div class="nums trumps">'+[0,1,2,3].map(function(s){return '<button data-s="'+s+'" class="'+(isRed(s)?'red':'')+'" aria-label="'+NAMES[s]+'">'+glyph(s)+'</button>'}).join('')+'</div><div class="row"><button id="doch">Zurück</button></div>');
     T.pan.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){tu({t:'lay',c:x,w:+b.dataset.s})}});
@@ -46,18 +46,17 @@ var SPIEL={name:'Mau-Mau',kanal:'maumau',pre:'mau_',teams:false,
   },
   nachher:function(G,mine,v){
     var l=G.last,z=G.zog,A=this.ablage(),D=this.stapel();
-    if(z&&z.id===G.id){var r=relZu(z.p,mine);if(r)schick(z.n,D,T.pos[r]);else for(var i=0;i<z.n;i++)Ton.spiel('gib',{nach:i*.07});if(z.n>1){Ton.spiel('weg',{nach:.1});kick(5);puls(r,'#ff4d62')}return}
+    if(z&&z.id===G.id){var r=relZu(z.p,mine);if(r)schick(z.n,D,T.pos[r]);else Ton.spiel('gib');if(z.n>1){kick(5);puls(r,'#ff4d62')}return}
     if(!l||l.id!==G.id)return;var rel=relZu(l.p,mine),c=l.c;
     later(230,function(){
-      Ton.spiel(c.r===7?'trumpf':'karte',{links:LINKS[rel],laut:rel?.8:1});T.S.ring(A.x,A.y,T.cw*.5,T.cw*1.4,c.r===7?'#ff4d62':c.r===11?GOLD:'#fff1cf',{al:c.r===7||c.r===11?.9:.35,lw:c.r===7?6:3});
+      if(!rel)Ton.spiel('karte',{laut:.8});T.S.ring(A.x,A.y,T.cw*.5,T.cw*1.4,c.r===7?'#ff4d62':c.r===11?GOLD:'#fff1cf',{al:c.r===7||c.r===11?.9:.35,lw:c.r===7?6:3});
       if(c.r===7){T.S.sparks(A.x,A.y,30,'#ff4d62',560);kick(7);if(G.phase==='play')sage('+'+G.strafe+(G.turn===mine?' für dich':''))}
       if(c.r===8&&G.phase==='play')puls((rel+1)%4,'#a98bff');
-      if(c.r===11&&G.wunsch!==null){T.S.sparks(A.x,A.y,24,GOLD,480);Ton.spiel('gut',{nach:.05});sage((l.p===mine?'Du wünschst':esc(nameOf(v,l.p,mine))+' wünscht')+' '+NAMES[G.wunsch])}
-      if(G.hands[l.p].length===1)Ton.spiel('ruf',{nach:.15,laut:.7});
+      if(c.r===11&&G.wunsch!==null){T.S.sparks(A.x,A.y,24,GOLD,480);sage((l.p===mine?'Du wünschst':esc(nameOf(v,l.p,mine))+' wünscht')+' '+NAMES[G.wunsch])}
     });
   },
   ende:function(v,G,mine){
     if(T.zeigt===G.round)return;T.zeigt=G.round;var o=[0,1,2,3].sort(function(a,b){return G.wins[b]-G.wins[a]||G.hands[a].length-G.hands[b].length}),ich=G.winner===mine;
     later(T.fresh?0:850,function(){tafel(G,{titel:ich?'Du hast gewonnen!':esc(nameOf(v,G.winner,mine))+' hat gewonnen',zeilen:o.map(function(p){return '<div class="'+(p===G.winner?'s1':'')+'"><span>'+esc(nameOf(v,p,mine))+'</span><b>'+(p===G.winner?'fertig':G.hands[p].length+(G.hands[p].length===1?' Karte':' Karten'))+' · ★'+G.wins[p]+'</b></div>'}),knopf:'Nächste Runde',sieg:ich,ton:ich?'sieg':'schade',punkte:200,zaehlt:true})});
   }};
-</script><script src="tisch.js?v=9"></script><script src="brett.js?v=2"></script><script src="team.js?v=10"></script></body></html>
+</script><script src="tisch.js?v=10"></script><script src="brett.js?v=3"></script><script src="team.js?v=11"></script></body></html>

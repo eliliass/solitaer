@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Lügner</title>
 <link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=5"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
 .seat small.knapp{color:#ff97a3;opacity:1;font-weight:700}
@@ -18,9 +18,9 @@
 .raenge{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}.raenge button{padding:12px 0;font-size:18px}.raenge .no{grid-column:span 2;font-size:14px;background:#fff2}.raenge .hab{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}
 @media(min-width:700px) and (min-height:700px){.akt{height:58px}.akt button{font-size:18px;padding:0 24px}.akt #lay{flex-basis:300px}.akt #lug{font-size:21px;padding:0 28px}.bub{font-size:19px}.bub.wut{font-size:24px}.stapel{font-size:16px}.frage{font-size:19px}.raenge button{font-size:23px;padding:15px 0}.stempel{font-size:56px}.stempel small{font-size:22px}}
 @media(max-width:350px){.akt{gap:5px}.akt button{padding:0 11px;font-size:14px}.akt #lay{flex-basis:150px}.akt #lug{padding:0 13px;font-size:15px}}
-</style><style>html{background:#49141f!important}html.app #app{top:calc(env(safe-area-inset-top) + 16px)}@media (min-width:700px) and (min-height:700px){html.app #app{top:calc(env(safe-area-inset-top) + 34px)}}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<link rel="stylesheet" href="weich.css?v=1"><script src="weich.js?v=1"></script></head><body><div id="app"></div>
-<script src="ton.js?v=1"></script><script src="konto.js?v=11"></script><script src="fx.js?v=1"></script><script src="luegner-regeln.js?v=4"></script>
+</style><style>html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="weich.css?v=2"><script src="weich.js?v=2"></script></head><body><div id="app"></div>
+<script src="ton.js?v=2"></script><script src="konto.js?v=12"></script><script src="fx.js?v=1"></script><script src="luegner-regeln.js?v=4"></script>
 <script>
 var FARBE=['#f3c545','#37b9b4','#ff7a8a','#a98bff'];
 var SPIEL={name:'Lügner',kanal:'luegner',pre:'lue_',teams:false,
@@ -34,7 +34,7 @@ var SPIEL={name:'Lügner',kanal:'luegner',pre:'lue_',teams:false,
     botT=setTimeout(function(){var p=G.turn;
       act(G,p,botDoubts(G,p)?{t:'doubt',id:G.last.id}:G.phase==='final'?{t:'accept'}:botAct(G,p));publish()},G.phase==='final'?2600:!G.last?(G.moved?1900:3400):1500);
   }};
-</script><script src="tisch.js?v=9"></script><script>
+</script><script src="tisch.js?v=10"></script><script>
 /* ---------- Spieltisch: wird einmal aufgebaut und danach nur noch bewegt ---------- */
 function werte(k){return VIELE[k]||k+'er'}
 function kurz(k){return {1:'A',11:'J',12:'Q',13:'K'}[k]||k}
@@ -71,9 +71,9 @@ function slot(i,n){
 }
 function tap(e){
   if(!T||T.busy)return;var el=e.target.closest('.c'),c=el&&find(el);if(!c)return;e.preventDefault();
-  if(T.sel[c.key]){delete T.sel[c.key];Ton.spiel('nimm',{hoch:.8})}
-  else if(Object.keys(T.sel).length>=4){Ton.spiel('nein');T.S.to(c,{},{R:.3,z:.35,v:{r:170}});return}
-  else{T.sel[c.key]=1;c.v.h=260;Ton.spiel('nimm')}
+  if(T.sel[c.key]){delete T.sel[c.key];}
+  else if(Object.keys(T.sel).length>=4){T.S.to(c,{},{R:.3,z:.35,v:{r:170}});return}
+  else{T.sel[c.key]=1;c.v.h=260}
   if(T.pan&&T.panel.indexOf('wahl')===0)closePanel();
   layHand(view.G);knoepfe();
 }
@@ -117,25 +117,24 @@ function layPile(G,mine){
     if(!c){var p=T.pos[rel];c=T.S.add(CARD_FACES[k.s+'_'+k.r],{x:p.x,y:p.y,s:.4,f:180,r:-90,o:.2})}
     T.pile[key]=c;c.key=key;c.el.className='c';var q=platz(key,n),w=j++*.09;
     T.S.to(c,{x:q.x,y:q.y,r:q.r,s:.92,f:180,o:1,h:0},{R:.38,z:.78,wait:T.fresh?0:w,v:{h:rel?760:460,r:200},zi:40+n});
-    if(!T.fresh)later(w*1000+230,function(){Ton.spiel('karte',{links:[0,.45,0,-.45][rel],laut:rel?.75:1});T.S.ring(q.x,q.y,T.cw*.4,T.cw*1.05,'#fff1cf',{al:.35,lw:3,life:.35})});
+    if(!T.fresh)later(w*1000+230,function(){if(!rel)Ton.spiel('karte',{laut:.8});T.S.ring(q.x,q.y,T.cw*.4,T.cw*1.05,'#fff1cf',{al:.35,lw:3,life:.35})});
   })});
   var e=$('.stapel');text(e,i===1?'1 Karte':i+' Karten');e.style.opacity=i&&G.phase!=='reveal'?1:0;if(i!==T.size){T.size=i;if(i)spring(e,[{scale:1.08},{scale:1}],480,{f:'none'})}
 }
 /* ---- Aufdecken: Spannung, Karte für Karte, dann der Stempel ---- */
 function aufdecken(v,G,mine){
   var r=G.rev;if(T.rev===r.id)return;T.rev=r.id;var S=T.S,n=r.cards.length,keys=r.cards.map(function(c){return c.s+'-'+c.r}),b=T.pos[(r.by-mine+4)%4];
-  Ton.spiel('alarm');
   S.ring(b.x,b.y,20,150,'#ff4d62',{lw:7});S.sparks(b.x,b.y,30,'#ff4d62',560);kick(6);
   for(var k in T.pile)if(keys.indexOf(k)<0){T.pile[k].el.classList.add('dim');S.to(T.pile[k],{s:.8,y:T.pile[k].t.y+T.ch*.25},{R:.4,z:1})}
   later(280,function(){keys.forEach(function(k,i){var c=T.pile[k];if(c)S.to(c,{x:T.cx+(i-(n-1)/2)*T.cw*1.16,y:T.cy-T.ch*.24,r:0,s:1.12,h:18,f:180},{R:.42,z:.82,zi:90+i})})});
-  keys.forEach(function(k,i){later(1000+i*300,function(){var c=T.pile[k];if(!c)return;S.to(c,{f:0},{R:.36,z:.7,v:{h:620}});Ton.spiel('dreh');
-    later(190,function(){var ok=r.cards[i].r===r.rank,x=c.t.x,y=T.cy-T.ch*.24;c.el.classList.add(ok?'echt':'falsch');Ton.spiel(ok?'wahr':'luege',{hoch:ok?1+i*.06:1-i*.05});S.ring(x,y,T.cw*.5,T.cw*1.5,ok?TEAL:'#ff4d62',{lw:5});if(!ok){S.sparks(x,y,34,'#ff4d62',620);S.to(c,{},{R:.36,z:.4,v:{r:190}})}})})});
+  keys.forEach(function(k,i){later(1000+i*300,function(){var c=T.pile[k];if(!c)return;S.to(c,{f:0},{R:.36,z:.7,v:{h:620}});
+    later(190,function(){var ok=r.cards[i].r===r.rank,x=c.t.x,y=T.cy-T.ch*.24;c.el.classList.add(ok?'echt':'falsch');S.ring(x,y,T.cw*.5,T.cw*1.5,ok?TEAL:'#ff4d62',{lw:5});if(!ok){S.sparks(x,y,34,'#ff4d62',620);S.to(c,{},{R:.36,z:.4,v:{r:190}})}})})});
   later(1000+n*300+260,function(){
     var e=document.createElement('div'),taker=r.lie?r.p:r.by,wer=taker===mine?'Du nimmst':esc(nameOf(v,taker,mine))+' nimmt',m=T.size;e.className='stempel '+(r.lie?'l':'w');e.style.top=(T.cy+T.ch*.42)+'px';
     e.innerHTML='<span>'+(r.lie?'GELOGEN!':'EHRLICH!')+'</span><small>'+(r.final&&!r.lie?'Und keine Karten mehr!':wer+' '+(m===1?'die Karte':'alle '+m+' Karten'))+'</small>';$('#ui').appendChild(e);T.stempel=e;
     spring(e.firstChild,[{transform:'scale(3.4) rotate(-24deg)',opacity:0,easing:'cubic-bezier(.6,0,.9,.6)'},{transform:'scale(.94) rotate(-7deg)',opacity:1,offset:.45},{transform:'scale(1) rotate(-7deg)',opacity:1}],380,{e:'linear'});
     spring(e.lastChild,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],350,{d:330});
-    later(170,function(){var c=r.lie?'#ff4d62':TEAL;Ton.spiel('stempel');if(taker===mine)Ton.spiel('weg',{nach:.28});else if(r.by===mine||r.p===mine)Ton.spiel('gut',{nach:.28});kick(12);S.ring(T.cx,T.cy,40,T.W*.7,c,{lw:9,life:.7});S.sparks(T.cx,T.cy,60,c,850)});
+    later(170,function(){var c=r.lie?'#ff4d62':TEAL;if(r.by===mine||r.p===mine)Ton.spiel('stempel',{laut:.8});kick(12);S.ring(T.cx,T.cy,40,T.W*.7,c,{lw:9,life:.7});S.sparks(T.cx,T.cy,60,c,850)});
   });
 }
 /* ---- Der Stapel wandert: zum Verlierer oder vom Tisch ---- */
@@ -146,11 +145,10 @@ function wegraeumen(v,G,mine){
   if(rel>0){
     /* zusammenschieben, dann als ein Stapel zum Spieler */
     var weg=Object.keys(T.pile).map(function(k){var c=T.pile[k];delete T.pile[k];c.el.className='c';return c});
-    var p=T.pos[rel];later(430,function(){Ton.spiel('schub',{links:[0,.5,0,-.5][rel]})});
+    var p=T.pos[rel];
     weg.forEach(function(c,j){S.to(c,{x:T.cx,y:T.cy-Math.min(j,10),r:0,s:.95,h:6},{R:.34,z:1,zi:80+j})});
     later(430,function(){weg.forEach(function(c){S.to(c,{x:p.x,y:p.y,s:.3,r:0,f:180,h:0},{R:.55,z:1});later(430,function(){S.to(c,{o:0},{R:.2,z:1});later(200,function(){S.kill(c)})})})});
   }
-  if(rel<=0)Ton.spiel('schub');
   Object.keys(T.pile).forEach(function(k){
     if(own[k])return;var c=T.pile[k],w=i++*.022;delete T.pile[k];c.el.className='c';
     {S.to(c,{x:-T.cw*1.5,y:T.cy-T.ch*.5,r:-240,f:180,h:0},{R:.55,z:1,wait:w});later(w*1000+560,function(){S.kill(c)})}
@@ -207,10 +205,10 @@ function render(){
     if(G.phase==='end'){if(T.stempel){T.stempel.remove();T.stempel=null}ergebnis(v,G,mine)}
     else if(T.panel.indexOf('wahl')!==0||G.phase!=='play'||G.turn!==mine)closePanel();
   }
-  knoepfe();dranTon(!T.busy&&G.turn===mine&&(G.phase==='play'||G.phase==='final'));
+  knoepfe();
   T.fresh=false;
 }
 window.addEventListener('resize',function(){if(!T)return;measure();if(T.busy||!view.G)return;var i=0;
   if(view.G.phase!=='reveal')for(var k in T.pile){var q=platz(k,i++);T.S.to(T.pile[k],{x:q.x,y:q.y})}if(T.pan)T.pan.style.top=T.cy+'px';layHand(view.G)});
 los();
-</script><script src="team.js?v=10"></script></body></html>
+</script><script src="team.js?v=11"></script></body></html>

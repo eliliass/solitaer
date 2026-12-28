@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Schwimmen – Spieleabend</title>
 <link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=5"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
 .siege{font-size:10px;letter-spacing:-.5px}.seat.raus{opacity:.35}.herz{color:#ff6f7d;letter-spacing:1px}.stand.vier div{grid-template-columns:1fr 46px 86px;gap:8px}.akt button{padding:0 13px}
-</style><style>html{background:#49141f!important}html.app #app{top:calc(env(safe-area-inset-top) + 16px)}@media (min-width:700px) and (min-height:700px){html.app #app{top:calc(env(safe-area-inset-top) + 34px)}}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<link rel="stylesheet" href="weich.css?v=1"><script src="weich.js?v=1"></script></head><body><div id="app"></div>
-<script src="ton.js?v=1"></script><script src="konto.js?v=11"></script><script src="fx.js?v=1"></script><script src="schwimmen-regeln.js?v=1"></script>
+</style><style>html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="weich.css?v=2"><script src="weich.js?v=2"></script></head><body><div id="app"></div>
+<script src="ton.js?v=2"></script><script src="konto.js?v=12"></script><script src="fx.js?v=1"></script><script src="schwimmen-regeln.js?v=1"></script>
 <script>
 /* Schwimmen: drei eigene Karten, drei in der Mitte */
 function zahl(w){return String(w).replace('.',',')}
@@ -45,7 +45,7 @@ var SPIEL={name:'Schwimmen',kanal:'schwimmen',pre:'schw_',teams:false,gross:1.28
     var G=view.G,m=view.seats.indexOf(me);if(G.phase!=='play')return;if(G.turn!==m){nein(c);return}
     if(k[0]==='d')return;function drin(l,k){return l.some(function(x){return key(x)===k})}var hand=drin(G.hands[m],k),w=T.wahl;
     if(w[k])delete w[k];else{for(var q in w)if(drin(G.hands[m],q)===hand)delete w[q];w[k]=1}
-    Ton.spiel('nimm',{hoch:w[k]?1:.8});c.v.h=220;
+    c.v.h=220;
     var a=Object.keys(w);if(a.length===2){var h=a.filter(function(x){return drin(G.hands[m],x)})[0],mi=a.filter(function(x){return x!==h})[0];ordne(this.karten(G,m));T.sent=0;later(130,function(){if(T.wahl[h]&&T.wahl[mi])tu({t:'tausch',h:vonKey(h),m:vonKey(mi)})});return}
     ordne(this.karten(G,m));
   },
@@ -57,18 +57,17 @@ var SPIEL={name:'Schwimmen',kanal:'schwimmen',pre:'schw_',teams:false,gross:1.28
   },
   nachher:function(G,mine,v){
     var l=G.last;if(!l)return;var rel=relZu(l.p,mine);
-    if(l.t==='klopf'){Ton.spiel('stempel',{hoch:1.2});Ton.spiel('stempel',{nach:.16,hoch:1.2});kick(6);puls(rel,GOLD);if(G.phase==='play')sage(l.p===mine?'Du klopfst. Jeder noch ein Zug!':esc(nameOf(v,l.p,mine))+' klopft. Letzter Zug!')}
-    else if(l.neu){Ton.spiel('schub');sage('Alle schieben: neue Mitte')}
-    else if(l.t==='schieb')Ton.spiel('tipp');
-    else{Ton.spiel('schub',{laut:.6,links:LINKS[rel]});later(230,function(){Ton.spiel('karte',{links:LINKS[rel]*.5})})}
+    if(l.t==='klopf'){Ton.spiel('stempel',{hoch:1.2,laut:.6});kick(6);puls(rel,GOLD);if(G.phase==='play')sage(l.p===mine?'Du klopfst. Jeder noch ein Zug!':esc(nameOf(v,l.p,mine))+' klopft. Letzter Zug!')}
+    else if(l.neu)sage('Alle schieben: neue Mitte');
+    else if(l.t!=='schieb'&&!rel)later(230,function(){Ton.spiel('karte',{laut:.8})});
   },
   ende:function(v,G,mine){
     var sig=G.round+'/'+G.winner;if(T.zeigt===sig)return;var spaeter=T.zeigt&&T.zeigt.split('/')[0]===String(G.round);T.zeigt=sig;if(spaeter)closePanel();
     var ich=G.winner===mine,verl=G.verl.indexOf(mine)>=0,da=G.werte.some(function(w){return w===33}),v31=G.werte.some(function(w){return w===31});
-    if(!T.fresh&&!spaeter){later(500,function(){Ton.spiel('dreh')});if(da||v31)later(700,function(){wucht(da?'FEUER!':'31!',da?'#ff4d62':GOLD)});later(da||v31?1700:1100,function(){G.verl.forEach(function(p){puls(relZu(p,mine),'#ff4d62')});Ton.spiel(verl?'weg':'gut')})}
+    if(!T.fresh&&!spaeter){if(da||v31)later(700,function(){wucht(da?'FEUER!':'31!',da?'#ff4d62':GOLD)});later(da||v31?1700:1100,function(){G.verl.forEach(function(p){puls(relZu(p,mine),'#ff4d62')})})}
     var o=[0,1,2,3].sort(function(a,b){return (G.werte[b]||-1)-(G.werte[a]||-1)});
     later(T.fresh||spaeter?0:da||v31?3300:2700,function(){tafel(G,{kl:'vier',titel:G.winner!==null?(ich?'Du hast gewonnen!':esc(nameOf(v,G.winner,mine))+' gewinnt'):G.verl.length===4?'Alle gleich':verl?(G.leben[mine]<0?'Du bist raus':G.leben[mine]===0?'Jetzt schwimmst du':'Ein Leben weg'):'Gerettet!',
       zeilen:o.map(function(p){return '<div class="'+(G.verl.indexOf(p)>=0?'die':'wir')+'"><span>'+esc(nameOf(v,p,mine))+'</span><b>'+(G.werte[p]===null?'':zahl(G.werte[p]))+'</b><b class="'+(G.leben[p]<=0?'schlecht':'herz')+'">'+herzen(G.leben[p])+'</b></div>'}),
-      knopf:G.winner!==null?'Neues Spiel':'Nächste Runde',sieg:ich,ton:ich?'sieg':G.winner!==null||G.leben[mine]<0?'schade':verl?'weg':'frei',punkte:400,zaehlt:G.winner!==null})});
+      knopf:G.winner!==null?'Neues Spiel':'Nächste Runde',sieg:ich,ton:ich?'sieg':G.winner!==null||G.leben[mine]<0?'schade':verl?'':'frei',punkte:400,zaehlt:G.winner!==null})});
   }};
-</script><script src="tisch.js?v=9"></script><script src="brett.js?v=2"></script><script src="team.js?v=10"></script></body></html>
+</script><script src="tisch.js?v=10"></script><script src="brett.js?v=3"></script><script src="team.js?v=11"></script></body></html>

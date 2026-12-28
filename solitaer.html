@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Solitär – Spieleabend</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -13,11 +13,11 @@ html,body{margin:0;height:100%}
 body{--t1:#1c7d4c;--t2:#0a3b25;--t3:#06261a;background:radial-gradient(circle at 50% 20%,var(--t1),var(--t2) 70%,var(--t3));color:#fff;font-family:-apple-system,system-ui,"Segoe UI",sans-serif;overflow:hidden;touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.dust,.flame{display:none!important}}
 </style>
-<meta name="theme-color" content="#3e101b"><style>body{background-color:#5c1d2b}</style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><style>.g.sp .bHome{display:none}</style><style>html{background:var(--hb,#49141f)!important}html.app #stage{padding-top:calc(env(safe-area-inset-top) + 16px)}@media (min-width:700px) and (min-height:700px){html.app #stage{padding-top:calc(env(safe-area-inset-top) + 34px)}}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<meta name="theme-color" content="#3e101b"><style>body{background-color:#5c1d2b}</style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><style>.g.sp .bHome{display:none}</style><style>html{background:var(--hb,#49141f)!important}html.app #stage{padding-top:var(--kopf)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <style>.g.t:not(.w):not(.sp) .bar{max-width:680px}@media (min-width:700px) and (min-height:1000px){.g.t:not(.sp) .board{margin-top:6vh}}</style>
 <style>.g.t:not(.sp) .opp{padding:4px 18px}.g.t:not(.sp) .opp.on{display:flex;align-items:center;gap:18px}.g.t:not(.sp) .opkt{gap:22px}.g.t:not(.sp) .opkt div{display:flex;align-items:baseline;gap:8px}.g.t:not(.sp) .opkt b{font-size:38px}.g.t:not(.sp) .ozeit{font-size:22px}
 @media (max-width:760px){.g.t:not(.sp) .opp.on{display:block}}</style>
-<link rel="stylesheet" href="weich.css?v=1"><script src="weich.js?v=1"></script></head>
+<link rel="stylesheet" href="weich.css?v=2"><script src="weich.js?v=2"></script></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="s0" viewBox="0 0 100 100"><path d="M50 3C50 3 7 38 7 62C7 76 18 85 30 85C38 85 44 81 47 75C46 87 42 93 33 97L67 97C58 93 54 87 53 75C56 81 62 85 70 85C82 85 93 76 93 62C93 38 50 3 50 3Z"/></symbol>
@@ -445,7 +445,7 @@ button:disabled{opacity:.35}
   <div class="row"><button id="sClose">Fertig</button></div>
 </div></div>
 
-<script src="ton.js?v=1"></script><script src="konto.js?v=11"></script><script>
+<script src="ton.js?v=2"></script><script src="konto.js?v=12"></script><script>
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)};
@@ -622,6 +622,7 @@ function applyCfg(){
   document.body.style.setProperty('--t1',t[0]);document.body.style.setProperty('--t2',t[1]);document.body.style.setProperty('--t3',t[2]);
   document.body.className='bk-'+c.back;
   document.documentElement.style.setProperty('--hb',c.table==='wine'?'#49141f':t[2]);
+  document.documentElement.style.setProperty('--ob','color-mix(in srgb,'+t[0]+' 45%,'+t[1]+')');
   setMuted();
   musicOn(c.music&&!document.hidden);
 }
@@ -855,7 +856,7 @@ function mkGame(root,opts){
   var board=q('.board'),shaker=q('.shaker'),fx=q('.fx'),wf=q('.wf');
   var G,sel=null,undo=[],last={},timer=null,secs=0,started=false,drawN=opts.draw||1,autoBusy=false,autoIv=null,won=false,locked=false,cdOn=false;
   var L={cw:50,ch:71,gap:6,X:function(c){return c*56},sx:0,sy:0};
-  var prevPos={},prevUp={},pendDeal=false,pendShake=null,lastSelKey='',evq=[],zc=0;
+  var prevPos={},prevUp={},pendDeal=false,pendShake=null,evq=[],zc=0;
   var combo=0,comboTO=null,COMBO_MS=8000,disp=0,tw=false,timeouts=[],winIv=[],cdT=[];
   var W=0,H=0,DPR=1,drag=null,suppressClick=0,zugEnde=null;
 
@@ -1048,12 +1049,12 @@ function mkGame(root,opts){
     timeouts.forEach(clearTimeout);timeouts=[];winIv.forEach(clearInterval);winIv=[];cdT.forEach(clearTimeout);cdT=[];
     q('.cd').classList.remove('on');
     clearTimeout(comboTO);combo=0;P.length=0;clearWaterfall();evq=[];
-    disp=0;prevPos={};prevUp={};pendDeal=true;lastSelKey='';
+    disp=0;prevPos={};prevUp={};pendDeal=true;
     hideResult();q('.winH').textContent='Geschafft!';
     q('.dn').textContent=drawN;
     ui();render();
     if(restore&&(G.moves>0||secs>0)){started=true;timer=setInterval(function(){secs++;stats()},1000)}
-    if(!RM&&!restore)for(var z=0;z<28;z++)Ton.spiel('gib',{nach:.1+z*GEBEN/1000,laut:.7});
+    if(!RM&&!restore)for(var z=0;z<28;z+=3)Ton.spiel('gib',{nach:.1+z*GEBEN/1000,laut:.55});
   }
   function startTimer(){
     if(started)return;started=true;
@@ -1178,7 +1179,7 @@ function mkGame(root,opts){
     if(!sel)return;
     var arr=getPile(sel.p),ids=[];
     for(var i=sel.i;i<arr.length;i++)ids.push(cid(arr[i]));
-    pendShake=ids;Ton.spiel('nein');vib(40);
+    pendShake=ids;vib(40);
   }
   function tap(p,i){
     if(blocked())return;
@@ -1211,7 +1212,7 @@ function mkGame(root,opts){
   function autoAll(){
     if(blocked())return;
     var snap=JSON.stringify(G);
-    if(!autoStep()){evq=[];Ton.spiel('nein');var ka=q('.bAuto');try{ka.animate([0,-5,5,-3,2,0].map(function(x){return{transform:'translateX('+x+'px)'}}),{duration:280})}catch(e){}return}
+    if(!autoStep()){evq=[];var ka=q('.bAuto');try{ka.animate([0,-5,5,-3,2,0].map(function(x){return{transform:'translateX('+x+'px)'}}),{duration:280})}catch(e){}return}
     undo.push(snap);startTimer();
     autoBusy=true;sel=null;G.moves++;render();checkWin();
     autoIv=setInterval(function(){
@@ -1221,7 +1222,7 @@ function mkGame(root,opts){
   }
   function doUndo(){
     if(blocked()||!undo.length)return;
-    G=JSON.parse(undo.pop());sel=null;last={};evq=[];Ton.spiel('dreh',{hoch:.85});render();
+    G=JSON.parse(undo.pop());sel=null;last={};evq=[];render();
   }
   function checkWin(){
     if(won)return;
@@ -1279,7 +1280,7 @@ function mkGame(root,opts){
       if(!alive)return;
       n.textContent=seq[i];
       try{n.animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1.15)',opacity:1,offset:.4},{transform:'scale(1)',opacity:1}],{duration:700,easing:'ease-out'})}catch(e){}
-      Ton.spiel(i<3?'zahl':'start');
+      if(i===3)Ton.spiel('start',{laut:.8});
       i++;
       if(i<seq.length)cdT.push(setTimeout(step,900));
       else cdT.push(setTimeout(function(){cd.classList.remove('on');cdOn=false;startTimer();if(cb)cb()},700));
@@ -1317,7 +1318,6 @@ function mkGame(root,opts){
     later(function(){
       if(!el.isConnected)return;
       if(RM||!cf.animate){um();return}
-      Ton.spiel('dreh',{laut:.55});
       var a=cf.animate([{transform:'perspective(700px) rotateY(0)'},{transform:'perspective(700px) translateY(-5px) rotateY(-90deg) scale(1.04)'}],{duration:115,easing:'ease-in'});
       a.onfinish=a.oncancel=function(){um();if(el.isConnected)cf.animate([{transform:'perspective(700px) translateY(-5px) rotateY(90deg) scale(1.04)'},{transform:'none'}],{duration:210,easing:'cubic-bezier(.2,.8,.3,1)'})};
     },T);
@@ -1352,18 +1352,17 @@ function mkGame(root,opts){
     var qq=evq;evq=[];if(!qq.length)return;
     var hasFound=qq.some(function(e){return e.t==='found'});
     qq.forEach(function(e){
-      if(e.t==='draw'){Ton.spiel('dreh')}
-      else if(e.t==='move'){
-        if(!hasFound)later(function(){Ton.spiel('karte');vib(8)},190);
+      if(e.t==='move'){
+        if(!hasFound)later(function(){Ton.spiel('karte',{laut:.7});vib(8)},190);
       }
       else if(e.t==='found'){
         later(function(){
           var c=slotCenter(e.f);
           burst(c.x,c.y,e.lvl);
           floatText('+'+e.pts,c.x,c.y-L.ch*.1,e.mult>1?'big':'');
-          Ton.spiel('ziel'+Math.min(9,e.n-1));vib(e.lvl>=2?[15,30,25]:15);pop(q('.bsc'));
+          if(!autoBusy)Ton.spiel('ziel'+Math.min(9,e.n-1),{laut:.45});vib(e.lvl>=2?[15,30,25]:15);pop(q('.bsc'));
           if(e.up){banner('Serie ×'+e.mult);pop(q('.mult'))}
-          if(G.found[e.f].length===13){Ton.spiel('frei',{nach:.1});confetti(c.x,c.y,26,false);ring(c.x,c.y,90,'#ffd566')}
+          if(G.found[e.f].length===13){if(!autoBusy)Ton.spiel('frei',{nach:.1,laut:.7});confetti(c.x,c.y,26,false);ring(c.x,c.y,90,'#ffd566')}
         },240);
       }
       else if(e.t==='reveal'){
@@ -1377,7 +1376,7 @@ function mkGame(root,opts){
           var els=board.querySelectorAll('.card[data-p="t'+e.col+'"]');
           for(var i=0;i<els.length;i++)shine(els[i],i*45);
           var c=loc(L.X(e.col)+L.cw/2,L.ch*1.6);
-          Ton.spiel('frei');vib([10,20,10]);
+          vib([10,20,10]);
           sparks(c.x,c.y,14,4,GOLD);
           floatText('+20',c.x,c.y-L.ch*.2,'big');
         },380);
@@ -1527,14 +1526,6 @@ function mkGame(root,opts){
         });
       }
       pendShake=null;
-      var key=sel?sel.p+':'+sel.i:'';
-      if(key!==lastSelKey){
-        lastSelKey=key;
-        if(sel){
-          var e0=board.querySelector('.card[data-p="'+sel.p+'"][data-i="'+sel.i+'"]');
-          if(e0)Ton.spiel('nimm')
-        }
-      }
     }catch(e){}
     if(sel&&!drag)markTargets(sel.p,sel.i);
     q('.bUndo').disabled=!undo.length||won||locked;q('.bAuto').disabled=won||locked;q('.bHint').disabled=won||locked;
@@ -1605,7 +1596,6 @@ function mkGame(root,opts){
       for(var k=0;k<all.length;k++)if(+all[k].dataset.i>=drag.i)els.push(all[k]);
       drag.els=els;drag.lx=e.clientX;drag.tilt=0;markTargets(drag.p,drag.i);
       els.forEach(function(el,n){el.dataset.z=el.style.zIndex;el.style.zIndex=String(3000+n);el.style.pointerEvents='none';el.classList.remove('sel')});
-      Ton.spiel('nimm');
     }
     drag.dx=dx*sg;drag.dy=dy*sg;
     var vx=(e.clientX-drag.lx)*sg;drag.lx=e.clientX;
@@ -1636,7 +1626,7 @@ function mkGame(root,opts){
         try{el.animate([{transform:'translate('+d.dx+'px,'+d.dy+'px) scale(1.06)'},{transform:'translate(0,0) scale(1)'}],{duration:520,easing:Weich.kurve('--schwung')})}catch(x){}
         el.style.transform='';el.style.boxShadow='';el.style.pointerEvents='';el.style.zIndex=el.dataset.z||'';
       });
-      if(target&&target!==d.p){Ton.spiel('nein');vib(30)}
+      if(target&&target!==d.p)vib(30)
     }
   }
   window.addEventListener('pointermove',onMove,{passive:false});
@@ -2201,5 +2191,5 @@ document.addEventListener('visibilitychange',function(){if(split.on||!solo)retur
 window.__dbg={solve:klSolve,solo:function(){return solo},split:function(){return split},face:function(c,th){return faceSvg(c,th)},themes:THEMES};
 })();
 </script>
-<script src="team.js?v=10"></script></body>
+<script src="team.js?v=11"></script></body>
 </html>

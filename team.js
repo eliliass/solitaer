@@ -41,7 +41,7 @@ function folgen(){
   ls('team_seen',String(c.pick.t));
   /* schon am richtigen Tisch (außer die Runde wurde dort beendet) */
   if(page===g&&code(new URLSearchParams(location.search).get('raum'))===team.code&&!window.gone)return;
-  geht=true;if(window.Ton)Ton.spiel('start');toast(clean(c.n)+' startet '+s.name);
+  geht=true;toast(clean(c.n)+' startet '+s.name);
   setTimeout(function(){Weich.gehe(g+'?raum='+team.code)},900);
 }
 function verbinden(){
@@ -128,14 +128,14 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '#tblatt input,#tblatt button{font:600 16px -apple-system,system-ui,sans-serif;color:#fff;border:0;border-radius:12px;background:#fff1;padding:12px;width:100%;margin:0;text-align:center}'+
 '#tblatt input{user-select:text;-webkit-user-select:text;min-width:0}#tblatt .gold{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}#tblatt small{opacity:.65;font-size:12px}#tblatt .row2{display:flex;gap:8px}#tblatt .row2 button{width:auto;flex:none}#tblatt>div{max-height:100%;overflow:auto}'+
 '#tfreunde{display:flex;flex-direction:column;gap:6px;max-height:190px;overflow:auto;flex:none}#tblatt .fz{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;text-align:left;padding-left:6px}#tblatt .fz button{width:auto;padding:9px 14px;font-size:14px}'+
-'#tein{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 44px);transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:8px;background:#24070ff7;color:#fff;font:600 14px -apple-system,system-ui,sans-serif;padding:8px 8px 8px 14px;border-radius:16px;box-shadow:0 8px 24px #000a,inset 0 0 0 1px #f3c54566;white-space:nowrap}#tein button{font:700 14px -apple-system,system-ui,sans-serif;border:0;border-radius:11px;padding:9px 12px;background:#fff1;color:#fff;margin:0;width:auto}#tein button.gold{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}'+
+'#tein{position:fixed;left:50%;top:calc(var(--kopf) + 34px);transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:8px;background:#24070ff7;color:#fff;font:600 14px -apple-system,system-ui,sans-serif;padding:8px 8px 8px 14px;border-radius:16px;box-shadow:0 8px 24px #000a,inset 0 0 0 1px #f3c54566;white-space:nowrap}#tein button{font:700 14px -apple-system,system-ui,sans-serif;border:0;border-radius:11px;padding:9px 12px;background:#fff1;color:#fff;margin:0;width:auto}#tein button.gold{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}'+
 '@media(min-width:700px) and (min-height:900px){#team{gap:14px!important}#team button{width:54px!important;height:54px!important;font-size:22px!important}}'+
 /* quer auf dem Handy ist kein Platz für Hand und Tisch */
 '@media(orientation:landscape) and (max-height:480px) and (min-width:560px){body::after{content:"Dreh dein Handy hochkant";position:fixed;inset:0;z-index:5000;display:grid;place-items:center;background:#3e101b;color:#fff;font:700 21px -apple-system,system-ui,sans-serif}}'+
 /* Als App bleibt auf dem iPhone unten ein Streifen: er bekommt immer die Farbe der Seite, auch wenn ein Fenster sie abdunkelt */
 'html.app,html.app body{background-color:var(--hb,#49141f)!important;transition:background-color .35s}'+
 'html.app:has(#mehr.auf,#tblatt:not(.geht),#pblatt:not(.geht)),html.app:has(#mehr.auf,#tblatt:not(.geht),#pblatt:not(.geht)) body{background-color:#220911!important}html.app:has(.modal.on),html.app:has(.modal.on) body{background-color:#1d080c!important}html.app:has(#pschnitt:not(.geht)),html.app:has(#pschnitt:not(.geht)) body{background-color:#14040a!important}'+
-'#ttoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 56px);transform:translateX(-50%);z-index:30;background:#24070ff2;color:#fff;font:600 14px -apple-system,system-ui,sans-serif;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px #0008,inset 0 0 0 1px #f3c54566;white-space:nowrap}'+
+'#ttoast{position:fixed;left:50%;top:calc(var(--kopf) + 46px);transform:translateX(-50%);z-index:30;background:#24070ff2;color:#fff;font:600 14px -apple-system,system-ui,sans-serif;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px #0008,inset 0 0 0 1px #f3c54566;white-space:nowrap}'+
 '</style>');
 /* Seiten auf dem Gerät behalten: öffnet sofort und Solitär geht auch ohne Netz */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});

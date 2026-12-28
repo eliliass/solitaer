@@ -47,3 +47,16 @@ html.w-alt body{animation:wein .3s ease-out both}html.w-alt.w-raus body{opacity:
 @keyframes wein{from{opacity:0}}
 /* Wer weniger Bewegung eingestellt hat, bekommt nur sanftes Blenden */
 @media(prefers-reduced-motion:reduce){.druck{scale:1!important;opacity:.7!important}}
+/* ---- iPhone und iPad, Start vom Home-Bildschirm (iOS 26) ----
+   1. iOS macht die Seite um die Höhe der Statusleiste zu kurz, solange sie nicht so hoch wie der Bildschirm ist.
+      Dann bleibt unten ein Rand. Die Mindesthöhe gibt der Seite den ganzen Bildschirm.
+   2. iOS legt oben eine Unschärfe über die Seite, die rund 40 Punkte unter die Statusleiste reicht. --kopf ist die Höhe,
+      ab der alles scharf ist. Wo es keine Statusleiste über der Seite gibt, sind es nur 10 Punkte.
+   3. Neu zum Home-Bildschirm hinzugefügt (Statusleiste "default") nimmt iOS statt der Unschärfe die Farbe von #wkopf. */
+:root{--kopf:calc(env(safe-area-inset-top) + 10px)}
+html.app{--kopf:calc(env(safe-area-inset-top) + 10px + min(34px,env(safe-area-inset-top)*9));min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}
+html.app body{height:100lvh!important}
+#wkopf{position:fixed;left:0;right:0;top:0;height:12px;z-index:5001;pointer-events:none;background-color:var(--ob,#631f2d);-webkit-background-clip:text;background-clip:text;transition:background-color .35s}
+html:has(#mehr.auf,#tblatt:not(.geht),#pblatt:not(.geht)) #wkopf{background-color:#2f0f16}html:has(.modal.on) #wkopf{background-color:#270c12}html:has(#pschnitt:not(.geht)) #wkopf{background-color:#14040a}
+html.app #pblatt,html.app #tblatt,html.app .modal{padding-top:var(--kopf)!important;padding-bottom:calc(env(safe-area-inset-bottom) + 12px)!important}
+html.app .modal .dlg{max-height:100%;overflow:auto}

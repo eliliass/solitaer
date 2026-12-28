@@ -13,9 +13,9 @@ function rund(el,name,bild){
   if(bildOk(bild)){var i=document.createElement('img');i.src=bild;i.alt='';el.appendChild(i)}else el.textContent=String(name||'?')[0].toUpperCase();
 }
 /* Foto im Kreis verschieben und zoomen, dann so klein rechnen, dass es überall mitgeschickt werden kann */
-function zuschneiden(quelle,alt,fertig){
-  var datei=typeof quelle!=='string',url=datei?URL.createObjectURL(quelle):quelle,img=new Image();
-  function frei(){if(datei)URL.revokeObjectURL(url)}
+function zuschneiden(datei,fertig){
+  var url=URL.createObjectURL(datei),img=new Image();
+  function frei(){URL.revokeObjectURL(url)}
   img.onerror=function(){frei();fertig(null)};
   img.onload=function(){
     var F=Math.min(300,innerWidth-64,innerHeight-230),d=Math.min(3,window.devicePixelRatio||1);
@@ -49,12 +49,9 @@ function zuschneiden(quelle,alt,fertig){
       var a=document.createElement('canvas'),h=a.getContext('2d'),px=384,q=.86,s='',k=seite();
       do{a.width=a.height=px;h.imageSmoothingQuality='high';h.drawImage(img,x-k/2,y-k/2,k,k,0,0,px,px);s=a.toDataURL('image/jpeg',q);
         if(q>.62)q-=.08;else px-=32}while(s.length>39000&&px>96);
-      var o=document.createElement('canvas'),m=Math.min(1,900/Math.max(img.width,img.height));
-      o.width=Math.round(img.width*m);o.height=Math.round(img.height*m);o.getContext('2d').drawImage(img,0,0,o.width,o.height);
-      var merk={src:datei?o.toDataURL('image/jpeg',.85):quelle,x:x/img.width,y:y/img.height,z:z};
-      zu();fertig(bildOk(s)?s:null,merk);
+      zu();fertig(bildOk(s)?s:null);
     };
-    if(alt){x=alt.x*img.width;y=alt.y*img.height;zoom(alt.z)}else zeichnen();
+    zeichnen();
   };
   img.src=url;
 }
@@ -121,14 +118,14 @@ function pushKnopf(k,hinweis){
 function zahl(n){return Number(n||0).toLocaleString('de-DE')}
 function profil(){
   document.head.insertAdjacentHTML('beforeend','<style>'+
-  '#pknopf{position:fixed;z-index:6;top:calc(env(safe-area-inset-top) + 10px);right:14px;border:0;border-radius:14px;background:#0005;color:#fff;font:600 13px -apple-system,system-ui,sans-serif;padding:8px 12px}#pknopf b{color:#ffd566}'+
+  '#pknopf{position:fixed;z-index:6;top:var(--kopf);right:14px;border:0;border-radius:14px;background:#0005;color:#fff;font:600 13px -apple-system,system-ui,sans-serif;padding:8px 12px}#pknopf b{color:#ffd566}'+
   '#pblatt{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;--sch:#0009;padding:16px;color:#fff;font-family:-apple-system,system-ui,sans-serif}'+
   '#pblatt>div{width:min(330px,100%);background:#24070f;border-radius:24px;padding:18px 16px;box-shadow:0 24px 60px #000a,inset 0 1px #fff3;display:flex;flex-direction:column;gap:9px;text-align:center}'+
   '#pknopf{display:flex;align-items:center;gap:6px}#pknopf i{width:22px;height:22px;margin:-3px 0 -3px -5px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#fff2;font-style:normal}#pblatt img,#pknopf img{width:100%;height:100%;object-fit:cover;display:block}'+
   '#pblatt .foto{width:84px;height:84px;padding:0;margin:0 auto;flex:none;border-radius:50%;overflow:hidden;font-size:34px;color:#f3c545;background:#2a0a12;box-shadow:inset 0 0 0 2px #f3c545}#pblatt .mini{width:28px;height:28px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#fff2;font-size:13px;font-weight:700;color:#fff}'+
-  '#pwahl{display:flex;gap:8px;flex:none}#pwahl[hidden]{display:none}#pwahl button{font-size:14px}#pschnitt{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#14040afa;color:#fff;font:600 16px -apple-system,system-ui,sans-serif;text-align:center;padding:16px}#pschnitt canvas{border-radius:50%;box-shadow:0 0 0 2px #f3c545,0 16px 40px #000a;touch-action:none;cursor:grab;background:#000}#pschnitt input{width:min(300px,100%);accent-color:#f3c545}#pschnitt small{opacity:.65;font-weight:400;font-size:12px}#pschnitt div{display:flex;gap:10px;width:min(300px,100%)}#pschnitt button{flex:1;border:0;border-radius:12px;padding:13px;font:600 16px -apple-system,system-ui,sans-serif;background:#fff1;color:#fff}#pschnitt button.gold{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}'+
+  '#pschnitt{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#14040afa;color:#fff;font:600 16px -apple-system,system-ui,sans-serif;text-align:center;padding:16px}#pschnitt canvas{border-radius:50%;box-shadow:0 0 0 2px #f3c545,0 16px 40px #000a;touch-action:none;cursor:grab;background:#000}#pschnitt input{width:min(300px,100%);accent-color:#f3c545}#pschnitt small{opacity:.65;font-weight:400;font-size:12px}#pschnitt div{display:flex;gap:10px;width:min(300px,100%)}#pschnitt button{flex:1;border:0;border-radius:12px;padding:13px;font:600 16px -apple-system,system-ui,sans-serif;background:#fff1;color:#fff}#pschnitt button.gold{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}'+
   '#pblatt input,#pblatt button{font:600 16px -apple-system,system-ui,sans-serif;color:#fff;border:0;border-radius:12px;background:#fff1;padding:12px;width:100%;margin:0;text-align:center}#pblatt input{user-select:text;-webkit-user-select:text}'+
-  '#pblatt .gold{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}#pblatt small{opacity:.7;font-size:12px}#pblatt #pweg{background:none;font-size:13px;opacity:.6;padding:6px}#pblatt>div{max-height:100%;overflow:auto}#pblatt ol{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto;flex:none}#pblatt li{display:grid;grid-template-columns:24px 28px 1fr auto 42px;align-items:center;gap:6px;padding:4px 4px 4px 8px;border-radius:10px;text-align:left;min-height:38px}#pblatt li.ich{background:#ffd5661f;color:#ffd566}#pblatt li span:nth-child(4){font-weight:700;font-variant-numeric:tabular-nums}#pblatt li button{padding:6px 0;background:none;opacity:.6}#pblatt .gross{font-size:54px;font-weight:800;color:#ffd566;line-height:1.1;font-variant-numeric:tabular-nums}</style>');
+  '#pblatt .gold{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}#pblatt small{opacity:.7;font-size:12px}#pblatt small:empty{display:none}#pblatt .pz{display:flex;gap:8px;flex:none}#pblatt .pz>*{flex:1 1 0;min-width:0}#pblatt #pplus{flex:0 0 auto;width:auto;padding:12px 14px}#pblatt #pweg{background:none;font-size:13px;opacity:.6;padding:6px}#pblatt>div{max-height:100%;overflow:auto}#pblatt ol{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto;flex:none}#pblatt li{display:grid;grid-template-columns:24px 28px 1fr auto 42px;align-items:center;gap:6px;padding:4px 4px 4px 8px;border-radius:10px;text-align:left;min-height:38px}#pblatt li.ich{background:#ffd5661f;color:#ffd566}#pblatt li span:nth-child(4){font-weight:700;font-variant-numeric:tabular-nums}#pblatt li button{padding:6px 0;background:none;opacity:.6}#pblatt .gross{font-size:54px;font-weight:800;color:#ffd566;line-height:1.1;font-variant-numeric:tabular-nums}</style>');
   var k=document.createElement('button');k.id='pknopf';document.body.appendChild(k);
   neu=function(){
     if(!ich){k.textContent='Anmelden';return}
@@ -139,16 +136,17 @@ function profil(){
   function zu(){Weich.weg(document.querySelector('#pblatt:not(.geht)'))}
   k.onclick=function(){
     zu();var b=document.createElement('div');b.id='pblatt';
-    b.innerHTML=ich?'<div><button class="foto" id="pfoto" aria-label="Profilbild ändern"></button><input type="file" id="pdatei" accept="image/*" hidden><div id="pwahl" hidden><button id="pedit">Bild bearbeiten</button><button id="pneufoto">Neues Foto</button></div><small id="pfh">Zum Ändern auf das Bild tippen</small><b id="pn"></b><div class="gross">'+zahl(ich.punkte)+'</div><small>Punkte</small><small>'+zahl(ich.spiele)+' Spiele · '+zahl(ich.siege)+' Siege</small><b>Freunde-Rangliste</b><ol id="prang"></ol><input id="pfr" maxlength="12" placeholder="Name vom Freund" autocapitalize="off" autocorrect="off"><button id="pplus">Freund hinzufügen</button><small id="pf"></small><button id="ppush">Benachrichtigungen an</button><small id="pph"></small><button id="pzu">Fertig</button><button id="pab">Abmelden</button><button id="pweg">Konto löschen</button></div>'
+    b.innerHTML=ich?'<div><button class="foto" id="pfoto" aria-label="Profilbild ändern"></button><input type="file" id="pdatei" accept="image/*" hidden><small id="pfh"></small><b id="pn"></b><div class="gross">'+zahl(ich.punkte)+'</div><small>Punkte · '+zahl(ich.spiele)+(+ich.spiele===1?' Spiel · ':' Spiele · ')+zahl(ich.siege)+(+ich.siege===1?' Sieg':' Siege')+'</small><b>Freunde-Rangliste</b><ol id="prang"></ol><div class="pz"><input id="pfr" maxlength="12" placeholder="Name vom Freund" autocapitalize="off" autocorrect="off"><button id="pplus">Hinzufügen</button></div><small id="pf"></small><button id="ppush">Benachrichtigungen an</button><small id="pph"></small><div class="pz"><button id="pab">Abmelden</button><button class="gold" id="pzu">Fertig</button></div><button id="pweg">Konto löschen</button></div>'
       :'<div><b>Dein Profil</b><input id="pname" maxlength="12" placeholder="Name" autocomplete="username"><input id="ppin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="PIN (4 bis 6 Ziffern)"><small id="pf"></small><button class="gold" id="pin">Anmelden</button><button id="pneu">Neues Konto</button><button id="pzu">Später</button></div>';
     document.body.appendChild(b);Weich.auf(b,'mitte');
     function el(i){return b.querySelector('#'+i)}
+    function pf(t){if(el('pf').textContent!==t)Weich.wachse(b.querySelector('div'),function(){el('pf').textContent=t})}
     b.onclick=function(e){if(e.target===b)zu()};el('pzu').onclick=zu;
     function rang(freund,weg){
-      var wer=ich;el('pf').textContent=freund?'Moment …':'';
+      var wer=ich;pf(freund?'Moment …':'');
       rpc('spiel_freunde',{p_name:wer.name,p_token:wer.token,p_freund:freund||null,p_weg:!!weg}).then(function(r){
-        if(r.fehler){el('pf').textContent=r.fehler;return}
-        el('pf').textContent=r.liste.length<2?'Noch keine Freunde. Gib oben den Namen ein.':'';
+        if(r.fehler){pf(r.fehler);return}
+        pf(r.liste.length<2?'Noch keine Freunde. Gib oben den Namen ein.':'');
         if(freund)el('pfr').value='';
         var o=el('prang'),erst=!o.children.length;Weich.wachse(o.parentElement,function(){o.textContent='';
         r.liste.forEach(function(x,i){
@@ -158,50 +156,42 @@ function profil(){
           if(!x.ich){w.textContent='✕';w.setAttribute('aria-label',x.name+' entfernen');w.onclick=function(){if(w.dataset.j){rang(x.name,true);return}w.dataset.j=1;w.textContent='Weg?';setTimeout(function(){delete w.dataset.j;w.textContent='✕'},3000)}}
           li.appendChild(w);o.appendChild(li);if(erst)Weich.blende(li,{d:i*30});
         });});
-      }).catch(function(){el('pf').textContent='Keine Verbindung'});
+      }).catch(function(){pf('Keine Verbindung')});
     }
     if(ich){
       rund(el('pfoto'),ich.name,ich.bild);
-      /* Das Original bleibt auf diesem Gerät, damit man den Ausschnitt später ändern kann */
-      function original(){var o=json('konto_foto');return o&&o.name===ich.name&&o.bild===ich.bild?o:null}
-      function schneiden(quelle,alt){
-        zuschneiden(quelle,alt,function(s,merk){
-          if(s===undefined)return;if(!s){el('pfh').textContent='Das Bild geht nicht';return}
-          el('pfh').textContent='Moment …';var wer=ich;
+      /* Aufs Bild tippen: neues Foto aussuchen, zuschneiden, fertig. Text steht nur da, solange er etwas zu sagen hat. */
+      set('konto_foto',null);
+      var sag=function(t){Weich.wachse(b.querySelector('div'),function(){el('pfh').textContent=t||''})};
+      el('pfh').textContent=bildOk(ich.bild)?'':'Tippe für ein Foto';
+      function schneiden(datei){
+        zuschneiden(datei,function(s){
+          if(s===undefined)return;if(!s){sag('Das Bild geht nicht');return}
+          sag('Moment …');var wer=ich;
           rpc('spiel_bild',{p_name:wer.name,p_token:wer.token,p_bild:s}).then(function(r){
-            if(r.fehler){el('pfh').textContent=r.fehler;return}
+            if(r.fehler){sag(r.fehler);return}
             if(!ich||ich.name!==wer.name)return;
-            ich.bild=s;set('konto',ich);merk.name=ich.name;merk.bild=s;set('konto_foto',merk);
-            neu();rund(el('pfoto'),ich.name,s);el('pfh').textContent='Gespeichert';rang();sagAllen();
-          }).catch(function(){el('pfh').textContent='Keine Verbindung'});
+            ich.bild=s;set('konto',ich);neu();rund(el('pfoto'),ich.name,s);sag('');rang();sagAllen();
+          }).catch(function(){sag('Keine Verbindung')});
         });
       }
-      function wahl(ja){var p=el('pwahl');if(p.hidden===!ja)return;Weich.wachse(p.parentElement,function(){p.hidden=!ja});if(ja)Weich.blende(p)}
-      var kopie=new Image();
-      kopie.onload=function(){if(kopie.naturalWidth<300&&el('pfh'))el('pfh').textContent='Altes, unscharfes Bild: tippe darauf und wähle es neu'};
-      if(bildOk(ich.bild))kopie.src=ich.bild;
-      el('pfoto').onclick=function(){
-        if(!bildOk(ich.bild)||(!original()&&kopie.naturalWidth<300)){el('pdatei').click();return}
-        wahl(el('pwahl').hidden);
-      };
-      el('pedit').onclick=function(){wahl(false);var o=original();if(o)schneiden(o.src,o);else schneiden(ich.bild)};
-      el('pneufoto').onclick=function(){wahl(false);el('pdatei').click()};
+      el('pfoto').onclick=function(){el('pdatei').click()};
       el('pdatei').onchange=function(){var d=this.files[0];this.value='';if(d)schneiden(d)};
     }
     if(ich){pushKnopf(el('ppush'),el('pph'));rang();el('pplus').onclick=function(){var n=el('pfr').value.trim();if(n)rang(n)};el('pn').textContent=ich.name;el('pweg').onclick=function(){
       var k=this;if(!k.dataset.j){k.dataset.j=1;k.textContent='Wirklich? Alle Punkte sind dann weg';setTimeout(function(){delete k.dataset.j;k.textContent='Konto löschen'},4000);return}
       k.disabled=true;rpc('spiel_loeschen',{p_name:ich.name,p_token:ich.token}).then(function(r){
         if(r.fehler){k.disabled=false;k.textContent=r.fehler;return}
-        pushAus();ich=null;set('konto',null);set('konto_offen',null);set('konto_foto',null);neu();zu();sagAllen();
+        pushAus();ich=null;set('konto',null);set('konto_offen',null);neu();zu();sagAllen();
       }).catch(function(){k.disabled=false;k.textContent='Keine Verbindung'});
-    };el('pab').onclick=function(){pushAus();ich=null;set('konto',null);set('konto_offen',null);set('konto_foto',null);neu();zu();sagAllen()};return}
+    };el('pab').onclick=function(){pushAus();ich=null;set('konto',null);set('konto_offen',null);neu();zu();sagAllen()};return}
     function los(n){
-      el('pf').textContent='Moment …';
+      pf('Moment …');
       rpc('spiel_konto',{p_name:el('pname').value,p_pin:el('ppin').value,p_neu:n}).then(function(r){
-        if(r.fehler){el('pf').textContent=r.fehler;return}
+        if(r.fehler){pf(r.fehler);return}
         ich=r;set('konto',r);try{localStorage.setItem('sol_nick',r.name)}catch(e){}
         neu();zu();senden();bildHolen();
-      }).catch(function(){el('pf').textContent='Keine Verbindung'});
+      }).catch(function(){pf('Keine Verbindung')});
     }
     el('pin').onclick=function(){los(false)};el('pneu').onclick=function(){los(true)};
   };

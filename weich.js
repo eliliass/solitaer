@@ -12,6 +12,7 @@ function feder(a,z,v,r,d){
 var EASE=window.CSS&&CSS.supports&&CSS.supports('transition-timing-function','linear(0,1)')?null:'cubic-bezier(.2,.9,.25,1)';
 function kurve(name){if(EASE)return EASE;return getComputedStyle(R).getPropertyValue(name||'--feder').trim()||'ease-out'}
 
+if(R.classList.contains('app'))document.addEventListener('DOMContentLoaded',function(){var k=document.createElement('div');k.id='wkopf';k.setAttribute('aria-hidden','true');document.body.appendChild(k)});
 /* ---------- Drücken ---------- */
 var letzter=null,letzteZeit=0,gedr=null;
 function los(sofort){
@@ -64,7 +65,7 @@ function setze(w,p){
 function loese(w){['transform','opacity','translate','scale'].forEach(function(k){w.innen.style[k]=''});if(w.sch)w.sch.style.opacity=''}
 function messen(w){
   var alt=w.innen.style.transform;
-  if(w.art==='blatt'){w.innen.style.transform='none';var r=w.innen.getBoundingClientRect();w.H=Math.max(80,innerHeight-r.top+24)}
+  if(w.art==='blatt'){w.innen.style.transform='none';var r=w.innen.getBoundingClientRect();w.H=Math.max(80,innerHeight-r.top+40)}
   else if(w.art==='oben'){w.innen.style.translate='none';w.H=w.innen.getBoundingClientRect().bottom+12}
   else if(w.art==='mitte'){
     var frisch=letzter&&performance.now()-letzteZeit<900;w.dx=0;w.dy=18;
@@ -75,9 +76,11 @@ function messen(w){
   }
   w.innen.style.transform=alt;w.innen.style.translate='';
 }
-function bewege(w,ziel,r,d,fertig){
-  var s=stand(w),f=feder(s[0],ziel,s[1],r,d),T=0,i,n,A=wie(w),k1=[],k2=[];
-  do{T+=1/60;i=f(T)}while(T<1.6&&(Math.abs(i[0]-ziel)>(ziel?.0012:.006)||Math.abs(i[1])>(ziel?.012:.12)));
+/* durch = Ziel liegt hinter dem Rand: das Blatt fährt mit Tempo raus und ist fertig, sobald nichts mehr zu sehen ist */
+function bewege(w,ziel,r,d,fertig,durch){
+  var s=stand(w),f=feder(s[0],ziel-(durch||0),s[1],r,d),T=0,i,n,A=wie(w),k1=[],k2=[];
+  if(durch)do{T+=1/60}while(T<1.6&&f(T)[0]>0);
+  else do{T+=1/60;i=f(T)}while(T<1.6&&(Math.abs(i[0]-ziel)>(ziel?.0012:.006)||Math.abs(i[1])>(ziel?.012:.12)));
   n=Math.max(2,Math.round(T*60));
   for(i=0;i<=n;i++){var p=i===n?ziel:f(T*i/n)[0];k1.push(A(w,p));k2.push({opacity:klemme(p,0,1)})}
   var alt=w.an,neu=[],o={duration:T*1000,easing:'linear',fill:'both'};
@@ -97,8 +100,14 @@ function auf(el,art,o){
 function zu(el,fertig){
   var w=W.get(el);if(!w){if(fertig)fertig();return}
   if(el.classList.contains('geht'))return;
-  el.classList.add('geht');if(w.art==='blatt')hinten(false);
-  bewege(w,0,w.art==='blatt'?.36:.28,1,function(){el.classList.remove('geht');if(fertig)fertig()});
+  function ende(){el.classList.remove('geht');if(fertig)fertig()}
+  el.classList.add('geht');
+  if(w.art==='blatt'&&!RM){
+    /* Der Inhalt kann seit dem Öffnen gewachsen sein (Freundesliste): Weg bis unter den Rand jetzt neu messen */
+    hinten(false);var s=stand(w),y=(1-s[0])*w.H,neu=Math.max(80,innerHeight-(w.innen.getBoundingClientRect().top-y)+40),p=1-y/neu,v=s[1]*w.H/neu;
+    w.an.forEach(function(a){a.onfinish=null});w.H=neu;w.f=function(){return[p,v]};if(!w.an.length)w.an=[{currentTime:0,cancel:function(){}}];
+    bewege(w,0,.5,1,ende,.3);
+  }else bewege(w,0,.28,1,ende);
 }
 /* Fenster, das danach ganz verschwindet */
 function weg(el){if(el&&!el.classList.contains('geht'))zu(el,function(){W.delete(el);el.remove()})}
@@ -143,7 +152,7 @@ function ziehbar(w){
     w.v=-v/w.H;
     /* der Klick nach dem Ziehen zählt nicht */
     var stumm=function(x){x.stopPropagation();x.preventDefault()};window.addEventListener('click',stumm,true);setTimeout(function(){window.removeEventListener('click',stumm,true)},60);
-    if(e.type==='pointerup'&&w.p*w.H-v*.2<w.H*.55)w.zu();else bewege(w,1,.38,.86);
+    if(e.type==='pointerup'&&w.p*w.H-v*.4<w.H*.66)w.zu();else bewege(w,1,.38,.86);
   }
   el.addEventListener('pointerup',ende);el.addEventListener('pointercancel',ende);
 }

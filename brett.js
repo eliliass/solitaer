@@ -55,20 +55,20 @@ function weg(c,p){
   later(((p.wait||0)+(p.R||.52)*.78)*1000,function(){S.to(c,{o:0},{R:.2,z:1});later(200,function(){S.kill(c)})});
 }
 /* n verdeckte Karten fliegen von a nach b */
-function schick(n,a,b){for(var i=0;i<n;i++)(function(i){var c=T.S.add('',{x:a.x,y:a.y,s:a.s||1,f:180});T.S.z(c,150);T.S.to(c,{x:b.x,y:b.y,s:.34,r:30-i*14},{R:.46,z:1,wait:i*.09,v:{h:360}});Ton.spiel('gib',{nach:i*.09});later(i*90+360,function(){T.S.to(c,{o:0},{R:.16,z:1});later(170,function(){T.S.kill(c)})})})(i)}
+function schick(n,a,b){for(var i=0;i<n;i++)(function(i){var c=T.S.add('',{x:a.x,y:a.y,s:a.s||1,f:180});T.S.z(c,150);T.S.to(c,{x:b.x,y:b.y,s:.34,r:30-i*14},{R:.46,z:1,wait:i*.09,v:{h:360}});later(i*90+360,function(){T.S.to(c,{o:0},{R:.16,z:1});later(170,function(){T.S.kill(c)})})})(i)}
 /* ---- Mischen und reihum geben ---- */
 function geben(G,mine){
   var S=T.S,hand=G.hands[mine],all=[],i;S.clear();T.k={};T.wahl={};T.busy=true;closePanel();
   var x=T.cx,y=T.cy,plaetze=[1,2,3,0].filter(function(r){return G.hands[(mine+r)%4].length}),je=Math.max.apply(null,G.hands.map(function(h){return h.length})),n=je*plaetze.length+3;
   for(i=0;i<n;i++){var c=S.add('',{x:x,y:y-60,s:.9,f:180,o:0});c.i=i;S.z(c,100+i);all.push(c);S.to(c,{y:y-i*.4,o:1},{R:.35,z:.9})}
   [0,1].forEach(function(k){
-    later(240+k*310,function(){all.forEach(function(c){var l=c.i%2?1:-1;S.to(c,{x:x+l*T.cw*.62,r:l*9},{R:.24,z:.8})});Ton.spiel('mischen',{laut:.8,hoch:1.18})});
+    later(240+k*310,function(){all.forEach(function(c){var l=c.i%2?1:-1;S.to(c,{x:x+l*T.cw*.62,r:l*9},{R:.24,z:.8})})});
     later(400+k*310,function(){all.forEach(function(c){S.to(c,{x:x,r:0},{R:.2,z:.85,wait:c.i*.004})})});
   });
   later(880,function(){
     var w=0,m=0;
     for(var g=0;g<je;g++)plaetze.forEach(function(r){
-      var c=all.pop(),t=w++*.062;Ton.spiel('gib',{nach:t+.08,laut:r?.5:.9,links:LINKS[r]});
+      var c=all.pop(),t=w++*.062;if(!r)Ton.spiel('gib',{nach:t+.08,laut:.6});
       if(r===0){var h=hand[m],q=platzHand(m,hand.length,SPIEL.gross),k=key(h);m++;c.fa.innerHTML=CARD_FACES[h.s+'_'+h.r];T.k[k]=c;c.el.setAttribute('role','button');c.el.setAttribute('aria-label',kname(h));
         S.to(c,{x:q.x,y:q.y,r:q.r,s:q.s,f:0},{R:.46,z:.8,wait:t,v:{h:650}});later(t*1000+80,function(){S.z(c,q.z)})}
       else{var p=T.pos[r];S.to(c,{x:p.x,y:p.y,s:.36,r:(r-2)*40+180},{R:.42,z:1,wait:t,v:{h:460}});later(t*1000+330,function(){S.to(c,{o:0},{R:.2,z:1});later(200,function(){S.kill(c)})})}
@@ -92,13 +92,13 @@ function knoepfe(l){
 }
 /* Zug abschicken. Kommt keine Antwort, wird der Tisch nach kurzer Zeit wieder frei. */
 function tu(a){if(T.sent)return;var v=T.sent=view.G.v,t=T;T.wahl={};closePanel();knoepfe([]);setTimeout(function(){if(T===t&&T&&T.sent===v){T.sent=0;if(!gone)render()}},2500);doAct(a)}
-function nein(c){Ton.spiel('nein');T.S.to(c,{},{R:.3,z:.35,v:{r:170}})}
+function nein(c){T.S.to(c,{},{R:.3,z:.35,v:{r:170}})}
 function sage(t){Weich.fort($('.says:not(.geht)'));var e=document.createElement('div');e.className='says';e.textContent=t;e.style.top=(T.cy-20)+'px';$('#ui').appendChild(e);spring(e,[{transform:'translateX(-50%) translateY(12px) scale(.9)',opacity:0},{transform:'translateX(-50%)',opacity:1}],520);later(1500,function(){Weich.fort(e,280)})}
 /* großer Schriftzug mit Wucht */
 function wucht(t,farbe){
   var e=document.createElement('div');e.className='wucht';e.textContent=t;e.style.top=(T.cy-T.ch*.2)+'px';e.style.color=farbe;$('#ui').appendChild(e);
   spring(e,[{transform:'scale(3) rotate(-14deg)',opacity:0,easing:'cubic-bezier(.6,0,.9,.6)'},{transform:'scale(.95) rotate(-5deg)',opacity:1,offset:.28},{transform:'scale(1) rotate(-5deg)',opacity:1,offset:.8},{transform:'scale(1.1) rotate(-5deg)',opacity:0}],1250,{e:'linear',hold:900});
-  later(200,function(){Ton.spiel('stempel');kick(10);T.S.ring(T.cx,T.cy,40,T.W*.6,farbe,{lw:8,life:.7});T.S.sparks(T.cx,T.cy,46,farbe,760)});later(1300,function(){e.remove()});
+  later(200,function(){Ton.spiel('stempel',{laut:.7});kick(10);T.S.ring(T.cx,T.cy,40,T.W*.6,farbe,{lw:8,life:.7});T.S.sparks(T.cx,T.cy,46,farbe,760)});later(1300,function(){e.remove()});
 }
 function puls(rel,farbe){var p=T.pos[rel];T.S.ring(p.x,p.y,18,72,farbe,{lw:5});spring(T.seats[rel].querySelector('.av'),[{transform:'scale(1)'},{transform:'scale(1.16)',easing:'ease-in-out'},{transform:'scale(1)'}],560,{e:'ease-out',f:'none'})}
 function feiern(){
@@ -108,7 +108,7 @@ function feiern(){
 /* Tafel am Rundenende. o: titel, zeilen (HTML), knopf, sieg, ton, punkte, zaehlt */
 function tafel(G,o){
   if(!openPanel('end'+G.round,'<h2>'+o.titel+'</h2>'+(o.unter?'<p>'+o.unter+'</p>':'')+'<div class="stand '+(o.kl||'')+'">'+o.zeilen.join('')+'</div><div class="row"><button class="go" id="next">'+o.knopf+'</button></div>'))return;
-  Ton.spiel(o.ton,{nach:.2});if(o.zaehlt)werten(G.gid&&G.gid+G.round,o.sieg?o.punkte:0,o.sieg);
+  if(o.ton)Ton.spiel(o.ton,{nach:.2});if(o.zaehlt)werten(G.gid&&G.gid+G.round,o.sieg?o.punkte:0,o.sieg);
   on('next',function(){doAct({t:'next'})});if(o.sieg)feiern();
 }
 function render(){
@@ -142,7 +142,7 @@ function render(){
     if(G.phase==='end')SPIEL.ende(v,G,mine);else if(T.panel.indexOf('end')===0)closePanel();
   }
   var dran=!T.busy&&!T.sent&&G.phase==='play'&&G.turn===mine;
-  knoepfe(dran?SPIEL.knoepfe(G,mine):[]);dranTon(dran);
+  knoepfe(dran?SPIEL.knoepfe(G,mine):[]);
   T.fresh=false;
 }
 window.addEventListener('resize',function(){if(!T)return;measure();if(T.busy||!view.G)return;if(T.pan)T.pan.style.top=T.cy+'px';ordne(SPIEL.karten(view.G,view.seats.indexOf(me)))});

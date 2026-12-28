@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Gipfel – Spieleabend</title>
 <link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=5"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
 .zahlen{position:absolute;left:0;right:0;top:0;display:flex;justify-content:center;align-items:flex-end;gap:26px;text-align:center;pointer-events:none}
@@ -13,9 +13,9 @@
 .plus{position:absolute;transform:translate(-50%,-50%);font-weight:800;color:#ffd566;text-shadow:0 1px 3px #000a,0 0 12px #0008}
 .wucht{pointer-events:none}.c.tief .sh{display:none}.c.tipp .fa{box-shadow:0 0 0 3px #5fe0da,0 0 24px #37b9b4}
 @media(min-width:700px) and (min-height:700px){.zahlen{gap:50px}.zahlen div{font-size:16px;min-width:90px}.zahlen b{font-size:30px}.zahlen .p b{font-size:60px}.serie,.rest{font-size:18px}.serie i{width:13px;height:13px;margin:0 5px}#joker{font-size:18px}}
-</style><style>html{background:#49141f!important}html.app #app{top:calc(env(safe-area-inset-top) + 16px)}@media (min-width:700px) and (min-height:700px){html.app #app{top:calc(env(safe-area-inset-top) + 34px)}}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<link rel="stylesheet" href="weich.css?v=1"><script src="weich.js?v=1"></script></head><body><div id="app"></div>
-<script src="ton.js?v=1"></script><script src="konto.js?v=11"></script><script src="fx.js?v=1"></script><script src="gipfel-regeln.js?v=1"></script><script>
+</style><style>html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="weich.css?v=2"><script src="weich.js?v=2"></script></head><body><div id="app"></div>
+<script src="ton.js?v=2"></script><script src="konto.js?v=12"></script><script src="fx.js?v=1"></script><script src="gipfel-regeln.js?v=1"></script><script>
 /* Gipfel: Anzeige. Jede Karte wird einmal gebaut und danach nur bewegt. */
 document.body.insertAdjacentHTML('beforeend',CARD_DEFS);
 var app=document.getElementById('app'),GOLD='#ffd566',TEAL='#5fe0da',BUNT=[GOLD,TEAL,'#ff6f7d','#fff7e6','#a98bff'],G=null,T=null,armed=0,tipT=null;
@@ -51,10 +51,10 @@ function legen(flug){
   var o=G.offen.slice(-3);o.forEach(function(c,i){var k=S.add(gesicht(c),{x:flug?D.x:T.ox,y:T.uy,s:T.gr,f:flug?180:0,r:flug?0:zufall(c)});S.z(k,40+i);T.offen.push(k);if(flug)S.to(k,{x:T.ox,r:zufall(c),f:0},{R:.44,z:.8,wait:1.15,v:{h:500}})});
   G.feld.forEach(function(c,i){
     if(!c){T.feld[i]=null;return}var p=ort(i),auf=frei(G,i),k=S.add(gesicht(c),{x:flug?D.x:p.x,y:flug?D.y:p.y,s:flug?T.gr:1,f:flug||!auf?180:0});
-    S.z(k,10+LAGE[i][1]*10);T.feld[i]=k;k.i=i;if(!flug)return;var w=.1+i*.045;S.to(k,{x:p.x,y:p.y,s:1},{R:.44,z:.82,wait:w,v:{h:480}});Ton.spiel('gib',{nach:w+.1,laut:.8});
-    if(auf){later(1000+(i-12)*45,function(){S.to(k,{f:0},{R:.36,z:.75,v:{h:300}});Ton.spiel('dreh',{laut:.5})})}
+    S.z(k,10+LAGE[i][1]*10);T.feld[i]=k;k.i=i;if(!flug)return;var w=.1+i*.045;S.to(k,{x:p.x,y:p.y,s:1},{R:.44,z:.82,wait:w,v:{h:480}});if(i%3===0)Ton.spiel('gib',{nach:w+.1,laut:.6});
+    if(auf){later(1000+(i-12)*45,function(){S.to(k,{f:0},{R:.36,z:.75,v:{h:300}})})}
   });
-  if(flug){Ton.spiel('mischen',{laut:.7});later(1450,function(){T.busy=false;zeige()})}
+  if(flug){later(1450,function(){T.busy=false;zeige()})}
   zeige();
 }
 function stapelKarte(i,n){var k=S.add('',{x:T.dx-Math.min(i,7)*.4,y:T.uy-Math.min(i,7)*.7,s:T.gr,f:180});S.z(k,5+i);return k}
@@ -71,29 +71,29 @@ function zeige(){
   if(!T.busy&&G.phase==='play')tipT=setTimeout(function(){var m=moeglich(G);if(m.length&&T.feld[m[0]]&&!T.pan){var k=T.feld[m[0]];k.el.classList.add('tipp');setTimeout(function(){k.el.classList.remove('tipp')},900)}},7000);
 }
 function plus(t,x,y,gross){var e=document.createElement('div');e.className='plus';e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';e.style.fontSize=(gross||17)*(T.W>700?1.5:1)+'px';$('#ui').appendChild(e);var a=spring(e,[{transform:'translate(-50%,-20%) scale(.6)',opacity:0},{transform:'translate(-50%,-90%) scale(1)',opacity:1,offset:.25},{transform:'translate(-50%,-120%)',opacity:1,offset:.65},{transform:'translate(-50%,-190%)',opacity:0}],900,{e:'ease-out',hold:700});if(a)a.onfinish=function(){e.remove()};else setTimeout(function(){e.remove()},800)}
-function wucht(t,farbe){var e=document.createElement('div');e.className='wucht';e.textContent=t;e.style.top=(T.fy+T.ch*.8)+'px';e.style.color=farbe;$('#ui').appendChild(e);spring(e,[{transform:'scale(3) rotate(-10deg)',opacity:0,easing:'cubic-bezier(.6,0,.9,.6)'},{transform:'scale(.95) rotate(-4deg)',opacity:1,offset:.28},{transform:'scale(1) rotate(-4deg)',opacity:1,offset:.8},{transform:'scale(1.1) rotate(-4deg)',opacity:0}],1200,{e:'linear',f:'both',hold:900});setTimeout(function(){Ton.spiel('stempel');kick(8);S.ring(T.cx,T.fy+T.ch,40,T.W*.6,farbe,{lw:8,life:.7});S.sparks(T.cx,T.fy+T.ch,50,farbe,760)},200);setTimeout(function(){e.remove()},1250)}
-function nein(k){Ton.spiel('nein');S.to(k,{},{R:.3,z:.35,v:{r:170}})}
+function wucht(t,farbe){var e=document.createElement('div');e.className='wucht';e.textContent=t;e.style.top=(T.fy+T.ch*.8)+'px';e.style.color=farbe;$('#ui').appendChild(e);spring(e,[{transform:'scale(3) rotate(-10deg)',opacity:0,easing:'cubic-bezier(.6,0,.9,.6)'},{transform:'scale(.95) rotate(-4deg)',opacity:1,offset:.28},{transform:'scale(1) rotate(-4deg)',opacity:1,offset:.8},{transform:'scale(1.1) rotate(-4deg)',opacity:0}],1200,{e:'linear',f:'both',hold:900});setTimeout(function(){kick(8);S.ring(T.cx,T.fy+T.ch,40,T.W*.6,farbe,{lw:8,life:.7});S.sparks(T.cx,T.fy+T.ch,50,farbe,760)},200);setTimeout(function(){e.remove()},1250)}
+function nein(k){S.to(k,{},{R:.3,z:.35,v:{r:170}})}
 function ablegen(k,c){
   k.el.className='c';  S.z(k,100+G.offen.length);S.to(k,{x:T.ox,y:T.uy,s:T.gr,r:zufall(c),f:0},{R:.34,z:.84,v:{h:560}});T.offen.push(k);
   if(T.offen.length>4){var a=T.offen.shift();later(260,function(){S.kill(a)})}
   T.offen.forEach(function(x,i){later(240,function(){if(!x.dead)S.z(x,40+i)})});
 }
 /* sobald eine Karte nicht mehr verdeckt ist, dreht sie sich um */
-function aufdecken(){T.feld.forEach(function(k,i){if(k&&k.t.f===180&&frei(G,i)){S.to(k,{f:0},{R:.38,z:.72,wait:.1,v:{h:380}});Ton.spiel('dreh',{nach:.12,laut:.6})}})}
+function aufdecken(){T.feld.forEach(function(k,i){if(k&&k.t.f===180&&frei(G,i)){S.to(k,{f:0},{R:.38,z:.72,wait:.1,v:{h:380}})}})}
 function tipp(e){
   var el=e.target.closest('.c');if(!el||T.busy||T.pan||G.phase!=='play')return;
   if(T.stapel.length&&T.stapel[T.stapel.length-1].el===el){e.preventDefault();ziehen();return}
   var k=T.feld.filter(function(x){return x&&x.el===el})[0];if(!k)return;e.preventDefault();var i=k.i,r=nimm(G,i,T.joker);
   if(!r){nein(k);return}
   var p=ort(i),war=T.joker;T.joker=false;T.feld[i]=null;ablegen(k,r.c);aufdecken();
-  var n=G.serie;later(200,function(){Ton.spiel('ziel'+Math.min(9,n-1));Ton.spiel('karte',{laut:.6});S.ring(T.ox,T.uy,T.cw*.6,T.cw*(1.1+Math.min(n,10)*.08),war?'#a98bff':n>4?GOLD:'#fff1cf',{al:n>4?.8:.4,lw:n>4?4:3});if(n>2)S.sparks(T.ox,T.uy,Math.min(34,n*3),GOLD,300+n*22)});
+  var n=G.serie;later(200,function(){Ton.spiel('karte',{laut:.7});S.ring(T.ox,T.uy,T.cw*.6,T.cw*(1.1+Math.min(n,10)*.08),war?'#a98bff':n>4?GOLD:'#fff1cf',{al:n>4?.8:.4,lw:n>4?4:3});if(n>2)S.sparks(T.ox,T.uy,Math.min(34,n*3),GOLD,300+n*22)});
   plus('+'+r.plus,p.x,p.y,15+Math.min(14,n*1.4));
   if(r.gipfel)later(120,function(){plus('Gipfel +'+r.gipfel,p.x,p.y-T.ch*.3,24);Ton.spiel('frei');S.confetti(p.x,p.y,26,BUNT,480);S.ring(p.x,p.y,10,120,GOLD,{lw:5})});
   if(r.karte)later(260,function(){T.stapel.forEach(function(x,j){S.z(x,6+j)});var x=S.add('',{x:T.cx,y:T.sy,s:.4,f:180,o:0});S.z(x,5);S.to(x,{x:T.dx,y:T.uy,s:T.gr,o:1},{R:.45,z:.8,v:{h:400}});T.stapel.unshift(x);plus('+1 Karte',T.dx,T.uy-T.ch*T.gr*.5,17);Ton.spiel('gut',{laut:.7});zeige()});
   fertig(r);
 }
 function ziehen(){
-  var r=zieh(G);if(!r){return}T.joker=false;var k=T.stapel.pop();k.fa.innerHTML=gesicht(r.c);ablegen(k,r.c);Ton.spiel('dreh');later(200,function(){Ton.spiel('karte',{laut:.7})});fertig(r);
+  var r=zieh(G);if(!r){return}T.joker=false;var k=T.stapel.pop();k.fa.innerHTML=gesicht(r.c);ablegen(k,r.c);later(200,function(){Ton.spiel('karte',{laut:.5})});fertig(r);
 }
 function fertig(r){
   merken();zeige();
@@ -116,11 +116,11 @@ function tafel(titel,unter,zeilen,knopf,f,html){
 function regeln(){tafel('So geht Gipfel','',[],'Alles klar',function(){ls('gip_regeln','1')},'<ul class="regeln"><li>Tippe Karten an, die <b>eins höher oder eins tiefer</b> sind als die offene Karte unten. Auf den König passt auch das Ass.</li><li>Geht nichts mehr, zieh eine neue Karte vom Stapel.</li><li>Je länger deine Serie, desto mehr Punkte. Jede fünfte Karte schenkt dir eine Karte für den Stapel.</li><li>Der Joker nimmt jede freie Karte.</li></ul>')}
 $('#layer').addEventListener('pointerdown',tipp);
 $('#hilfe').onclick=function(){if(T.pan||T.busy)return;regeln()};
-$('#joker').onclick=function(){if(T.busy||T.pan||!G.joker)return;T.joker=!T.joker;Ton.spiel(T.joker?'gut':'tipp',{laut:.7});zeige()};
+$('#joker').onclick=function(){if(T.busy||T.pan||!G.joker)return;T.joker=!T.joker;zeige()};
 $('#neu').onclick=function(){var b=this;if(T.busy&&!T.pan)return;if(G.karten&&G.phase==='play'&&!armed){armed=1;wort(b,'Wirklich?');setTimeout(function(){armed=0;wort(b,'Neu')},2600);return}armed=0;wort(b,'Neu');zu();neuesSpiel()};
 window.addEventListener('resize',function(){mass();legen(false);if(G.phase==='play')T.busy=false});
 mass();
 try{G=JSON.parse(ls('gip_state')||'null')}catch(e){}
 if(G&&G.feld&&G.feld.length===19&&G.phase!=='ende'){T.zahl=G.punkte;if(G.phase==='geschafft'){naechstes(G);merken()}legen(false);T.busy=false;zeige();if(fest(G)){G.phase='ende';T.busy=true;aus()}}
 else{neuesSpiel();if(!ls('gip_regeln'))later(1500,regeln)}
-</script><script src="team.js?v=10"></script></body></html>
+</script><script src="team.js?v=11"></script></body></html>
