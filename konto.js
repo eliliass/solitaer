@@ -21,7 +21,7 @@ function zuschneiden(quelle,alt,fertig){
     var F=Math.min(300,innerWidth-64,innerHeight-230),d=Math.min(3,window.devicePixelRatio||1);
     var b=document.createElement('div');b.id='pschnitt';
     b.innerHTML='<b>Bild ausrichten</b><canvas></canvas><input type="range" min="1" max="5" step="0.01" value="1" aria-label="Zoom"><small>Mit dem Finger verschieben, mit zwei Fingern zoomen</small><div><button class="nein">Abbrechen</button><button class="gold">Speichern</button></div>';
-    document.body.appendChild(b);
+    document.body.appendChild(b);Weich.auf(b,'blende');
     var c=b.querySelector('canvas'),g=c.getContext('2d'),regler=b.querySelector('input');
     c.width=c.height=Math.round(F*d);c.style.width=c.style.height=F+'px';
     /* z = Zoom, x/y = Mitte des Ausschnitts in Bildpunkten */
@@ -43,7 +43,7 @@ function zuschneiden(quelle,alt,fertig){
     c.onpointerup=c.onpointercancel=function(e){delete finger[e.pointerId]};
     c.onwheel=function(e){e.preventDefault();zoom(z*Math.exp(-e.deltaY/300))};
     regler.oninput=function(){zoom(+this.value)};
-    function zu(){b.remove();frei()}
+    function zu(){Weich.weg(b);frei()}
     b.querySelector('.nein').onclick=function(){zu();fertig(undefined)};
     b.querySelector('.gold').onclick=function(){
       var a=document.createElement('canvas'),h=a.getContext('2d'),px=384,q=.86,s='',k=seite();
@@ -121,14 +121,14 @@ function pushKnopf(k,hinweis){
 function zahl(n){return Number(n||0).toLocaleString('de-DE')}
 function profil(){
   document.head.insertAdjacentHTML('beforeend','<style>'+
-  '#pknopf{position:fixed;z-index:6;top:calc(env(safe-area-inset-top) + 10px);right:14px;border:0;border-radius:14px;background:#0005;color:#fff;font:600 13px -apple-system,system-ui,sans-serif;padding:8px 12px}#pknopf b{color:#ffd566}.aus #pknopf{opacity:0}'+
-  '#pblatt{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#0009;padding:16px;color:#fff;font-family:-apple-system,system-ui,sans-serif}'+
+  '#pknopf{position:fixed;z-index:6;top:calc(env(safe-area-inset-top) + 10px);right:14px;border:0;border-radius:14px;background:#0005;color:#fff;font:600 13px -apple-system,system-ui,sans-serif;padding:8px 12px}#pknopf b{color:#ffd566}'+
+  '#pblatt{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;--sch:#0009;padding:16px;color:#fff;font-family:-apple-system,system-ui,sans-serif}'+
   '#pblatt>div{width:min(330px,100%);background:#24070f;border-radius:24px;padding:18px 16px;box-shadow:0 24px 60px #000a,inset 0 1px #fff3;display:flex;flex-direction:column;gap:9px;text-align:center}'+
   '#pknopf{display:flex;align-items:center;gap:6px}#pknopf i{width:22px;height:22px;margin:-3px 0 -3px -5px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#fff2;font-style:normal}#pblatt img,#pknopf img{width:100%;height:100%;object-fit:cover;display:block}'+
   '#pblatt .foto{width:84px;height:84px;padding:0;margin:0 auto;flex:none;border-radius:50%;overflow:hidden;font-size:34px;color:#f3c545;background:#2a0a12;box-shadow:inset 0 0 0 2px #f3c545}#pblatt .mini{width:28px;height:28px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#fff2;font-size:13px;font-weight:700;color:#fff}'+
   '#pwahl{display:flex;gap:8px;flex:none}#pwahl[hidden]{display:none}#pwahl button{font-size:14px}#pschnitt{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#14040afa;color:#fff;font:600 16px -apple-system,system-ui,sans-serif;text-align:center;padding:16px}#pschnitt canvas{border-radius:50%;box-shadow:0 0 0 2px #f3c545,0 16px 40px #000a;touch-action:none;cursor:grab;background:#000}#pschnitt input{width:min(300px,100%);accent-color:#f3c545}#pschnitt small{opacity:.65;font-weight:400;font-size:12px}#pschnitt div{display:flex;gap:10px;width:min(300px,100%)}#pschnitt button{flex:1;border:0;border-radius:12px;padding:13px;font:600 16px -apple-system,system-ui,sans-serif;background:#fff1;color:#fff}#pschnitt button.gold{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}'+
   '#pblatt input,#pblatt button{font:600 16px -apple-system,system-ui,sans-serif;color:#fff;border:0;border-radius:12px;background:#fff1;padding:12px;width:100%;margin:0;text-align:center}#pblatt input{user-select:text;-webkit-user-select:text}'+
-  '#pblatt .gold{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}#pblatt small{opacity:.7;font-size:12px}#pblatt #pweg{background:none;font-size:13px;opacity:.6;padding:6px}#pblatt>div{max-height:100%;overflow:auto}#pblatt ol{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto;flex:none}#pblatt li{display:grid;grid-template-columns:24px 28px 1fr auto 34px;align-items:center;gap:6px;padding:4px 4px 4px 8px;border-radius:10px;text-align:left;min-height:38px}#pblatt li.ich{background:#ffd5661f;color:#ffd566}#pblatt li span:nth-child(4){font-weight:700;font-variant-numeric:tabular-nums}#pblatt li button{padding:6px 0;background:none;opacity:.6}#pblatt .gross{font-size:54px;font-weight:800;color:#ffd566;line-height:1.1;font-variant-numeric:tabular-nums}</style>');
+  '#pblatt .gold{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}#pblatt small{opacity:.7;font-size:12px}#pblatt #pweg{background:none;font-size:13px;opacity:.6;padding:6px}#pblatt>div{max-height:100%;overflow:auto}#pblatt ol{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto;flex:none}#pblatt li{display:grid;grid-template-columns:24px 28px 1fr auto 42px;align-items:center;gap:6px;padding:4px 4px 4px 8px;border-radius:10px;text-align:left;min-height:38px}#pblatt li.ich{background:#ffd5661f;color:#ffd566}#pblatt li span:nth-child(4){font-weight:700;font-variant-numeric:tabular-nums}#pblatt li button{padding:6px 0;background:none;opacity:.6}#pblatt .gross{font-size:54px;font-weight:800;color:#ffd566;line-height:1.1;font-variant-numeric:tabular-nums}</style>');
   var k=document.createElement('button');k.id='pknopf';document.body.appendChild(k);
   neu=function(){
     if(!ich){k.textContent='Anmelden';return}
@@ -136,12 +136,12 @@ function profil(){
     k.appendChild(document.createTextNode(ich.name+' · '));var b=document.createElement('b');b.textContent=zahl(ich.punkte)+' P';k.appendChild(b);
   };
   neu();
-  function zu(){var b=document.getElementById('pblatt');if(b)b.remove()}
+  function zu(){Weich.weg(document.querySelector('#pblatt:not(.geht)'))}
   k.onclick=function(){
     zu();var b=document.createElement('div');b.id='pblatt';
     b.innerHTML=ich?'<div><button class="foto" id="pfoto" aria-label="Profilbild ändern"></button><input type="file" id="pdatei" accept="image/*" hidden><div id="pwahl" hidden><button id="pedit">Bild bearbeiten</button><button id="pneufoto">Neues Foto</button></div><small id="pfh">Zum Ändern auf das Bild tippen</small><b id="pn"></b><div class="gross">'+zahl(ich.punkte)+'</div><small>Punkte</small><small>'+zahl(ich.spiele)+' Spiele · '+zahl(ich.siege)+' Siege</small><b>Freunde-Rangliste</b><ol id="prang"></ol><input id="pfr" maxlength="12" placeholder="Name vom Freund" autocapitalize="off" autocorrect="off"><button id="pplus">Freund hinzufügen</button><small id="pf"></small><button id="ppush">Benachrichtigungen an</button><small id="pph"></small><button id="pzu">Fertig</button><button id="pab">Abmelden</button><button id="pweg">Konto löschen</button></div>'
       :'<div><b>Dein Profil</b><input id="pname" maxlength="12" placeholder="Name" autocomplete="username"><input id="ppin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="PIN (4 bis 6 Ziffern)"><small id="pf"></small><button class="gold" id="pin">Anmelden</button><button id="pneu">Neues Konto</button><button id="pzu">Später</button></div>';
-    document.body.appendChild(b);
+    document.body.appendChild(b);Weich.auf(b,'mitte');
     function el(i){return b.querySelector('#'+i)}
     b.onclick=function(e){if(e.target===b)zu()};el('pzu').onclick=zu;
     function rang(freund,weg){
@@ -150,14 +150,14 @@ function profil(){
         if(r.fehler){el('pf').textContent=r.fehler;return}
         el('pf').textContent=r.liste.length<2?'Noch keine Freunde. Gib oben den Namen ein.':'';
         if(freund)el('pfr').value='';
-        var o=el('prang');o.textContent='';
+        var o=el('prang'),erst=!o.children.length;Weich.wachse(o.parentElement,function(){o.textContent='';
         r.liste.forEach(function(x,i){
           var li=document.createElement('li');if(x.ich)li.className='ich';
           [(i+1)+'.','',x.name,zahl(x.punkte)+' P'].forEach(function(t,j){var s=document.createElement('span');s.textContent=t;if(j===1){s.className='mini';rund(s,x.name,x.bild)}li.appendChild(s)});
           var w=document.createElement(x.ich?'span':'button');w.className='weg';
-          if(!x.ich){w.textContent='✕';w.setAttribute('aria-label',x.name+' entfernen');w.onclick=function(){if(confirm(x.name+' aus der Rangliste entfernen?'))rang(x.name,true)}}
-          li.appendChild(w);o.appendChild(li);
-        });
+          if(!x.ich){w.textContent='✕';w.setAttribute('aria-label',x.name+' entfernen');w.onclick=function(){if(w.dataset.j){rang(x.name,true);return}w.dataset.j=1;w.textContent='Weg?';setTimeout(function(){delete w.dataset.j;w.textContent='✕'},3000)}}
+          li.appendChild(w);o.appendChild(li);if(erst)Weich.blende(li,{d:i*30});
+        });});
       }).catch(function(){el('pf').textContent='Keine Verbindung'});
     }
     if(ich){
@@ -176,15 +176,16 @@ function profil(){
           }).catch(function(){el('pfh').textContent='Keine Verbindung'});
         });
       }
+      function wahl(ja){var p=el('pwahl');if(p.hidden===!ja)return;Weich.wachse(p.parentElement,function(){p.hidden=!ja});if(ja)Weich.blende(p)}
       var kopie=new Image();
       kopie.onload=function(){if(kopie.naturalWidth<300&&el('pfh'))el('pfh').textContent='Altes, unscharfes Bild: tippe darauf und wähle es neu'};
       if(bildOk(ich.bild))kopie.src=ich.bild;
       el('pfoto').onclick=function(){
         if(!bildOk(ich.bild)||(!original()&&kopie.naturalWidth<300)){el('pdatei').click();return}
-        el('pwahl').hidden=!el('pwahl').hidden;
+        wahl(el('pwahl').hidden);
       };
-      el('pedit').onclick=function(){el('pwahl').hidden=true;var o=original();if(o)schneiden(o.src,o);else schneiden(ich.bild)};
-      el('pneufoto').onclick=function(){el('pwahl').hidden=true;el('pdatei').click()};
+      el('pedit').onclick=function(){wahl(false);var o=original();if(o)schneiden(o.src,o);else schneiden(ich.bild)};
+      el('pneufoto').onclick=function(){wahl(false);el('pdatei').click()};
       el('pdatei').onchange=function(){var d=this.files[0];this.value='';if(d)schneiden(d)};
     }
     if(ich){pushKnopf(el('ppush'),el('pph'));rang();el('pplus').onclick=function(){var n=el('pfr').value.trim();if(n)rang(n)};el('pn').textContent=ich.name;el('pweg').onclick=function(){

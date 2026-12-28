@@ -70,7 +70,6 @@ function verbinde(){
     if(back||!known||neu)publish();
   });
   ch.on('broadcast',{event:'act'},function(m){if(isHost&&H.G&&(m.payload.v===H.G.v||m.payload.a.t==='doubt'))hostAct(String(m.payload.id),m.payload.a)});
-  ch.on('broadcast',{event:'emo'},function(m){emoZeigen(String(m.payload.id),+m.payload.e)});
   ch.on('broadcast',{event:'leave'},function(m){
     if(!isHost)return;var id=String(m.payload.id),p=H.seats.indexOf(id);
     if(p>0){H.seats[p]=null;delete H.names[id];delete BILDER[id];delete seen[id];publish()}
@@ -102,7 +101,7 @@ function leave(){
   clearTimeout(armT);clearTimeout(botT);gone=true;
   if(isHost){send('closed',{});forget(SPIEL.pre+'room');forget(SPIEL.pre+'state_'+room);forget(SPIEL.pre+'host_'+room);forget(SPIEL.pre+'online_'+room)}
   else send('leave',{id:me});
-  setTimeout(function(){location.href='index.html'},350);
+  setTimeout(function(){Weich.gehe('index.html')},120);
 }
 /* ---------- Anzeige ---------- */
 /* Computer haben am Tisch einen Namen, das Robotergesicht zeigt, wer keiner ist */
@@ -122,7 +121,11 @@ var T=null,GOLD='#ffd566',TEAL='#5fe0da',ROBOT='<svg viewBox="0 0 24 24" fill="n
 var TONK='<button class="pill tonk" data-stumm></button>';
 /* Wer neu am Tisch sitzt, wird kurz angekündigt */
 function lobby(v){
+  if(T){Weich.szene(app,function(){lobbyBauen(v)});return}lobbyBauen(v);
+}
+function lobbyBauen(v){
   tearDown();
+  var roll=$('.lobby')?$('.lobby').scrollTop:0,breit=$('#leave')?$('#leave').offsetWidth:0,war={};app.querySelectorAll('[data-k]').forEach(function(b){war[b.dataset.k+b.dataset.v]=b.classList.contains('on')});
   var mine=v?v.seats.indexOf(me):-1,first=!lobbySeen,old=lobbySeen||{};lobbySeen={};
   var seats=v?'<div class="sitz">'+[0,1,2,3].map(function(s){var n=nameOf(v,s,mine),neu=old[s]&&old[s]!==n;lobbySeen[s]=n;
     return '<div class="'+(neu?'neu':'')+'" style="--t:'+SPIEL.farbe(s)+'"><small>'+(SPIEL.teams?'Team '+(s%2?'B':'A'):'Platz '+(s+1))+'</small>'+(bildVon(v,s)?'<img class="lbild" src="'+bildVon(v,s)+'" alt="">':'')+esc(n)+'</div>'}).join('')+'</div>':'';
@@ -133,6 +136,9 @@ function lobby(v){
     (SPIEL.lobby?SPIEL.lobby(v,opt):'')+
     '<div class="row"><button id="inv">Link an Freund</button>'+(isHost?'<button class="go" id="start">Los geht’s</button>':'')+'</div>'+
     (isHost?'<p style="font-size:12px;opacity:.7">Lass diese Seite offen, du bist der Gastgeber. Freie Plätze übernimmt der Computer.</p>':'')+'</div>';
+  $('.lobby').scrollTop=roll;Weich.breite($('#leave'),breit);
+  /* gewählte Option blendet um, statt umzuspringen */
+  app.querySelectorAll('[data-k]').forEach(function(b){var w=war[b.dataset.k+b.dataset.v],j=b.classList.contains('on');if(w===undefined||w===j)return;b.classList.toggle('on',w);void b.offsetWidth;b.classList.toggle('on',j)});
   Ton.malen();if(app.querySelector('.sitz .neu'))Ton.spiel('gut');
   document.getElementById('nick').onchange=function(){nick=clean(this.value)||'Spieler';ls('sol_nick',nick);if(isHost){H.names[me]=nick;publish()}else hello()};
   on('inv',invite);on('leave',leave);on('start',function(){H.G=newGame(H.cfg);H.G.gid=rnd(8);publish()});
@@ -144,35 +150,20 @@ function later(ms,f){var t=T,id=setTimeout(function(){if(T===t&&T)f()},ms);T.tim
 function tearDown(){if(!T)return;T.timers.forEach(clearTimeout);T.S.clear();T=null}
 function wob(key){var h=0;for(var i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))|0;return ((h%1000)/1000)}
 function spring(el,frames,ms,o){o=o||{};if(!el||!el.animate)return null;if(REDUCE)ms=Math.min(ms,o.hold||150);
-  return el.animate(frames,{duration:ms,easing:o.e||'cubic-bezier(.25,1.25,.4,1)',delay:o.d||0,fill:o.f||'both'})}
-function kick(px){spring($('.table'),[{transform:'none'},{transform:'translate('+px+'px,'+(-px*.6)+'px)'},{transform:'translate('+(-px*.7)+'px,'+(px*.5)+'px)'},{transform:'translate('+(px*.3)+'px,0)'},{transform:'none'}],320,{e:'linear',f:'none'})}
-function closePanel(){var p=T.pan;T.panel='';if(!p)return;T.pan=null;p.style.pointerEvents='none';var a=spring(p,[{opacity:1,transform:'translate(-50%,-50%)'},{opacity:0,transform:'translate(-50%,-50%) scale(.86)'}],170,{e:'ease-in'});if(a)a.onfinish=function(){p.remove()};else p.remove()}
+  return el.animate(frames,{duration:ms,easing:o.e||Weich.kurve(),delay:o.d||0,fill:o.f||'both'})}
+function kick(px){px*=.55;var w='ease-in-out';spring($('.table'),[{transform:'none',easing:'ease-out'},{transform:'translate('+px+'px,'+(-px*.6)+'px)',easing:w},{transform:'translate('+(-px*.6)+'px,'+(px*.4)+'px)',easing:w},{transform:'translate('+(px*.25)+'px,0)',easing:w},{transform:'none'}],420,{e:'linear',f:'none'})}
+function closePanel(){var p=T.pan;T.panel='';if(!p)return;T.pan=null;p.style.pointerEvents='none';var a=spring(p,[{opacity:1,transform:'translate(-50%,-50%)'},{opacity:0,transform:'translate(-50%,-50%) translateY(10px) scale(.92)'}],300);if(a)a.onfinish=function(){p.remove()};else p.remove()}
 function openPanel(sig,html){
   if(T.panel===sig)return false;closePanel();T.panel=sig;var p=document.createElement('div');p.className='panel';p.innerHTML=html;p.style.top=T.cy+'px';$('#ui').appendChild(p);T.pan=p;
-  spring(p,[{opacity:0,transform:'translate(-50%,-50%) translateY(50px) scale(.8)'},{opacity:1,transform:'translate(-50%,-50%)'}],420);
-  p.querySelectorAll('button').forEach(function(b,i){spring(b,[{opacity:0,transform:'translateY(18px) scale(.6)'},{opacity:b.disabled?.3:1,transform:'none'}],380,{d:90+i*32,f:'backwards'})});return true;
+  spring(p,[{opacity:0,transform:'translate(-50%,-50%) translateY(26px) scale(.9)'},{opacity:1,transform:'translate(-50%,-50%)'}],600);
+  p.querySelectorAll('button').forEach(function(b,i){spring(b,[{opacity:0,transform:'translateY(10px)'},{opacity:b.disabled?.3:1,transform:'none'}],520,{d:30+i*10,f:'backwards'})});return true;
 }
 function count(el,from,to){if(REDUCE||from===to){el.textContent=to;return}var t0=performance.now();(function f(n){var u=Math.min(1,(n-t0)/900),e=1-Math.pow(1-u,3);el.textContent=Math.round(from+(to-from)*e);if(u<1)requestAnimationFrame(f)})(t0)}
 function text(e,t){if(e.textContent!==t)e.textContent=t}
+function wort(e,t){if(e.textContent!==t){var w=e.offsetWidth;e.textContent=t;Weich.breite(e,w)}}
+/* kleiner Stups, wenn sich etwas ändert */
+function stups(e,s){spring(e,[{scale:s||1.12,opacity:.5},{scale:1,opacity:1}],520,{f:'none'})}
 function glyph(s){return '<svg class="su" viewBox="0 0 100 100"><use href="#s'+s+'"/></svg>'}
-/* ---- Emojis: auf das eigene Bild tippen, alle am Tisch sehen es ---- */
-var EMO=['😂','😎','😱','😡','👏','🫡'],emoZeit=0;
-function emoZeigen(id,e){
-  if(!T||!view||!EMO[e])return;var s=view.seats.indexOf(id),mine=view.seats.indexOf(me);if(s<0||mine<0)return;
-  var sitz=T.seats[(s-mine+4)%4],av=sitz.querySelector('.av'),d=document.createElement('div');d.className='emo';d.textContent=EMO[e];av.appendChild(d);Ton.spiel('gut',{laut:.5,hoch:1.2});
-  var a=spring(d,[{transform:'scale(0) rotate(-30deg)',opacity:0},{transform:'scale(1.25) rotate(8deg)',opacity:1,offset:.12},{transform:'scale(1)',opacity:1,offset:.2},{transform:'scale(1) rotate(-5deg)',opacity:1,offset:.5},{transform:'scale(1) rotate(5deg)',opacity:1,offset:.8},{transform:'scale(.5) translateY(-16px)',opacity:0}],2300,{hold:2000});
-  if(a)a.onfinish=function(){d.remove()};else setTimeout(function(){d.remove()},2000);
-}
-function emoLeiste(){
-  var alt=document.querySelector('.emos');if(alt){alt.remove();return}
-  var l=document.createElement('div');l.className='emos';l.innerHTML=EMO.map(function(e,i){return '<button data-e="'+i+'">'+e+'</button>'}).join('');
-  l.style.top=(T.pos[0].y-88)+'px';$('#ui').appendChild(l);spring(l,[{transform:'translateX(-50%) translateY(16px) scale(.7)',opacity:0},{transform:'translateX(-50%)',opacity:1}],320);
-  l.onclick=function(ev){var b=ev.target.closest('button');if(!b)return;l.remove();if(Date.now()-emoZeit<1200)return;emoZeit=Date.now();emoZeigen(me,+b.dataset.e);send('emo',{id:me,e:+b.dataset.e})};
-}
-document.addEventListener('click',function(e){
-  if(T&&e.target.closest&&e.target.closest('.seat.r0')){Ton.spiel('tipp');emoLeiste();return}
-  var l=document.querySelector('.emos');if(l&&!l.contains(e.target))l.remove();
-});
 /* ---- Austeilen: mischen, dann fliegen die Karten reihum ---- */
 function deal(G,mine,fertig){
   var S=T.S,list=G.hands[mine],all=[],i;S.clear();T.hand={};T.trick={};T.busy=true;closePanel();

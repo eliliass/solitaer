@@ -17,7 +17,7 @@ body{--t1:#1c7d4c;--t2:#0a3b25;--t3:#06261a;background:radial-gradient(circle at
 <style>.g.t:not(.w):not(.sp) .bar{max-width:680px}@media (min-width:700px) and (min-height:1000px){.g.t:not(.sp) .board{margin-top:6vh}}</style>
 <style>.g.t:not(.sp) .opp{padding:4px 18px}.g.t:not(.sp) .opp.on{display:flex;align-items:center;gap:18px}.g.t:not(.sp) .opkt{gap:22px}.g.t:not(.sp) .opkt div{display:flex;align-items:baseline;gap:8px}.g.t:not(.sp) .opkt b{font-size:38px}.g.t:not(.sp) .ozeit{font-size:22px}
 @media (max-width:760px){.g.t:not(.sp) .opp.on{display:block}}</style>
-</head>
+<link rel="stylesheet" href="weich.css?v=1"><script src="weich.js?v=1"></script></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="s0" viewBox="0 0 100 100"><path d="M50 3C50 3 7 38 7 62C7 76 18 85 30 85C38 85 44 81 47 75C46 87 42 93 33 97L67 97C58 93 54 87 53 75C56 81 62 85 70 85C82 85 93 76 93 62C93 38 50 3 50 3Z"/></symbol>
@@ -258,7 +258,7 @@ body{background:radial-gradient(ellipse 120% 90% at 50% 25%,var(--t1),var(--t2) 
 .card{box-shadow:0 1px 1px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.22)}
 .card:active .cf{filter:brightness(.93)}
 button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.12);transition:transform .1s ease-out,background .15s}
-button:active{transform:scale(.95);background:rgba(255,255,255,.24)}
+button:active{background:rgba(255,255,255,.24)}
 .box{background:rgba(0,0,0,.22);border-color:transparent}
 .box b,.g.t .box b{color:#f4dc9c;text-shadow:none}
 .mult{border-color:transparent;background:rgba(0,0,0,.22)}
@@ -292,8 +292,6 @@ button:active{transform:scale(.95);background:rgba(255,255,255,.24)}
 .g.t:not(.w):not(.sp) .btns button{flex-direction:row;gap:0;font-size:16px;padding:13px}
 .g.t:not(.w):not(.sp) .btns .lb{font-size:16px;margin-left:8px}
 .g:not(.w):not(.sp) .more{top:auto;bottom:calc(100% + 8px);transform-origin:bottom right}
-.g.om .more{animation:pop .18s cubic-bezier(.2,.8,.3,1)}
-@keyframes pop{from{opacity:0;transform:scale(.92)}}
 .more{border-color:rgba(255,255,255,.14);background:rgba(20,16,18,.96)}
 .g.om .bMore{background:rgba(255,255,255,.2)!important;border-color:transparent}
 .g.w:not(.sp) .hud{height:auto;display:grid;grid-template-columns:1fr 1fr auto;grid-auto-rows:40px}
@@ -314,10 +312,8 @@ button:active{transform:scale(.95);background:rgba(255,255,255,.24)}
 .g.sp .stuck{bottom:14px}
 .fin{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;display:none;gap:8px;padding:13px 20px;border-radius:999px;background:#f4dc9c;color:#2a1a08;border:0;font-size:15px;white-space:nowrap;box-shadow:0 10px 26px rgba(0,0,0,.45)}
 .fin.on{display:inline-flex}
-.fin:active{transform:translateX(-50%) scale(.96);background:#e9cd85}
+.fin:active{background:#e9cd85}
 .g.w .fin{bottom:24px}
-.modal{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.modal.on .dlg{animation:pop .22s cubic-bezier(.2,.8,.3,1)}
 
 /* ================= Gemeinsames Aussehen mit Tarneb und Lügner ================= */
 :root{--gold:#f3c545;--teal:#37b9b4;--fenster:#24070f}
@@ -333,7 +329,7 @@ body.bk-plain-teal .card.back .cf,.bkp.bk-plain-teal{background:url(rueck.webp) 
 .hint{outline:0;animation:tipp .7s ease-in-out 3}.slot.hint{border-color:var(--teal)}
 @keyframes tipp{0%,100%{box-shadow:0 0 0 0 #37b9b400}50%{box-shadow:0 0 0 3px #5fe0da,0 0 24px #37b9b4}}
 button{border:0;font-weight:600;border-radius:12px;background:#0005}
-button:active{transform:scale(.94);background:#0007}
+button:active{background:#0007}
 button:disabled{opacity:.35}
 /* Kopfzeile */
 .g:not(.sp) .hud{height:38px;gap:7px}.g.t:not(.sp) .hud{height:44px}
@@ -342,7 +338,7 @@ button:disabled{opacity:.35}
 .box{border:0;background:#0004}.g:not(.sp) .box{border-radius:12px;padding:0 13px}
 .box b,.g.t .box b{color:#ffd566}
 .g:not(.sp) .box b{font-size:19px}
-.mult{border:0;opacity:0;transform:scale(.6);transition:transform .3s cubic-bezier(.3,1.7,.5,1),opacity .2s;box-shadow:none;background:none}
+.mult{border:0;opacity:0;transform:scale(.7);transition:transform .5s var(--schwung),opacity .25s;box-shadow:none;background:none}
 .mult.on,.mult.l2,.mult.l3{opacity:1;transform:none;animation:none;background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00;box-shadow:0 4px 14px #0005;font-weight:800}
 .g:not(.sp) .mult{min-width:44px;font-size:15px}
 .cbar{background:#0004}.cfill{background:var(--gold);box-shadow:none}
@@ -363,21 +359,19 @@ button:disabled{opacity:.35}
 .bn small{font-size:12.5px;font-weight:600;letter-spacing:0;color:#2a1a00;opacity:.75;text-shadow:none;margin-top:2px}
 .g.sp .bn{bottom:46%}
 .fin{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00;box-shadow:0 10px 28px #0007;font-weight:700}
-.fin.on{animation:hoch .45s cubic-bezier(.25,1.3,.4,1)}@keyframes hoch{from{transform:translateX(-50%) translateY(24px) scale(.8);opacity:0}}
+.fin.on{animation:none}
 .fin:active{background:#e5b02a}
 /* Fenster */
-.win{background:#0006}.win.on{animation:dunkel .25s}@keyframes dunkel{from{background:#0000}}
+.win{background:none;--sch:#0006}
 .win>div,.dlg{background:var(--fenster);color:#fff;border-radius:24px;box-shadow:0 24px 60px #000a,inset 0 1px #fff3}
 .g:not(.cmp) .win{align-items:center;padding:0}
-.win.on>div{animation:fenster .42s cubic-bezier(.25,1.25,.4,1);padding:22px 26px 20px;min-width:260px}
-@keyframes fenster{from{opacity:0;transform:translateY(50px) scale(.8)}}
+.win>div{padding:22px 26px 20px;min-width:260px}
 .win h2{font-size:25px;letter-spacing:-.02em}.win p{opacity:.8;line-height:1.5}
 .trophy{color:var(--gold)}
 .win button,.dlg button{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00;border:0;box-shadow:inset 0 1px #fff8;border-radius:13px;font-weight:700}
 .win .bAgain{background:#fff2;color:#fff;box-shadow:none}.win .bRev[style*="none"]+.bAgain{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}
 .win .bRev{background:linear-gradient(#ffdc74,#e5b02a)}
-.modal{background:#0009;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.modal.on .dlg{animation:fenster .42s cubic-bezier(.25,1.25,.4,1)}
+.modal{background:none;--sch:#0009}.modal .wsch{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .dlg h2{letter-spacing:-.02em}
 .dlg input{background:#0005;color:#fff;border:0;border-radius:13px;text-align:center}
 .dlg li{border-color:#fff2}.dlg li .dot{background:#7ff0a8}
@@ -395,7 +389,7 @@ button:disabled{opacity:.35}
 .mid{border:0;background:#0004}.mid button{background:#fff1}.mT{color:#ffd566;text-shadow:none;font-weight:800}
 .g.sp .hud .bHome{display:none}
 .g:not(.sp) .win{position:fixed}
-.g.t:not(.sp) .win.on>div{padding:32px 44px 28px;max-width:420px;border-radius:28px}.g.t:not(.sp) .win h2{font-size:34px}.g.t:not(.sp) .win p{font-size:18px;margin-bottom:20px}.g.t:not(.sp) .trophy{width:58px;height:58px}
+.g.t:not(.sp) .win>div{padding:32px 44px 28px;max-width:420px;border-radius:28px}.g.t:not(.sp) .win h2{font-size:34px}.g.t:not(.sp) .win p{font-size:18px;margin-bottom:20px}.g.t:not(.sp) .trophy{width:58px;height:58px}
 </style>
 
 <div id="stage">
@@ -451,7 +445,7 @@ button:disabled{opacity:.35}
   <div class="row"><button id="sClose">Fertig</button></div>
 </div></div>
 
-<script src="ton.js?v=1"></script><script src="konto.js?v=10"></script><script>
+<script src="ton.js?v=1"></script><script src="konto.js?v=11"></script><script>
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)};
@@ -924,16 +918,16 @@ function mkGame(root,opts){
     try{var a=d.animate([{transform:'translate(-50%,6px) scale(.7)',opacity:0},{transform:'translate(-50%,-14px) scale(1)',opacity:1,offset:.25},{transform:'translate(-50%,-26px)',opacity:1,offset:.6},{transform:'translate(-50%,-44px)',opacity:0}],{duration:RM?500:850,easing:'ease-out'});a.onfinish=function(){d.remove()}}catch(e){setTimeout(function(){d.remove()},800)}
   }
   function banner(txt,sub){
-    var alt=root.querySelector('.bn');if(alt)alt.remove();
+    Weich.fort(root.querySelector('.bn:not(.geht)'));
     var d=document.createElement('div');d.className='bn';d.textContent=txt;if(sub){var sm=document.createElement('small');sm.textContent=sub;d.appendChild(sm)}root.appendChild(d);
     var lang=sub?2300:1300;
-    try{var a=d.animate([{transform:'translate(-50%,14px) scale(.8)',opacity:0,easing:'cubic-bezier(.25,1.3,.4,1)'},{transform:'translate(-50%,0)',opacity:1,offset:260/lang},{transform:'translate(-50%,0)',opacity:1,offset:1-180/lang},{transform:'translate(-50%,0) scale(.92)',opacity:0}],{duration:lang});a.onfinish=function(){d.remove()}}catch(e){setTimeout(function(){d.remove()},lang)}
+    try{var a=d.animate([{transform:'translate(-50%,16px) scale(.92)',opacity:0,easing:Weich.kurve()},{transform:'translate(-50%,0)',opacity:1,offset:480/lang},{transform:'translate(-50%,0)',opacity:1,offset:1-280/lang,easing:'ease-in-out'},{transform:'translate(-50%,6px) scale(.96)',opacity:0}],{duration:lang});a.onfinish=function(){d.remove()}}catch(e){setTimeout(function(){d.remove()},lang)}
   }
   function shakeScreen(amp){
     if(RM)return;
     try{shaker.animate([{transform:'translate(0,0)'},{transform:'translate('+(-amp)+'px,'+(amp*.5)+'px)'},{transform:'translate('+amp+'px,'+(-amp*.6)+'px)'},{transform:'translate('+(-amp*.6)+'px,'+(-amp*.4)+'px)'},{transform:'translate('+(amp*.4)+'px,'+(amp*.3)+'px)'},{transform:'translate(0,0)'}],{duration:260,easing:'ease-out'})}catch(e){}
   }
-  function pop(el){if(RM||!el)return;try{el.animate([{transform:'scale(1)'},{transform:'scale(1.13)'},{transform:'scale(1)'}],{duration:240,easing:'ease-out'})}catch(e){}}
+  function pop(el){if(RM||!el)return;try{el.animate([{transform:'scale(1)'},{transform:'scale(1.1)',easing:'ease-in-out'},{transform:'scale(1)'}],{duration:380,easing:'ease-out'})}catch(e){}}
   function later(fn,ms){var id=setTimeout(function(){try{if(alive)fn()}catch(e){}},ms);timeouts.push(id)}
 
   /* ---- Wasserfall ---- */
@@ -1325,7 +1319,7 @@ function mkGame(root,opts){
       if(RM||!cf.animate){um();return}
       Ton.spiel('dreh',{laut:.55});
       var a=cf.animate([{transform:'perspective(700px) rotateY(0)'},{transform:'perspective(700px) translateY(-5px) rotateY(-90deg) scale(1.04)'}],{duration:115,easing:'ease-in'});
-      a.onfinish=a.oncancel=function(){um();if(el.isConnected)cf.animate([{transform:'perspective(700px) translateY(-5px) rotateY(90deg) scale(1.04)'},{transform:'none'}],{duration:210,easing:'cubic-bezier(.2,.8,.3,1.15)'})};
+      a.onfinish=a.oncancel=function(){um();if(el.isConnected)cf.animate([{transform:'perspective(700px) translateY(-5px) rotateY(90deg) scale(1.04)'},{transform:'none'}],{duration:210,easing:'cubic-bezier(.2,.8,.3,1)'})};
     },T);
   }
   function animateCards(newPos){
@@ -1639,7 +1633,7 @@ function mkGame(root,opts){
     }
     if(!moved){
       d.els.forEach(function(el){
-        try{el.animate([{transform:'translate('+d.dx+'px,'+d.dy+'px) scale(1.06)'},{transform:'translate(0,0) scale(1)'}],{duration:300,easing:'cubic-bezier(.25,1.25,.4,1)'})}catch(x){}
+        try{el.animate([{transform:'translate('+d.dx+'px,'+d.dy+'px) scale(1.06)'},{transform:'translate(0,0) scale(1)'}],{duration:520,easing:Weich.kurve('--schwung')})}catch(x){}
         el.style.transform='';el.style.boxShadow='';el.style.pointerEvents='';el.style.zIndex=el.dataset.z||'';
       });
       if(target&&target!==d.p){Ton.spiel('nein');vib(30)}
@@ -1686,7 +1680,8 @@ function mkGame(root,opts){
   q('.bAuto').onclick=autoAll;
   sicher(q('.bDraw'),'Neues Spiel?',function(){if(opts.onDraw)opts.onDraw();else{drawN=drawN===1?3:1;newGame()}});
   q('.bDuel').onclick=function(){if(opts.onDuel)opts.onDuel()};
-  if(q('.bHome'))q('.bHome').onclick=function(){location.href='index.html'};
+  if(q('.bHome'))q('.bHome').onclick=function(){Weich.gehe('index.html')};
+  Weich.binde(q('.win'),'on','mitte');Weich.binde(q('.cd'),'on','blende');Weich.binde(q('.stuck'),'on','unten');Weich.binde(q('.fin'),'on','unten',{zeig:'inline-flex'});Weich.binde(q('.more'),'om','menue',{an:root});
   q('.bSplit').onclick=function(){if(opts.onSplit)opts.onSplit()};
   q('.bHint').onclick=showHint;
   q('.fin').onclick=function(){q('.fin').classList.remove('on');autoAll()};
@@ -2178,7 +2173,8 @@ $('tSolv').onclick=function(){store.cfg.solv=!store.cfg.solv;saveStore();buildSe
 $('tMusic').onclick=function(){store.cfg.music=!store.cfg.music;saveStore();musicOn(store.cfg.music&&!document.hidden);buildSettings()};
 $('sCoach').onclick=function(){solo.coach()};
 /* daneben tippen schließt das Fenster */
-Array.prototype.forEach.call(document.querySelectorAll('.modal'),function(m){m.addEventListener('click',function(e){if(e.target===m)closeModals()})});
+Weich.binde($('busy'),'on','unten',{zeig:'block'});
+Array.prototype.forEach.call(document.querySelectorAll('.modal'),function(m){Weich.binde(m,'on','mitte');m.addEventListener('click',function(e){if(e.target===m)closeModals()})});
 $('sClose').onclick=function(){$('mSet').classList.remove('on')};
 
 window.addEventListener('resize',function(){
@@ -2205,5 +2201,5 @@ document.addEventListener('visibilitychange',function(){if(split.on||!solo)retur
 window.__dbg={solve:klSolve,solo:function(){return solo},split:function(){return split},face:function(c,th){return faceSvg(c,th)},themes:THEMES};
 })();
 </script>
-<script src="team.js?v=9"></script></body>
+<script src="team.js?v=10"></script></body>
 </html>

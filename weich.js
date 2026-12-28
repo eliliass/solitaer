@@ -1,0 +1,224 @@
+/* Weiche Bewegung: Fenster, Knöpfe und Seitenwechsel. Alles hängt an Federn und lässt sich mitten in der Bewegung umkehren. */
+var Weich=(function(){
+var RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),R=document.documentElement;
+function klemme(x,a,b){return x<a?a:x>b?b:x}
+/* Feder exakt ausgerechnet: Start a, Ziel z, Tempo v (pro Sekunde), r = Reaktionszeit, d = Dämpfung (1 = kein Nachschwingen) */
+function feder(a,z,v,r,d){
+  var w=2*Math.PI/r,A=a-z,B;
+  if(d>=1){B=v+w*A;return function(t){var e=Math.exp(-w*t);return[z+(A+B*t)*e,(B-w*(A+B*t))*e]}}
+  var q=w*Math.sqrt(1-d*d);B=(v+d*w*A)/q;
+  return function(t){var e=Math.exp(-d*w*t),c=Math.cos(q*t),s=Math.sin(q*t),x=A*c+B*s;return[z+x*e,e*(q*(B*c-A*s)-d*w*x)]};
+}
+var EASE=window.CSS&&CSS.supports&&CSS.supports('transition-timing-function','linear(0,1)')?null:'cubic-bezier(.2,.9,.25,1)';
+function kurve(name){if(EASE)return EASE;return getComputedStyle(R).getPropertyValue(name||'--feder').trim()||'ease-out'}
+
+/* ---------- Drücken ---------- */
+var letzter=null,letzteZeit=0,gedr=null;
+function los(sofort){
+  if(!gedr)return;var g=gedr;gedr=null;
+  setTimeout(function(){g.el.classList.remove('druck')},sofort?0:Math.max(0,95-(performance.now()-g.t)));
+}
+document.addEventListener('pointerdown',function(e){
+  var b=e.target.closest&&e.target.closest('button,a,[data-druck]');if(e.button||!b||b.disabled)return;
+  los(true);letzter=b.getBoundingClientRect();letzteZeit=performance.now();
+  b.style.setProperty('--dr',klemme(1-9/Math.max(1,b.offsetWidth),.9,.975).toFixed(3));b.classList.add('druck');gedr={el:b,t:letzteZeit,id:e.pointerId,r:letzter};
+},true);
+/* wegziehen löst den Knopf, zurückziehen drückt ihn wieder */
+document.addEventListener('pointermove',function(e){
+  if(!gedr||e.pointerId!==gedr.id)return;var r=gedr.r,m=14;
+  gedr.el.classList.toggle('druck',e.clientX>r.left-m&&e.clientX<r.right+m&&e.clientY>r.top-m&&e.clientY<r.bottom+m);
+},{passive:true,capture:true});
+['pointerup','pointercancel'].forEach(function(n){document.addEventListener(n,function(){los()},true)});
+document.addEventListener('touchstart',function(){},{passive:true});
+
+/* ---------- Fenster ----------
+   p läuft von 0 (weg) bis 1 (da). Jede Art sagt nur, wie p aussieht. */
+var W=new WeakMap();
+var ART={
+  blatt:function(w,p){return{transform:'translateY('+((1-p)*w.H).toFixed(2)+'px)'}},
+  mitte:function(w,p){var q=1-p;return{transform:'translate('+(q*w.dx).toFixed(2)+'px,'+(q*w.dy).toFixed(2)+'px) scale('+(.88+.12*p).toFixed(4)+')',opacity:klemme(p*1.35,0,1)}},
+  menue:function(w,p){return{transform:'scale('+(.35+.65*p).toFixed(4)+')',opacity:klemme(p*2,0,1)}},
+  blende:function(w,p){return{opacity:klemme(p,0,1)}},
+  oben:function(w,p){return{translate:'0 '+((p-1)*w.H).toFixed(2)+'px',opacity:klemme(p*1.6,0,1)}},
+  unten:function(w,p){return{translate:'0 '+((1-p)*26).toFixed(2)+'px',scale:(.9+.1*p).toFixed(4),opacity:klemme(p*1.4,0,1)}}
+};
+function wie(w){return RM?ART.blende:ART[w.art]}
+function hole(el,art,o){
+  var w=W.get(el);if(w)return w;o=o||{};
+  w={el:el,art:art,p:0,v:0,ziel:0,an:[],zu:o.zu,innen:el};
+  if(art==='blatt'||art==='mitte'){
+    var s=document.createElement('u');s.className='wsch';
+    w.innen=el.firstElementChild;el.insertBefore(s,el.firstChild);w.sch=s;
+    if(art==='blatt'){var g=document.createElement('u');g.className='wgriff';if(getComputedStyle(w.innen).position==='static')w.innen.style.position='relative';w.innen.appendChild(g);ziehbar(w)}
+  }
+  W.set(el,w);return w;
+}
+function stand(w){
+  if(w.f&&w.an.length){var t=w.an[0].currentTime;return w.f((t===null||t===undefined?0:t)/1000)}
+  return[w.p,w.v];
+}
+function stopp(w){w.an.forEach(function(a){a.onfinish=null;a.cancel()});w.an=[];w.f=null}
+function setze(w,p){
+  stopp(w);w.p=p;w.v=0;var s=wie(w)(w,p),k;for(k in s)w.innen.style[k]=s[k];if(w.sch)w.sch.style.opacity=klemme(p,0,1);
+}
+function loese(w){['transform','opacity','translate','scale'].forEach(function(k){w.innen.style[k]=''});if(w.sch)w.sch.style.opacity=''}
+function messen(w){
+  var alt=w.innen.style.transform;
+  if(w.art==='blatt'){w.innen.style.transform='none';var r=w.innen.getBoundingClientRect();w.H=Math.max(80,innerHeight-r.top+24)}
+  else if(w.art==='oben'){w.innen.style.translate='none';w.H=w.innen.getBoundingClientRect().bottom+12}
+  else if(w.art==='mitte'){
+    var frisch=letzter&&performance.now()-letzteZeit<900;w.dx=0;w.dy=18;
+    if(frisch){var c=w.innen.getBoundingClientRect();w.dx=klemme((letzter.left+letzter.width/2-(c.left+c.width/2))*.16,-46,46);w.dy=klemme((letzter.top+letzter.height/2-(c.top+c.height/2))*.16,-60,60)}
+  }else if(w.art==='menue'){
+    var x=w.el.offsetWidth,y=w.el.offsetHeight,m=w.el.getBoundingClientRect(),fr=letzter&&performance.now()-letzteZeit<900;
+    if(fr)w.el.style.transformOrigin=klemme(letzter.left+letzter.width/2-m.left,0,x)+'px '+klemme(letzter.top+letzter.height/2-m.top,0,y)+'px';
+  }
+  w.innen.style.transform=alt;w.innen.style.translate='';
+}
+function bewege(w,ziel,r,d,fertig){
+  var s=stand(w),f=feder(s[0],ziel,s[1],r,d),T=0,i,n,A=wie(w),k1=[],k2=[];
+  do{T+=1/60;i=f(T)}while(T<1.6&&(Math.abs(i[0]-ziel)>(ziel?.0012:.006)||Math.abs(i[1])>(ziel?.012:.12)));
+  n=Math.max(2,Math.round(T*60));
+  for(i=0;i<=n;i++){var p=i===n?ziel:f(T*i/n)[0];k1.push(A(w,p));k2.push({opacity:klemme(p,0,1)})}
+  var alt=w.an,neu=[],o={duration:T*1000,easing:'linear',fill:'both'};
+  if(!w.innen.animate){w.p=ziel;if(fertig)fertig();return}
+  neu.push(w.innen.animate(k1,o));if(w.sch)neu.push(w.sch.animate(k2,o));
+  alt.forEach(function(a){a.onfinish=null;a.cancel()});
+  loese(w);w.an=neu;w.f=f;w.ziel=ziel;
+  neu[0].onfinish=function(){if(w.an!==neu)return;w.p=ziel;w.v=0;stopp(w);if(fertig)fertig()};
+}
+function auf(el,art,o){
+  var w=hole(el,art,o);el.classList.remove('geht');if(w.ziel===1&&(w.p===1||w.f))return w;
+  if(!w.f)messen(w);w.weg=null;
+  bewege(w,1,art==='blatt'?.42:art==='blende'?.32:art==='menue'?.32:.38,art==='menue'||art==='blatt'?.9:1);
+  if(w.sch&&art==='blatt')hinten(true);
+  return w;
+}
+function zu(el,fertig){
+  var w=W.get(el);if(!w){if(fertig)fertig();return}
+  if(el.classList.contains('geht'))return;
+  el.classList.add('geht');if(w.art==='blatt')hinten(false);
+  bewege(w,0,w.art==='blatt'?.36:.28,1,function(){el.classList.remove('geht');if(fertig)fertig()});
+}
+/* Fenster, das danach ganz verschwindet */
+function weg(el){if(el&&!el.classList.contains('geht'))zu(el,function(){W.delete(el);el.remove()})}
+/* Fenster, die bisher nur per Klasse sichtbar wurden: Klasse beobachten und die Bewegung dazu machen */
+function binde(el,klasse,art,o){
+  o=o||{};var b=o.an||el,war=b.classList.contains(klasse);
+  new MutationObserver(function(){
+    var ist=b.classList.contains(klasse);if(ist===war)return;war=ist;
+    if(ist){el.style.display='';auf(el,art,o)}
+    else{el.style.display=o.zeig||'flex';zu(el,function(){el.style.display=''})}
+  }).observe(b,{attributes:true,attributeFilter:['class']});
+}
+/* Die Startseite tritt einen Schritt zurück, solange ein Blatt davor liegt */
+var rueck=null;
+function hinten(ja){
+  var a=document.querySelector('#app');if(!a||!document.querySelector('#app .fan')||RM)return;
+  if(ja===(rueck==='da'))return;rueck=ja?'da':'';a.style.transition='scale .6s var(--feder),opacity .4s';a.style.scale=ja?'.95':'';if(!ja)setTimeout(function(){if(!rueck)window.dispatchEvent(new Event('resize'))},650);
+}
+/* ---------- Blatt mit dem Finger ziehen ---------- */
+function ziehbar(w){
+  var el=w.innen,s=null;
+  function rollt(e){for(var x=e.target;x&&x!==el;x=x.parentElement)if(x.scrollHeight>x.clientHeight+2&&/auto|scroll/.test(getComputedStyle(x).overflowY))return true;return el.scrollHeight>el.clientHeight+2&&el.scrollTop>0}
+  el.style.touchAction='pan-x';el.addEventListener('dragstart',function(e){e.preventDefault()});
+  el.addEventListener('pointerdown',function(e){
+    if(e.button||s||!w.zu||w.el.classList.contains('geht')||e.target.closest('input')||rollt(e))return;
+    s={id:e.pointerId,x:e.clientX,y:e.clientY,an:false,l:[]};
+  });
+  el.addEventListener('pointermove',function(e){
+    if(!s||e.pointerId!==s.id)return;
+    var dx=e.clientX-s.x,dy=e.clientY-s.y;
+    if(!s.an){
+      if(Math.abs(dy)<9&&Math.abs(dx)<9)return;if(Math.abs(dx)>Math.abs(dy)){s=null;return}
+      s.an=true;s.y=e.clientY;s.p=stand(w)[0];dy=0;los(true);try{el.setPointerCapture(e.pointerId)}catch(x){}
+    }
+    s.l.push([e.timeStamp,e.clientY]);if(s.l.length>12)s.l.shift();
+    var p=s.p-dy/w.H,m;if(p>1){m=(p-1)*w.H;p=1+m*.55*90/(90+.55*m)/w.H}
+    setze(w,p);
+  });
+  function ende(e){
+    if(!s||e.pointerId!==s.id)return;var q=s;s=null;if(!q.an)return;
+    var l=q.l.filter(function(x){return e.timeStamp-x[0]<90}),a=l[0],b=l[l.length-1],v=a&&b&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0])*1000:0;
+    w.v=-v/w.H;
+    /* der Klick nach dem Ziehen zählt nicht */
+    var stumm=function(x){x.stopPropagation();x.preventDefault()};window.addEventListener('click',stumm,true);setTimeout(function(){window.removeEventListener('click',stumm,true)},60);
+    if(e.type==='pointerup'&&w.p*w.H-v*.2<w.H*.55)w.zu();else bewege(w,1,.38,.86);
+  }
+  el.addEventListener('pointerup',ende);el.addEventListener('pointercancel',ende);
+}
+/* ---------- Inhalt wächst oder schrumpft weich ---------- */
+function wachse(el,f){
+  if(!el||!el.animate||RM){f();return}
+  var a=el.offsetHeight;if(el._w)el._w.cancel();f();var b=el.offsetHeight;if(Math.abs(a-b)<2)return;
+  var k=el._w=el.animate([{height:a+'px',overflow:'hidden'},{height:b+'px',overflow:'hidden'}],{duration:520,easing:kurve()});
+  k.onfinish=k.oncancel=function(){if(el._w===k)el._w=null};
+}
+function blende(el,o){if(el&&el.animate)el.animate([{opacity:0,translate:RM?'none':'0 '+((o&&o.y)||8)+'px'},{opacity:1,translate:'none'}],{duration:450,delay:(o&&o.d)||0,easing:kurve(),fill:'backwards'})}
+
+/* Element geht weich raus und ist dann weg */
+function fort(el,ms){if(!el||!el.isConnected)return;if(!el.animate){el.remove();return}el.classList.add('geht');var a=el.animate([{opacity:getComputedStyle(el).opacity},{opacity:0}],{duration:ms||220,easing:'ease-out',fill:'both'});a.onfinish=function(){el.remove()}}
+/* Knopf, dessen Wort sich ändert: Breite gleitet mit */
+function breite(el,von){if(RM||!el||!el.animate||!von)return;var w=el.offsetWidth;if(Math.abs(w-von)<2)return;el.animate([{width:von+'px'},{width:w+'px'}],{duration:450,easing:kurve()})}
+/* Knopfreihe umbauen: wer bleibt, gleitet an den neuen Platz, wer geht, blendet aus, wer kommt, blendet ein */
+function umbau(box,f){
+  function da(){return[].filter.call(box.children,function(k){return !k.classList.contains('geht')&&k.offsetWidth})}
+  if(!box.animate){f();return}
+  var b=box.getBoundingClientRect(),alt=da().map(function(k){return{k:k,r:k.getBoundingClientRect(),o:getComputedStyle(k).opacity}});f();var neu=da();
+  alt.forEach(function(a){
+    if(neu.indexOf(a.k)>=0){var r=a.k.getBoundingClientRect(),dx=a.r.left+a.r.width/2-r.left-r.width/2;if(!RM&&Math.abs(dx)>1)a.k.animate([{translate:dx+'px 0'},{translate:'none'}],{duration:480,easing:kurve()});return}
+    var g=a.k.cloneNode(true);g.removeAttribute('id');g.classList.remove('weg','puls','druck');g.classList.add('geht');
+    g.style.cssText+=';position:absolute;margin:0;left:'+(a.r.left-b.left)+'px;top:'+(a.r.top-b.top)+'px;width:'+a.r.width+'px;height:'+a.r.height+'px';box.appendChild(g);
+    g.animate([{opacity:a.o,scale:1},{opacity:0,scale:RM?1:.94}],{duration:240,easing:'ease-out',fill:'both'}).onfinish=function(){g.remove()};
+  });
+  neu.forEach(function(k,i){if(!alt.some(function(a){return a.k===k}))k.animate([{opacity:0,translate:RM?'none':'0 12px'},{opacity:getComputedStyle(k).opacity,translate:'none'}],{duration:520,delay:i*25,easing:kurve(),fill:'backwards'})});
+}
+/* Ganzer Bildschirminhalt wechselt (Lobby zu Tisch): das Alte blendet als Abzug aus, das Neue ein */
+function szene(app,f){
+  var voll=app.children.length&&app.animate,g;
+  if(voll){
+    var r=app.getBoundingClientRect(),v=[].map.call(app.querySelectorAll('input'),function(i){return i.value});g=app.cloneNode(true);g.removeAttribute('id');g.querySelectorAll('[id]').forEach(function(x){x.removeAttribute('id')});g.querySelectorAll('input').forEach(function(x,i){x.value=v[i]});
+    g.className='wgeist geht';g.setAttribute('aria-hidden','true');g.style.cssText='position:fixed;z-index:40;display:flex;flex-direction:column;padding:8px;margin:0;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';
+  }
+  f();if(!voll)return;
+  document.body.appendChild(g);g.animate([{opacity:1,scale:1},{opacity:0,scale:RM?1:.965}],{duration:300,easing:'ease-out',fill:'both'}).onfinish=function(){g.remove()};
+  [].forEach.call(app.children,function(k){if(k.tagName!=='CANVAS')k.animate([{opacity:0},{opacity:getComputedStyle(k).opacity}],{duration:420,delay:60,easing:'ease-out',fill:'backwards'})});
+}
+
+/* ---------- Seitenwechsel ---------- */
+var VT='onpageswap' in window&&'onpagereveal' in window&&!RM,geht=false;
+if(!VT)R.classList.add('w-alt');
+var vorher='';try{vorher=sessionStorage.getItem('w_von')||''}catch(e){}
+function datei(u){try{return new URL(u,location.href).pathname.split('/').pop()||'index.html'}catch(e){return''}}
+function start(n){return n==='index.html'}
+function gehe(url){
+  if(geht)return;geht=true;setTimeout(function(){geht=false},1500);
+  if(VT){location.href=url;return}
+  R.classList.add('w-raus');setTimeout(function(){location.href=url},150);
+}
+/* Kachel eines Spiels auf der Startseite. Liegt sie unter dem Plus und ist zu, dann ist das Plus gemeint. */
+function kachel(g){
+  var a=document.querySelector('#app>a[href^="'+g+'"]');if(a)return a;
+  a=document.querySelector('#mehr a[href^="'+g+'"]');if(!a)return null;
+  return document.querySelector('#mehr.auf')?a:document.getElementById('plus');
+}
+function nenne(el,vt){if(!el)return;el.style.viewTransitionName='spiel';if(vt)vt.finished.then(function(){el.style.viewTransitionName=''},function(){el.style.viewTransitionName=''})}
+window.addEventListener('pageswap',function(e){
+  if(!e.viewTransition)return;var hier=datei(location.href),nach=e.activation&&e.activation.entry?datei(e.activation.entry.url):'';
+  try{sessionStorage.setItem('w_von',hier)}catch(x){}
+  nenne(start(hier)?kachel(nach):R,e.viewTransition);
+});
+window.addEventListener('pagereveal',function(e){
+  var hier=datei(location.href),von='';try{von=sessionStorage.getItem('w_von')||'';sessionStorage.removeItem('w_von')}catch(x){}
+  if(!e.viewTransition||!von)return;
+  R.classList.add('w-da');if(start(hier)&&!start(von)){R.classList.add('w-zurueck');var k=kachel(von);if(k){R.style.setProperty('--wr',k.id==='plus'?'50%':'24px');nenne(k,e.viewTransition)}}
+  else{nenne(R,e.viewTransition);if(start(von))R.classList.add('w-hin')}
+  function klar(){R.classList.remove('w-zurueck','w-hin')}e.viewTransition.finished.then(klar,klar);
+});
+window.addEventListener('pageshow',function(e){geht=false;R.classList.remove('w-raus');if(e.persisted)document.querySelectorAll('.druck').forEach(function(x){x.classList.remove('druck')})});
+/* einfache Links zwischen den Seiten */
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a.pill');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey)return;e.preventDefault();gehe(a.href);
+});
+return{auf:auf,zu:zu,weg:weg,binde:binde,wachse:wachse,blende:blende,fort:fort,breite:breite,umbau:umbau,szene:szene,kurve:kurve,gehe:gehe,zurueck:!!(VT&&vorher&&vorher!=='index.html'),RM:RM};
+})();

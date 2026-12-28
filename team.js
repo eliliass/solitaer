@@ -42,7 +42,7 @@ function folgen(){
   /* schon am richtigen Tisch (außer die Runde wurde dort beendet) */
   if(page===g&&code(new URLSearchParams(location.search).get('raum'))===team.code&&!window.gone)return;
   geht=true;if(window.Ton)Ton.spiel('start');toast(clean(c.n)+' startet '+s.name);
-  setTimeout(function(){location.href=g+'?raum='+team.code},900);
+  setTimeout(function(){Weich.gehe(g+'?raum='+team.code)},900);
 }
 function verbinden(){
   if(!team||ch)return;
@@ -78,8 +78,9 @@ function freundeZeigen(box){
   box.innerHTML='<small>Lade Freunde …</small>';
   rpc('spiel_freunde',w).then(function(r){
     var f=(r.liste||[]).filter(function(x){return !x.ich});
+    Weich.wachse(box.parentElement,function(){
     box.innerHTML=f.length?'':'<small>Füge Freunde oben rechts in deinem Profil hinzu.</small>';
-    f.forEach(function(x){
+    f.forEach(function(x,nr){
       var z=document.createElement('div');z.className='fz';var n=document.createElement('span');n.textContent=x.name;
       var p=document.createElement('i');if(bildOk(x.bild)){var im=document.createElement('img');im.src=x.bild;im.alt='';p.appendChild(im)}else p.textContent=x.name[0].toUpperCase();
       var k=document.createElement('button');k.className='gold';k.textContent='Einladen';
@@ -91,21 +92,21 @@ function freundeZeigen(box){
           var w2=wer({});if(!a.fehler&&w2)fetch(SB+'/functions/v1/spiel-push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({aktion:'senden',name:w2.p_name,token:w2.p_token,an:x.name}),keepalive:true}).catch(function(){});setTimeout(function(){k.disabled=false;k.textContent='Einladen'},5000);
         }).catch(function(){k.disabled=false;k.textContent='Keine Verbindung'});
       };
-      z.appendChild(p);z.appendChild(n);z.appendChild(k);box.appendChild(z);
-    });
+      z.appendChild(p);z.appendChild(n);z.appendChild(k);box.appendChild(z);Weich.blende(z,{d:nr*30});
+    });});
   }).catch(function(){box.innerHTML='<small>Keine Verbindung</small>'});
 }
 function postWeg(){var w=wer({p_weg:true});if(w)rpc('spiel_post',w).catch(function(){})}
 function einladung(e){
-  if(document.getElementById('tein'))return;
+  if(document.querySelector('#tein:not(.geht)'))return;
   var b=document.createElement('div');b.id='tein';var s=document.createElement('span');s.textContent=clean(e.von)+' lädt dich ein';
   var ja=document.createElement('button');ja.className='gold';ja.textContent='Annehmen';
   var nein=document.createElement('button');nein.textContent='Nein';
-  function fertig(){ls('einl_t',String(e.t));b.remove();postWeg()}
-  ja.onclick=function(){fertig();if(start)beitreten(e.code);else location.href='./?team='+e.code};
+  function fertig(){ls('einl_t',String(e.t));Weich.weg(b);postWeg()}
+  ja.onclick=function(){fertig();if(start)beitreten(e.code);else Weich.gehe('./?team='+e.code)};
   nein.onclick=fertig;
-  b.appendChild(s);b.appendChild(ja);b.appendChild(nein);document.body.appendChild(b);if(window.Ton)Ton.spiel('ruf');
-  setTimeout(function(){b.remove()},60000);
+  b.appendChild(s);b.appendChild(ja);b.appendChild(nein);document.body.appendChild(b);Weich.auf(b,'oben');if(window.Ton)Ton.spiel('ruf');
+  setTimeout(function(){Weich.weg(b)},60000);
 }
 function post(){
   var w=wer({});if(!w||document.hidden)return;
@@ -118,12 +119,12 @@ document.addEventListener('visibilitychange',post);
 
 /* ---------- Anzeige ---------- */
 document.head.insertAdjacentHTML('beforeend','<style>'+
-'#team{position:relative;z-index:4;display:flex;gap:10px;flex:none;animation:up .7s cubic-bezier(.2,1.2,.4,1) .4s both;transition:opacity .2s}.aus #team{opacity:0;animation:none}'+
-'#team button{width:38px;height:38px;border-radius:50%;border:0;padding:0;font:700 16px -apple-system,system-ui,sans-serif;background:#2a0a12;color:#37b9b4;box-shadow:inset 0 0 0 1.5px currentColor;cursor:pointer;transition:scale .15s}'+
+'#team{position:relative;z-index:4;display:flex;gap:10px;flex:none;animation:up .75s var(--feder) .34s both}'+
+'#team button{width:38px;height:38px;border-radius:50%;border:0;padding:0;font:700 16px -apple-system,system-ui,sans-serif;background:#2a0a12;color:#37b9b4;box-shadow:inset 0 0 0 1.5px currentColor;cursor:pointer}'+
 '#team button{overflow:hidden}#team button img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box}#tblatt .fz i{width:30px;height:30px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#fff2;font-style:normal;flex:none}#tblatt .fz i img{width:100%;height:100%;object-fit:cover}#tblatt .fz span{flex:1}'+
-'#team button:active{scale:.9}#team button.ich{color:#f3c545}#team button.frei{background:linear-gradient(#fff8,#fff8) center/13px 1.5px no-repeat,linear-gradient(#fff8,#fff8) center/1.5px 13px no-repeat;box-shadow:none;border:1.5px dashed #fff4}'+
-'#tblatt{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:#0008;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);color:#fff;font-family:-apple-system,system-ui,sans-serif}'+
-'#tblatt>div{width:min(350px,100%);background:#24070f;border-radius:24px;padding:18px 16px;box-shadow:0 24px 60px #000a,inset 0 1px #fff3;display:flex;flex-direction:column;gap:9px;text-align:center}'+
+'#team button.ich{color:#f3c545}#team button.frei{background:linear-gradient(#fff8,#fff8) center/13px 1.5px no-repeat,linear-gradient(#fff8,#fff8) center/1.5px 13px no-repeat;box-shadow:none;border:1.5px dashed #fff4}'+
+'#tblatt{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;--sch:#0008;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);color:#fff;font-family:-apple-system,system-ui,sans-serif}'+
+'#tblatt>div{width:min(350px,100%);background:#24070f;border-radius:26px;padding:22px 16px 16px;box-shadow:0 24px 60px #000a,inset 0 1px #fff3;display:flex;flex-direction:column;gap:9px;text-align:center}'+
 '#tblatt input,#tblatt button{font:600 16px -apple-system,system-ui,sans-serif;color:#fff;border:0;border-radius:12px;background:#fff1;padding:12px;width:100%;margin:0;text-align:center}'+
 '#tblatt input{user-select:text;-webkit-user-select:text;min-width:0}#tblatt .gold{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}#tblatt small{opacity:.65;font-size:12px}#tblatt .row2{display:flex;gap:8px}#tblatt .row2 button{width:auto;flex:none}#tblatt>div{max-height:100%;overflow:auto}'+
 '#tfreunde{display:flex;flex-direction:column;gap:6px;max-height:190px;overflow:auto;flex:none}#tblatt .fz{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;text-align:left;padding-left:6px}#tblatt .fz button{width:auto;padding:9px 14px;font-size:14px}'+
@@ -131,12 +132,15 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '@media(min-width:700px) and (min-height:900px){#team{gap:14px!important}#team button{width:54px!important;height:54px!important;font-size:22px!important}}'+
 /* quer auf dem Handy ist kein Platz für Hand und Tisch */
 '@media(orientation:landscape) and (max-height:480px) and (min-width:560px){body::after{content:"Dreh dein Handy hochkant";position:fixed;inset:0;z-index:5000;display:grid;place-items:center;background:#3e101b;color:#fff;font:700 21px -apple-system,system-ui,sans-serif}}'+
+/* Als App bleibt auf dem iPhone unten ein Streifen: er bekommt immer die Farbe der Seite, auch wenn ein Fenster sie abdunkelt */
+'html.app,html.app body{background-color:var(--hb,#49141f)!important;transition:background-color .35s}'+
+'html.app:has(#mehr.auf,#tblatt:not(.geht),#pblatt:not(.geht)),html.app:has(#mehr.auf,#tblatt:not(.geht),#pblatt:not(.geht)) body{background-color:#220911!important}html.app:has(.modal.on),html.app:has(.modal.on) body{background-color:#1d080c!important}html.app:has(#pschnitt:not(.geht)),html.app:has(#pschnitt:not(.geht)) body{background-color:#14040a!important}'+
 '#ttoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 56px);transform:translateX(-50%);z-index:30;background:#24070ff2;color:#fff;font:600 14px -apple-system,system-ui,sans-serif;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px #0008,inset 0 0 0 1px #f3c54566;white-space:nowrap}'+
 '</style>');
 /* Seiten auf dem Gerät behalten: öffnet sofort und Solitär geht auch ohne Netz */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 var warenDa=0;
-function toast(t){var o=document.getElementById('ttoast');if(o)o.remove();var e=document.createElement('div');e.id='ttoast';e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},2600)}
+function toast(t){Weich.weg(document.querySelector('#ttoast:not(.geht)'));var e=document.createElement('div');e.id='ttoast';e.textContent=t;document.body.appendChild(e);Weich.auf(e,'oben');setTimeout(function(){Weich.weg(e)},2600)}
 var leiste=null,unter=null;
 function zeigen(){
   if(!leiste)return;var a=team?liste():[],i,html='';
@@ -153,7 +157,7 @@ function zeigen(){
   else if(team&&a.length>1)t='Du wählst für alle';
   unter.textContent=t;
 }
-function zu(){var b=document.getElementById('tblatt');if(b)b.remove()}
+function zu(){Weich.weg(document.querySelector('#tblatt:not(.geht)'))}
 function blatt(){
   zu();var b=document.createElement('div');b.id='tblatt';
   var namen=team?liste().map(function(p){return clean(p.n)+(p.lead?' (Leiter)':'')}).join(', '):'';
@@ -163,7 +167,7 @@ function blatt(){
     (team?'<small>Team-Code: '+team.code+'</small>':'')+
     (!team||!team.lead?'<div class="row2"><input id="tcode" maxlength="4" placeholder="Code eingeben" inputmode="numeric" pattern="[0-9]*"><button id="tjoin">Beitreten</button></div>':'')+
     (team?'<button id="traus">'+(team.lead?'Team auflösen':'Team verlassen')+'</button>':'')+'<button id="tzu">Fertig</button></div>';
-  document.body.appendChild(b);
+  document.body.appendChild(b);Weich.auf(b,'blatt',{zu:zu});
   function el(i){return b.querySelector('#'+i)}
   freundeZeigen(el('tfreunde'));
   el('tname').value=clean(ls('sol_nick'));
@@ -185,7 +189,7 @@ if(start){
   unter=document.querySelector('#app p');leiste=document.createElement('div');leiste.id='team';unter.after(leiste);
   leiste.onclick=function(e){if(e.target.closest('button'))blatt()};
   /* Spielkachel: Ziel auf den Team-Tisch umbiegen, bevor die Startseite hinspringt */
-  document.querySelectorAll('#app a').forEach(function(a){
+  document.querySelectorAll('#app a,#mehr a').forEach(function(a){
     var g=a.getAttribute('href'),s=SPIELE[g];
     a.addEventListener('click',function(){
       a.setAttribute('href',g);if(!team||!s||s.solo)return;var c=chef();
