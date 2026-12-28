@@ -3,9 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex"><title>Lügner</title>
-<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=4"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
 .seat small.knapp{color:#ff97a3;opacity:1;font-weight:700}
-.r1 .bub{left:auto;right:4px;transform-origin:100% 0;transform:scale(0)}.r3 .bub{left:4px;transform-origin:0 0;transform:scale(0)}.r1 .bub.on,.r3 .bub.on{transform:none}
 .bub{font-size:15px}.bub.wut{background:#e0263c;color:#fff;font-size:19px}
 .akt{position:absolute;left:8px;right:8px;display:flex;gap:8px;justify-content:center;height:46px;z-index:9;pointer-events:none}
 .akt button{pointer-events:auto;padding:0 16px;font-size:15px;white-space:nowrap;transition:transform .25s cubic-bezier(.3,1.5,.5,1),opacity .2s,background .2s}
@@ -34,7 +33,7 @@ var SPIEL={name:'Lügner',kanal:'luegner',pre:'lue_',teams:false,
     botT=setTimeout(function(){var p=G.turn;
       act(G,p,botDoubts(G,p)?{t:'doubt',id:G.last.id}:G.phase==='final'?{t:'accept'}:botAct(G,p));publish()},G.phase==='final'?2600:!G.last?(G.moved?1900:3400):1500);
   }};
-</script><script src="tisch.js?v=7"></script><script>
+</script><script src="tisch.js?v=8"></script><script>
 /* ---------- Spieltisch: wird einmal aufgebaut und danach nur noch bewegt ---------- */
 function werte(k){return VIELE[k]||k+'er'}
 function kurz(k){return {1:'A',11:'J',12:'Q',13:'K'}[k]||k}
@@ -212,4 +211,4 @@ function render(){
 window.addEventListener('resize',function(){if(!T)return;measure();if(T.busy||!view.G)return;var i=0;
   if(view.G.phase!=='reveal')for(var k in T.pile){var q=platz(k,i++);T.S.to(T.pile[k],{x:q.x,y:q.y})}if(T.pan)T.pan.style.top=T.cy+'px';layHand(view.G)});
 los();
-</script><script src="team.js?v=8"></script></body></html>
+</script><script src="team.js?v=9"></script></body></html>

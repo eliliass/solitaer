@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex"><title>Schwimmen – Spieleabend</title>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=4"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
+.siege{font-size:10px;letter-spacing:-.5px}.seat.raus{opacity:.35}.herz{color:#ff6f7d;letter-spacing:1px}.stand.vier div{grid-template-columns:1fr 46px 86px;gap:8px}.akt button{padding:0 13px}
+</style><style>html{background:#49141f!important}html.app #app{top:calc(env(safe-area-inset-top) + 16px)}@media (min-width:700px) and (min-height:700px){html.app #app{top:calc(env(safe-area-inset-top) + 34px)}}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+</head><body><div id="app"></div>
+<script src="ton.js?v=1"></script><script src="konto.js?v=10"></script><script src="fx.js"></script><script src="schwimmen-regeln.js?v=1"></script>
+<script>
+/* Schwimmen: drei eigene Karten, drei in der Mitte */
+function zahl(w){return String(w).replace('.',',')}
+function herzen(n){return n>0?'♥♥♥'.slice(0,n):n===0?'schwimmt':'raus'}
+var SPIEL={name:'Schwimmen',kanal:'schwimmen',pre:'schw_',teams:false,gross:1.28,
+  farbe:function(s){return FARBE[s]},
+  lobby:function(){return '<ul class="regeln"><li>Sammle mit drei Karten möglichst viele Punkte in <b>einer Farbe</b>. Ass zählt 11, Bilder 10.</li><li>Drei gleiche Werte sind 30,5 Punkte, 31 beendet die Runde sofort. Drei Asse sind Feuer: alle anderen verlieren ein Leben.</li><li>Tausch eine Karte oder alle drei mit der Mitte, oder schieb weiter.</li><li>Wer klopft, gibt allen anderen noch genau einen Zug.</li><li>Die schlechteste Hand verliert ein Leben. Nach drei Leben schwimmst du, danach bist du raus.</li></ul>'},
+  plan:function(G){
+    if(G.phase==='end'){if(G.winner===null&&![0,1,2,3].some(function(p){return lebt(G,p)&&H.seats[p]}))botT=setTimeout(function(){act(G,0,{t:'clear'});publish()},2600);return}
+    if(botDran(G))botZug(G,G.id<=1?3300:1700);
+  },
+  frisch:function(G){return !G.last&&!G.klopf},
+  karten:function(G,mine){
+    var Z={},h=G.hands[mine],i,ende=G.phase==='end',gr=Math.min(1.15,(T.W-196)/(3.24*T.cw)),ab=T.cw*gr*1.11;
+    if(!ende)G.mitte.forEach(function(c,i){var k=key(c);Z[k]={x:T.cx+(i-1)*ab,y:T.cy-(T.wahl[k]?10:0),r:(i-1)*2,s:gr,f:0,z:20+i,kl:G.turn===mine&&!T.sent?'hand'+(T.wahl[k]?' sel':''):'',wait:i*.05}});
+    h.forEach(function(c,i){var z=platzHand(i,h.length,1.28),k=key(c);if(T.wahl[k]){z.y-=T.ch*.16;z.kl+=' sel'}Z[k]=z});
+    /* am Ende zeigen alle ihre Karten */
+    if(ende)[1,2,3].forEach(function(r){var p=(mine+r)%4,l=G.hands[p],s=.72,w=T.cw*s*.62,P=T.pos[r],br=T.cw*s*.5+w+10,x=r===2?T.cx:r===1?Math.min(P.x,T.W-br):Math.max(P.x,br),y=r===2?T.oben+T.ch*s*.5+8:T.cy+T.ch*s*.5+48;
+      l.forEach(function(c,i){Z[key(c)]={x:x+(i-1)*w,y:y,r:(i-1)*5,s:s,f:0,z:60+i,kl:G.verl.indexOf(p)>=0?'':'echt',wait:.12*i+r*.1}})});
+    return Z;
+  },
+  her:function(k){
+    var G=view.G,m=view.seats.indexOf(me),i;
+    if(G.phase==='end')for(i=1;i<4;i++)if(G.hands[(m+i)%4].some(function(c){return key(c)===k})){var p=T.pos[i];return{x:p.x,y:p.y,s:.3}}
+    if(G.last&&G.last.p!==m&&!G.last.neu&&(G.last.t==='tausch'||G.last.t==='alle')&&G.mitte.some(function(c){return key(c)===k})){var q=T.pos[relZu(G.last.p,m)];return{x:q.x,y:q.y,s:.4}}
+    return{x:T.cx,y:T.cy-T.ch*.2,s:.9};
+  },
+  hin:function(k){
+    var G=view.G,m=view.seats.indexOf(me);if(k[0]==='d')return{x:T.cx,y:T.cy,s:.8,R:.3};
+    if(G.last&&G.last.p!==m&&!G.last.neu&&(G.last.t==='tausch'||G.last.t==='alle')&&G.phase==='play'){var q=T.pos[relZu(G.last.p,m)];return{x:q.x,y:q.y}}
+    return G.phase==='end'?{x:T.cx,y:T.cy,s:.4,f:0,R:.4}:{x:-T.cw*1.5,y:T.cy-T.ch*.4,s:.9,r:-160};
+  },
+  gueltig:function(G,m,k){return G.turn===m&&G.hands[m].concat(G.mitte).some(function(c){return key(c)===k})},
+  tipp:function(k,c){
+    var G=view.G,m=view.seats.indexOf(me);if(G.phase!=='play')return;if(G.turn!==m){nein(c);return}
+    if(k[0]==='d')return;function drin(l,k){return l.some(function(x){return key(x)===k})}var hand=drin(G.hands[m],k),w=T.wahl;
+    if(w[k])delete w[k];else{for(var q in w)if(drin(G.hands[m],q)===hand)delete w[q];w[k]=1}
+    Ton.spiel('nimm',{hoch:w[k]?1:.8});c.v.h=220;
+    var a=Object.keys(w);if(a.length===2){var h=a.filter(function(x){return drin(G.hands[m],x)})[0],mi=a.filter(function(x){return x!==h})[0];ordne(this.karten(G,m));T.sent=0;later(130,function(){if(T.wahl[h]&&T.wahl[mi])tu({t:'tausch',h:vonKey(h),m:vonKey(mi)})});return}
+    ordne(this.karten(G,m));
+  },
+  sitz:function(G,s,mine){var l=G.leben[s];return{t:l<0?'raus':G.phase==='end'&&G.werte&&G.werte[s]!==null&&!T.busy?zahl(G.werte[s])+' Punkte':s===mine?zahl(wert(G.hands[s]))+' Punkte':l===0?'schwimmt!':'3 Karten',knapp:l===0,marke:l<0?'':l===0?'≈':'♥'+l,raus:l<0}},
+  tafelText:function(G,mine){return G.klopf!==null&&G.phase==='play'?'<span style="color:#ffd566">Letzter Zug</span>':'<span>Runde '+G.round+'</span>'},
+  knoepfe:function(G,mine){
+    var l=[{id:'alle',t:'Alle tauschen',f:function(){tu({t:'alle'})}},{id:'schieb',t:'Schieben',f:function(){tu({t:'schieb'})}}];
+    if(G.klopf===null)l.push({id:'klopf',t:'Klopfen',kl:'go',f:function(){tu({t:'klopf'})}});return l;
+  },
+  nachher:function(G,mine,v){
+    var l=G.last;if(!l)return;var rel=relZu(l.p,mine);
+    if(l.t==='klopf'){Ton.spiel('stempel',{hoch:1.2});Ton.spiel('stempel',{nach:.16,hoch:1.2});kick(6);puls(rel,GOLD);if(G.phase==='play')sage(l.p===mine?'Du klopfst. Jeder noch ein Zug!':esc(nameOf(v,l.p,mine))+' klopft. Letzter Zug!')}
+    else if(l.neu){Ton.spiel('schub');sage('Alle schieben: neue Mitte')}
+    else if(l.t==='schieb')Ton.spiel('tipp');
+    else{Ton.spiel('schub',{laut:.6,links:LINKS[rel]});later(230,function(){Ton.spiel('karte',{links:LINKS[rel]*.5})})}
+  },
+  ende:function(v,G,mine){
+    var sig=G.round+'/'+G.winner;if(T.zeigt===sig)return;var spaeter=T.zeigt&&T.zeigt.split('/')[0]===String(G.round);T.zeigt=sig;if(spaeter)closePanel();
+    var ich=G.winner===mine,verl=G.verl.indexOf(mine)>=0,da=G.werte.some(function(w){return w===33}),v31=G.werte.some(function(w){return w===31});
+    if(!T.fresh&&!spaeter){later(500,function(){Ton.spiel('dreh')});if(da||v31)later(700,function(){wucht(da?'FEUER!':'31!',da?'#ff4d62':GOLD)});later(da||v31?1700:1100,function(){G.verl.forEach(function(p){puls(relZu(p,mine),'#ff4d62')});Ton.spiel(verl?'weg':'gut')})}
+    var o=[0,1,2,3].sort(function(a,b){return (G.werte[b]||-1)-(G.werte[a]||-1)});
+    later(T.fresh||spaeter?0:da||v31?3300:2700,function(){tafel(G,{kl:'vier',titel:G.winner!==null?(ich?'Du hast gewonnen!':esc(nameOf(v,G.winner,mine))+' gewinnt'):G.verl.length===4?'Alle gleich':verl?(G.leben[mine]<0?'Du bist raus':G.leben[mine]===0?'Jetzt schwimmst du':'Ein Leben weg'):'Gerettet!',
+      zeilen:o.map(function(p){return '<div class="'+(G.verl.indexOf(p)>=0?'die':'wir')+'"><span>'+esc(nameOf(v,p,mine))+'</span><b>'+(G.werte[p]===null?'':zahl(G.werte[p]))+'</b><b class="'+(G.leben[p]<=0?'schlecht':'herz')+'">'+herzen(G.leben[p])+'</b></div>'}),
+      knopf:G.winner!==null?'Neues Spiel':'Nächste Runde',sieg:ich,ton:ich?'sieg':G.winner!==null||G.leben[mine]<0?'schade':verl?'weg':'frei',punkte:400,zaehlt:G.winner!==null})});
+  }};
+</script><script src="tisch.js?v=8"></script><script src="brett.js?v=1"></script><script src="team.js?v=9"></script></body></html>

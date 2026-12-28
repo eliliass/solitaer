@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex"><title>Basra – Spieleabend</title>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=4"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
+.stand.vier div{grid-template-columns:1fr 62px 62px}.seat.we{--t:var(--gold)}
+</style><style>html{background:#49141f!important}html.app #app{top:calc(env(safe-area-inset-top) + 16px)}@media (min-width:700px) and (min-height:700px){html.app #app{top:calc(env(safe-area-inset-top) + 34px)}}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+</head><body><div id="app"></div>
+<script src="ton.js?v=1"></script><script src="konto.js?v=10"></script><script src="fx.js"></script><script src="basra-regeln.js?v=1"></script>
+<script>
+/* Basra: Karten vom Tisch fangen, 2 gegen 2 */
+var SPIEL={name:'Basra',kanal:'basra',pre:'bas_',teams:true,gross:1.18,cfg:{target:101},
+  farbe:function(s){return s%2?'#37b9b4':'#f3c545'},
+  lobby:function(v,opt){return '<ul class="regeln"><li>Fang Karten vom Tisch: gleicher Wert, oder mehrere Zahlen, die zusammen deine Karte ergeben (7 fängt 3 und 4).</li><li>Bube und Karo 7 nehmen alles mit.</li><li>Räumst du mit einer anderen Karte den ganzen Tisch ab, ist das eine <b>Basra: 10 Punkte</b>.</li><li>Mehr als die Hälfte der Karten: 30 Punkte. Karo 10: 3, Kreuz 2: 2, jeder Bube und jedes Ass: 1.</li><li>Ihr spielt 2 gegen 2.</li></ul>'+(isHost?'<label>Gewonnen bei</label><div class="row">'+opt('target',51,'51 Punkten')+opt('target',101,'101 Punkten')+'</div>':'')},
+  plan:function(G){
+    if(G.phase==='nimm'){botT=setTimeout(function(){act(G,0,{t:'clear'});publish()},G.last.basra?2100:1250);return}
+    if(G.phase==='play'&&botDran(G))botZug(G,G.id?1500:3300);
+  },
+  frisch:function(G){return !G.last},
+  /* so viele Spalten, dass alles zwischen die Spieler passt */
+  raster:function(n){
+    var W=T.W-Math.max(172,T.W*.3),Hx=T.unten-T.oben-26,b=null;
+    for(var c=2;c<=6;c++){var z=Math.ceil(Math.max(n,1)/c),s=Math.min(1.05,W/(c*T.cw*1.1),Hx/(z*T.ch*1.08));if(!b||s>b.s+.001)b={c:c,z:z,s:s}}
+    return b;
+  },
+  karten:function(G,mine){
+    var Z={},h=G.hands[mine],l=G.phase==='nimm'?G.last:null,tisch=l?G.tisch.filter(function(c){return key(c)!==key(l.c)}):G.tisch,b=this.raster(tisch.length),w=Object.keys(T.wahl)[0],f={},my=(T.oben+T.unten)/2;
+    if(w)fang(G.tisch,vonKey(w)).forEach(function(c){f[key(c)]=1});if(l)l.take.forEach(function(c){f[key(c)]=1});
+    var ziel={x:T.cx,y:my},m=0;
+    tisch.forEach(function(c,i){
+      var k=key(c),z=Math.floor(i/b.c),cnt=z===b.z-1?tisch.length-b.c*(b.z-1):b.c;
+      Z[k]={x:T.cx+(i%b.c-(cnt-1)/2)*T.cw*b.s*1.1,y:my+(z-(b.z-1)/2)*T.ch*b.s*1.08,r:wob(k)*3,s:b.s,f:0,z:20+i,kl:f[k]?'echt':w||l?'dim':'',wait:G.last?0:i*.06};
+      if(l&&f[k]&&!m++){ziel.x=Z[k].x;ziel.y=Z[k].y}
+    });
+    if(l)Z[key(l.c)]={x:ziel.x+T.cw*.2,y:ziel.y+T.ch*.16,r:6,s:b.s*1.06,f:0,z:90,kl:'echt'};
+    h.forEach(function(c,i){var z=platzHand(i,h.length,1.18),k=key(c);if(T.wahl[k]){z.y-=T.ch*.16;z.kl+=' sel'}else if(G.phase==='play'&&G.turn===mine&&fang(G.tisch,c).length)z.kl+=' ok';Z[k]=z});
+    return Z;
+  },
+  her:function(k){var G=view.G,m=view.seats.indexOf(me);if(G.last&&key(G.last.c)===k&&G.last.p!==m){var p=T.pos[relZu(G.last.p,m)];return{x:p.x,y:p.y,s:.4,r:-70}}return{x:T.cx,y:-T.ch,s:.8}},
+  hin:function(k){
+    var G=view.G,m=view.seats.indexOf(me);if(k[0]==='d')return{x:T.cx,y:-T.ch,s:.8,R:.4};
+    var t=T.fing!==undefined?T.fing:G.letzter;if(t===null||t===undefined)return null;var p=T.pos[relZu(t,m)];return{x:p.x,y:p.y,s:.32};
+  },
+  gueltig:function(G,m,k){return G.phase==='play'&&G.hands[m].some(function(c){return key(c)===k})},
+  tipp:function(k,c){
+    var G=view.G,m=view.seats.indexOf(me);if(!G.hands[m].some(function(x){return key(x)===k})||G.phase!=='play')return;
+    if(T.wahl[k]&&G.turn===m){this.lege(k);return}
+    var war=T.wahl[k];T.wahl={};if(!war)T.wahl[k]=1;Ton.spiel('nimm',{hoch:war?.8:1});c.v.h=220;ordne(this.karten(G,m));if(G.turn===m&&!T.sent)knoepfe(this.knoepfe(G,m));
+  },
+  lege:function(k){tu({t:'lay',c:vonKey(k)})},
+  sitz:function(G,s,mine){return{t:relZu(s,mine)===2?'dein Partner':G.hands[s].length+(G.hands[s].length===1?' Karte':' Karten'),dran:'Du bist dran',marke:''}},
+  tafelText:function(G,mine){var w=mine%2;return '<span style="color:#ffd566">Wir '+G.punkte[w]+'</span><span style="color:#7fdedb">Die '+G.punkte[1-w]+'</span>'},
+  knoepfe:function(G,mine){
+    var k=Object.keys(T.wahl)[0];if(!k)return[{id:'leg',t:'Karte antippen',aus:true,f:function(){}}];
+    var n=fang(G.tisch,vonKey(k)),b=n.length&&n.length===G.tisch.length&&!feger(vonKey(k));
+    return[{id:'leg',t:b?'Basra!':n.length?n.length+(n.length===1?' Karte':' Karten')+' fangen':'Ablegen',kl:n.length?'go':'',f:function(){SPIEL.lege(k)}}];
+  },
+  vorher:function(G){if(G.phase!=='nimm'&&T.nimm)T.fing=T.nimm.p;T.nimm=G.phase==='nimm'?G.last:null},
+  nachher:function(G,mine,v){
+    var l=G.last;if(!l)return;var rel=relZu(l.p,mine),S=T.S,k=key(l.c),c=T.k[k];
+    later(250,function(){
+      Ton.spiel('karte',{links:LINKS[rel],laut:rel?.8:1});if(!l.take.length||!c)return;
+      var wir=l.p%2===mine%2;S.ring(c.t.x,c.t.y,T.cw*.5,T.cw*1.7,wir?GOLD:TEAL,{lw:4});
+      if(l.basra)wucht('BASRA!',wir?GOLD:TEAL);else if(feger(l.c)){Ton.spiel('trumpf');kick(8);S.sparks(c.t.x,c.t.y,34,wir?GOLD:TEAL,620)}else Ton.spiel(wir?'stich':'weg',{nach:.06,laut:rel?.75:1});
+    });
+  },
+  ende:function(v,G,mine){
+    if(T.zeigt===G.round)return;T.zeigt=G.round;var w=mine%2,a=G.res[w],b=G.res[1-w],fertig=G.winner!==null,ich=fertig?G.winner===w:a.plus>b.plus;
+    function z(t,x,y){return '<div><span>'+t+'</span><b>'+x+'</b><b>'+y+'</b></div>'}
+    later(T.fresh?0:900,function(){tafel(G,{kl:'vier',titel:fertig?(ich?'Ihr habt gewonnen!':'Die anderen gewinnen'):ich?'Runde für euch!':a.plus===b.plus?'Unentschieden':'Runde verloren',
+      zeilen:['<div class="kopf"><span></span><i>Wir</i><i>Die</i></div>',z('Gefangene Karten',a.karten,b.karten),z('Mehrheit',a.mehr,b.mehr),z('Basra',a.basra*10,b.basra*10),z('Punktkarten',a.bild,b.bild),'<div class="s1"><span>Gesamt</span><b>'+G.punkte[w]+'</b><b>'+G.punkte[1-w]+'</b></div>'],
+      knopf:fertig?'Neues Spiel':'Nächste Runde',sieg:fertig&&ich,ton:fertig?(ich?'sieg':'schade'):ich?'frei':'weg',punkte:400,zaehlt:fertig})});
+  }};
+</script><script src="tisch.js?v=8"></script><script src="brett.js?v=1"></script><script src="team.js?v=9"></script></body></html>

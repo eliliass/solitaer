@@ -70,6 +70,7 @@ function verbinde(){
     if(back||!known||neu)publish();
   });
   ch.on('broadcast',{event:'act'},function(m){if(isHost&&H.G&&(m.payload.v===H.G.v||m.payload.a.t==='doubt'))hostAct(String(m.payload.id),m.payload.a)});
+  ch.on('broadcast',{event:'emo'},function(m){emoZeigen(String(m.payload.id),+m.payload.e)});
   ch.on('broadcast',{event:'leave'},function(m){
     if(!isHost)return;var id=String(m.payload.id),p=H.seats.indexOf(id);
     if(p>0){H.seats[p]=null;delete H.names[id];delete BILDER[id];delete seen[id];publish()}
@@ -105,7 +106,7 @@ function leave(){
 }
 /* ---------- Anzeige ---------- */
 /* Computer haben am Tisch einen Namen, das Robotergesicht zeigt, wer keiner ist */
-var BOTS=['Karim','Layla','Sami','Nour'];
+var BOTS=['Karim','Yara','Sami','Nour'];
 function nameOf(v,seat,mine){var id=v.seats[seat];if(!id)return v.G?BOTS[seat]:'Computer';if(seat===mine)return 'Du';return v.names[id]||'Spieler'}
 function esc(s){return String(s).replace(/[<>&"]/g,'')}
 function invite(b){
@@ -154,6 +155,24 @@ function openPanel(sig,html){
 function count(el,from,to){if(REDUCE||from===to){el.textContent=to;return}var t0=performance.now();(function f(n){var u=Math.min(1,(n-t0)/900),e=1-Math.pow(1-u,3);el.textContent=Math.round(from+(to-from)*e);if(u<1)requestAnimationFrame(f)})(t0)}
 function text(e,t){if(e.textContent!==t)e.textContent=t}
 function glyph(s){return '<svg class="su" viewBox="0 0 100 100"><use href="#s'+s+'"/></svg>'}
+/* ---- Emojis: auf das eigene Bild tippen, alle am Tisch sehen es ---- */
+var EMO=['😂','😎','😱','😡','👏','🫡'],emoZeit=0;
+function emoZeigen(id,e){
+  if(!T||!view||!EMO[e])return;var s=view.seats.indexOf(id),mine=view.seats.indexOf(me);if(s<0||mine<0)return;
+  var sitz=T.seats[(s-mine+4)%4],av=sitz.querySelector('.av'),d=document.createElement('div');d.className='emo';d.textContent=EMO[e];av.appendChild(d);Ton.spiel('gut',{laut:.5,hoch:1.2});
+  var a=spring(d,[{transform:'scale(0) rotate(-30deg)',opacity:0},{transform:'scale(1.25) rotate(8deg)',opacity:1,offset:.12},{transform:'scale(1)',opacity:1,offset:.2},{transform:'scale(1) rotate(-5deg)',opacity:1,offset:.5},{transform:'scale(1) rotate(5deg)',opacity:1,offset:.8},{transform:'scale(.5) translateY(-16px)',opacity:0}],2300,{hold:2000});
+  if(a)a.onfinish=function(){d.remove()};else setTimeout(function(){d.remove()},2000);
+}
+function emoLeiste(){
+  var alt=document.querySelector('.emos');if(alt){alt.remove();return}
+  var l=document.createElement('div');l.className='emos';l.innerHTML=EMO.map(function(e,i){return '<button data-e="'+i+'">'+e+'</button>'}).join('');
+  l.style.top=(T.pos[0].y-88)+'px';$('#ui').appendChild(l);spring(l,[{transform:'translateX(-50%) translateY(16px) scale(.7)',opacity:0},{transform:'translateX(-50%)',opacity:1}],320);
+  l.onclick=function(ev){var b=ev.target.closest('button');if(!b)return;l.remove();if(Date.now()-emoZeit<1200)return;emoZeit=Date.now();emoZeigen(me,+b.dataset.e);send('emo',{id:me,e:+b.dataset.e})};
+}
+document.addEventListener('click',function(e){
+  if(T&&e.target.closest&&e.target.closest('.seat.r0')){Ton.spiel('tipp');emoLeiste();return}
+  var l=document.querySelector('.emos');if(l&&!l.contains(e.target))l.remove();
+});
 /* ---- Austeilen: mischen, dann fliegen die Karten reihum ---- */
 function deal(G,mine,fertig){
   var S=T.S,list=G.hands[mine],all=[],i;S.clear();T.hand={};T.trick={};T.busy=true;closePanel();
