@@ -3,20 +3,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Uno – Spieleabend</title>
-<link rel="preload" as="image" href="eins.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=5"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
-.c .fa i.e{background-image:url(eins.webp);background-size:1300% 500%;box-shadow:none}
-.c.f0 .fa{box-shadow:0 0 0 4px #e2495a,0 0 30px 3px #e2495a}.c.f1 .fa{box-shadow:0 0 0 4px #f6bd3e,0 0 30px 3px #f6bd3e}.c.f2 .fa{box-shadow:0 0 0 4px #38ab78,0 0 30px 3px #38ab78}.c.f3 .fa{box-shadow:0 0 0 4px #3f83e0,0 0 30px 3px #3f83e0}
-.c.ok .fa{box-shadow:0 0 0 2px #fff6dc}
+<link rel="preload" as="image" href="uno.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=5"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
+.c .fa i.e{background-image:url(uno.webp);background-size:1300% 500%;box-shadow:none}
+.c.f0 .fa{box-shadow:0 0 0 4px #ea5160,0 0 30px 3px #ea5160}.c.f1 .fa{box-shadow:0 0 0 4px #fbbb3c,0 0 30px 3px #fbbb3c}.c.f2 .fa{box-shadow:0 0 0 4px #3cb57f,0 0 30px 3px #3cb57f}.c.f3 .fa{box-shadow:0 0 0 4px #4a8fe8,0 0 30px 3px #4a8fe8}
+.c.ok .fa{box-shadow:0 0 0 2.5px #f3c545}
 .badge i.fb{width:22px;height:22px;background:none}.badge i.fb svg,.farben svg{width:100%;height:100%;display:block;fill:currentColor}
 .farben button:not(.no):not(:disabled){height:62px;padding:0;display:grid;place-items:center;color:#fff}.farben svg{width:27px;height:27px}
-.dreh{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;opacity:.42;transition:transform .7s var(--feder)}.dreh svg{position:absolute;overflow:visible;fill:none;stroke:#ffe2a8;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:spin 26s linear infinite}
+/* Spielrichtung: vier Zeichen zwischen den Plätzen, das Licht wandert in Spielrichtung von einem zum nächsten */
+.weg{position:absolute;width:calc(var(--cw)*.95);height:calc(var(--cw)*.95);margin:calc(var(--cw)*-.475);pointer-events:none;transition:transform .8s var(--feder)}
+.weg svg{display:block;width:100%;height:100%;overflow:visible;opacity:.28;animation:weg 3.6s ease-in-out infinite;will-change:opacity}
+@keyframes weg{0%,46%,100%{opacity:.28}16%{opacity:.95}}
 </style><style>html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <link rel="stylesheet" href="weich.css?v=2"><script src="weich.js?v=2"></script></head><body><div id="app"></div>
 <script src="ton.js?v=2"></script><script src="konto.js?v=12"></script><script src="fx.js?v=1"></script><script src="eins-regeln.js?v=2"></script>
 <script>
-/* Uno: Ablage in der Mitte, daneben der Stapel. Die Karten sind ein eigenes Blatt aus eins.webp. */
+/* Uno: Ablage in der Mitte, daneben der Stapel. Die Karten sind ein eigenes Blatt aus uno.webp. */
 (function(){for(var s=0;s<5;s++)for(var r=0;r<80;r++){var w=r%20;if(w>14||(s===4)!==(w>12))continue;CARD_FACES[s+'_'+r]='<i class="e" style="background-position:'+((s===4?w-13:w)/12*100).toFixed(3)+'% '+(s*25)+'%"></i>'}})();
-var TOENE=['#e2495a','#f6bd3e','#38ab78','#3f83e0'],FORM=['<circle cx="50" cy="50" r="46"/>','<path d="M50 8L96 90H4Z"/>','<rect x="8" y="8" width="84" height="84" rx="10"/>','<path d="M50 2L98 50L50 98L2 50Z"/>'];
+var TOENE=['#ea5160','#fbbb3c','#3cb57f','#4a8fe8'],FORM=['<circle cx="50" cy="50" r="46"/>','<path d="M50 8L96 90H4Z"/>','<rect x="8" y="8" width="84" height="84" rx="10"/>','<path d="M50 2L98 50L50 98L2 50Z"/>'];
 function form(s){return '<svg viewBox="0 0 100 100" aria-hidden="true">'+FORM[s]+'</svg>'}
 var SPIEL={name:'Uno',kanal:'eins',pre:'eins_',teams:false,cfg:{stapel:true},
   farbe:function(s){return FARBE[s]},
@@ -32,10 +35,14 @@ var SPIEL={name:'Uno',kanal:'eins',pre:'eins_',teams:false,cfg:{stapel:true},
   },
   frisch:function(G){return G.pile.length===1&&!G.last&&!G.zog},
   ablage:function(){return{x:T.cx+T.cw*.72,y:T.cy}},stapel:function(){return{x:T.cx-T.cw*.72,y:T.cy,s:1.12}},
-  /* zwei Pfeile um die Mitte zeigen, wie herum gespielt wird */
+  /* vier kleine Zeichen zwischen den Plätzen zeigen, wie herum gespielt wird */
   richtung:function(G){
-    var e=$('.dreh'),d=T.cw*3.5;if(!e){e=document.createElement('div');e.className='dreh';e.innerHTML='<svg viewBox="-50 -50 100 100"><path d="M-44 -14A46 46 0 0 1 14 -44M5 -49L15 -43.6L8 -35"/><path d="M44 14A46 46 0 0 1 -14 44M-5 49L-15 43.6L-8 35"/></svg>';$('.star').after(e)}
-    var v=e.firstChild.style;v.width=v.height=d+'px';v.left=v.top=-d/2+'px';e.style.left=T.cx-8+'px';e.style.top=(T.cy-T.top)+'px';e.style.transform='scaleX('+(-G.dir)+')';
+    var l=app.querySelectorAll('.weg'),i,e,w,d=T.cw*1.345;
+    if(!l.length){for(i=0;i<4;i++){e=document.createElement('div');e.className='weg';e.innerHTML='<svg viewBox="-30 -30 60 60"><defs><linearGradient id="wg" gradientUnits="userSpaceOnUse" x1="-27" y1="0" x2="8" y2="0"><stop offset="0" stop-color="#ffe2a8" stop-opacity="0"/><stop offset="1" stop-color="#ffe2a8"/></linearGradient></defs><path d="M-27 3.1A120 120 0 0 1 11 .5" fill="none" stroke="url(#wg)" stroke-width="3.6"/><path d="M10 -6.5L23 2.2L9 7.6Z" fill="#ffe2a8" stroke="#ffe2a8" stroke-width="2.4" stroke-linejoin="round"/></svg>';$('.star').after(e)}l=app.querySelectorAll('.weg')}
+    /* Reihenfolge: unten rechts, oben rechts, oben links, unten links */
+    for(i=0;i<4;i++){e=l[i];e.style.left=T.cx-8+(i<2?d:-d)+'px';e.style.top=(T.cy-T.top+(i===0||i===3?d:-d))+'px';
+      w=135-90*i;e.style.transform='rotate('+w+'deg) scaleX('+(-G.dir)+')';
+      var a=((G.dir>0?i:3-i)*.45-3.6)+'s',s=e.firstChild.style;if(s.animationDelay!==a)s.animationDelay=a;e.style.transitionDelay=T.fresh?'0s':(G.dir>0?i:3-i)*.05+'s'}
   },
   karten:function(G,mine){
     this.richtung(G);
