@@ -59,4 +59,4 @@ var SPIEL={name:'Mau-Mau',kanal:'maumau',pre:'mau_',teams:false,
     if(T.zeigt===G.round)return;T.zeigt=G.round;var o=[0,1,2,3].sort(function(a,b){return G.wins[b]-G.wins[a]||G.hands[a].length-G.hands[b].length}),ich=G.winner===mine;
     later(T.fresh?0:850,function(){tafel(G,{titel:ich?'Du hast gewonnen!':esc(nameOf(v,G.winner,mine))+' hat gewonnen',zeilen:o.map(function(p){return '<div class="'+(p===G.winner?'s1':'')+'"><span>'+esc(nameOf(v,p,mine))+'</span><b>'+(p===G.winner?'fertig':G.hands[p].length+(G.hands[p].length===1?' Karte':' Karten'))+' · ★'+G.wins[p]+'</b></div>'}),knopf:'Nächste Runde',sieg:ich,ton:ich?'sieg':'schade',punkte:200,zaehlt:true})});
   }};
-</script><script src="tisch.js?v=10"></script><script src="brett.js?v=3"></script><script src="team.js?v=11"></script></body></html>
+</script><script src="tisch.js?v=10"></script><script src="brett.js?v=4"></script><script src="team.js?v=12"></script></body></html>

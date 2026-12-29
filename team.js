@@ -2,7 +2,7 @@
 (function(){
 var SB='https://vunklfxqbhqsrdhwxoam.supabase.co',KEY='sb_publishable_jBqJFlmKtstGITYgK_JvTg_2dENA4-y';
 var LIB='supabase.js?v=2121';
-var SPIELE={'tarneb.html':{name:'Tarneb',pre:'t41_'},'luegner.html':{name:'Lügner',pre:'lue_'},'solitaer.html':{name:'Solitär'},'maumau.html':{name:'Mau-Mau',pre:'mau_'},'schwimmen.html':{name:'Schwimmen',pre:'schw_'},'basra.html':{name:'Basra',pre:'bas_'},'gipfel.html':{name:'Gipfel',solo:true}};
+var SPIELE={'tarneb.html':{name:'Tarneb',pre:'t41_'},'luegner.html':{name:'Lügner',pre:'lue_'},'solitaer.html':{name:'Solitär'},'eins.html':{name:'Eins',pre:'eins_'},'maumau.html':{name:'Mau-Mau',pre:'mau_'},'schwimmen.html':{name:'Schwimmen',pre:'schw_'},'basra.html':{name:'Basra',pre:'bas_'},'gipfel.html':{name:'Gipfel',solo:true}};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
 function json(k){try{return JSON.parse(ls(k)||'null')}catch(e){return null}}
 function rnd(n){var a='abcdefghjkmnpqrstuvwxyz23456789',s='',i;for(i=0;i<n;i++)s+=a[Math.floor(Math.random()*a.length)];return s}

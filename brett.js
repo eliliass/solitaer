@@ -142,7 +142,8 @@ function render(){
     if(G.phase==='end')SPIEL.ende(v,G,mine);else if(T.panel.indexOf('end')===0)closePanel();
   }
   var dran=!T.busy&&!T.sent&&G.phase==='play'&&G.turn===mine;
-  knoepfe(dran?SPIEL.knoepfe(G,mine):[]);
+  /* nebenbei: was man auch tun darf, wenn jemand anders dran ist */
+  knoepfe(dran?SPIEL.knoepfe(G,mine):SPIEL.nebenbei&&!T.busy&&!T.sent&&G.phase==='play'?SPIEL.nebenbei(G,mine):[]);
   T.fresh=false;
 }
 window.addEventListener('resize',function(){if(!T)return;measure();if(T.busy||!view.G)return;if(T.pan)T.pan.style.top=T.cy+'px';ordne(SPIEL.karten(view.G,view.seats.indexOf(me)))});
