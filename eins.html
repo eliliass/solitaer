@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="robots" content="noindex"><title>Eins – Spieleabend</title>
+<meta name="robots" content="noindex"><title>Uno – Spieleabend</title>
 <link rel="preload" as="image" href="eins.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=5"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
 .c .fa i.e{background-image:url(eins.webp);background-size:1300% 500%;box-shadow:none}
 .c.f0 .fa{box-shadow:0 0 0 4px #e2495a,0 0 30px 3px #e2495a}.c.f1 .fa{box-shadow:0 0 0 4px #f6bd3e,0 0 30px 3px #f6bd3e}.c.f2 .fa{box-shadow:0 0 0 4px #38ab78,0 0 30px 3px #38ab78}.c.f3 .fa{box-shadow:0 0 0 4px #3f83e0,0 0 30px 3px #3f83e0}
@@ -12,15 +12,15 @@
 .dreh{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;opacity:.42;transition:transform .7s var(--feder)}.dreh svg{position:absolute;overflow:visible;fill:none;stroke:#ffe2a8;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:spin 26s linear infinite}
 </style><style>html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <link rel="stylesheet" href="weich.css?v=2"><script src="weich.js?v=2"></script></head><body><div id="app"></div>
-<script src="ton.js?v=2"></script><script src="konto.js?v=12"></script><script src="fx.js?v=1"></script><script src="eins-regeln.js?v=1"></script>
+<script src="ton.js?v=2"></script><script src="konto.js?v=12"></script><script src="fx.js?v=1"></script><script src="eins-regeln.js?v=2"></script>
 <script>
-/* Eins: Ablage in der Mitte, daneben der Stapel. Die Karten sind ein eigenes Blatt aus eins.webp. */
+/* Uno: Ablage in der Mitte, daneben der Stapel. Die Karten sind ein eigenes Blatt aus eins.webp. */
 (function(){for(var s=0;s<5;s++)for(var r=0;r<80;r++){var w=r%20;if(w>14||(s===4)!==(w>12))continue;CARD_FACES[s+'_'+r]='<i class="e" style="background-position:'+((s===4?w-13:w)/12*100).toFixed(3)+'% '+(s*25)+'%"></i>'}})();
 var TOENE=['#e2495a','#f6bd3e','#38ab78','#3f83e0'],FORM=['<circle cx="50" cy="50" r="46"/>','<path d="M50 8L96 90H4Z"/>','<rect x="8" y="8" width="84" height="84" rx="10"/>','<path d="M50 2L98 50L50 98L2 50Z"/>'];
 function form(s){return '<svg viewBox="0 0 100 100" aria-hidden="true">'+FORM[s]+'</svg>'}
-var SPIEL={name:'Eins',kanal:'eins',pre:'eins_',teams:false,cfg:{stapel:true},
+var SPIEL={name:'Uno',kanal:'eins',pre:'eins_',teams:false,cfg:{stapel:true},
   farbe:function(s){return FARBE[s]},
-  lobby:function(v,opt){return '<ul class="regeln"><li>Leg eine Karte mit gleicher Farbe oder gleichem Zeichen. Geht nichts, ziehst du eine.</li><li><b>Joker</b> passen immer, du wünschst dir eine Farbe.</li><li>Bei der vorletzten Karte musst du <b>„Eins!“</b> rufen. Vergisst du es und wirst erwischt, ziehst du 2.</li><li>Wer zuerst keine Karten mehr hat, gewinnt.</li></ul>'+(isHost?'<label>+2 und +4 weitergeben</label><div class="row">'+opt('stapel',true,'Ja, stapeln')+opt('stapel',false,'Nein')+'</div>':'')},
+  lobby:function(v,opt){return '<ul class="regeln"><li>Leg eine Karte mit gleicher Farbe oder gleichem Zeichen. Geht nichts, ziehst du eine.</li><li><b>Joker</b> passen immer, du wünschst dir eine Farbe.</li><li>Bei der vorletzten Karte musst du <b>„Uno!“</b> rufen. Vergisst du es und wirst erwischt, ziehst du 2.</li><li>Wer zuerst keine Karten mehr hat, gewinnt.</li></ul>'+(isHost?'<label>+2 und +4 weitergeben</label><div class="row">'+opt('stapel',true,'Ja, stapeln')+opt('stapel',false,'Nein')+'</div>':'')},
   /* Hat jemand das Rufen vergessen, bleibt kurz Zeit zum Erwischen, bevor ein Computer etwas tut */
   plan:function(G){
     if(G.phase!=='play')return;
@@ -63,14 +63,14 @@ var SPIEL={name:'Eins',kanal:'eins',pre:'eins_',teams:false,cfg:{stapel:true},
   tafelText:function(G){return G.strafe?'<span style="color:#ff97a3">+'+G.strafe+' Karten</span>':'<span>'+NAMES[G.farbe]+'</span><i class="fb" style="color:'+TOENE[G.farbe]+'">'+form(G.farbe)+'</i>'},
   knoepfe:function(G,mine){
     var h=G.hands[mine],kann=h.some(function(c){return geht(G,c)}),l=this.nebenbei(G,mine);
-    if(h.length===2&&kann&&!G.ruf[mine])l.push({id:'ruf',t:'Eins!',kl:'go',f:function(){tu({t:'ruf'})}});
+    if(h.length===2&&kann&&!G.ruf[mine])l.push({id:'ruf',t:'Uno!',kl:'go',f:function(){tu({t:'ruf'})}});
     if(G.gezogen)l.push({id:'pass',t:'Behalten und weiter',f:function(){tu({t:'pass'})}});
     else l.push({id:'draw',t:G.strafe?G.strafe+' Karten ziehen':'Karte ziehen',kl:kann?'':'go',f:function(){tu({t:'draw'})}});
     return l;
   },
   nebenbei:function(G,mine){
     if(G.offen===null)return[];
-    return G.offen===mine?[{id:'ruf',t:'Eins!',kl:'go',f:function(){tu({t:'ruf'})}}]:[{id:'fang',t:'Erwischt!',kl:'go',f:function(){tu({t:'fang'})}}];
+    return G.offen===mine?[{id:'ruf',t:'Uno!',kl:'go',f:function(){tu({t:'ruf'})}}]:[{id:'fang',t:'Erwischt!',kl:'go',f:function(){tu({t:'fang'})}}];
   },
   nachher:function(G,mine,v){
     var l=G.last,z=G.zog,A=this.ablage(),D=this.stapel();
@@ -90,4 +90,4 @@ var SPIEL={name:'Eins',kanal:'eins',pre:'eins_',teams:false,cfg:{stapel:true},
     if(T.zeigt===G.round)return;T.zeigt=G.round;var o=[0,1,2,3].sort(function(a,b){return G.wins[b]-G.wins[a]||G.hands[a].length-G.hands[b].length}),ich=G.winner===mine;
     later(T.fresh?0:850,function(){tafel(G,{titel:ich?'Du hast gewonnen!':esc(nameOf(v,G.winner,mine))+' hat gewonnen',zeilen:o.map(function(p){return '<div class="'+(p===G.winner?'s1':'')+'"><span>'+esc(nameOf(v,p,mine))+'</span><b>'+(p===G.winner?'fertig':G.hands[p].length+(G.hands[p].length===1?' Karte':' Karten'))+' · ★'+G.wins[p]+'</b></div>'}),knopf:'Nächste Runde',sieg:ich,ton:ich?'sieg':'schade',punkte:200,zaehlt:true})});
   }};
-</script><script src="tisch.js?v=10"></script><script src="brett.js?v=4"></script><script src="team.js?v=12"></script></body></html>
+</script><script src="tisch.js?v=10"></script><script src="brett.js?v=4"></script><script src="team.js?v=13"></script></body></html>

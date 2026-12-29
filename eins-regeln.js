@@ -1,4 +1,4 @@
-/* Eins: reine Spiellogik, ohne Anzeige.
+/* Uno: reine Spiellogik, ohne Anzeige.
    Karte: s = Farbe (0 Rot, 1 Gelb, 2 Grün, 3 Blau, 4 Joker), r = Wert + 20 mal Nummer des Doppels, damit jede Karte einmalig ist.
    Werte: 0-9, 10 Aussetzen, 11 Richtung, 12 +2, 13 Farbwahl, 14 +4 */
 var NAMES=['Rot','Gelb','Grün','Blau','Joker'],EIN={};
@@ -18,7 +18,7 @@ function newDeal(G){
   /* die erste Karte ist immer eine Zahl */
   while(wert(d[i])>9)i++;
   G.pile=d.splice(i,1);G.draw=d;G.farbe=G.pile[0].s;G.dir=1;G.strafe=0;G.gezogen=null;G.last=null;G.zog=null;G.fang=null;
-  /* ruf = hat schon "Eins!" gerufen, offen = hat es bei der vorletzten Karte vergessen */
+  /* ruf = hat schon "Uno!" gerufen, offen = hat es bei der vorletzten Karte vergessen */
   G.ruf=[false,false,false,false];G.offen=null;G.ruhe=false;G.said=['','','',''];
   G.turn=G.starter;G.phase='play';G.winner=null;
 }
@@ -47,7 +47,7 @@ function act(G,p,a){
   /* rufen und erwischen geht auch, wenn man nicht dran ist */
   if(a.t==='ruf'){
     if(G.offen===p)G.offen=null;else if(p!==G.turn||G.hands[p].length!==2||G.ruf[p]||!G.hands[p].some(function(c){return geht(G,c)}))return false;
-    G.ruf[p]=true;G.said[p]='Eins!';return true;
+    G.ruf[p]=true;G.said[p]='Uno!';return true;
   }
   if(a.t==='fang'){
     if(G.offen===null||G.offen===p)return false;
@@ -61,7 +61,7 @@ function act(G,p,a){
     w=wert(c);h.splice(h.indexOf(c),1);G.pile.push(c);G.farbe=c.s===4?(h.length?a.w:G.farbe):c.s;G.gezogen=null;G.last={p:p,c:c,id:++G.id};
     G.offen=null;G.ruhe=false;G.said=['','','',''];
     if(!h.length){G.said[p]='Fertig!';G.phase='end';G.winner=p;G.wins[p]++;G.starter=p;G.strafe=0;return true}
-    if(h.length===1){if(G.ruf[p]||a.ruf){G.ruf[p]=true;G.said[p]='Eins!'}else G.offen=p}else G.ruf[p]=false;
+    if(h.length===1){if(G.ruf[p]||a.ruf){G.ruf[p]=true;G.said[p]='Uno!'}else G.offen=p}else G.ruf[p]=false;
     if(w===12)G.strafe+=2;
     if(w===14)G.strafe+=4;
     if(w===10){G.said[n]='Aussetzen';n=weiter(G,p,2)}
