@@ -156,6 +156,36 @@ function ziehbar(w){
   }
   el.addEventListener('pointerup',ende);el.addEventListener('pointercancel',ende);
 }
+/* ---------- Blatt von unten hochziehen ----------
+   Irgendwo auf der Seite nach oben wischen: das Blatt hängt sofort am Finger. o.auf öffnet es richtig, o.folge(p) meldet, wie weit es ist. */
+function hochziehen(quelle,el,klasse,o){
+  var s=null,w=null;
+  function folge(p){if(o.folge)o.folge(klemme(p,0,1))}
+  quelle.addEventListener('pointerdown',function(e){
+    if(e.button||s||RM||el.classList.contains(klasse)||el.classList.contains('geht')||e.target.closest('input,.c'))return;
+    s={id:e.pointerId,x:e.clientX,y:e.clientY,an:false,l:[]};
+  });
+  quelle.addEventListener('pointermove',function(e){
+    if(!s||e.pointerId!==s.id)return;
+    var dx=e.clientX-s.x,dy=e.clientY-s.y,p,m;
+    if(!s.an){
+      if(Math.abs(dy)<9&&Math.abs(dx)<9)return;if(dy>0||Math.abs(dx)>Math.abs(dy)){s=null;return}
+      s.an=true;s.y=e.clientY;dy=0;los(true);try{quelle.setPointerCapture(e.pointerId)}catch(x){}
+      w=hole(el,'blatt',o);el.style.display='flex';messen(w);
+    }
+    s.l.push([e.timeStamp,e.clientY]);if(s.l.length>12)s.l.shift();
+    p=Math.max(0,-dy/w.H);if(p>1){m=(p-1)*w.H;p=1+m*.55*90/(90+.55*m)/w.H}
+    setze(w,p);folge(p);
+  });
+  function ende(e){
+    if(!s||e.pointerId!==s.id)return;var q=s;s=null;if(!q.an)return;
+    var l=q.l.filter(function(x){return e.timeStamp-x[0]<90}),a=l[0],b=l[l.length-1],v=a&&b&&b[0]>a[0]?(a[1]-b[1])/(b[0]-a[0])*1000:0;
+    w.v=v/w.H;
+    var stumm=function(x){x.stopPropagation();x.preventDefault()};window.addEventListener('click',stumm,true);setTimeout(function(){window.removeEventListener('click',stumm,true)},60);
+    if(e.type==='pointerup'&&w.p*w.H+v*.25>Math.min(130,w.H*.22))o.auf();else{folge(0);bewege(w,0,.4,1,function(){el.style.display=''})}
+  }
+  quelle.addEventListener('pointerup',ende);quelle.addEventListener('pointercancel',ende);
+}
 /* ---------- Inhalt wächst oder schrumpft weich ---------- */
 function wachse(el,f){
   if(!el||!el.animate||RM){f();return}
@@ -205,7 +235,7 @@ function gehe(url){
   if(VT){location.href=url;return}
   R.classList.add('w-raus');setTimeout(function(){location.href=url},150);
 }
-/* Kachel eines Spiels auf der Startseite. Liegt sie unter dem Plus und ist zu, dann ist das Plus gemeint. */
+/* Kachel eines Spiels auf der Startseite. Liegt sie im Menü und ist zu, dann ist der Pfeil gemeint. */
 function kachel(g){
   var a=document.querySelector('#app>a[href^="'+g+'"]');if(a)return a;
   a=document.querySelector('#mehr a[href^="'+g+'"]');if(!a)return null;
@@ -229,5 +259,5 @@ window.addEventListener('pageshow',function(e){geht=false;R.classList.remove('w-
 document.addEventListener('click',function(e){
   var a=e.target.closest&&e.target.closest('a.pill');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey)return;e.preventDefault();gehe(a.href);
 });
-return{auf:auf,zu:zu,weg:weg,binde:binde,wachse:wachse,blende:blende,fort:fort,breite:breite,umbau:umbau,szene:szene,kurve:kurve,gehe:gehe,zurueck:!!(VT&&vorher&&vorher!=='index.html'),RM:RM};
+return{auf:auf,zu:zu,weg:weg,binde:binde,hochziehen:hochziehen,wachse:wachse,blende:blende,fort:fort,breite:breite,umbau:umbau,szene:szene,kurve:kurve,gehe:gehe,zurueck:!!(VT&&vorher&&vorher!=='index.html'),RM:RM};
 })();
