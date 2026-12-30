@@ -17,7 +17,7 @@ body{--t1:#1c7d4c;--t2:#0a3b25;--t3:#06261a;background:radial-gradient(circle at
 <style>.g.t:not(.w):not(.sp) .bar{max-width:680px}@media (min-width:700px) and (min-height:1000px){.g.t:not(.sp) .board{margin-top:6vh}}</style>
 <style>.g.t:not(.sp) .opp{padding:4px 18px}.g.t:not(.sp) .opp.on{display:flex;align-items:center;gap:18px}.g.t:not(.sp) .opkt{gap:22px}.g.t:not(.sp) .opkt div{display:flex;align-items:baseline;gap:8px}.g.t:not(.sp) .opkt b{font-size:38px}.g.t:not(.sp) .ozeit{font-size:22px}
 @media (max-width:760px){.g.t:not(.sp) .opp.on{display:block}}</style>
-<link rel="stylesheet" href="weich.css?v=2"><script src="weich.js?v=3"></script></head>
+<link rel="stylesheet" href="weich.css?v=2"><script src="weich.js?v=4"></script></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="s0" viewBox="0 0 100 100"><path d="M50 3C50 3 7 38 7 62C7 76 18 85 30 85C38 85 44 81 47 75C46 87 42 93 33 97L67 97C58 93 54 87 53 75C56 81 62 85 70 85C82 85 93 76 93 62C93 38 50 3 50 3Z"/></symbol>
@@ -334,7 +334,6 @@ button:disabled{opacity:.35}
 /* Kopfzeile */
 .g:not(.sp) .hud{height:38px;gap:7px}.g.t:not(.sp) .hud{height:44px}
 .g:not(.sp) .hud .bHome{font-size:22px;padding:0 14px 3px;border-radius:12px;background:#0004}
-.g:not(.sp) .hud .tonk{background:#0004;padding:0 10px;height:100%}
 .box{border:0;background:#0004}.g:not(.sp) .box{border-radius:12px;padding:0 13px}
 .box b,.g.t .box b{color:#ffd566}
 .g:not(.sp) .box b{font-size:19px}
@@ -445,7 +444,7 @@ button:disabled{opacity:.35}
   <div class="row"><button id="sClose">Fertig</button></div>
 </div></div>
 
-<script src="ton.js?v=2"></script><script src="konto.js?v=12"></script><script>
+<script src="ton.js?v=3"></script><script src="konto.js?v=13"></script><script>
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)};
@@ -607,7 +606,7 @@ function loadStore(){
     if(THEMES[c.deck])store.cfg.deck=c.deck;
     if(TABLES[c.table])store.cfg.table=c.table;
     if(BACKS.some(function(b){return b[0]===c.back}))store.cfg.back=c.back;
-    store.cfg.music=c.music===true;if(c.muted===true&&localStorage.getItem('ton_aus')===null)Ton.stelle(true);store.cfg.solv=c.solv===true;
+    store.cfg.music=c.music===true;store.cfg.solv=c.solv===true;
     var s=j.stats||{};
     ['games','wins','bestSecs','bestScore','bank'].forEach(function(k){store.stats[k]=clampInt(s[k],0,1e9)});
     if(j.save&&validG(j.save.G))store.save={G:j.save.G,secs:clampInt(j.save.secs,0,99999)};
@@ -630,7 +629,7 @@ function applyCfg(){
 /* Klänge kommen aus ton.js. Hier nur noch die ruhige Hintergrundmusik. */
 var dumpf=null;
 function tone(f,d,type,v,slide,delay){
-  if(Ton.aus())return;var a=Ton.auf();if(!a||a.state!=='running')return;
+  var a=Ton.auf();if(!a||a.state!=='running')return;
   try{
     if(!dumpf){dumpf=a.createBiquadFilter();dumpf.type='lowpass';dumpf.frequency.value=1400;dumpf.connect(a.destination)}
     var t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();
@@ -653,7 +652,7 @@ function musicOn(on){
   bar();musicIv=setInterval(bar,3300);
 }
 document.addEventListener('visibilitychange',function(){musicOn(store.cfg.music&&!document.hidden)});
-function vib(p){if(!Ton.aus()&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){}}}
+function vib(p){if(navigator.vibrate){try{navigator.vibrate(p)}catch(e){}}}
 
 /* ================= Kartenbilder (SVG) ================= */
 var LAY={
@@ -830,7 +829,7 @@ function drawCardC(c,x,y,w,h,k){
 function btn(cls,icon,label){return '<button class="'+cls+'" aria-label="'+label+'">'+ic(icon)+'<span class="lb">'+label+'</span></button>'}
 var TPL='<div class="shaker"><div class="side">'+
  '<div class="hud"><button class="bHome" aria-label="Alle Spiele">‹</button><div class="box bsc"><small>PUNKTE</small><b class="score">0</b></div>'+
- '<div class="stats">Züge 0 · 0:00</div><div class="mult"></div><div class="ib"><button class="tonk" data-stumm></button></div></div>'+
+ '<div class="stats">Züge 0 · 0:00</div><div class="mult"></div></div>'+
  '<div class="cbar"><i class="cfill"></i></div><div class="opp"></div>'+
  '<div class="bar"><div class="btns">'+
  btn('bUndo','i-undo','Zurück')+btn('bHint','i-bulb','Hinweis')+btn('bAuto','i-auto','Ablegen')+btn('bNew','i-new','Neu')+btn('bMore','i-more','Menü')+
@@ -1743,7 +1742,7 @@ function mkGame(root,opts){
   return api;
 }
 
-function setMuted(){Ton.malen()}
+function setMuted(){}
 
 /* ================= Solo + Online-Duell ================= */
 var room=null,roomState='connecting',duel=null,myRound=0,nick='',lastPub=0,pubT=null;
@@ -2191,5 +2190,5 @@ document.addEventListener('visibilitychange',function(){if(split.on||!solo)retur
 window.__dbg={solve:klSolve,solo:function(){return solo},split:function(){return split},face:function(c,th){return faceSvg(c,th)},themes:THEMES};
 })();
 </script>
-<script src="team.js?v=14"></script></body>
+<script src="team.js?v=15"></script></body>
 </html>

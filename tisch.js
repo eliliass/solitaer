@@ -118,7 +118,6 @@ function on(id,f){var e=document.getElementById(id);if(e)e.onclick=function(){f(
 /* ---------- Gemeinsame Anzeige ---------- */
 var lobbySeen=null;
 var T=null,GOLD='#ffd566',TEAL='#5fe0da',ROBOT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="16" height="11" rx="3.5"/><path d="M12 8V4.5M9 13v1M15 13v1"/><circle cx="12" cy="3.6" r="1" fill="currentColor"/></svg>';
-var TONK='<button class="pill tonk" data-stumm></button>';
 /* Wer neu am Tisch sitzt, wird kurz angekündigt */
 function lobby(v){
   if(T){Weich.szene(app,function(){lobbyBauen(v)});return}lobbyBauen(v);
@@ -131,7 +130,7 @@ function lobbyBauen(v){
     return '<div class="'+(neu?'neu':'')+'" style="--t:'+SPIEL.farbe(s)+'"><small>'+(SPIEL.teams?'Team '+(s%2?'B':'A'):'Platz '+(s+1))+'</small>'+(bildVon(v,s)?'<img class="lbild" src="'+bildVon(v,s)+'" alt="">':'')+esc(n)+'</div>'}).join('')+'</div>':'';
   function opt(k,val,t){return '<button data-k="'+k+'" data-v="'+val+'" class="'+(String(v.cfg[k])===String(val)?'on':'')+'">'+t+'</button>'}
   app.className=first?'fresh':'';
-  app.innerHTML='<div class="top"><a class="pill" href="index.html">‹ Spiele</a><span class="luft"></span>'+TONK+leaveBtn()+'</div><div class="lobby"><h1>'+SPIEL.name+'</h1><div>'+(!online?'':live?(v?'':'Warte auf den Gastgeber …'):'Verbinde …')+'</div>'+
+  app.innerHTML='<div class="top"><a class="pill" href="index.html">‹ Spiele</a><span class="luft"></span>'+leaveBtn()+'</div><div class="lobby"><h1>'+SPIEL.name+'</h1><div>'+(!online?'':live?(v?'':'Warte auf den Gastgeber …'):'Verbinde …')+'</div>'+
     '<label>Dein Name</label><input id="nick" maxlength="12" value="'+esc(nick)+'">'+seats+
     (SPIEL.lobby?SPIEL.lobby(v,opt):'')+
     '<div class="row"><button id="inv">Link an Freund</button>'+(isHost?'<button class="go" id="start">Los geht’s</button>':'')+'</div>'+
@@ -139,7 +138,7 @@ function lobbyBauen(v){
   $('.lobby').scrollTop=roll;Weich.breite($('#leave'),breit);
   /* gewählte Option blendet um, statt umzuspringen */
   app.querySelectorAll('[data-k]').forEach(function(b){var w=war[b.dataset.k+b.dataset.v],j=b.classList.contains('on');if(w===undefined||w===j)return;b.classList.toggle('on',w);void b.offsetWidth;b.classList.toggle('on',j)});
-  Ton.malen();if(app.querySelector('.sitz .neu'))Ton.spiel('gut');
+  if(app.querySelector('.sitz .neu'))Ton.spiel('gut');
   document.getElementById('nick').onchange=function(){nick=clean(this.value)||'Spieler';ls('sol_nick',nick);if(isHost){H.names[me]=nick;publish()}else hello()};
   on('inv',invite);on('leave',leave);on('start',function(){H.G=newGame(H.cfg);H.G.gid=rnd(8);publish()});
   app.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var k=b.dataset.k,x=b.dataset.v;H.cfg[k]=k==='target'?+x:x==='true';publish()}});

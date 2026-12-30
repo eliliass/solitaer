@@ -3,11 +3,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Schwimmen – Spieleabend</title>
-<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=5"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=6"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
 .siege{font-size:10px;letter-spacing:-.5px}.seat.raus{opacity:.35}.herz{color:#ff6f7d;letter-spacing:1px}.stand.vier div{grid-template-columns:1fr 46px 86px;gap:8px}.akt button{padding:0 13px}
 </style><style>html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<link rel="stylesheet" href="weich.css?v=2"><script src="weich.js?v=3"></script></head><body><div id="app"></div>
-<script src="ton.js?v=2"></script><script src="konto.js?v=12"></script><script src="fx.js?v=1"></script><script src="schwimmen-regeln.js?v=1"></script>
+<link rel="stylesheet" href="weich.css?v=2"><script src="weich.js?v=4"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=13"></script><script src="fx.js?v=1"></script><script src="schwimmen-regeln.js?v=1"></script>
 <script>
 /* Schwimmen: drei eigene Karten, drei in der Mitte */
 function zahl(w){return String(w).replace('.',',')}
@@ -70,4 +70,4 @@ var SPIEL={name:'Schwimmen',kanal:'schwimmen',pre:'schw_',teams:false,gross:1.28
       zeilen:o.map(function(p){return '<div class="'+(G.verl.indexOf(p)>=0?'die':'wir')+'"><span>'+esc(nameOf(v,p,mine))+'</span><b>'+(G.werte[p]===null?'':zahl(G.werte[p]))+'</b><b class="'+(G.leben[p]<=0?'schlecht':'herz')+'">'+herzen(G.leben[p])+'</b></div>'}),
       knopf:G.winner!==null?'Neues Spiel':'Nächste Runde',sieg:ich,ton:ich?'sieg':G.winner!==null||G.leben[mine]<0?'schade':verl?'':'frei',punkte:400,zaehlt:G.winner!==null})});
   }};
-</script><script src="tisch.js?v=10"></script><script src="brett.js?v=4"></script><script src="team.js?v=14"></script></body></html>
+</script><script src="tisch.js?v=11"></script><script src="brett.js?v=5"></script><script src="team.js?v=15"></script></body></html>

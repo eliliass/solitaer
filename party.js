@@ -112,7 +112,6 @@ function invite(b){
 }
 /* ---------- Kleinkram für die Anzeige ---------- */
 var FARBEN=['#f3c545','#37b9b4','#ff7a8a','#a98bff','#7ff0a8','#ffa35c','#6db8ff','#f59be0'],T=null,HAKEN='<svg viewBox="0 0 24 24"><path d="M5 13L10 18L19 7"/></svg>';
-var TONK='<button class="pill tonk" data-stumm></button>';
 function $(q){return app.querySelector(q)}
 function on(id,f){var e=document.getElementById(id);if(e)e.onclick=function(){f(e)}}
 function text(e,t){if(e&&e.textContent!==t)e.textContent=t}
@@ -149,8 +148,8 @@ function rang(punkte,plus,sieger){
 function werten(key,punkte,sieg){if(!key||ls('gebucht')===key)return;ls('gebucht',key);if(window.Konto)Konto.buchen(punkte,1,sieg?1:0)}
 /* Fenster von unten */
 function blatt(titel,html){
-  var b=document.createElement('div');b.id='tblatt';b.innerHTML='<div><h3>'+titel+'</h3>'+html+'<button data-zu>Schließen</button></div>';document.body.appendChild(b);
-  function zu(){Weich.weg(b)}b.onclick=function(e){if(e.target===b||e.target.closest('[data-zu]'))zu()};Weich.auf(b,'blatt',{zu:zu});b.zu=zu;return b;
+  var b=document.createElement('div');b.id='tblatt';b.innerHTML='<div><h3>'+titel+'</h3>'+html+'</div>';document.body.appendChild(b);
+  function zu(){Weich.weg(b)}b.onclick=function(e){if(e.target===b)zu()};Weich.auf(b,'blatt',{zu:zu});b.zu=zu;return b;
 }
 /* Karte halten zum Ansehen, loslassen dreht sie zurück */
 function halten(el,f){
@@ -167,22 +166,22 @@ function lobbyBauen(){
   app.querySelectorAll('[data-k]').forEach(function(b){war[b.dataset.k+b.dataset.v]=b.classList.contains('on')});
   var leute='';if(v){leute='<div class="leute">'+da.map(function(i){var n=warDa&&warDa.indexOf(i)<0;if(n)neuer=true;return kopf(i,{kl:(n?'neu ':'')+(v.weg[i]?'weg':'')})}).join('');for(var f=0;f<fehlt;f++)leute+='<div class="kopf frei"><div class="av">?</div><b>frei</b></div>';leute+='</div>'}
   app.className=warDa?'':'fresh';if(v)warDa=da.slice();
-  app.innerHTML='<div class="top"><a class="pill" href="index.html">‹ Spiele</a><span class="luft"></span>'+TONK+leaveBtn()+'</div><div class="lobby"><h1>'+SPIEL.name+'</h1><div>'+(!online?'':live?(v?'':'Warte auf den Gastgeber …'):'Verbinde …')+'</div>'+
+  app.innerHTML='<div class="top"><a class="pill" href="index.html">‹ Spiele</a><span class="luft"></span>'+leaveBtn()+'</div><div class="lobby"><h1>'+SPIEL.name+'</h1><div>'+(!online?'':live?(v?'':'Warte auf den Gastgeber …'):'Verbinde …')+'</div>'+
     '<label>Dein Name</label><input id="nick" maxlength="12" value="'+esc(nick)+'">'+leute+(v?SPIEL.lobby(v,isHost):'')+
     '<div class="row"><button id="inv">Link an Freunde</button>'+(isHost?'<button class="go" id="start"'+(fehlt?' disabled':'')+'>Los geht’s</button>':'')+'</div>'+
     '<p style="font-size:12px;opacity:.7">'+(fehlt?'Es '+(fehlt===1?'fehlt noch einer':'fehlen noch '+fehlt)+'. ':'')+(isHost?'Lass diese Seite offen, du bist der Gastgeber.':v?nameVon(v.spieler[0])+' startet das Spiel.':'')+'</p></div>';
   $('.lobby').scrollTop=roll;
   app.querySelectorAll('[data-k]').forEach(function(b){var w=war[b.dataset.k+b.dataset.v],j=b.classList.contains('on');if(w!==undefined&&w!==j){b.classList.toggle('on',w);void b.offsetWidth;b.classList.toggle('on',j)}
     b.onclick=function(){var x=b.dataset.v;H.cfg[b.dataset.k]=x==='true'?true:x==='false'?false:/^\d+$/.test(x)?+x:x;publish()}});
-  Ton.malen();if(neuer)Ton.spiel('gut');
+  if(neuer)Ton.spiel('gut');
   document.getElementById('nick').onchange=function(){nick=clean(this.value)||'Spieler';ls('sol_nick',nick);if(isHost){H.namen[me]=nick;publish()}else hello()};
   on('inv',invite);on('leave',leave);on('start',function(){document.activeElement&&document.activeElement.blur();start()});
 }
 /* ---------- Spielfläche ---------- */
 function flaeche(){
   app.className='';
-  app.innerHTML='<div class="top"><a class="pill" href="index.html" aria-label="Alle Spiele">‹</a><div class="pill badge"></div><span class="luft"></span>'+TONK+leaveBtn()+'</div><div class="buehne"></div><div id="layer"></div><canvas id="fx"></canvas>';
-  T={timers:[],key:null};T.S=Stage($('#layer'),$('#fx'));on('leave',leave);Ton.malen();
+  app.innerHTML='<div class="top"><a class="pill" href="index.html" aria-label="Alle Spiele">‹</a><div class="pill badge"></div><span class="luft"></span>'+leaveBtn()+'</div><div class="buehne"></div><div id="layer"></div><canvas id="fx"></canvas>';
+  T={timers:[],key:null};T.S=Stage($('#layer'),$('#fx'));on('leave',leave);
 }
 function wechsel(html){
   var b=$('.buehne'),alt=b.querySelector('.szene:not(.geht)'),n=document.createElement('div');n.className='szene';n.innerHTML=html;

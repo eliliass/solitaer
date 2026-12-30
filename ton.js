@@ -1,8 +1,10 @@
 /* Alle Klänge der App. Sie werden einmal ausgerechnet (kein Download) und liegen dann fertig bereit,
-   damit das Abspielen beim Kartenflug nichts kostet. Ein Schalter gilt für alle Spiele. */
+   damit das Abspielen beim Kartenflug nichts kostet. Keinen eigenen Schalter: Der Ton läuft als "ambient", damit gelten
+   auf dem iPhone der Stummschalter und die Lautstärke vom Handy. */
 var Ton=(function(){
-var SR=44100,BAU={},fertig={},ctx=null,aus=false,raus=null,zuletzt={};
-try{aus=localStorage.getItem('ton_aus')==='1'}catch(e){}
+var SR=44100,BAU={},fertig={},ctx=null,raus=null,zuletzt={};
+/* alte Stumm-Einstellung aus der Zeit mit Knopf wegräumen */
+try{localStorage.removeItem('ton_aus')}catch(e){}
 
 /* ---------- Bausteine ---------- */
 function Spur(sek){this.n=Math.ceil(sek*SR);this.a=new Float32Array(this.n)}
@@ -90,7 +92,7 @@ function vorbereiten(){
    Rundenende und Einladung. Knöpfe, Mischen und die Züge der anderen bleiben still. */
 /* o.laut 0..1, o.hoch Tonhöhe, o.nach Sekunden später, o.links -1..1 */
 function spiel(n,o){
-  if(aus||document.hidden)return;o=o||{};if(!auf()||ctx.state!=='running')return;
+  if(document.hidden)return;o=o||{};if(!auf()||ctx.state!=='running')return;
   var jetzt=performance.now()+(o.nach||0)*1000;if(zuletzt[n]&&Math.abs(jetzt-zuletzt[n])<14)return;zuletzt[n]=jetzt;
   try{
     var b=hole(n);if(!b)return;var q=ctx.createBufferSource(),g=ctx.createGain();q.buffer=b;
@@ -100,15 +102,8 @@ function spiel(n,o){
     q.start(ctx.currentTime+(o.nach||0));
   }catch(e){}
 }
-['pointerdown','pointerup','touchend','click','keydown'].forEach(function(e){window.addEventListener(e,function(){if(!aus){auf();vorbereiten()}},{capture:true,passive:true})});
-document.addEventListener('visibilitychange',function(){if(ctx&&document.hidden){try{ctx.suspend()}catch(e){}}else if(ctx&&!aus)auf()});
+['pointerdown','pointerup','touchend','click','keydown'].forEach(function(e){window.addEventListener(e,function(){auf();vorbereiten()},{capture:true,passive:true})});
+document.addEventListener('visibilitychange',function(){if(ctx&&document.hidden){try{ctx.suspend()}catch(e){}}else if(ctx)auf()});
 
-/* ---------- Schalter ---------- */
-var AN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.6L12.5 19V5L7.6 9.5z" fill="currentColor"/><path class="w" d="M16 9a4.4 4.4 0 010 6M18.6 6.4a8 8 0 010 11.2"/></svg>';
-var AUS=AN.replace(/<path class="w"[^>]*>/,'<path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>');
-function malen(){document.querySelectorAll('.tonk').forEach(function(k){k.innerHTML=aus?AUS:AN;k.setAttribute('aria-label',aus?'Ton einschalten':'Ton ausschalten');k.setAttribute('aria-pressed',String(!aus))})}
-function stelle(a){aus=!!a;try{localStorage.setItem('ton_aus',aus?'1':'0')}catch(e){}malen();window.dispatchEvent(new Event('ton'));if(!aus){auf();vorbereiten();setTimeout(function(){spiel('gut',{laut:.7})},60)}}
-document.addEventListener('click',function(e){var k=e.target.closest&&e.target.closest('.tonk');if(k)stelle(!aus)});
-document.head.insertAdjacentHTML('beforeend','<style>.tonk{display:grid;place-items:center}.tonk svg{width:19px;height:19px;display:block}</style>');
-return{spiel:spiel,malen:malen,stelle:stelle,aus:function(){return aus},auf:auf,BAU:BAU,LEITER:LEITER,SR:SR};
+return{spiel:spiel,auf:auf,BAU:BAU,LEITER:LEITER,SR:SR};
 })();

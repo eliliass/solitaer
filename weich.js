@@ -156,6 +156,7 @@ function ziehbar(w){
   }
   el.addEventListener('pointerup',ende);el.addEventListener('pointercancel',ende);
 }
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var l=[].filter.call(document.querySelectorAll('.wgriff'),function(g){var h=g.parentElement.parentElement;return h.offsetWidth&&!h.classList.contains('geht')}),g=l[l.length-1],w=g&&W.get(g.parentElement.parentElement);if(w&&w.zu)w.zu()});
 /* ---------- Blatt von unten hochziehen ----------
    Irgendwo auf der Seite nach oben wischen: das Blatt hängt sofort am Finger. o.auf öffnet es richtig, o.folge(p) meldet, wie weit es ist. */
 function hochziehen(quelle,el,klasse,o){

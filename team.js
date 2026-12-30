@@ -168,13 +168,13 @@ function blatt(){
     (!team||team.lead?'<button class="gold" id="tlink">Link an Freunde</button>':'')+
     (team?'<small>Team-Code: '+team.code+'</small>':'')+
     (!team||!team.lead?'<div class="row2"><input id="tcode" maxlength="4" placeholder="Code eingeben" inputmode="numeric" pattern="[0-9]*"><button id="tjoin">Beitreten</button></div>':'')+
-    (team?'<button id="traus">'+(team.lead?'Team auflösen':'Team verlassen')+'</button>':'')+'<button id="tzu">Fertig</button></div>';
+    (team?'<button id="traus">'+(team.lead?'Team auflösen':'Team verlassen')+'</button>':'')+'</div>';
   document.body.appendChild(b);Weich.auf(b,'blatt',{zu:zu});
   function el(i){return b.querySelector('#'+i)}
   freundeZeigen(el('tfreunde'));
   el('tname').value=clean(ls('sol_nick'));
   el('tname').oninput=function(){ls('sol_nick',clean(this.value)||null);track();zeigen()};
-  el('tzu').onclick=zu;b.onclick=function(e){if(e.target===b)zu()};
+  b.onclick=function(e){if(e.target===b)zu()};
   if(el('tlink'))el('tlink').onclick=function(){
     var k=this;gruenden();
     var url=location.origin+location.pathname+'?team='+team.code;

@@ -7,13 +7,13 @@ function relZu(p,mine){return (p-mine+4)%4}
 function kname(c){return NAMES[c.s]+' '+(EIN[c.r]||c.r)}
 function buildTable(){
   app.className='';
-  app.innerHTML='<div class="top"><a class="pill" href="index.html" aria-label="Alle Spiele">‹</a><div class="pill badge"></div><span class="luft"></span>'+TONK+leaveBtn()+'</div><div class="table"><div class="light"></div>'+
+  app.innerHTML='<div class="top"><a class="pill" href="index.html" aria-label="Alle Spiele">‹</a><div class="pill badge"></div><span class="luft"></span>'+leaveBtn()+'</div><div class="table"><div class="light"></div>'+
     '<svg class="star" viewBox="-100 -100 200 200" fill="none" stroke="#ffe2a8" stroke-width="1.6"><rect x="-62" y="-62" width="124" height="124"/><rect x="-62" y="-62" width="124" height="124" transform="rotate(45)"/><circle r="96"/><circle r="47"/></svg>'+
     [0,1,2,3].map(function(r){return '<div class="seat r'+r+'"><div class="av"><span></span><div class="dots"><i></i><i></i><i></i></div><div class="siege"></div></div><div><b>&nbsp;</b><small>&nbsp;</small></div><div class="bub"></div></div>'}).join('')+
     '</div><div class="room"></div><div id="layer"></div><canvas id="fx"></canvas><div id="ui"></div><div class="akt"></div>';
   T={timers:[],hand:{},k:{},wahl:{},deal:null,busy:false,fresh:true,panel:'',sent:0,ev:0,akt:''};
   T.S=Stage($('#layer'),$('#fx'));T.seats=[0,1,2,3].map(function(r){return $('.r'+r)});
-  on('leave',leave);Ton.malen();measure();
+  on('leave',leave);measure();
   $('#layer').addEventListener('pointerdown',function(e){
     var el=e.target.closest('.c');if(!el||!T||T.busy||T.sent)return;
     for(var k in T.k)if(T.k[k].el===el){e.preventDefault();SPIEL.tipp(k,T.k[k]);return}
