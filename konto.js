@@ -72,6 +72,34 @@ function buchen(punkte,spiele,siege){
 }
 window.addEventListener('online',senden);setTimeout(senden,500);
 
+/* ---------- Aussehen gehört zum Konto ----------
+   Farben liegen lokal (thema.js) und auf dem Server. Was hier noch nicht hochgeladen ist, gewinnt; sonst gewinnt der Server. */
+var STD_THEMA='{"tisch":"wein","rueck":"petrol","muster":"gitter","akzent":"gold"}',vomServer=false,warte=0;
+function uebernimm(w){if(!window.Thema)return;vomServer=true;try{Thema.setze(w)}finally{vomServer=false}}
+function hochladen(){
+  clearTimeout(warte);warte=0;
+  if(!ich||!window.Thema||json('thema_offen')!==ich.name)return;
+  var wer=ich.name,w=Thema.wahl();
+  rpc('spiel_aussehen',{p_name:wer,p_token:ich.token,p_aussehen:w}).then(function(r){
+    if(!r.fehler&&ich&&ich.name===wer&&JSON.stringify(w)===JSON.stringify(Thema.wahl()))set('thema_offen',null);
+  }).catch(function(){});
+}
+function abgleich(){
+  if(!ich||!window.Thema)return;
+  if(json('thema_offen')===ich.name){hochladen();return}
+  var wer=ich.name;
+  rpc('spiel_aussehen',{p_name:wer,p_token:ich.token}).then(function(r){
+    if(r.fehler||!ich||ich.name!==wer||json('thema_offen')===wer)return;
+    if(r.aussehen)uebernimm(r.aussehen);
+    else if(JSON.stringify(Thema.wahl())!==STD_THEMA){set('thema_offen',wer);hochladen()}
+  }).catch(function(){});
+}
+window.addEventListener('thema',function(){if(vomServer||!ich)return;set('thema_offen',ich.name);clearTimeout(warte);warte=setTimeout(hochladen,700)});
+window.addEventListener('pagehide',function(){if(warte)hochladen()});
+window.addEventListener('online',abgleich);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)abgleich()});
+setTimeout(abgleich,300);
+
 /* ---------- Benachrichtigungen bei Einladungen ---------- */
 var FN='https://vunklfxqbhqsrdhwxoam.supabase.co/functions/v1/spiel-push';
 var kannPush='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
@@ -261,7 +289,7 @@ function profil(){
         rpc('spiel_konto',{p_name:el('pname').value,p_pin:el('ppin').value,p_neu:neuesKonto}).then(function(r){
           kn.disabled=false;if(r.fehler){pf(r.fehler);return}
           ich=r;set('konto',r);try{localStorage.setItem('sol_nick',r.name)}catch(e){}
-          neu();zu();senden();bildHolen();
+          neu();zu();senden();bildHolen();abgleich();
         }).catch(function(){kn.disabled=false;pf('Keine Verbindung')});
       };
       return;
@@ -378,7 +406,7 @@ function profil(){
       });
     };
     pushKnopf(el('ppush'),el('pph'));rang();
-    function raus(){pushAus();ich=null;set('konto',null);set('konto_offen',null);neu();zu();sagAllen()}
+    function raus(){hochladen();pushAus();set('thema_offen',null);uebernimm(JSON.parse(STD_THEMA));ich=null;set('konto',null);set('konto_offen',null);neu();zu();sagAllen()}
     el('pab').onclick=raus;
     el('pweg').onclick=function(){
       var k=this;if(!k.dataset.j){k.dataset.j=1;k.textContent='Wirklich? Alle Punkte sind dann weg';setTimeout(function(){delete k.dataset.j;k.textContent='Konto löschen'},4000);return}
