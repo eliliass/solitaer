@@ -2,10 +2,10 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="robots" content="noindex"><title>Rauswurf – Spieleabend</title>
+<meta name="robots" content="noindex"><title>Mensch ärgere dich nicht – Spieleabend</title>
 <link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="rauswurf.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
-<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="rauswurf-regeln.js?v=1"></script>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=1"></script><script src="rauswurf-regeln.js?v=2"></script>
 <script>
 /* Rauswurf: Würfelrennen um einen geschwungenen Rundweg */
 var SITZ=['#f3c545','#ff7a8a','#37b9b4','#a98bff'],NAMEN=['Karim','Yara','Sami','Nour'];
@@ -76,7 +76,7 @@ function figur(s,i){return B.el.querySelector('.rw-fig[data-s="'+s+'"][data-f="'
 function massstab(){var r=B.svg.getBoundingClientRect();return{r:r,k:Math.min(r.width/372,r.height/456)}}
 function aufApp(p){var m=massstab(),a=app.getBoundingClientRect();return{x:m.r.left+m.r.width/2+p.x*m.k-a.left,y:m.r.top+m.r.height/2+p.y*m.k-a.top}}
 function bauBrett(G){
-  var s=szeneJetzt(),sitz=meinSitz(G),feld=s.querySelector('.rw-feld');
+  var s=szeneJetzt(),sitz=G.sitz.indexOf(ICH),feld=s.querySelector('.rw-feld');
   B={el:s,rot:sitz<0?0:sitz,fig:G.fig,sitze:G.sitz.join(),zugNr:G.zugNr,wurfNr:G.wurfNr,rollt:false,ende:false,dran:null,gesendet:-1,frisch:true};
   feld.innerHTML=brettSvg(G);B.svg=feld.firstChild;
   G.f.forEach(function(l,c){if(G.sitz[c])l.forEach(function(p,i){figur(c,i).style.transform=lage(ort(c,i,p))})});
@@ -186,7 +186,14 @@ function schluss(G,spaet){
   on('nochmal',function(b){b.disabled=true;setTimeout(function(){b.disabled=false},2500);tu({t:'nochmal'})});on('vor',function(){tu({t:'vorraum'})});
   if(mine>=0){werten('raus'+room+G.gid,ich?200:0,ich);if(!spaet)Ton.spiel(ich?'sieg':'schade',{nach:.2});if(ich&&!spaet)feiern()}
 }
-var SPIEL={name:'Rauswurf',kanal:'rauswurf',pre:'raus_',min:1,cfg:{plaetze:4,figuren:4},ruhig:0,
+var SPIEL={name:'Mensch ärgere dich nicht',kanal:'rauswurf',pre:'raus_',min:1,cfg:{plaetze:4,figuren:4},ruhig:0,
+  sofort:true,sitze:{min:2,max:4,standard:4},
+  dran:function(G){return G.phase==='ende'?null:G.sitz[G.turn]},
+  frisch:function(G){return !G.wurfNr&&G.runde===1},
+  koepfe:function(G){return G.sitz.filter(istMensch).length},
+  optionen:function(v){var o=Zahl.stand('raus_',{min:2,max:4,standard:4}).opt,f=o.figuren||v.cfg.figuren||4;
+    function k(n,t){return '<button data-k="figuren" data-v="'+n+'" class="'+(f===n?'on':'')+'">'+t+'</button>'}
+    return '<label>Figuren je Farbe</label><div class="chips">'+k(4,'Vier, lange Partie')+k(2,'Zwei, schnelle Partie')+'</div>'+SPIEL.lobby(v,false).replace(/^<p class="erklaer">.*?<\/p>/,'')},
   lobby:function(v,chef){
     var h='';
     if(chef)h+='<label>Farben am Brett</label><div class="chips">'+opt('plaetze',2,'Zwei')+opt('plaetze',3,'Drei')+opt('plaetze',4,'Vier')+'</div><label>Figuren je Farbe</label><div class="chips">'+opt('figuren',4,'Vier, lange Partie')+opt('figuren',2,'Zwei, schnelle Partie')+'</div><p class="erklaer">Freie Farben übernimmt der Computer.</p>';
@@ -203,7 +210,7 @@ var SPIEL={name:'Rauswurf',kanal:'rauswurf',pre:'raus_',min:1,cfg:{plaetze:4,fig
     on('wurf',function(){var g=view.G;if(!B||g.phase!=='wurf'||g.sitz[g.turn]!==me||B.gesendet===g.schritt)return;B.gesendet=g.schritt;texte(g);tu({t:'wurf',s:g.schritt})});
   },
   stand:function(G,v){
-    var sitz=meinSitz(G),rot=sitz<0?0:sitz;
+    var sitz=G.sitz.indexOf(ICH),rot=sitz<0?0:sitz;
     if(!B||B.el!==szeneJetzt()||B.rot!==rot||B.sitze.split(',').map(function(x){return x?1:0}).join()!==G.sitz.map(function(x){return x?1:0}).join()){bauBrett(G);if(G.wurf)setzeAugen(G.wurf.w)}
     frist=G.art==='frist'&&v.rest?Date.now()+v.rest:0;
     malLeute(G,v);
@@ -218,7 +225,7 @@ var SPIEL={name:'Rauswurf',kanal:'rauswurf',pre:'raus_',min:1,cfg:{plaetze:4,fig
     if(G.phase==='ende'&&!B.ende){B.ende=true;var spaet=B.frisch;later(spaet?0:G.warte+500,function(){schluss(view.G,spaet)})}
     B.frisch=false;
   }};
-</script><script src="party.js?v=5"></script><script src="team.js?v=18"></script><script>
+</script><script src="party.js?v=6"></script><script src="team.js?v=19"></script><script>
 /* am Brett ist Platz für vier */
 MAX=4;
 var zeigen=render;

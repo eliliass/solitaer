@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex"><title>Wer bin ich? – Spieleabend</title>
 <link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="werbin.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
-<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="werbin-worte.js?v=1"></script><script src="werbin-regeln.js?v=1"></script>
+<script src="ton.js?v=3"></script><script src="zahl.js?v=1"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="werbin-worte.js?v=1"></script><script src="werbin-regeln.js?v=1"></script>
 <script>
 /* Wer bin ich: der eigene Begriff steht groß auf dem Handy an der Stirn, nur die anderen sehen ihn */
 var MODI={frage:['Jeder ein Handy','Jeder hält sein Handy quer an die Stirn, Display zu den anderen. Reihum fragt ihr, was man mit Ja oder Nein beantworten kann. Bei Nein ist der Nächste dran. Wer sich zuerst errät, bekommt die meisten Punkte.'],
@@ -65,7 +65,7 @@ function zweimal(id,f){
 /* kurz nach einem Wechsel zählt kein Tipp, damit nichts doppelt losgeht */
 function tipp(t){if(Date.now()-wbTipp<500||!view.G)return;wbTipp=Date.now();tu({t:t,z:view.G.zug})}
 function blinkt(k){var s=document.getElementById('stirn');if(!s)return;s.classList.remove('gut','nein');void s.offsetWidth;s.classList.add(k)}
-var SPIEL={name:'Wer bin ich?',kanal:'werbin',pre:'wbi_',min:1,cfg:{modus:'frage',kat:'',sek:60,leute:3,namen:''},ruhig:3000,
+var SPIEL={name:'Wer bin ich?',kanal:'werbin',pre:'wbi_',min:1,cfg:{modus:'frage',kat:'',sek:60,leute:(window.Zahl&&Zahl.wahl().n>1)?Math.min(8,Zahl.wahl().n):3,namen:''},ruhig:3000,
   lobby:function(v,chef){
     document.body.classList.remove('wb-stirn');wbPhase='vorraum';
     var m=v.cfg.modus,da=v.spieler.filter(function(i){return !v.weg[i]}).length,h='';
@@ -73,7 +73,7 @@ var SPIEL={name:'Wer bin ich?',kanal:'werbin',pre:'wbi_',min:1,cfg:{modus:'frage
     h+='<p class="erklaer">'+MODI[m][1]+'</p>';
     if(chef&&m==='tempo'){
       h+='<label>Zeit pro Person</label><div class="chips">'+opt('sek',60,'60 Sekunden')+opt('sek',90,'90')+opt('sek',120,'120')+'</div>';
-      if(v.spieler.length<2)h+='<label>Wie viele raten?</label><div class="chips">'+[2,3,4,5,6,7,8].map(function(n){return opt('leute',n,n)}).join('')+'</div><label>Namen (freiwillig, mit Komma)</label><input id="namen" maxlength="110" placeholder="Mia, Ben, Lea" value="'+esc(v.cfg.namen||'')+'">';
+      if(v.spieler.length<2)h+=(window.Zahl&&Zahl.wahl().n>1&&Zahl.wahl().n<5?'':'<label>Wie viele raten?</label><div class="chips">'+[2,3,4,5,6,7,8].map(function(n){return opt('leute',n,n)}).join('')+'</div>')+'<label>Namen (freiwillig, mit Komma)</label><input id="namen" maxlength="110" placeholder="Mia, Ben, Lea" value="'+esc(v.cfg.namen||'')+'">';
     }
     if(chef)h+='<label>Thema</label><div class="chips">'+opt('kat','','Gemischt')+Object.keys(BEGRIFFE).map(function(k){return opt('kat',k,k)}).join('')+'</div>';else if(v.cfg.kat)h+='<label>Thema</label><b style="font-size:19px">'+esc(v.cfg.kat)+'</b>';
     if(chef&&m==='frage'&&da<2){
@@ -183,6 +183,6 @@ var SPIEL={name:'Wer bin ich?',kanal:'werbin',pre:'wbi_',min:1,cfg:{modus:'frage
   }};
 /* Namen fürs Spiel an einem Handy: beim Tippen merken, ohne den Vorraum neu zu bauen */
 app.addEventListener('input',function(e){if(e.target.id!=='namen')return;H.cfg.namen=view.cfg.namen=e.target.value;ls(SPIEL.pre+'state_'+room,JSON.stringify(H))});
-</script><script src="party.js?v=5"></script><script src="team.js?v=18"></script><script>los();
+</script><script src="party.js?v=6"></script><script src="team.js?v=19"></script><script>los();
 /* allein und noch ohne Netz zeigt view sonst auf dieselben Objekte wie H, dann wird die erste Änderung nicht gezeichnet */
 if(view)view=JSON.parse(JSON.stringify(view));</script></body></html>

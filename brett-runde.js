@@ -1,0 +1,148 @@
+/* Gemeinsamer Aufbau der Brettspiele. Vor party.js laden.
+   NAME-regeln.js meldet REGELN (nur Logik), NAME.html meldet BRETT (nur Anzeige). Alles andere steht hier:
+   Plätze, Reihenfolge, Bots, Spielstand, Weitergeben an einem Handy, Ende. Beschreibung: BRETT.md */
+var BR_FARBEN=['#f3c545','#ff7a8a','#37b9b4','#a98bff'],BR_BOTS=['Karim','Yara','Sami','Nour'],BR=null;
+var BR_ROBOTER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="16" height="11" rx="3.5"/><path d="M12 8V4.5M9 13v1M15 13v1"/><circle cx="12" cy="3.6" r="1" fill="currentColor"/></svg>';
+function brMensch(id){return !!id&&id!=='bot'}
+/* ---------- Schnittstelle für party.js ---------- */
+function neu(cfg,ids,alt){
+  cfg=cfg||{};alt=alt||{};
+  var n=Math.min(REGELN.max,Math.max(REGELN.min,cfg.plaetze||ids.length+(cfg.bots||0))),sitz=[],i;
+  for(i=0;i<n;i++)sitz.push(ids[i]||'bot');
+  /* Revanche: Seiten tauschen. Wird eine noch unberührte Partie neu aufgestellt, bleibt es beim Tausch */
+  var tausch=n===2&&!!alt.sitz&&(alt.phase==='ende'?alt.sitz.join()===sitz.join():!!alt.tausch);if(tausch)sitz.reverse();
+  return{n:(alt.n||0)+1,runde:(alt.runde||0)+1,gid:Math.random().toString(36).slice(2,10),phase:'spiel',sitz:sitz,
+    stufe:cfg.stufe||2,S:REGELN.start(n,cfg),z:0,mz:0,tausch:tausch,letzt:null,erg:null,dabei:sitz.filter(brMensch),ende:0};
+}
+function brZug(G,zug){
+  var s=REGELN.dran(G.S);
+  if(!REGELN.tue(G.S,zug))return false;
+  G.z++;G.letzt={s:s,zug:zug};G.ende=0;
+  var e=REGELN.ende(G.S);if(e){G.phase='ende';G.erg=e}
+  return true;
+}
+function act(G,id,a){
+  if(G.phase==='ende'||a.t!=='zug'||a.z!==G.z||G.sitz[REGELN.dran(G.S)]!==id)return false;
+  if(!brZug(G,a.zug))return false;G.mz++;return true;
+}
+function pruefe(G,da,spieler){
+  var neues=false;
+  if(G.phase==='ende')return false;
+  G.sitz.forEach(function(id,s){if(brMensch(id)&&spieler.indexOf(id)<0){G.sitz[s]='bot';neues=true}});
+  spieler.forEach(function(id){
+    if(G.sitz.indexOf(id)>=0||da.indexOf(id)<0||id.indexOf('~')>=0)return;
+    var s=G.sitz.indexOf('bot');if(s>=0){G.sitz[s]=id;neues=true}
+  });
+  G.dabei=G.sitz.filter(brMensch);
+  var id=G.sitz[REGELN.dran(G.S)],auto=id==='bot'||da.indexOf(id)<0;
+  if(!auto&&G.ende){G.ende=0;neues=true}
+  else if(auto&&!G.ende){G.ende=Date.now()+(BRETT.tempo||600);neues=true}
+  return neues;
+}
+function zeit(G){
+  if(G.phase==='ende')return;G.ende=0;
+  var zug=REGELN.bot(G.S,G.stufe,90);
+  if(!zug||!brZug(G,zug)){var l=REGELN.zuege(G.S);if(l.length)brZug(G,l[Math.floor(Math.random()*l.length)])}
+}
+/* ---------- Anzeige ---------- */
+function brName(G,s){var id=G.sitz[s];return id==='bot'?BR_BOTS[s]:nameVon(id)}
+function brLokale(G){return G.sitz.filter(function(i){return brMensch(i)&&hier(i)})}
+function brOptionen(){
+  var o=Zahl.stand(BRETT.pre,SPIEL.sitze).opt;
+  return (BRETT.optionen||[]).map(function(x){var jetzt=o[x.k]!==undefined?o[x.k]:x.werte[0][0];
+    return '<label>'+x.label+'</label><div class="chips">'+x.werte.map(function(w){return '<button data-k="'+x.k+'" data-v="'+w[0]+'" class="'+(w[0]===jetzt?'on':'')+'">'+w[1]+'</button>'}).join('')+'</div>'}).join('')+
+    '<ul class="regeln">'+BRETT.regeln.map(function(r){return '<li>'+r+'</li>'}).join('')+'</ul>';
+}
+function brLeute(G){
+  var box=BR.wurzel.querySelector('.br-leute'),d=REGELN.dran(G.S),farben=BRETT.farben||BR_FARBEN;
+  var sig=G.sitz.map(function(id,s){return brName(G,s)+(id==='bot'?'':gesicht(id).length)}).join();
+  if(box.dataset.sig!==sig){box.dataset.sig=sig;box.className='br-leute n'+G.sitz.length;
+    box.innerHTML=G.sitz.map(function(id,s){var bot=id==='bot';return '<div class="br-wer" style="--t:'+farben[s]+'"><span class="br-av">'+(bot?BR_ROBOTER:gesicht(id))+'</span><span><b>'+brName(G,s)+'</b><small></small></span></div>'}).join('')}
+  [].forEach.call(box.children,function(e,s){e.classList.toggle('dran',s===d&&G.phase!=='ende');text(e.querySelector('small'),BRETT.info?String(BRETT.info(G.S,s)):'')});
+}
+function brSage(G,ctx){
+  var t=BRETT.text?BRETT.text(ctx):'';
+  if(!t&&G.phase!=='ende'){var id=G.sitz[ctx.dran];t=id===me&&brName(G,ctx.dran)==='Du'?'Du bist dran':brName(G,ctx.dran)+' ist dran'}
+  var p=BR.wurzel.querySelector('.br-info');if(p.textContent!==t)p.textContent=t;
+}
+function brKnoepfe(ctx){
+  var fuss=BR.wurzel.querySelector('.br-fuss'),l=ctx.ende||!BRETT.knoepfe?[]:BRETT.knoepfe(ctx)||[];
+  var sig=JSON.stringify(l);if(fuss.dataset.sig===sig)return;fuss.dataset.sig=sig;fuss.innerHTML='';
+  l.forEach(function(b){var k=document.createElement('button');k.textContent=b.t;k.className=b.kl||'';k.disabled=!!b.aus;
+    k.onclick=function(){if(b.tun)b.tun();else ctx.zug(b.zug)};fuss.appendChild(k)});
+}
+/* Weitergeben: Geheimes erst zeigen, wenn der Richtige das Handy hat */
+function brDecke(G,wem){
+  var d=BR.wurzel.querySelector('.br-decke');
+  if(wem<0){if(d)d.remove();return}
+  if(d)return;d=document.createElement('div');d.className='br-decke';
+  var m=BRETT.meldung?BRETT.meldung(G.S):'';
+  d.innerHTML=(m?'<p>'+m+'</p>':'')+'<h2>Gib das Handy an '+brName(G,wem)+'</h2><button class="go">Ich bin '+brName(G,wem)+'</button>';
+  d.querySelector('button').onclick=function(){BR.offen=wem;d.remove();if(view&&view.G)SPIEL.stand(view.G,view)};
+  BR.wurzel.appendChild(d);
+}
+function brSchluss(G){
+  if(BR.wurzel.querySelector('.br-ende'))return;
+  var e=G.erg,w=e.sieger,ich=w>=0&&G.sitz[w]===ICH&&brLokale(G).length<2,d=document.createElement('div');d.className='br-ende';
+  d.innerHTML='<div><h2>'+(G.sitz.length===1?'Fertig':w<0?'Unentschieden':ich?'Du hast gewonnen!':brName(G,w)+' gewinnt')+'</h2>'+(e.text?'<p>'+e.text+'</p>':'')+
+    (e.punkte?'<div class="rang">'+e.punkte.map(function(p,s){return{p:p,s:s}}).sort(function(a,b){return b.p-a.p}).map(function(x){return '<div class="'+(x.s===w?'s1':'')+'"><span>'+brName(G,x.s)+'</span><b>'+x.p+'</b></div>'}).join('')+'</div>':'')+
+    '<div class="br-knopf"><button class="br-zu">Brett ansehen</button><button class="go br-nochmal">Noch eine Runde</button></div></div>';
+  BR.wurzel.appendChild(d);
+  spring(d.firstChild,[{opacity:0,scale:.9},{opacity:1,scale:1}],520);
+  d.querySelector('.br-zu').onclick=function(){d.classList.add('klein')};
+  d.querySelector('.br-nochmal').onclick=function(){var b=this;b.disabled=true;setTimeout(function(){b.disabled=false},2500);tu({t:'nochmal'})};
+  if(!BR.spaet){Ton.spiel(ich?'sieg':'schade',{nach:.2});if(ich)feiern()}
+}
+/* Größe des Spielfelds als CSS-Variablen, damit Bretter ohne Nachmessen passen */
+function brMasse(){
+  if(!BR||!BR.feld.isConnected)return;
+  var w=BR.feld.clientWidth,h=BR.feld.clientHeight;
+  BR.feld.style.setProperty('--w',w+'px');BR.feld.style.setProperty('--h',h+'px');BR.feld.style.setProperty('--s',Math.min(w,h)+'px');
+}
+window.addEventListener('resize',brMasse);
+var SPIEL={name:BRETT.name,kanal:BRETT.kanal,pre:BRETT.pre,min:1,ruhig:0,sofort:true,
+  cfg:{bots:1,stufe:2,plaetze:2},
+  sitze:{min:REGELN.min,max:REGELN.max,standard:REGELN.standard||2},
+  optionen:brOptionen,
+  lobby:function(){return '<ul class="regeln">'+BRETT.regeln.map(function(r){return '<li>'+r+'</li>'}).join('')+'</ul>'},
+  dran:function(G){return G.phase==='ende'?null:G.sitz[REGELN.dran(G.S)]},
+  frisch:function(G){return !G.z},
+  koepfe:function(G){return G.sitz.filter(brMensch).length},
+  badge:function(G){return 'Partie '+G.runde},
+  bau:function(){return '<div class="br-spiel br-'+BRETT.kanal+'"><div class="br-leute"></div><div class="br-feld"></div><p class="br-info" aria-live="polite"></p><div class="fuss br-fuss"></div></div>'},
+  nach:function(G){
+    var w=$('.szene:not(.geht) .br-spiel');
+    BR={wurzel:w,feld:w.querySelector('.br-feld'),offen:-1,neu:true,spaet:G.phase==='ende',sent:-1,uhr:null};
+    BR.gid=G.gid;brMasse();BRETT.bau(BR.feld,G.S);
+  },
+  stand:function(G,v){
+    if(!BR||!BR.wurzel.isConnected)return;
+    brMasse();
+    /* neue Partie in derselben Ansicht (jemand kam dazu, andere Platzzahl): Brett frisch aufbauen */
+    if(BR.gid!==G.gid){
+      var alt0=BR.wurzel.querySelector('.br-ende');if(alt0)alt0.remove();clearTimeout(BR.uhr);
+      BR={wurzel:BR.wurzel,feld:BR.feld,offen:-1,neu:true,spaet:false,sent:-1,uhr:null,gid:G.gid};BR.feld.innerHTML='';BRETT.bau(BR.feld,G.S);
+    }
+    var d=REGELN.dran(G.S),lok=brLokale(G),meiner=G.sitz.indexOf(me),erster=G.sitz.indexOf(ICH),darf=G.phase!=='ende'&&G.sitz[d]===me&&hier(me)&&BR.sent!==G.z;
+    if(!isHost)darf=G.phase!=='ende'&&G.sitz[d]===ICH&&BR.sent!==G.z;
+    var ich=erster>=0?erster:meiner,wem=-1;
+    if(BRETT.geheim&&lok.length>1){
+      if(G.phase==='ende'){ich=-1}
+      else if(hier(G.sitz[d])){
+        if(BR.offen===d)ich=d;
+        else if(BR.offen>=0&&!BR.neu){
+          /* erst kurz das Ergebnis des eigenen Zugs zeigen, dann abdecken */
+          ich=BR.offen;darf=false;var alt=BR.offen;
+          if(!BR.uhr)BR.uhr=setTimeout(function(){BR.uhr=null;if(BR.offen===alt){BR.offen=-1;BR.neu=true;if(view&&view.G)SPIEL.stand(view.G,view)}},1400);
+        }else{ich=-1;darf=false;wem=d}
+      }else{ich=-1}
+    }
+    var ctx={el:BR.feld,S:G.S,ich:ich,sicht:erster>=0?erster:0,dran:d,darf:darf,neu:BR.neu,ende:G.erg,letzt:G.letzt,z:G.z,
+      farben:BRETT.farben||BR_FARBEN,
+      name:function(s){return brName(G,s)},
+      zug:function(zug){var g=view.G;if(!darf||BR.sent===g.z)return;var b=BR,z=g.z;b.sent=z;tu({t:'zug',zug:zug,z:z});setTimeout(function(){if(b.sent===z&&view&&view.G&&view.G.z===z){b.sent=-1;SPIEL.stand(view.G,view)}},1500)},
+      neuZeichnen:function(){if(view&&view.G)SPIEL.stand(view.G,view)}};
+    brLeute(G);BRETT.zeig(ctx);brSage(G,ctx);brKnoepfe(ctx);brDecke(G,wem);
+    BR.neu=false;
+    if(G.phase==='ende'&&!BR.fertig){BR.fertig=true;later(BR.spaet?0:(BRETT.endeNach||900),function(){brSchluss(view.G)})}
+  }};

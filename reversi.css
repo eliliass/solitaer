@@ -1,0 +1,14 @@
+/* Reversi: Holzrahmen, weinroter Filz, Steine aus Ebenholz und Elfenbein */
+.br-reversi .rv-brett{width:calc(var(--s) - 8px);height:calc(var(--s) - 8px);flex:none;display:grid;grid-template:repeat(8,minmax(0,1fr))/repeat(8,minmax(0,1fr));gap:2px;padding:9px;border-radius:18px;
+  background:linear-gradient(150deg,#8a5a34,#553019 55%,#6d4224);box-shadow:0 8px 22px #0007,inset 0 1px #fff4,inset 0 -2px #0005}
+.br-reversi button.rv-f{position:relative;display:block;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:5px;background:#3a101b;box-shadow:inset 0 1px 3px #0009,inset 0 0 0 1px #e9c77a22;opacity:1;cursor:default}
+.br-reversi button.rv-f.frei{cursor:pointer}
+.br-reversi button.rv-f:focus-visible{outline:2px solid #ffd566;outline-offset:-2px}
+.rv-f.frei::after{content:'';position:absolute;left:35%;top:35%;width:30%;height:30%;border-radius:50%;background:#f3c545;box-shadow:0 0 0 3px #f3c54533}
+.rv-s{position:absolute;left:8%;top:8%;width:84%;height:84%;display:block;visibility:hidden;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;pointer-events:none}
+.rv-f.voll .rv-s{visibility:visible}
+.rv-f.hell .rv-s{transform:rotateY(180deg)}
+.rv-s i{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.rv-s i:first-child{background:radial-gradient(circle at 34% 28%,#6b5648,#2a1c14 45%,#0d0806);box-shadow:inset 0 0 0 1px #c9956099,inset 0 -2px 3px #000c,0 2px 3px #0008}
+.rv-s i:last-child{transform:rotateY(180deg);background:radial-gradient(circle at 34% 28%,#fffdf6,#efe1c2 55%,#c9b48c);box-shadow:inset 0 -2px 3px #0004,0 2px 3px #0008}
+.rv-f.letzt::before{content:'';position:absolute;left:43%;top:43%;width:14%;height:14%;border-radius:50%;background:#ff6f7d;z-index:2;transform:translateZ(30px);pointer-events:none}

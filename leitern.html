@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Schlangen und Leitern – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="leitern.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=1"></script><script src="leitern-regeln.js?v=1"></script>
+<script>
+var BRETT=(function(){
+  var FARBEN=['#f3c545','#ff7a8a','#37b9b4','#a98bff'];
+  /* jede Figur hat auch ein eigenes Zeichen: Stern, Kreis, Raute, Quadrat */
+  var ZEICHEN=['M0 -15L4.2 -5.2L14.8 -4.6L6.6 2.4L9.4 12.8L0 7L-9.4 12.8L-6.6 2.4L-14.8 -4.6L-4.2 -5.2Z','M0 -11A11 11 0 1 1 -.1 -11Z','M0 -15L12.4 0L0 15L-12.4 0Z','M-10.4 -10.4H10.4V10.4H-10.4Z'];
+  var AUGEN=[[],[4],[2,6],[2,4,6],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+  /* Versatz, wenn mehrere auf einem Feld stehen */
+  var PLAETZE={1:[[0,4]],2:[[-23,6],[23,6]],3:[[-23,-17],[23,-17],[0,23]],4:[[-23,-17],[23,-17],[-23,23],[23,23]]};
+  var SCHLANGENFARBEN=[['#3f7d4f','#d8e8a8'],['#8c3b52','#f0c6a0'],['#2f6f78','#bfe6da'],['#7a5a2e','#f3dc9a']];
+  var B=null;
+
+  /* ---------- Geometrie ---------- */
+  function mitte(k){
+    var i=k-1,r=Math.floor(i/10),c=r%2?9-i%10:i%10;
+    return{x:c*100+50,y:(9-r)*100+50};
+  }
+  function r1(x){return Math.round(x*10)/10}
+  /* Schlange: Wellenlinie vom Kopf (a) zum Schwanz (b) */
+  function schlange(a,b,t,i){
+    var dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l,wellen=Math.max(1,Math.round(l/260));
+    var aus=Math.sin(t*Math.PI*2*wellen)*Math.min(34,l*.09)*(i%2?-1:1)*Math.min(1,t*5,(1-t)*5);
+    return{x:a.x+dx*t+nx*aus,y:a.y+dy*t+ny*aus};
+  }
+  function schlangeSvg(von,nach,i){
+    var a=mitte(von),b=mitte(nach),f=SCHLANGENFARBEN[i%4],N=36,links=[],rechts=[],mittel=[],k;
+    for(k=0;k<=N;k++){
+      var t=k/N,p=schlange(a,b,t,i),q=schlange(a,b,Math.min(1,t+.01),i),o=schlange(a,b,Math.max(0,t-.01),i),
+        dx=q.x-o.x,dy=q.y-o.y,l=Math.hypot(dx,dy)||1,breit=2+13*Math.pow(1-t,.7);
+      links.push(r1(p.x-dy/l*breit)+' '+r1(p.y+dx/l*breit));
+      rechts.unshift(r1(p.x+dy/l*breit)+' '+r1(p.y-dx/l*breit));
+      mittel.push(r1(p.x)+' '+r1(p.y));
+    }
+    var v=schlange(a,b,.04,i),w=Math.atan2(a.y-v.y,a.x-v.x)*180/Math.PI;
+    return '<path d="M'+links.concat(rechts).join('L')+'Z" fill="'+f[0]+'" stroke="#1d0a0e" stroke-width="3" stroke-linejoin="round"/>'+
+      '<path d="M'+mittel.slice(2,-3).join('L')+'" fill="none" stroke="'+f[1]+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 17"/>'+
+      '<g transform="translate('+a.x+' '+a.y+') rotate('+r1(w)+')"><path d="M24 0L38 0L46 -7M38 0L46 7" fill="none" stroke="#c4283c" stroke-width="4" stroke-linecap="round"/>'+
+      '<ellipse cx="6" rx="25" ry="19" fill="'+f[0]+'" stroke="#1d0a0e" stroke-width="3"/>'+
+      '<circle cx="13" cy="-8" r="6" fill="#fff8e7"/><circle cx="13" cy="8" r="6" fill="#fff8e7"/><circle cx="15" cy="-8" r="3" fill="#1d0a0e"/><circle cx="15" cy="8" r="3" fill="#1d0a0e"/></g>';
+  }
+  function leiterSvg(von,nach){
+    var a=mitte(von),b=mitte(nach),dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy),nx=-dy/l*19,ny=dx/l*19,h='',sprossen='',k,n=Math.floor(l/34);
+    for(k=1;k<n;k++){var x=a.x+dx*k/n,y=a.y+dy*k/n;sprossen+='M'+r1(x+nx)+' '+r1(y+ny)+'L'+r1(x-nx)+' '+r1(y-ny)}
+    sprossen+='M'+r1(a.x+nx)+' '+r1(a.y+ny)+'L'+r1(b.x+nx)+' '+r1(b.y+ny)+'M'+r1(a.x-nx)+' '+r1(a.y-ny)+'L'+r1(b.x-nx)+' '+r1(b.y-ny);
+    h+='<path d="'+sprossen+'" fill="none" stroke="#3d2008" stroke-width="12" stroke-linecap="round"/>';
+    return h+'<path d="'+sprossen+'" fill="none" stroke="#c8893a" stroke-width="6.5" stroke-linecap="round"/>';
+  }
+  function brettSvg(n){
+    var zahlen='',h='<svg class="lt-brett" viewBox="0 0 1000 1090" role="img" aria-label="Spielbrett mit hundert Feldern, Schlangen und Leitern"><rect x="-8" y="-8" width="1016" height="1016" rx="18" fill="#5a3416"/>',k,p,i=0,s;
+    for(k=1;k<=100;k++){
+      p=mitte(k);
+      var hell=((p.x+p.y-100)/100)%2===0,farbe=k===100?'#e9bd4f':REGELN.LEITERN[k]?'#dcd9ad':REGELN.SCHLANGEN[k]?'#ebc3ac':hell?'#f4e9d0':'#ddc9a2';
+      h+='<rect x="'+(p.x-50)+'" y="'+(p.y-50)+'" width="100" height="100" fill="'+farbe+'"/>';
+      /* Zahlen kommen zuletzt, damit keine Schlange eine verdeckt */
+      zahlen+='<text x="'+(p.x-44)+'" y="'+(p.y-23)+'">'+k+'</text>';
+    }
+    for(k in REGELN.LEITERN)h+=leiterSvg(+k,REGELN.LEITERN[k]);
+    for(k in REGELN.SCHLANGEN)h+=schlangeSvg(+k,REGELN.SCHLANGEN[k],i++);
+    h+='<g class="lt-zahlen">'+zahlen+'</g>';
+    h+='<rect x="0" y="1022" width="1000" height="68" rx="24" fill="#0004"/><text x="30" y="1068" font-size="34" fill="#f4e9d0" opacity=".8">Start</text>';
+    for(s=0;s<n;s++)h+='<g class="lt-fig" data-s="'+s+'"><ellipse cy="14" rx="27" ry="17" fill="#0006"/><circle class="ring" r="34"/><circle r="26" fill="'+FARBEN[s]+'" stroke="#24070f" stroke-width="5"/><path d="'+ZEICHEN[s]+'" fill="#24070f"/></g>';
+    return h+'</svg>';
+  }
+
+  /* ---------- Figuren ---------- */
+  function lage(p,g){return 'translate('+r1(p.x)+'px,'+r1(p.y)+'px) scale('+(g||1)+')'}
+  /* Ruheplatz der Figur s; alle auf demselben Feld bleiben sichtbar */
+  function ort(pos,s){
+    var k=pos[s];
+    if(k<1)return{x:180+s*85,y:1056,g:.9};
+    var l=[];pos.forEach(function(q,i){if(q===k)l.push(i)});
+    var v=PLAETZE[l.length][l.indexOf(s)],m=mitte(k);
+    return{x:m.x+v[0],y:m.y+v[1],g:l.length>1?.8:1};
+  }
+  function augen(w){
+    B.w.classList.toggle('leer',!w);
+    [].forEach.call(B.w.children,function(e,i){e.classList.toggle('an',!!w&&AUGEN[w].indexOf(i)>=0)});
+  }
+  /* würfeln, Feld für Feld hüpfen, dann rutschen oder klettern. Ein Siegzug bleibt unter 0,9 s. */
+  function lauf(ctx){
+    var w=ctx.S.w,b=B,g=b.fig[w.s],nr=ctx.S.nr,sieg=w.nach===REGELN.ZIEL;
+    var ROLL=sieg?240:380,SCHRITT=sieg?95:135,GLEIT=620;
+    var orte=[w.von<1?ort([0,0,0,0],w.s):mitte(w.von)],k=w.von,auf=1,i;
+    for(i=0;i<w.w;i++){if(k===REGELN.ZIEL)auf=-1;k+=auf;orte.push(mitte(k))}
+    var gehen=w.w*SCHRITT,rutsch=w.nach<w.halt,klettern=w.nach>w.halt,dauer=gehen+(rutsch||klettern?GLEIT:0),ziel=ort(ctx.S.p,w.s);
+    b.laeuft=true;Ton.spiel('gib');
+    b.w.animate([{rotate:'0deg',scale:1},{rotate:'200deg',scale:1.16,offset:.55},{rotate:'360deg',scale:1}],{duration:ROLL,easing:'cubic-bezier(.3,.7,.4,1)'});
+    var n=0;(function flackern(){if(B!==b||b.nr!==nr)return;if(++n>=5){augen(w.w);return}augen(1+Math.floor(Math.random()*6));later(ROLL/5,flackern)})();
+    var kf=[{transform:lage(orte[0]),offset:0}],t=0;
+    for(i=0;i<w.w;i++){
+      var a=orte[i],z=orte[i+1];
+      kf.push({transform:lage({x:(a.x+z.x)/2,y:(a.y+z.y)/2-34},1.25),offset:(t+SCHRITT/2)/dauer});
+      t+=SCHRITT;kf.push({transform:lage(z),offset:Math.min(1,t/dauer)});
+    }
+    if(rutsch){
+      var idx=Object.keys(REGELN.SCHLANGEN).indexOf(String(w.halt)),von=mitte(w.halt),nach=mitte(w.nach);
+      for(i=1;i<=12;i++)kf.push({transform:lage(schlange(von,nach,i/12,idx),.95),offset:(gehen+GLEIT*i/12)/dauer});
+    }else if(klettern){
+      var u=mitte(w.halt),o=mitte(w.nach);
+      for(i=1;i<=8;i++)kf.push({transform:lage({x:u.x+(o.x-u.x)*i/8,y:u.y+(o.y-u.y)*i/8},i%2&&i<8?1.18:1),offset:(gehen+GLEIT*i/8)/dauer});
+    }
+    kf[kf.length-1]={transform:lage(ziel,ziel.g),offset:1};
+    g.parentNode.appendChild(g);
+    g.animate(kf,{duration:dauer,delay:ROLL,fill:'backwards'});
+    if(rutsch)later(ROLL+gehen,function(){Ton.spiel('schade',{laut:.6})});
+    if(klettern)later(ROLL+gehen,function(){Ton.spiel('gut',{laut:.7})});
+    later(ROLL+dauer,function(){if(B!==b||b.nr!==nr)return;b.laeuft=false;Ton.spiel('karte',{laut:.45});ctx.neuZeichnen()});
+  }
+
+  return{
+    name:'Schlangen und Leitern',kanal:'leitern',pre:'leit_',
+    regeln:[
+      'Würfelt reihum. Deine Figur zieht so viele Felder, wie der Würfel zeigt.',
+      'Endet dein Zug am Fuß einer Leiter, kletterst du hinauf. Landest du auf einem Schlangenkopf, rutschst du bis zum Schwanz.',
+      'Ins Ziel kommst du nur genau auf die 100. Hast du zu viel gewürfelt, läufst du den Rest wieder zurück.',
+      'Bei einer 6 würfelst du noch einmal, aber höchstens dreimal hintereinander.',
+      'Hier entscheidet nur der Würfel. Die Bot-Stufe ändert deshalb nichts, und niemand schummelt.',
+      'Nach 1000 Würfen ist Schluss, dann gewinnt, wer am weitesten ist.'
+    ],
+    optionen:[],farben:FARBEN,geheim:false,tempo:1700,
+    bau:function(el,S){
+      el.innerHTML=brettSvg(S.p.length)+'<button class="lt-w leer" aria-label="Würfel"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></button>';
+      B={fig:el.querySelectorAll('.lt-fig'),w:el.querySelector('.lt-w'),nr:S.nr,laeuft:false,ctx:null};
+      B.w.onclick=function(){var c=B&&B.ctx;if(c&&c.darf&&!B.laeuft&&!c.ende)c.zug({t:'wurf'})};
+    },
+    zeig:function(ctx){
+      var S=ctx.S,w=S.w,neu=B.nr!==S.nr;B.ctx=ctx;B.nr=S.nr;
+      if(neu){B.laeuft=false;[].forEach.call(B.fig,function(g){if(g.getAnimations)g.getAnimations().forEach(function(a){a.cancel()})})}
+      [].forEach.call(B.fig,function(g,s){
+        var p=ort(S.p,s),t=lage(p,p.g);if(g.style.transform!==t)g.style.transform=t;
+        g.classList.toggle('dran',s===ctx.dran&&!ctx.ende);
+      });
+      if(neu&&w&&!ctx.neu&&!REDUCE&&B.w.animate)lauf(ctx);
+      else if(!B.laeuft){augen(w?w.w:0);if(neu&&!ctx.neu)Ton.spiel('karte',{laut:.45})}
+      B.w.style.setProperty('--t',FARBEN[B.laeuft&&w?w.s:ctx.dran]);
+      B.w.disabled=!ctx.darf||B.laeuft||!!ctx.ende;
+    },
+    text:function(ctx){
+      var w=ctx.S.w;if(!w)return '';
+      if(B.laeuft)return ctx.name(w.s)+(ctx.name(w.s)==='Du'?' ziehst …':' zieht …');
+      if(ctx.ende)return 'Die Partie ist vorbei';
+      var was=w.nach>w.halt?', Leiter hinauf':w.nach<w.halt?', Schlange':'';
+      var dran=ctx.name(ctx.dran),jetzt=w.nochmal?(dran==='Du'?'Du darfst nochmal':dran+' darf nochmal'):(dran==='Du'?'Du bist dran':dran+' ist dran');
+      return ctx.name(w.s)+': '+w.w+was+'. '+jetzt;
+    },
+    info:function(S,platz){
+      var w=S.w,p=S.p[platz];
+      /* solange die Figur noch läuft, nichts verraten */
+      if(w&&w.s===platz&&B&&(B.laeuft||B.nr!==S.nr))p=w.von;
+      return p?'Feld '+p:'am Start';
+    },
+    knoepfe:function(ctx){return[{t:'Würfeln',zug:{t:'wurf'},kl:'go',aus:!ctx.darf||B.laeuft}]}
+  };
+})();
+</script>
+<script src="brett-runde.js?v=1"></script><script src="party.js?v=6"></script><script src="team.js?v=19"></script><script>los()</script></body></html>

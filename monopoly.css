@@ -1,0 +1,47 @@
+/* Monopoly: Brett und Fenster. Baut auf brett-runde.css auf */
+.br-monopoly .br-fuss{flex-wrap:nowrap;gap:6px;width:100%;margin:0}
+.br-monopoly .br-fuss button{min-height:48px;padding:10px 12px;font-size:15px;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.br-monopoly .br-fuss button.go{flex:1 1 auto;max-width:240px}
+.mo-brett{position:relative;width:var(--s);height:var(--s);flex:none;background:#2c1a12;border-radius:8px;box-shadow:0 14px 34px #0008,0 0 0 2px #e9c77b66;container-type:size}
+button.mo-f{position:absolute;margin:0;padding:0;border-radius:0;background:#f1e5cc;color:#2a140c;box-shadow:inset 0 0 0 .5px #2c1a12;font:700 2.25cqw/1 -apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;--t:transparent}
+.mo-f span{position:relative;z-index:1;white-space:nowrap;letter-spacing:-.02em}
+.mo-f.ecke{background:#e9c77b;font-size:2.8cqw}.mo-f.a-karte{background:#d8e6dc}.mo-f.a-steuer{background:#eccfc4}
+.mo-f .band{position:absolute}
+.mo-f.s0 .band{left:0;right:0;top:0;height:25%}.mo-f.s1 .band{top:0;bottom:0;right:0;width:25%}.mo-f.s2 .band{left:0;right:0;bottom:0;height:25%}.mo-f.s3 .band{top:0;bottom:0;left:0;width:25%}
+.mo-f.s0 span{margin-top:22%}.mo-f.s2 span{margin-bottom:22%}.mo-f.s1 span{margin-right:18%}.mo-f.s3 span{margin-left:18%}.mo-f.ecke span,.mo-f.a-karte span,.mo-f.a-steuer span{margin:0}
+/* Besitzer: Balken am äußeren Rand */
+.mo-f.hat::after{content:"";position:absolute;background:var(--t);box-shadow:0 0 0 .5px #2c1a12}
+.mo-f.s0.hat::after{left:0;right:0;bottom:0;height:17%}.mo-f.s1.hat::after{top:0;bottom:0;left:0;width:17%}.mo-f.s2.hat::after{left:0;right:0;top:0;height:17%}.mo-f.s3.hat::after{top:0;bottom:0;right:0;width:17%}
+.mo-f.hyp{background:repeating-linear-gradient(45deg,#b9ab90 0 3px,#d9ccb0 3px 6px)}.mo-f.hyp .band{opacity:.4}
+.mo-f em{position:absolute;display:flex;gap:1px;justify-content:center;align-items:center;z-index:1;pointer-events:none}
+.mo-f.s0 em{left:0;right:0;top:0;height:25%}.mo-f.s2 em{left:0;right:0;bottom:0;height:25%}.mo-f.s1 em{top:0;bottom:0;right:0;width:25%;flex-direction:column}.mo-f.s3 em{top:0;bottom:0;left:0;width:25%;flex-direction:column}
+.mo-f u{width:1.5cqw;height:1.5cqw;background:#fff;box-shadow:0 0 0 1px #14391f;border-radius:1px}.mo-f u.hotel{width:2.6cqw;height:2.6cqw;background:#e8293b;box-shadow:0 0 0 1px #fff}
+.mo-fig{position:absolute;inset:0;pointer-events:none;z-index:3;transition:transform .45s cubic-bezier(.3,.7,.3,1)}
+.mo-fig.fest{transition:none}.mo-fig.weg{display:none}.mo-fig.dran{z-index:4}
+.mo-fig i{position:absolute;left:-2.4cqw;top:-2.4cqw;width:4.8cqw;height:4.8cqw;filter:drop-shadow(0 2px 2px #0008)}.mo-fig svg{display:block;width:100%;height:100%}
+.mo-fig.dran i{left:-3cqw;top:-3cqw;width:6cqw;height:6cqw}
+.mo-mitte{position:absolute;left:13.115%;top:13.115%;right:13.115%;bottom:13.115%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6cqw;text-align:center;padding:2cqw;background:radial-gradient(#4a2a1c,#2c1a12);overflow:hidden;font-size:3.6cqw;line-height:1.3}
+.mo-titel{font:800 7.4cqw/1.05 Georgia,serif;color:#e9c77b}.mo-titel small{display:block;font:600 3.2cqw -apple-system,system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;opacity:.8}
+.mitkarte .mo-titel{display:none}
+.mo-wurf{display:flex;gap:2.4cqw;min-height:10cqw}
+.mo-w{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:10cqw;height:10cqw;padding:1.4cqw;border-radius:2.2cqw;background:linear-gradient(160deg,#fffefa,#e6d8bd)}
+.mo-w i{width:1.9cqw;height:1.9cqw;border-radius:50%;place-self:center;background:#24070f;opacity:0}.mo-w i.an{opacity:1}
+.mo-karte:empty{display:none}.mo-karte{background:#f1e5cc;color:#2a140c;border-radius:2.4cqw;padding:2cqw 2.6cqw;font-weight:600}.mo-karte b{display:block;color:#8c2f3c}
+.mo-log p{margin:0}.mo-log b{font-weight:800}
+.mo-stand{font-size:3cqw;opacity:.65}
+/* Fenster über dem Spielfeld */
+.mo-fenster{display:none}.mo-fenster.auf{display:flex;position:absolute;inset:0;z-index:10;align-items:center;justify-content:center;background:#1a0a0899}
+.mo-blatt{width:min(350px,96%);max-height:100%;overflow:auto;background:var(--blatt,#24070f);border-radius:20px;padding:12px;text-align:center;box-shadow:0 18px 50px #000b,inset 0 1px #fff2;display:flex;flex-direction:column;gap:7px;font-size:14px}
+.mo-blatt>*{flex:none}.mo-blatt h3{margin:0;font-size:19px;line-height:1.2}.mo-blatt p{margin:0;opacity:.85;font-size:13px;line-height:1.4}.mo-blatt label{margin:2px 0 -3px}
+.mo-kopf{border-bottom:9px solid;border-radius:6px;padding-bottom:6px}
+.mo-blatt table{width:100%;border-collapse:collapse;font-size:14px}.mo-blatt td{padding:2px 8px;text-align:left}.mo-blatt td+td{text-align:right;font-variant-numeric:tabular-nums}.mo-blatt tr.jetzt{background:#ffffff22}
+.mo-knoepfe{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;position:sticky;bottom:-12px;background:var(--blatt,#24070f);padding:6px 0 4px;margin-bottom:-4px}.mo-knoepfe button{min-height:46px;flex:1 1 130px}
+.mo-liste{display:flex;flex-direction:column;gap:4px;max-height:min(34vh,260px);overflow:auto}
+.mo-blatt:has(.mo-geld) .mo-liste{max-height:104px}
+button.mo-zeile{display:flex;align-items:center;gap:8px;text-align:left;padding:9px 10px;min-height:38px;flex:none;font-size:14px}
+.mo-zeile i{width:12px;height:20px;border-radius:3px;flex:none;box-shadow:0 0 0 1px #fff5}.mo-zeile span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mo-zeile small{opacity:.7;font-size:12px}
+.mo-zeile.on{box-shadow:inset 0 0 0 2px var(--akzent,#f3c545);background:#ffffff22}
+.mo-chips{display:flex;gap:6px;justify-content:center}.mo-chips button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mo-geld{display:flex;align-items:center;gap:4px}.mo-geld button{flex:none;padding:8px 7px;min-height:40px;font-size:13px}.mo-geld b{flex:1;font-size:16px;font-variant-numeric:tabular-nums}
+.mo-summe{font-size:18px!important;font-weight:800}
+@media(min-width:700px) and (min-height:700px){.mo-blatt{width:460px;font-size:17px}.br-monopoly .br-fuss button{font-size:19px;min-height:58px}}

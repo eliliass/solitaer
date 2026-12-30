@@ -1,0 +1,11 @@
+/* Sternhalma */
+.hm-brett{display:block;width:var(--w);height:var(--h);max-width:100%;max-height:100%;touch-action:manipulation;outline:none}
+.hm-fig{transition:opacity .25s}
+.hm-fig .hm-ring{fill:none;stroke:#fff;stroke-width:2.4;opacity:0}
+.hm-fig.kann{cursor:pointer}
+.hm-fig.kann .hm-ring{opacity:.45}
+.hm-fig.gewaehlt .hm-ring{opacity:1;stroke-width:3.2}
+.hm-ziel circle{fill:#fff3;stroke:#fff;stroke-width:2;stroke-dasharray:4 3}
+.hm-spur{fill:none;stroke:#fff;stroke-width:2;stroke-opacity:.45;stroke-dasharray:2 5;stroke-linecap:round}
+.hm-fig:focus{outline:none}
+.hm-fig:focus-visible .hm-ring{opacity:1;stroke:#ffd566}

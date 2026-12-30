@@ -1,0 +1,12 @@
+/* Schlangen und Leitern: Brett und Würfel. Baut auf tisch.css, party.css und brett-runde.css auf */
+.lt-brett{display:block;flex:none;width:min(var(--w),(var(--h) - 76px)*1000/1090);height:auto;overflow:visible}
+.lt-brett text{font-family:-apple-system,system-ui,sans-serif;font-weight:700}
+.lt-zahlen text{font-size:27px;fill:#4a2a14;stroke:#f4e9d0;stroke-width:6px;stroke-linejoin:round;paint-order:stroke}
+.lt-fig{transform-origin:0 0}
+.lt-fig .ring{fill:none;stroke:#fff;stroke-width:6;opacity:0}
+.lt-fig.dran .ring{opacity:.95}
+button.lt-w{width:64px;height:64px;flex:none;padding:9px;border-radius:17px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);background:linear-gradient(160deg,#fffefa,#ecdfc7);box-shadow:0 0 0 3px var(--t),0 8px 20px #0007,inset 0 -3px 0 #0002}
+button.lt-w:disabled{opacity:1}
+.lt-w i{width:11px;height:11px;border-radius:50%;background:#24070f;place-self:center;opacity:0}
+.lt-w i.an{opacity:1}
+.lt-w.leer i:nth-child(odd){opacity:.16}

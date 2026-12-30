@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Halma – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="halma.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=1"></script><script src="halma-regeln.js?v=1"></script>
+<script>
+var BRETT=(function(){
+  /* jede Farbe hat auch ein eigenes Zeichen, damit man sie ohne Farbsehen unterscheidet */
+  var ZEICHEN=['M0 -3L.8 -1L3 -.9L1.3 .5L1.9 2.6L0 1.4L-1.9 2.6L-1.3 .5L-3 -.9L-.8 -1Z','M0 -2.2A2.2 2.2 0 1 1 -.1 -2.2Z','M0 -3L2.5 0L0 3L-2.5 0Z','M-2.1 -2.1H2.1V2.1H-2.1Z'];
+  var F=REGELN.FELDER,B=null;
+  function r1(x){return Math.round(x*100)/100}
+  function polar(grad,r){var a=grad*Math.PI/180;return{x:r1(Math.cos(a)*r),y:r1(Math.sin(a)*r)}}
+  /* Lage eines Felds, gedreht, sodass die Ecke "rot" unten liegt */
+  function ort(c){
+    var x=(F[c][0]-F[c][1])*5,y=F[c][2]*8.660254,a=-60*B.rot*Math.PI/180;
+    return{x:r1(x*Math.cos(a)-y*Math.sin(a)),y:r1(x*Math.sin(a)+y*Math.cos(a))};
+  }
+  function lage(p){return 'translate('+p.x+'px,'+p.y+'px)'}
+  function pkt(l){return l.map(function(p){return p.x+','+p.y}).join(' ')}
+  function zeichne(S,farben){
+    var h='<svg class="hm-brett" viewBox="-73 -83 146 166" role="group" aria-label="Halmabrett">',i,k,p,l=[];
+    for(i=0;i<12;i++)l.push(polar(i*30,i%2?81:46.5));
+    h+='<polygon points="'+pkt(l)+'" fill="#3b2012" stroke="#c99a5b" stroke-width="1.6" stroke-linejoin="round"/>';
+    for(k=0;k<6;k++){
+      var m=90+60*(k-B.rot),heim=S.ecke.indexOf(k),ziel=S.ecke.indexOf((k+3)%6);
+      h+='<polygon points="'+pkt([polar(m-30,40),polar(m,74),polar(m+30,40)])+'" fill="'+(heim<0?'#f1e5cc':farben[heim])+'" fill-opacity="'+(heim<0?.07:.28)+'" stroke="'+(ziel<0?'#c99a5b':farben[ziel])+'" stroke-opacity="'+(ziel<0?.25:.85)+'" stroke-width="1"/>';
+      if(ziel>=0){p=polar(m,76);h+='<path d="'+ZEICHEN[ziel]+'" fill="'+farben[ziel]+'" transform="translate('+p.x+' '+p.y+')"/>'}
+    }
+    for(i=0;i<F.length;i++){p=ort(i);h+='<circle cx="'+p.x+'" cy="'+p.y+'" r="2.6" fill="#14080499" stroke="#f1e5cc" stroke-opacity=".35" stroke-width=".7"/>'}
+    h+='<polyline class="hm-spur" points=""/><g class="hm-ziele"></g><g class="hm-figuren"></g></svg>';
+    return h;
+  }
+  function figur(S,s,c,farben){
+    var g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','hm-fig');g.dataset.s=s;
+    g.innerHTML='<ellipse cy="1.6" rx="4.6" ry="4" fill="#0008"/><circle class="hm-ring" r="5.4"/><circle r="4.5" fill="'+farben[s]+'" stroke="#24070f" stroke-width=".8"/><circle r="3.5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".5"/><path d="'+ZEICHEN[s]+'" fill="#24070f" transform="scale(.82)"/>';
+    stelle(g,c);return g;
+  }
+  function stelle(g,c){g.dataset.c=c;g.style.transform=lage(ort(c))}
+  function setzeAlle(S,farben){
+    var box=B.svg.querySelector('.hm-figuren');box.textContent='';B.fig={};
+    S.b.forEach(function(s,c){if(s>=0)B.fig[c]=box.appendChild(figur(S,s,c,farben))});
+  }
+  function huepfe(g,weg){
+    var ende=ort(weg[weg.length-1]);stelle(g,weg[weg.length-1]);g.parentNode.appendChild(g);
+    var n=weg.length-1,dauer=Math.min(170*n,950),i,k=[];
+    if(!g.animate||REDUCE)return;
+    var springt=n>1||Math.abs(F[weg[0]][0]-F[weg[1]][0])>1||Math.abs(F[weg[0]][1]-F[weg[1]][1])>1||Math.abs(F[weg[0]][2]-F[weg[1]][2])>1;
+    k.push({transform:lage(ort(weg[0]))+' scale(1)',offset:0});
+    for(i=0;i<n;i++){
+      var a=ort(weg[i]),b=ort(weg[i+1]);
+      k.push({transform:lage({x:(a.x+b.x)/2,y:(a.y+b.y)/2-(springt?4:1)})+' scale('+(springt?1.35:1.1)+')',offset:(i+.5)/n});
+      k.push({transform:lage(b)+' scale(1)',offset:(i+1)/n});
+    }
+    k[k.length-1].transform=lage(ende)+' scale(1)';
+    g.animate(k,{duration:springt?dauer:220,easing:'linear'});
+  }
+  function darfZiehen(){return B.ctx&&B.ctx.darf&&!B.ctx.ende}
+  function markiere(){
+    var S=B.ctx.S,an=darfZiehen(),c,h='';
+    if(!an||B.sel!==null&&S.b[B.sel]!==B.ctx.dran)B.sel=null;
+    for(c in B.fig){
+      var g=B.fig[c],kann=an&&S.b[c]===B.ctx.dran&&REGELN.ziele(S,+c).length>0,war=B.sel===+c;
+      g.classList.toggle('kann',kann);g.classList.toggle('gewaehlt',war);
+      if(kann){g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',war?'Gewählte Figur':'Figur wählen')}else{g.removeAttribute('tabindex');g.removeAttribute('role')}
+    }
+    if(B.sel!==null)REGELN.ziele(S,B.sel).forEach(function(n){var p=ort(n);h+='<g class="hm-ziel" data-c="'+n+'" tabindex="0" role="button" aria-label="Hierhin ziehen" transform="translate('+p.x+' '+p.y+')"><circle r="4.3"/></g>'});
+    B.svg.querySelector('.hm-ziele').innerHTML=h;
+  }
+  function tippFeld(c){
+    if(!darfZiehen())return;
+    var S=B.ctx.S;
+    if(B.sel!==null&&REGELN.ziele(S,B.sel).indexOf(c)>=0){var von=B.sel;B.sel=null;B.ctx.zug({von:von,nach:c});markiere();return}
+    if(S.b[c]===B.ctx.dran&&REGELN.ziele(S,c).length){B.sel=B.sel===c?null:c;Ton.spiel('karte',{laut:.35})}else B.sel=null;
+    markiere();B.ctx.neuZeichnen();
+  }
+  /* Tipp aufs Brett: das nächste Feld, das etwas bewirkt (die Felder sind klein für Finger) */
+  function klick(e){
+    if(!darfZiehen())return;
+    var m=B.svg.getScreenCTM();if(!m)return;
+    var x=(e.clientX-m.e)/m.a,y=(e.clientY-m.f)/m.d,S=B.ctx.S,best=-1,weit=8;
+    var moeglich=B.sel===null?[]:REGELN.ziele(S,B.sel);
+    S.b.forEach(function(s,c){
+      var sinn=moeglich.indexOf(c)>=0||s===B.ctx.dran;if(!sinn)return;
+      var p=ort(c),d=Math.hypot(p.x-x,p.y-y);if(d<weit){weit=d;best=c}
+    });
+    if(best>=0)tippFeld(best);else if(B.sel!==null){B.sel=null;markiere();B.ctx.neuZeichnen()}
+  }
+  return{
+    name:'Halma',kanal:'halma',pre:'halm_',
+    regeln:['Jede Farbe hat zehn Figuren in einer Ecke des Sterns. Sie sollen in die Ecke genau gegenüber.',
+      'Ein Zug ist ein Schritt auf ein freies Nachbarfeld oder ein Sprung über eine Figur in gerader Linie auf das freie Feld dahinter.',
+      'Sprünge darfst du beliebig aneinanderhängen, mit Richtungswechsel. Geschlagen wird nichts.',
+      'Es gewinnt, wessen Zielecke ganz besetzt ist, mit mindestens einer eigenen Figur darin. Liegengebliebene fremde Figuren zählen mit und sperren dich also nicht aus.',
+      'Zu zweit spielt ihr euch gegenüber, zu dritt aus jeder zweiten Ecke, zu viert als zwei Paare gegenüber.',
+      'Nach 200 Zügen je Farbe ist Schluss, dann gewinnt, wer am weitesten ist.'],
+    tempo:750,
+    info:function(S,p){return REGELN.drin(S,p)+'/10 im Ziel'},
+    bau:function(el){B={el:el,svg:null,rot:null,z:-1,sel:null,fig:{},ctx:null}},
+    zeig:function(ctx){
+      var S=ctx.S,rot=S.ecke[ctx.sicht]||0,neu=!B.svg||B.rot!==rot;
+      B.ctx=ctx;
+      if(neu){
+        B.rot=rot;B.el.innerHTML=zeichne(S,ctx.farben);B.svg=B.el.firstChild;
+        B.svg.addEventListener('click',klick);
+        B.svg.addEventListener('keydown',function(e){
+          var g=e.target.closest('.hm-ziel,.hm-fig.kann');if(!g||e.key!=='Enter'&&e.key!==' ')return;
+          e.preventDefault();tippFeld(+g.dataset.c);
+        });
+        setzeAlle(S,ctx.farben);
+      }
+      if(ctx.z!==B.z){
+        var l=ctx.letzt&&ctx.letzt.zug,w=null;B.sel=null;
+        if(l&&S.b[l.nach]>=0&&S.b[l.von]<0)w=REGELN.weg(S.b,l.von,l.nach);
+        if(!neu&&!ctx.neu&&w&&ctx.z===B.z+1&&B.fig[l.von]&&!B.fig[l.nach]){
+          var g=B.fig[l.von];delete B.fig[l.von];B.fig[l.nach]=g;huepfe(g,w);Ton.spiel('gib',{laut:.6});
+        }
+        B.svg.querySelector('.hm-spur').setAttribute('points',w?pkt(w.map(ort)):'');
+        B.z=ctx.z;
+      }
+      /* Sicherheitsnetz: steht nicht alles richtig, neu aufstellen */
+      var falsch=Object.keys(B.fig).length!==S.n*10||S.b.some(function(s,c){return s>=0&&(!B.fig[c]||+B.fig[c].dataset.s!==s)});
+      if(falsch)setzeAlle(S,ctx.farben);
+      markiere();
+    },
+    text:function(ctx){
+      if(ctx.ende||!ctx.darf)return '';
+      if(B.sel!==null)return 'Tipp auf ein Zielfeld';
+      var n=ctx.name(ctx.dran);return n==='Du'?'Du bist dran: wähle eine Figur':n+' ist dran: wähle eine Figur';
+    }
+  };
+})();
+</script>
+<script src="brett-runde.js?v=1"></script><script src="party.js?v=6"></script><script src="team.js?v=19"></script><script>los()</script></body></html>

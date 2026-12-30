@@ -1,0 +1,45 @@
+/* Kniffel: fünf Elfenbeinwürfel über einem zweigeteilten Block */
+.br-kniffel .br-feld{justify-content:flex-start;gap:8px}
+.kn-wuerfel{display:flex;gap:9px;justify-content:center;flex:none;width:100%;padding:8px 0 2px}
+.szene .kn-w{width:min(60px,calc((var(--w) - 52px)/5));aspect-ratio:1;height:auto;min-width:0;min-height:0;padding:0;margin:0;background:none;box-shadow:none;border-radius:14px;transition:transform .18s,opacity .18s}
+.szene .kn-w:disabled{opacity:1}
+.kn-w svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 3px #0007)}
+.kn-w rect{fill:#f4e9d0;stroke:#c9b48a;stroke-width:1.5}.kn-w circle{fill:#3a0e19}
+.szene .kn-w.halt{transform:translateY(-6px)}
+.kn-w.halt rect{fill:#ffdc74;stroke:#fff6d8;stroke-width:3}
+.szene .kn-w.leer{opacity:.38}
+.kn-block{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(560px,100%);flex:1;min-height:0;max-height:390px}
+.kn-karte{display:flex;flex-direction:column;min-width:0;min-height:0;background:#f4e9d0;color:#3a0e19;border-radius:12px;overflow:hidden;box-shadow:0 8px 20px #0006}
+.kn-zeile,.kn-summe{display:grid;grid-template-columns:minmax(0,1fr) 30px;align-items:stretch}
+.n2 .kn-zeile{grid-template-columns:minmax(0,1fr) repeat(2,36px)}
+.n3 .kn-zeile{grid-template-columns:minmax(0,1fr) repeat(3,30px)}
+.n4 .kn-zeile{grid-template-columns:minmax(0,1fr) repeat(4,26px)}
+.n1 .kn-zeile{grid-template-columns:minmax(0,1fr) 56px}
+.kn-zeile{flex:1 1 0;min-height:0;border-bottom:1px solid #3a0e1926}
+.kn-zeile:last-child{border-bottom:0}
+.kn-zeile>span{display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;min-width:0;line-height:1}
+.kn-zeile>span.dran{background:#e5b02a30}
+.kn-zeile>.kn-name{justify-content:flex-start;gap:4px;padding-left:5px;font-size:11.5px;text-align:left;overflow:hidden}
+.kn-name svg{width:19px;height:19px;flex:none}.kn-name rect{fill:#3a0e19}.kn-name circle{fill:#f4e9d0}
+.n3 .kn-name,.n4 .kn-name{font-size:11px;gap:3px;padding-left:4px}.n3 .kn-name svg,.n4 .kn-name svg{width:15px;height:15px}
+.kn-name em{font-style:normal;line-height:1.05;min-width:0}
+.kn-name small{display:block;font-size:9px;font-weight:600;opacity:.7;white-space:nowrap}
+.kn-kopf{flex:0 0 22px}
+.kn-kopf>span[data-kopf]{font-size:11px;overflow:hidden;white-space:nowrap;box-shadow:inset 0 -4px var(--t)}
+.kn-kopf>span.dran{background:var(--t);color:#24070f}
+.kn-zeile.kann{cursor:pointer}
+.kn-zeile.kann:active{background:#e5b02a55}
+.kn-zeile.kann>.kn-name{box-shadow:inset 3px 0 #a8324a}
+.kn-zeile.streich{background:#a8324a40}
+.kn-zeile>span.vor{color:#a8324a;font-style:italic}
+.kn-zeile>span.vor.null{opacity:.4}
+.kn-zeile>span.blass{opacity:.6;font-weight:600;font-size:12px}
+.kn-bonus{background:#3a0e190f}
+.kn-summe{flex:none;width:min(560px,100%);grid-template-columns:minmax(0,1fr) minmax(56px,auto);gap:5px;background:#0004;border-radius:11px;padding:5px 8px;text-align:center;align-items:center}
+.kn-summe.n2{grid-template-columns:minmax(0,1fr) repeat(2,64px)}
+.kn-summe.n3{grid-template-columns:minmax(0,1fr) repeat(3,64px)}
+.kn-summe.n4{grid-template-columns:minmax(0,1fr) repeat(4,56px)}
+.kn-summe span{text-align:left;font-size:13px;font-weight:600}
+.kn-summe b{font-size:17px;font-variant-numeric:tabular-nums;border-radius:7px;box-shadow:inset 0 -3px var(--t);padding:1px 0 3px}
+.kn-summe b.dran{background:#ffffff1f}
+.br-kniffel .kn-go{min-width:220px}

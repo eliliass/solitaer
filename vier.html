@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Vier gewinnt – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="vier.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=1"></script><script src="vier-regeln.js?v=1"></script>
+<script>
+var BRETT=(function(){
+  var FARBEN=['#f3c545','#e8526a'],NAMEN=['Gold','Rot'],D=null;
+  /* jede Farbe hat auch ein eigenes Zeichen, damit man sie ohne Farbsehen unterscheidet */
+  function stein(f){return '<i class="vg-stein s'+f+'"></i>'}
+  function ort(i){return 'translate('+(i%7)*100+'%,'+(5-Math.floor(i/7))*100+'%)'}
+  function brettSvg(){
+    var loch='',rand='',c,r;
+    for(r=0;r<6;r++)for(c=0;c<7;c++){var x=c*100+50,y=r*100+50;loch+='M'+(x-40)+' '+y+'a40 40 0 1 0 80 0a40 40 0 1 0-80 0Z';rand+='<circle cx="'+x+'" cy="'+y+'" r="41.5"/>'}
+    return '<svg class="vg-platte" viewBox="0 0 700 600" aria-hidden="true"><defs><linearGradient id="vgholz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a26"/><stop offset="1" stop-color="#4a2913"/></linearGradient></defs>'+
+      '<path fill="url(#vgholz)" fill-rule="evenodd" d="M24 0H676Q700 0 700 24V576Q700 600 676 600H24Q0 600 0 576V24Q0 0 24 0Z'+loch+'"/>'+
+      '<g fill="none" stroke="#ffe2a8" stroke-opacity=".35" stroke-width="3">'+rand+'</g><rect x="5" y="5" width="690" height="590" rx="20" fill="none" stroke="#ffe2a8" stroke-opacity=".3" stroke-width="2"/></svg>';
+  }
+  function fall(e,i){
+    var r=Math.floor(i/7),ziel=ort(i),x=(i%7)*100,hoch='translate('+x+'%,-100%)',weg=6-r,dauer=150+Math.sqrt(weg)*140;
+    e.style.transform=ziel;
+    if(REDUCE||!e.animate){Ton.spiel('karte',{laut:.6});return}
+    e.animate([{transform:hoch,easing:'cubic-bezier(.5,0,1,.6)'},{transform:ziel,offset:.74,easing:'cubic-bezier(.2,.6,.4,1)'},
+      {transform:'translate('+x+'%,'+((5-r)*100-Math.min(24,weg*5))+'%)',offset:.87,easing:'cubic-bezier(.6,0,.8,.4)'},{transform:ziel}],{duration:dauer});
+    var d=D;setTimeout(function(){if(D===d)Ton.spiel('karte',{laut:.6})},dauer*.74);
+  }
+  return{
+    name:'Vier gewinnt', kanal:'vier', pre:'vier_',
+    regeln:['Tipp eine Spalte an, dein Stein fällt bis ganz nach unten.','Wer zuerst vier Steine in einer Reihe hat, gewinnt: waagrecht, senkrecht oder schräg.','Ist das Brett voll, ohne dass jemand vier hat, endet die Partie unentschieden.','Bei der Revanche fängt die andere Person an.'],
+    optionen:[],
+    farben:FARBEN,
+    geheim:false,
+    tempo:550,
+    bau:function(el){
+      var h='<div class="vg"><div class="vg-steine"></div>'+brettSvg()+'<div class="vg-spalten">',c;
+      for(c=0;c<7;c++)h+='<button type="button" data-c="'+c+'" aria-label="Spalte '+(c+1)+'"><span></span></button>';
+      el.innerHTML=h+'</div></div>';
+      D={el:el,steine:el.querySelector('.vg-steine'),knopf:[].slice.call(el.querySelectorAll('button')),da:[],ctx:null,z:null};
+      var d=D;
+      D.knopf.forEach(function(k){k.onclick=function(){var x=d.ctx;if(x&&x.darf&&!x.S.b[35+ +k.dataset.c])x.zug({c:+k.dataset.c})}});
+    },
+    zeig:function(ctx){
+      D.ctx=ctx;var S=ctx.S,i,neu=!ctx.neu&&D.z!==null&&S.z===D.z+1;D.z=S.z;
+      for(i=0;i<42;i++){
+        var v=S.b[i],e=D.da[i];
+        if(e&&e.dataset.v!==String(v)){e.remove();e=D.da[i]=null}
+        if(v&&!e){
+          D.steine.insertAdjacentHTML('beforeend',stein(v-1));e=D.da[i]=D.steine.lastChild;e.dataset.v=v;
+          if(neu)fall(e,i);else e.style.transform=ort(i);
+        }
+        if(e)e.classList.toggle('sieg',S.reihe.indexOf(i)>=0);
+      }
+      D.el.firstChild.classList.toggle('aus',S.reihe.length>0);
+      D.el.firstChild.classList.toggle('kann',!!ctx.darf);
+      D.el.firstChild.style.setProperty('--t',FARBEN[S.d]);
+      D.knopf.forEach(function(k,c){k.disabled=!ctx.darf||!!S.b[35+c]});
+    },
+    text:function(ctx){return ctx.S.erg===null?'':ctx.S.erg<0?'Unentschieden, das Brett ist voll':'Vier in einer Reihe!'},
+    info:function(S,platz){return NAMEN[platz]}
+  };
+})();
+</script>
+<script src="brett-runde.js?v=1"></script><script src="party.js?v=6"></script><script src="team.js?v=19"></script><script>los()</script></body></html>

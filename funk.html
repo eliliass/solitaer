@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="robots" content="noindex"><title>Funkspruch – Spieleabend</title>
+<meta name="robots" content="noindex"><title>Codenames – Spieleabend</title>
 <link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="funk.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
 <script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="funk-worte.js?v=1"></script><script src="funk-regeln.js?v=1"></script>
@@ -37,7 +37,7 @@ function protokoll(){
     x.dataset.j=1;x.textContent='Wirklich?';
   }});
 }
-var SPIEL={name:'Funkspruch',kanal:'funk',pre:'funk_',min:2,cfg:{modus:'duell',uhr:0},
+var SPIEL={name:'Codenames',kanal:'funk',pre:'funk_',min:2,cfg:{modus:'duell',uhr:0},
   lobby:function(v,chef){
     var h='<ul class="regeln"><li>Auf dem Brett liegen 20 Wörter. Nur die <b>Funker</b> sehen, welche wem gehören.</li><li>Der Funker sendet <b>ein</b> Wort und eine Zahl: so viele Felder passen dazu.</li><li>Das Team deckt auf. Vorsicht vor dem <b>Störsender</b>, der beendet alles.</li></ul>';
     if(chef)h+='<label>Spielart</label><div class="modi">'+opt('modus','duell','Zwei Teams')+opt('modus','koop','Gemeinsam')+'</div><label>Zeit pro Zug</label><div class="chips">'+opt('uhr',0,'Ohne')+opt('uhr',60,'1 Minute')+opt('uhr',120,'2 Minuten')+'</div>';
@@ -211,4 +211,4 @@ var SPIEL={name:'Funkspruch',kanal:'funk',pre:'funk_',min:2,cfg:{modus:'duell',u
 /* beim Öffnen mitten im Spiel nicht gleich klingeln */
 var geladen=Date.now();
 function sicherStill(){return Date.now()-geladen<1500}
-</script><script src="party.js?v=5"></script><script src="team.js?v=18"></script><script>los()</script></body></html>
+</script><script src="party.js?v=6"></script><script src="team.js?v=19"></script><script>los()</script></body></html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Monopoly – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="monopoly.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=1"></script><script src="monopoly-regeln.js?v=1"></script>
+<script>
+/* Monopoly: nur die Anzeige. Die Regeln stehen in monopoly-regeln.js */
+var BRETT=(function(){
+  var R=REGELN,F=R.FELDER,M=null;
+  var FORM=['<circle cx="10" cy="10" r="7.6"/>','<rect x="3" y="3" width="14" height="14" rx="2"/>','<path d="M10 1L19 10L10 19L1 10Z"/>','<path d="M10 2L18.5 17H1.5Z"/>'];
+  var AUGEN=[[],[4],[2,6],[2,4,6],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+  function eur(n){return Math.round(n).toLocaleString('de-DE')+' €'}
+  function marke(s,farbe){return '<svg viewBox="0 0 20 20" fill="'+farbe+'" stroke="#24070f" stroke-width="1.8" stroke-linejoin="round">'+FORM[s]+'</svg>'}
+  function lage(i){
+    var s=Math.floor(i/10),k=i%10,e=1.6,r=10.6;
+    if(!k)return[[r,r],[0,r],[0,0],[r,0]][s].concat([e,e]);
+    return s===0?[r-k,r,1,e]:s===1?[0,r-k,e,1]:s===2?[e+k-1,0,1,e]:[r,e+k-1,e,1];
+  }
+  function pz(u){return (u/12.2*100).toFixed(3)+'%'}
+  function farbeVon(f){return f.a==='str'?R.GRUPPEN[f.g]:f.a==='halt'?'#3a3036':f.a==='werk'?'#8d8a80':''}
+  function wuerfel(w){return '<span class="mo-w">'+[0,1,2,3,4,5,6,7,8].map(function(i){return '<i'+(AUGEN[w].indexOf(i)>=0?' class="an"':'')+'></i>'}).join('')+'</span>'}
+  var DU={landet:'landest',kauft:'kaufst',zahlt:'zahlst',bekommt:'bekommst',muss:'musst','würfelt':'würfelst',ist:'bist',baut:'baust',verkauft:'verkaufst',beleiht:'beleihst',bietet:'bietest',nimmt:'nimmst',lehnt:'lehnst'};
+  function zeile(e,ctx){
+    var k=e[0],n=ctx.name(e[1]),a=e[2],b=e[3],f=F[k==='feld'||k==='kauf'||k==='nicht'?a:0];
+    var t={feld:function(){return 'landet auf '+f.n},kauf:function(){return 'kauft '+f.n},nicht:function(){return 'kauft '+f.n+' nicht'},
+      miete:function(){return 'zahlt '+eur(a)+' Miete an '+ctx.name(b)},steuer:function(){return 'zahlt '+eur(a)+' an die Stadt'},
+      start:function(){return 'bekommt '+eur(a)+' auf Start'},knast:function(){return 'muss in den Knast'},raus:function(){return 'würfelt einen Pasch und ist frei'},
+      zahlt:function(){return 'zahlt 50 € und ist frei'},frei:function(){return 'nutzt die Freikarte'},pleite:function(){return 'ist pleite'},
+      bau:function(){return (b===5?'baut ein Hotel: ':'baut ein Haus: ')+F[a].n},verkauf:function(){return 'verkauft ein Haus: '+F[a].n},
+      hyp:function(){return 'beleiht '+F[a].n},loesen:function(){return 'löst '+F[a].n+' aus'},
+      angebot:function(){return 'bietet '+ctx.name(a)+' einen Handel an'},ja:function(){return 'nimmt den Handel an'},nein:function(){return 'lehnt den Handel ab'}}[k];
+    if(!t)return'';
+    var satz=t();
+    /* "Du" braucht die zweite Person */
+    if(n==='Du')satz=satz.replace(/^(\S+)/,function(v){return DU[v]||v}).replace(' und ist frei',' und bist frei').replace(' ist frei',' bist frei');
+    return '<b style="color:'+ctx.farben[e[1]]+'">'+n+'</b> '+satz.replace(/(an) Du\b/,'$1 dich').replace('bietet Du ','bietet dir ').replace('bietest Du ','bietest dir ');
+  }
+  /* ---------- Aufbau ---------- */
+  function bau(el,S){
+    var h='<div class="mo-brett">',i,f;
+    for(i=0;i<40;i++){
+      var l=lage(i);f=F[i];
+      h+='<button class="mo-f s'+Math.floor(i/10)+' a-'+f.a+(i%10?'':' ecke')+'" data-f="'+i+'" style="left:'+pz(l[0])+';top:'+pz(l[1])+';width:'+pz(l[2])+';height:'+pz(l[3])+'" aria-label="'+f.n+'">'+
+        (farbeVon(f)?'<i class="band" style="background:'+farbeVon(f)+'"></i>':'')+'<span>'+f.k+'</span><em></em></button>';
+    }
+    h+='<div class="mo-mitte"><div class="mo-titel">Monopoly<small>Magdeburg</small></div><div class="mo-wurf"></div><div class="mo-karte"></div><div class="mo-log"></div><div class="mo-stand"></div></div>';
+    for(i=0;i<S.n;i++)h+='<div class="mo-fig" data-s="'+i+'"><i></i></div>';
+    el.innerHTML=h+'</div><div class="mo-fenster"></div>';
+    M={el:el,brett:el.firstChild,fen:el.lastChild,fenster:null,log:[],z:-1,sig:[],pos:[],fsig:'',ctx:null,dran:-1};
+    M.brett.addEventListener('click',function(e){var b=e.target.closest('.mo-f');if(b){M.fenster={k:'karte',f:+b.dataset.f};M.ctx.neuZeichnen()}});
+    M.fen.addEventListener('click',tipp);
+  }
+  /* ---------- Fenster ---------- */
+  function liste(S,p){return R.KAUFBAR.filter(function(i){return S.bes[i]===p})}
+  function marken(S,i){return (S.h[i]===5?'Hotel':S.h[i]?S.h[i]+(S.h[i]===1?' Haus':' Häuser'):'')+(S.hyp[i]?'beliehen':'')}
+  function reihe(S,i,attr,an){var f=F[i];return '<button class="mo-zeile'+(an?' on':'')+'" '+attr+'="'+i+'"><i style="background:'+farbeVon(f)+'"></i><span>'+f.n.replace('Haltestelle ','Halt ')+'</span><small>'+marken(S,i)+'</small></button>'}
+  function karteHtml(ctx,i){
+    var S=ctx.S,f=F[i],o=S.bes[i],p=ctx.dran,h='<div class="mo-kopf" style="border-color:'+(farbeVon(f)||'#e9c77b')+'"><h3>'+f.n+'</h3></div>';
+    if(f.a==='str'){
+      var n=['Grundmiete','Mit 1 Haus','Mit 2 Häusern','Mit 3 Häusern','Mit 4 Häusern','Mit Hotel'];
+      h+='<table>'+f.m.map(function(m,k){return '<tr class="'+(S.h[i]===k&&o>=0?'jetzt':'')+'"><td>'+n[k]+'</td><td>'+eur(m)+'</td></tr>'}).join('')+'</table><p>Ganze Farbe ohne Häuser: doppelte Miete.<br>Preis '+eur(f.p)+' · Haus '+eur(f.h)+' · Hypothek '+eur(f.p/2)+'</p>';
+    }else if(f.a==='halt')h+='<table><tr><td>1 Haltestelle</td><td>25 €</td></tr><tr><td>2 Haltestellen</td><td>50 €</td></tr><tr><td>3 Haltestellen</td><td>100 €</td></tr><tr><td>4 Haltestellen</td><td>200 €</td></tr></table><p>Preis 200 € · Hypothek 100 €</p>';
+    else if(f.a==='werk')h+='<p>Ein Werk: Würfelzahl mal 4. Beide: Würfelzahl mal 10.<br>Preis 150 € · Hypothek 75 €</p>';
+    else h+='<p>'+(f.a==='steuer'?'Zahle '+eur(f.p)+' an die Stadt.':f.a==='karte'?'Zieh eine Karte.':i===0?'Jedes Mal, wenn du vorbeikommst, gibt es 200 €.':i===10?'Wer im Knast sitzt, braucht einen Pasch, 50 € oder die Freikarte.':i===30?'Geh direkt in den Knast.':'Verschnaufen an der Elbe. Hier passiert nichts.')+'</p>';
+    if(f.p&&f.a!=='steuer')h+='<p><b>'+(o<0?'Gehört noch niemandem':ctx.name(o)==='Du'?'Gehört dir':'Gehört '+ctx.name(o))+(marken(S,i)?' · '+marken(S,i):'')+'</b></p>';
+    var k='';
+    if(ctx.darf&&!S.angebot&&o===p){
+      var ruhig=!S.q.length&&S.akt<60;
+      if(f.a==='str'&&ruhig&&R.darfBauen(S,i,p))k+='<button class="go" data-zug="bau" data-i="'+i+'">'+(S.h[i]===4?'Hotel':'Haus')+' bauen, '+eur(f.h)+'</button>';
+      if(R.darfVerkaufen(S,i,p))k+='<button data-zug="verkauf" data-i="'+i+'">Haus verkaufen, +'+eur(f.h/2)+'</button>';
+      if(R.darfHypothek(S,i,p))k+='<button data-zug="hyp" data-i="'+i+'">Hypothek, +'+eur(f.p/2)+'</button>';
+      if(ruhig&&R.darfLoesen(S,i,p))k+='<button data-zug="loesen" data-i="'+i+'">Auslösen, '+eur(R.loesen(i))+'</button>';
+    }
+    return h+'<div class="mo-knoepfe">'+k+'<button data-zu="1">Schließen</button></div>';
+  }
+  function besitzHtml(ctx,p){
+    var S=ctx.S,l=liste(S,p);
+    return '<h3>'+ctx.name(p)+' · '+eur(S.geld[p])+'</h3><p>Vermögen '+eur(R.vermoegen(S,p))+'</p><div class="mo-liste">'+(l.length?l.map(function(i){return reihe(S,i,'data-karte')}).join(''):'<p>Noch keine Straßen.</p>')+'</div><div class="mo-knoepfe"><button data-zu="1">Schließen</button></div>';
+  }
+  function handelHtml(ctx){
+    var S=ctx.S,w=M.fenster,p=ctx.dran,andere=[],i;
+    for(i=0;i<S.n;i++)if(i!==p&&!S.raus[i])andere.push(i);
+    if(andere.indexOf(w.zu)<0){w.zu=andere[0];w.will={};w.wgeld=0}
+    function spalte(wer,wahl,attr){var l=liste(S,wer).filter(function(i){return R.handelbar(S,i)});return '<div class="mo-liste">'+(l.length?l.map(function(i){return reihe(S,i,attr,wahl[i])}).join(''):'<p>nichts</p>')+'</div>'}
+    function geld(k,max){w[k]=Math.max(0,Math.min(w[k],max));return '<div class="mo-geld"><button data-geld="'+k+'" data-d="-100">−100</button><button data-geld="'+k+'" data-d="-10">−10</button><b>'+eur(w[k])+'</b><button data-geld="'+k+'" data-d="10">+10</button><button data-geld="'+k+'" data-d="100">+100</button></div>'}
+    var leer=!Object.keys(w.gib).length&&!Object.keys(w.will).length;
+    return '<h3>Handel</h3><div class="mo-chips">'+andere.map(function(s){return '<button data-mit="'+s+'" class="'+(s===w.zu?'on':'')+'">'+ctx.name(s)+'</button>'}).join('')+'</div>'+
+      '<label>Du gibst</label>'+spalte(p,w.gib,'data-gib')+geld('geld',S.geld[p])+
+      '<label>Du bekommst</label>'+spalte(w.zu,w.will,'data-will')+geld('wgeld',S.geld[w.zu])+
+      '<div class="mo-knoepfe"><button data-zu="1">Abbrechen</button><button class="go" data-biete="1"'+(leer?' disabled':'')+'>Anbieten</button></div>';
+  }
+  function angebotHtml(ctx){
+    var S=ctx.S,a=S.angebot;
+    function was(l,g){var t=l.map(function(i){return reihe(S,i,'data-nix')}).join('');if(g)t+='<p class="mo-summe">'+eur(g)+'</p>';return t||'<p>nichts</p>'}
+    var von=ctx.name(a.von),zu=ctx.name(a.zu);
+    return '<h3>'+(von==='Du'?'Du bietest '+zu+' an':von+' bietet '+(zu==='Du'?'dir':zu)+' an')+'</h3><label>Du bekommst</label><div class="mo-liste">'+was(a.gib,a.geld)+'</div><label>Du gibst</label><div class="mo-liste">'+was(a.will,a.wgeld)+'</div>'+
+      '<div class="mo-knoepfe"><button data-zug="nein">Ablehnen</button><button class="go" data-zug="ja">Annehmen</button></div>';
+  }
+  function tipp(e){
+    var b=e.target.closest('button'),ctx=M.ctx,w=M.fenster;if(!b||b.disabled)return;
+    var d=b.dataset;
+    if(d.zu){M.fenster=null}
+    else if(d.zug){
+      if(d.zug==='ja'||d.zug==='nein'){ctx.zug({t:d.zug});return}
+      ctx.zug({t:d.zug,f:+d.i});return;
+    }
+    else if(d.karte!==undefined)M.fenster={k:'karte',f:+d.karte};
+    else if(d.mit!==undefined){w.zu=+d.mit;w.will={};w.wgeld=0}
+    else if(d.gib!==undefined){if(w.gib[d.gib])delete w.gib[d.gib];else w.gib[d.gib]=1}
+    else if(d.will!==undefined){if(w.will[d.will])delete w.will[d.will];else w.will[d.will]=1}
+    else if(d.geld)w[d.geld]=Math.max(0,w[d.geld]+ +d.d);
+    else if(d.biete){
+      var z={t:'handel',zu:w.zu,gib:Object.keys(w.gib).map(Number),geld:w.geld,will:Object.keys(w.will).map(Number),wgeld:w.wgeld};
+      M.fenster=null;ctx.zug(z);
+    }
+    else return;
+    ctx.neuZeichnen();
+  }
+  function malFenster(ctx){
+    var S=ctx.S,w=M.fenster,h='';
+    if(ctx.ende)w=M.fenster=null;
+    if(w&&w.k==='handel'&&(!ctx.darf||S.angebot||w.von!==ctx.dran))w=M.fenster=null;
+    if(S.angebot&&ctx.darf)h=angebotHtml(ctx);
+    else if(w)h=w.k==='karte'?karteHtml(ctx,w.f):w.k==='handel'?handelHtml(ctx):besitzHtml(ctx,w.wer);
+    if(h===M.fsig)return;
+    var box=M.fen.firstChild,roll=box?[box.scrollTop].concat([].map.call(box.querySelectorAll('.mo-liste'),function(l){return l.scrollTop})):null;
+    M.fsig=h;M.fen.innerHTML=h?'<div class="mo-blatt">'+h+'</div>':'';M.fen.classList.toggle('auf',!!h);
+    if(h&&roll){box=M.fen.firstChild;box.scrollTop=roll[0];[].forEach.call(box.querySelectorAll('.mo-liste'),function(l,i){l.scrollTop=roll[i+1]||0})}
+  }
+  /* ---------- Anzeige ---------- */
+  function zeig(ctx){
+    var S=ctx.S,i,B=M.brett,neu=ctx.neu||M.z<0;M.ctx=ctx;
+    R.KAUFBAR.forEach(function(i){
+      var o=S.bes[i],sig=o+'.'+S.h[i]+'.'+S.hyp[i];if(M.sig[i]===sig)return;M.sig[i]=sig;
+      var e=B.querySelector('.mo-f[data-f="'+i+'"]');
+      e.classList.toggle('hat',o>=0);e.classList.toggle('hyp',!!S.hyp[i]);
+      if(o>=0)e.style.setProperty('--t',ctx.farben[o]);else e.style.removeProperty('--t');
+      e.querySelector('em').innerHTML=S.h[i]===5?'<u class="hotel"></u>':new Array(S.h[i]+1).join('<u></u>');
+    });
+    for(i=0;i<S.n;i++){
+      var g=B.querySelector('.mo-fig[data-s="'+i+'"]'),p=S.pos[i],l=lage(p),dx=(i%2-.5)*.4,dy=(Math.floor(i/2)-.5)*.4;
+      if(p===10&&S.knast[i]){dx+=.2;dy-=.2}
+      else if(p===10){dx-=.35;dy+=.35}
+      var t='translate('+pz(l[0]+l[2]/2+dx)+','+pz(l[1]+l[3]/2+dy)+')';
+      if(!g.firstChild.innerHTML)g.firstChild.innerHTML=marke(i,ctx.farben[i]);
+      g.classList.toggle('fest',neu);g.classList.toggle('weg',!!S.raus[i]);g.classList.toggle('dran',ctx.dran===i&&!ctx.ende);
+      if(g.style.transform!==t)g.style.transform=t;
+    }
+    var frisch=M.z!==ctx.z;
+    if(frisch){
+      var l2=S.ev.filter(function(e){return e[0]!=='wurf'&&e[0]!=='karte'&&e[0]!=='feld'});
+      var letztes=S.ev.filter(function(e){return e[0]==='feld'});
+      if(letztes.length&&l2.length===0)l2=[letztes[letztes.length-1]];
+      M.log=M.log.concat(l2).slice(-3);
+      if(!neu){
+        var toene=S.ev.map(function(e){return e[0]});
+        if(toene.indexOf('wurf')>=0){Ton.spiel('gib');var wu=B.querySelector('.mo-wurf');if(wu.animate&&!REDUCE)wu.animate([{transform:'rotate(-14deg) scale(1.15)'},{transform:'none'}],{duration:320})}
+        if(toene.indexOf('kauf')>=0||toene.indexOf('bau')>=0)Ton.spiel('stempel',{laut:.6});
+        else if(toene.indexOf('karte')>=0)Ton.spiel('karte',{laut:.6});
+        S.ev.forEach(function(e){if(e[0]==='miete'&&e[3]===ctx.ich)Ton.spiel('gut');else if((e[0]==='knast'||e[0]==='pleite')&&e[1]===ctx.ich)Ton.spiel('schade')});
+      }
+      M.z=ctx.z;
+    }
+    var w=S.w?wuerfel(S.w[0])+wuerfel(S.w[1]):'';
+    var wu2=B.querySelector('.mo-wurf');if(wu2.dataset.w!==w){wu2.dataset.w=w;wu2.innerHTML=w}
+    var k=S.karte,kh=k?'<b>'+(k.d?'Stadtkasse':'Elbpost')+'</b>'+R.KARTEN[k.d][k.nr].t:'',ke=B.querySelector('.mo-karte');
+    if(ke.dataset.t!==kh){ke.dataset.t=kh;ke.innerHTML=kh}
+    var log=M.log.map(function(e){return '<p>'+zeile(e,ctx)+'</p>'}).join(''),le=B.querySelector('.mo-log');
+    if(le.dataset.t!==log){le.dataset.t=log;le.innerHTML=log}
+    B.querySelector('.mo-mitte').classList.toggle('mitkarte',!!k);
+    var st=S.kurz?'Noch '+Math.max(0,Math.ceil((R.KURZZEIT-S.zeit)/60000))+' Min · Runde '+Math.min(S.runde,R.KURZRUNDE)+' von '+R.KURZRUNDE:'Runde '+S.runde,se=B.querySelector('.mo-stand');
+    if(se.textContent!==st)se.textContent=st;
+    malFenster(ctx);
+  }
+  function oeffne(f){return function(){M.fenster=f;M.ctx.neuZeichnen()}}
+  function knoepfe(ctx){
+    var S=ctx.S,p=ctx.dran,l=[];
+    if(M.fenster||(S.angebot&&ctx.darf))return[];
+    if(!ctx.darf)return ctx.ich>=0?[{t:'Meine Straßen',tun:oeffne({k:'besitz',wer:ctx.ich})}]:[];
+    var besitz={t:'Straßen',tun:oeffne({k:'besitz',wer:p})},handel={t:'Handel',tun:oeffne({k:'handel',von:p,zu:-1,gib:{},will:{},geld:0,wgeld:0}),aus:S.ang>=3};
+    if(S.q.length){
+      besitz.kl='go';besitz.t='Geld beschaffen';l=[besitz];if(p===S.am)l.push(handel);
+      if(R.fluessig(S,p)<S.q[0].betrag)l.push({t:'Pleite anmelden',zug:{t:'pleite'}});
+      return l;
+    }
+    if(S.ph==='kauf'){var f=F[S.pos[p]];return[{t:'Kaufen, '+eur(f.p),zug:{t:'kauf'},kl:'go',aus:S.geld[p]<f.p},{t:'Nein',zug:{t:'nicht'}},besitz]}
+    if(S.ph==='wurf'){
+      l.push({t:S.knast[p]?'Pasch würfeln':'Würfeln',zug:{t:'wurf'},kl:'go'});
+      if(S.knast[p]){l.push({t:'50 € zahlen',zug:{t:'zahlen'},aus:S.geld[p]<50});if(S.fk[0]===p||S.fk[1]===p)l.push({t:'Freikarte',zug:{t:'frei'}})}
+    }else l.push({t:'Zug beenden',zug:{t:'ende'},kl:'go'});
+    l.push(besitz);if(p===S.am)l.push(handel);
+    return l;
+  }
+  return{
+    name:'Monopoly',kanal:'monopoly',pre:'mon_',geheim:false,tempo:650,
+    regeln:['Würfle, zieh und kauf freie Straßen, Haltestellen und Werke. Wer nicht kauft, lässt das Feld frei.',
+      'Auf fremdem Besitz zahlst du Miete. Gehört jemandem die ganze Farbe, kostet es ohne Häuser doppelt.',
+      'Häuser und Hotels baust du gleichmäßig auf einer ganzen Farbe. Der Vorrat ist begrenzt: 32 Häuser, 12 Hotels.',
+      'Tipp auf ein Feld: Mieten ansehen, bauen, beleihen oder auslösen.',
+      'Handeln kannst du dreimal je Zug: Straßen und Geld gegen Straßen und Geld.',
+      'Aus dem Knast kommst du mit Pasch, 50 € oder Freikarte. Dreimal Pasch hintereinander führt hinein.',
+      'Wer nicht zahlen kann, ist pleite. Die oder der Letzte gewinnt, spätestens nach '+R.MAXRUNDE+' Runden das größte Vermögen.',
+      'Kurzes Spiel: nach 20 Minuten oder '+R.KURZRUNDE+' Runden gewinnt das größte Vermögen.'],
+    optionen:[{k:'kurz',label:'Dauer',werte:[[false,'Normal'],[true,'20 Minuten']]}],
+    bau:bau,zeig:zeig,knoepfe:knoepfe,
+    text:function(ctx){
+      var S=ctx.S;if(ctx.ende)return'';
+      if(S.q.length&&ctx.darf)return 'Du musst '+eur(S.q[0].betrag)+' zahlen, dir fehlen '+eur(S.q[0].betrag-S.geld[ctx.dran]);
+      if(S.angebot)return ctx.darf?'':ctx.name(S.angebot.zu)+' überlegt';
+      return'';
+    },
+    info:function(S,s){return S.raus[s]?'pleite':eur(S.geld[s])+(S.knast[s]?' · Knast':'')}
+  };
+})();
+</script>
+<script src="brett-runde.js?v=1"></script><script src="party.js?v=6"></script><script src="team.js?v=19"></script><script>los()</script></body></html>

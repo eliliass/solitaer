@@ -1,0 +1,25 @@
+/* Mühle: Holzbrett, Steine und Vorrat. Baut auf tisch.css, party.css und brett-runde.css auf */
+.mue-brett{width:min(var(--w),calc(var(--h) - 72px));aspect-ratio:1;height:auto;flex:none;display:block;touch-action:manipulation}
+.mue-vorrat{display:flex;gap:4px;justify-content:center;align-items:center;height:28px;flex:none}
+.mue-vorrat i{width:22px;height:22px;border-radius:50%;opacity:.14;transform:scale(.7);transition:opacity .3s,transform .3s}
+.mue-vorrat i.da{opacity:1;transform:none}
+.mue-v0 i{background:radial-gradient(circle,#fff6de 0 25%,#c9b58c 28% 34%,#f0e2c2 38%);box-shadow:0 2px 4px #0007}
+.mue-v1 i{background:radial-gradient(circle,#4a2a2e 0 25%,#8a5f55 28% 34%,#2b1418 38%);box-shadow:0 0 0 1.5px #b9826a,0 2px 4px #0007}
+.mue-s{transition:transform .32s cubic-bezier(.3,.7,.3,1)}
+.mue-s.geht{pointer-events:none}
+.mue-f0 .k{fill:#f2e5c6;stroke:#8c7448;stroke-width:1.5}.mue-f0 .r{fill:none;stroke:#b39c6c;stroke-width:1.6}
+.mue-f1 .k{fill:#2b1418;stroke:#b9826a;stroke-width:1.8}.mue-f1 .r{fill:none;stroke:#8a5f55;stroke-width:1.6}
+.mue-muehlen path{fill:none;stroke:#ffd566;stroke-width:8;stroke-linecap:round;opacity:.75}
+.mue-zeichen *{fill:none;pointer-events:none}
+.mue-letzt{stroke:#ffd566;stroke-width:2.5;opacity:.85}
+.mue-von{stroke:#ffd566;stroke-width:2;stroke-dasharray:3 3;opacity:.8}
+.mue-weg{stroke:#ff6f7d;stroke-width:3.5;stroke-linecap:round;opacity:.85}
+.mue-kann{stroke:#fff;stroke-width:2.5;stroke-dasharray:5 4;animation:muepuls 1.3s ease-in-out infinite}
+.mue-gewaehlt{stroke:#fff;stroke-width:4.5}
+.mue-ziel{stroke:#fff;stroke-width:3;stroke-dasharray:5 4;animation:muepuls 1.3s ease-in-out infinite}
+.mue-beute{stroke:#ff4d62;stroke-width:4.5;animation:muepuls 1s ease-in-out infinite}
+@keyframes muepuls{0%,100%{opacity:1}50%{opacity:.45}}
+.mue-tasten circle{fill:transparent;stroke:none;outline:none}
+.mue-tasten circle.an{cursor:pointer}
+.mue-tasten circle:focus-visible{stroke:#fff;stroke-width:3}
+@media(min-width:700px) and (min-height:700px){.mue-vorrat{height:36px;gap:6px}.mue-vorrat i{width:30px;height:30px}.mue-brett{width:min(var(--w),calc(var(--h) - 92px))}}

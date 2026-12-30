@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Dame – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="dame.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=1"></script><script src="dame-regeln.js?v=1"></script>
+<script>
+var BRETT=(function(){
+  var KRONE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 17.5L2.5 7l5.6 4.2L12 4.5l3.9 6.7L21.5 7l-1 10.5z"/><path d="M4.5 20.5h15"/></svg>';
+  var A=null;
+  function steine(S,p){var s=p?-1:1;return S.b.filter(function(f,i){return f*s>0&&S.weg.indexOf(i)<0}).length}
+  /* Platz auf dem Bildschirm (dreht das Brett für Dunkel) */
+  function lage(i){var k=A.dreh?63-i:i;return 'translate('+(k&7)*100+'%,'+(k>>3)*100+'%)'}
+  function stein(i){
+    var e=document.createElement('div');e.className='dm-fig';e.innerHTML='<i>'+KRONE+'</i>';
+    e.style.transform=lage(i);A.figuren.appendChild(e);return e;
+  }
+  function weg(e){
+    if(A.ctx.neu||REDUCE||!e.animate){e.remove();return}
+    e.classList.add('fort');var a=e.firstChild.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.4)'}],{duration:260,fill:'forwards'});a.onfinish=function(){e.remove()};
+  }
+  function drehen(dreh){
+    A.dreh=dreh;
+    A.felder.forEach(function(f,k){var i=dreh?63-k:k;f.dataset.i=i;f.setAttribute('aria-label','abcdefgh'[i&7]+(8-(i>>3)))});
+    A.fig.forEach(function(e,i){if(e){e.classList.add('sofort');e.style.transform=lage(i);e.offsetWidth;e.classList.remove('sofort')}});
+  }
+  function tipp(i){
+    var c=A.ctx;if(!c||!c.darf)return;
+    var l=REGELN.zuege(c.S),z=l.filter(function(m){return m.n===i&&(A.wahl<0||m.v===A.wahl)});
+    if(l.some(function(m){return m.v===i})){A.wahl=i;A.wahlZ=c.z;Ton.spiel('karte',{laut:.4});c.neuZeichnen();return}
+    if(z.length===1){A.wahl=-1;c.zug({v:z[0].v,n:z[0].n});return}
+    if(c.S.b[i]*(c.dran?-1:1)>0&&l[0]&&l[0].x!==undefined){A.wink=true;c.neuZeichnen()}
+  }
+  return{
+    name:'Dame', kanal:'dame', pre:'dam_',
+    regeln:['Steine ziehen ein Feld schräg nach vorn und schlagen auch nur nach vorn.',
+      'Schlagen ist Pflicht. Kannst du danach weiterschlagen, musst du das tun.',
+      'Auf der letzten Reihe wird dein Stein zur Dame, und dein Zug ist vorbei.',
+      'Die Dame zieht und schlägt beliebig weit über die Schrägen.',
+      'Wer nicht mehr ziehen kann, verliert. Nach 30 Zügen je Seite ohne Schlag und ohne Steinzug steht es unentschieden.'],
+    optionen:[],
+    farben:['#f1e5cc','#e8697b'],
+    geheim:false,
+    tempo:600,
+    bau:function(el){
+      var k,b,h=document.createElement('div');h.className='dm-brett';
+      A={felder:[],fig:[],dreh:false,wahl:-1,wahlZ:-1,z:-1,ctx:null,wink:false};
+      for(k=0;k<64;k++){
+        b=document.createElement((((k>>3)+(k&7))%2)?'button':'div');b.className='dm-feld'+((((k>>3)+(k&7))%2)?' dunkel':'');
+        b.dataset.i=k;if(b.tagName==='BUTTON'){b.type='button';b.setAttribute('aria-label','abcdefgh'[k&7]+(8-(k>>3)));b.onclick=function(){tipp(+this.dataset.i)}}
+        h.appendChild(b);A.felder.push(b);
+      }
+      A.figuren=document.createElement('div');A.figuren.className='dm-figuren';h.appendChild(A.figuren);
+      el.appendChild(h);
+    },
+    zeig:function(ctx){
+      var S=ctx.S,i,e,zz=ctx.letzt&&ctx.letzt.zug;A.ctx=ctx;
+      if(A.dreh!==(ctx.sicht===1))drehen(ctx.sicht===1);
+      var neuerZug=!ctx.neu&&ctx.z!==A.z;
+      if(neuerZug&&ctx.z===A.z+1&&zz&&A.fig[zz.v]&&!A.fig[zz.n]){
+        e=A.fig[zz.n]=A.fig[zz.v];A.fig[zz.v]=null;e.style.transform=lage(zz.n);A.figuren.appendChild(e);e.offsetWidth;
+        Ton.spiel('gib',{laut:.6});
+      }
+      A.z=ctx.z;
+      for(i=0;i<64;i++){
+        var f=S.b[i];e=A.fig[i];
+        if(!f){if(e){A.fig[i]=null;weg(e)}continue}
+        if(!e)e=A.fig[i]=stein(i);
+        e.classList.toggle('dunkel',f<0);
+        if(f===2||f===-2){
+          if(!e.classList.contains('dame')){e.classList.add('dame');if(neuerZug)Ton.spiel('gut',{nach:.15})}
+        }else e.classList.remove('dame');
+        e.classList.toggle('geschlagen',S.weg.indexOf(i)>=0);
+      }
+      var l=ctx.darf?REGELN.zuege(S):[],von={},n=0;
+      l.forEach(function(m){if(!von[m.v]){von[m.v]=1;n++}});
+      if(A.wahlZ!==ctx.z||!von[A.wahl])A.wahl=-1;
+      if(n===1){A.wahl=l[0].v;A.wahlZ=ctx.z}
+      var ziel={};l.forEach(function(m){if(A.wahl<0||m.v===A.wahl)if(A.wahl>=0)ziel[m.n]=m.x!==undefined?2:1});
+      A.felder.forEach(function(b){
+        var i=+b.dataset.i;
+        b.classList.toggle('kann',!!von[i]);b.classList.toggle('wahl',i===A.wahl);
+        b.classList.toggle('ziel',!!ziel[i]);b.classList.toggle('schlag',ziel[i]===2);
+        b.classList.toggle('letzt',!!zz&&(i===zz.v||i===zz.n));
+      });
+      A.muss=l.length>0&&l[0].x!==undefined;
+    },
+    text:function(ctx){
+      if(!ctx.darf||ctx.ende){A.wink=false;return ''}
+      var w=A.wink;A.wink=false;
+      if(ctx.S.kette>=0)return 'Schlag weiter';
+      if(A.muss)return w?'Du musst mit einem markierten Stein schlagen':'Schlagzwang: Du musst schlagen';
+      return '';
+    },
+    info:function(S,p){var n=steine(S,p);return (p?'Dunkel':'Hell')+', '+n+(n===1?' Stein':' Steine')}
+  };
+})();
+</script>
+<script src="brett-runde.js?v=1"></script><script src="party.js?v=6"></script><script src="team.js?v=19"></script><script>los()</script></body></html>

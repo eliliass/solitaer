@@ -5,7 +5,10 @@ function rnd(n){var a='abcdefghjkmnpqrstuvwxyz23456789',s='',i;for(i=0;i<n;i++)s
 var room=(qs.get('raum')||'').replace(/[^a-z0-9]/g,'').slice(0,12);
 if(!room){room=ls(SPIEL.pre+'room')||rnd(8);ls(SPIEL.pre+'room',room);ls(SPIEL.pre+'host_'+room,'1');history.replaceState(null,'','?raum='+room)}
 var isHost=ls(SPIEL.pre+'host_'+room)==='1';
-var me=ls('tar_id')||rnd(10);ls('tar_id',me);
+var ICH=ls('tar_id')||rnd(10),me=ICH;ls('tar_id',ICH);
+/* Mehrere an einem Handy: die weiteren heißen ICH~2, ICH~3 ... */
+function hier(id){return id===ICH||isHost&&String(id).indexOf(ICH+'~')===0}
+function lokale(seats){return seats.filter(function(i){return i&&i.indexOf(ICH+'~')===0}).length}
 /* Wer allein gegen Computer spielt, braucht keine Verbindung. Online geht es erst mit Einladung, Team oder Link. */
 var online=!isHost||/^\d{4}$/.test(room)||ls(SPIEL.pre+'online_'+room)==='1';
 function onlineGehen(){if(online)return;online=true;ls(SPIEL.pre+'online_'+room,'1');verbinde();if(!view||!view.G)render()}
@@ -23,7 +26,7 @@ var H={seats:[me,null,null,null],names:{},bilder:{},G:null,cfg:SPIEL.cfg||{}},se
 if(isHost){try{var s=JSON.parse(ls(SPIEL.pre+'state_'+room)||'null');if(s&&s.seats)H=s;if(H.seats.some(function(id){return id&&id!==me}))online=true}catch(e){}H.names[me]=nick;}
 if(isHost){BILDER=H.bilder=H.bilder||{};BILDER[me]=meinBild}
 function send(ev,p){if(live)ch.send({type:'broadcast',event:ev,payload:p})}
-function present(id){return id===me||Date.now()-(seen[id]||0)<20000}
+function present(id){return hier(id)||Date.now()-(seen[id]||0)<20000}
 function snapshot(){
   return{seats:H.seats,names:H.names,hat:hat(),cfg:H.cfg,G:H.G,away:H.seats.map(function(id){return !!id&&!present(id)})};
 }
@@ -31,7 +34,52 @@ function publish(){
   if(!isHost)return;
   if(H.G)H.G.v++;
   ls(SPIEL.pre+'state_'+room,JSON.stringify(H));
-  view=JSON.parse(JSON.stringify(snapshot()));send('view',view);render();schedule();
+  var zug=SPIEL.sofort&&H.G&&H.G.phase==='play'?H.seats[H.G.turn]:null;
+  me=zug&&hier(zug)?zug:H.G&&H.G.phase==='play'&&lokale(H.seats)?me:ICH;
+  view=JSON.parse(JSON.stringify(snapshot()));send('view',view);render();decke();schedule();
+}
+/* ---------- Brettspiele: ohne Vorraum ---------- */
+function fern(){return H.seats.filter(function(i){return i&&!hier(i)&&present(i)})}
+function starte(){
+  var andere=fern(),w=Zahl.stand(SPIEL.pre,SPIEL.sitze),platz=[2,1,3],k,nr=0,m;
+  H.wahl=JSON.stringify(w);H.seats=[ICH,null,null,null];H.names[ICH]=nick;offen=ICH;me=ICH;
+  if(andere.length)andere.slice(0,3).forEach(function(id){H.seats[platz[nr++]]=id});
+  else if(!(/^\d{4}$/.test(room)&&Zahl.wahl().lobby>1))for(k=2;k<=w.menschen;k++){H.seats[platz[nr++]]=ICH+'~'+k;H.names[ICH+'~'+k]='Spieler '+k}
+  if(lokale(H.seats)&&nick==='Spieler')H.names[ICH]='Spieler 1';
+  m=H.seats.filter(Boolean).length;
+  H.cfg.n=Math.min(SPIEL.sitze.max,Math.max(SPIEL.sitze.min,m+w.bots));H.cfg.stufe=w.stufe;
+  for(k in w.opt)H.cfg[k]=w.opt[k];
+  H.G=newGame(H.cfg);H.G.gid=rnd(8);publish();
+}
+var offen=ICH;
+function decke(){
+  if(!SPIEL.sofort)return;
+  var d=document.getElementById('decke'),noetig=H.G&&H.G.phase==='play'&&lokale(H.seats)&&hier(H.seats[H.G.turn])&&H.seats[H.G.turn]!==offen;
+  if(!noetig){if(d)d.remove();return}
+  var id=H.seats[H.G.turn],n=esc(H.names[id]||'Spieler');if(d&&d.dataset.id===id)return;if(d)d.remove();
+  d=document.createElement('div');d.id='decke';d.dataset.id=id;
+  d.style.cssText='position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:var(--tisch,#581a28);padding:24px';
+  d.innerHTML='<h2 style="margin:0">Gib das Handy an '+n+'</h2><button class="go">Ich bin '+n+'</button><a class="pill" href="index.html">‹ Spiele</a>';
+  d.querySelector('button').onclick=function(){offen=id;d.remove()};document.body.appendChild(d);
+}
+function aufstellBlatt(){
+  var b=document.createElement('div');b.id='tblatt';b.innerHTML='<div><h3>'+SPIEL.name+'</h3><div class="zinhalt" style="display:contents"></div></div>';document.body.appendChild(b);
+  function zu(){Weich.weg(b)}b.onclick=function(e){if(e.target===b)zu()};
+  var box=b.querySelector('.zinhalt');
+  (function male(){
+    var o={pre:SPIEL.pre,sitze:SPIEL.sitze,fern:isHost?fern().length:(view?view.seats.filter(Boolean).length-1:0),extra:SPIEL.optionen(view)};
+    box.innerHTML=(isHost?Zahl.blattHtml(o)+'<small>Gilt ab der nächsten Partie.</small><button class="go" data-neu="1">Neue Partie jetzt</button>':'<small>Der Gastgeber stellt auf.</small>'+o.extra)+'<button data-ein="1">Freunde einladen</button>';
+    Zahl.blattBinde(box,o,male);
+    box.querySelectorAll('[data-k]').forEach(function(e){e.disabled=!isHost;e.onclick=function(){
+      var x=e.dataset.v,n={},w=Zahl.stand(SPIEL.pre,SPIEL.sitze),k;n[e.dataset.k]=x==='true'?true:x==='false'?false:/^\d+$/.test(x)?+x:x;
+      for(k in w.opt)if(n[k]===undefined)n[k]=w.opt[k];Zahl.merke(SPIEL.pre,{opt:n,menschen:w.menschen,bots:w.bots});
+      e.parentNode.querySelectorAll('[data-k]').forEach(function(a){a.classList.toggle('on',a===e)});
+    }});
+    var neuB=box.querySelector('[data-neu]'),ein=box.querySelector('[data-ein]');
+    if(neuB)neuB.onclick=function(){zu();starte()};
+    ein.onclick=function(){zu();einladen(ein)};
+  })();
+  Weich.auf(b,'blatt',{zu:zu});
 }
 /* Computer und abwesende Spieler ziehen, der Tisch wird abgeräumt: das regelt jedes Spiel selbst */
 function schedule(){
@@ -45,6 +93,7 @@ function sit(id){
 }
 function hostAct(id,a){
   var p=H.seats.indexOf(id);if(p<0||!H.G||a.t==='clear')return;
+  if(SPIEL.sofort&&a.t==='next'&&H.G.phase==='end'&&H.G.winner!==null){starte();return}
   if(act(H.G,p,a))publish();
 }
 function doAct(a){if(isHost)hostAct(me,a);else send('act',{id:me,a:a,v:view.G.v})}
@@ -67,6 +116,7 @@ function verbinde(){
     if(!isHost)return;var p=m.payload,id=String(p.id),back=!present(id),known=H.names[id]===clean(p.n)&&H.seats.indexOf(id)>=0;
     seen[id]=Date.now();H.names[id]=clean(p.n)||'Spieler';var neu=bildOk(p.b)&&BILDER[id]!==p.b;if(neu)BILDER[id]=p.b;sit(id);
     if(neu||p.fehlt)send('bilder',BILDER);
+    if(!known&&SPIEL.sofort&&H.G&&SPIEL.frisch(H.G)){starte();return}
     if(back||!known||neu)publish();
   });
   ch.on('broadcast',{event:'act'},function(m){if(isHost&&H.G&&(m.payload.v===H.G.v||m.payload.a.t==='doubt'))hostAct(String(m.payload.id),m.payload.a)});
@@ -106,7 +156,7 @@ function leave(){
 /* ---------- Anzeige ---------- */
 /* Computer haben am Tisch einen Namen, das Robotergesicht zeigt, wer keiner ist */
 var BOTS=['Karim','Yara','Sami','Nour'];
-function nameOf(v,seat,mine){var id=v.seats[seat];if(!id)return v.G?BOTS[seat]:'Computer';if(seat===mine)return 'Du';return v.names[id]||'Spieler'}
+function nameOf(v,seat,mine){var id=v.seats[seat];if(!id)return v.G?BOTS[seat]:'Computer';if(seat===mine&&!lokale(v.seats))return 'Du';return v.names[id]||'Spieler'}
 function esc(s){return String(s).replace(/[<>&"]/g,'')}
 /* Freundesliste aus team.js, zur Not der Link */
 function einladen(b){if(window.Team)Team.oeffnen();else invite(b)}
@@ -190,11 +240,13 @@ function deal(G,mine,fertig){
   later(960+37*36+430,function(){var los=function(){T.busy=false;if(view&&view.G)render()};if(fertig)fertig(los);else los()});
 }
 /* Sieg und Punkte zählen im Profil, aber jede Runde nur einmal (auch nach Neuladen) */
-function werten(key,punkte,sieg){if(!key||ls('gebucht')===key)return;ls('gebucht',key);if(window.Konto)Konto.buchen(punkte,1,sieg?1:0)}
+function werten(key,punkte,sieg){if(isHost&&lokale(H.seats))return;if(!key||ls('gebucht')===key)return;ls('gebucht',key);if(window.Konto)Konto.buchen(punkte,1,sieg?1:0)}
 function find(el){for(var k in T.hand)if(T.hand[k].el===el)return T.hand[k]}
 /* Das iPad meldet nach dem Wiederöffnen manchmal erst eine falsche Größe und sagt dann nicht Bescheid:
    dann lägen die Handkarten unter dem Bildschirm. Deshalb selbst nachmessen. */
 function passt(){if(T&&!document.hidden&&T.mass!==app.clientWidth+'x'+app.clientHeight)window.dispatchEvent(new Event('resize'))}
 ['visibilitychange','pageshow','focus'].forEach(function(e){window.addEventListener(e,passt,true)});
 document.addEventListener('visibilitychange',passt);setInterval(passt,400);
-function los(){if(isHost)view=snapshot();render();verbinde();if(isHost)schedule()}
+function los(){
+  if(isHost&&SPIEL.sofort&&(!H.G||SPIEL.frisch(H.G)&&H.wahl!==JSON.stringify(Zahl.stand(SPIEL.pre,SPIEL.sitze))||H.G.phase==='end'&&H.G.winner!==null)){render();verbinde();starte();return}
+  if(isHost)view=snapshot();render();verbinde();if(isHost){if(SPIEL.sofort&&H.G)publish();else schedule()}}

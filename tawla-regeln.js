@@ -83,7 +83,7 @@ function neu(cfg,ids,alt){
   if(weiter&&alt.sitze[1]===null&&ids.length>1)weiter=false;
   return{n:((alt&&alt.n)||0)+1,runde:weiter?alt.runde+1:1,gid:Math.random().toString(36).slice(2,10),
     phase:'start',sitze:weiter?alt.sitze.slice():[ids[0],ids[1]||null],punkte:weiter?alt.punkte.slice():[0,0],ziel:ziel,
-    stufe:cfg.stufe==='locker'?'locker':'stark',pos:[startPos(),startPos()],turn:0,wurf:null,rest:[],anwurf:null,hist:[],
+    stufe:cfg.stufe==='leicht'||cfg.stufe===1?'leicht':cfg.stufe==='locker'||cfg.stufe===2?'locker':'stark',pos:[startPos(),startPos()],turn:0,wurf:null,rest:[],anwurf:null,hist:[],
     z:0,nr:0,zuege:0,last:null,sieger:null,wert:0,matchEnde:false,ende:0};
 }
 function rollen(G,p,a,b){
@@ -204,6 +204,7 @@ function guete(pos,p){
 /* bester ganzer Zug, zurück kommt sein erster Schritt */
 function botZug(pos,p,rest,stufe){
   var erst=erlaubt(pos,p,rest);if(erst.length<2)return erst[0]||null;
+  if(stufe==='leicht'&&Math.random()<.85)return erst[Math.floor(Math.random()*erst.length)];
   var merk={},schon={},best=null;
   function lauf(q,r,z){
     var k=q[0].join()+'|'+q[1].join()+'|'+r.join();if(schon[k])return;schon[k]=1;

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Schach – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="schach.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=1"></script><script src="schach-regeln.js?v=1"></script>
+<script>
+var BRETT=(function(){
+/* eigene Figuren, gezeichnet auf 100 x 100 */
+var SOCKEL='<path d="M24 80h52l3 7q1 4-4 4H25q-5 0-4-4z"/>';
+var FIGUR={
+  p:'<path d="M37 80q9-13 9-29h8q0 16 9 29z"/><ellipse cx="50" cy="50" rx="15" ry="5"/><circle cx="50" cy="35" r="13"/>',
+  r:'<path d="M33 80l4-40h26l4 40z"/><path d="M29 18h10v8h6v-8h10v8h6v-8h10v18l-6 6H35l-6-6z"/>',
+  n:'<path d="M31 80q0-13 13-23l7-9-14 7q-5 5-10 1l-7-8q-1-3 1-6l17-18 3-13 9 9q26 5 26 35 0 14-4 25z"/><circle class="sa-auge" cx="38" cy="34" r="3"/><path class="sa-linie" d="M55 25q14 10 13 33"/>',
+  b:'<path d="M36 80q9-8 9-20h10q0 12 9 20z"/><ellipse cx="50" cy="60" rx="17" ry="5"/><path d="M50 18q19 15 16 30-3 10-16 10t-16-10q-3-15 16-30z"/><circle cx="50" cy="14" r="6"/><path class="sa-linie" d="M57 29L45 43"/>',
+  q:'<path d="M32 80l-4-17h44l-4 17z"/><path d="M28 63L17 28l19 18 3-27 11 26 11-26 3 27 19-18-11 35z"/><circle cx="16" cy="25" r="6"/><circle cx="39" cy="17" r="6"/><circle cx="61" cy="17" r="6"/><circle cx="84" cy="25" r="6"/>',
+  k:'<path d="M45 6h10v8h8v9h-8v13H45V23h-8v-9h8z"/><path d="M31 80q-3-13-15-24-6-16 9-21 14-3 25 11 11-14 25-11 15 5 9 21-12 11-15 24z"/><path class="sa-linie" d="M32 68q18-6 36 0"/>'
+};
+var NAME={p:'Bauer',r:'Turm',n:'Springer',b:'Läufer',q:'Dame',k:'König'},WERT={p:1,n:3,b:3,r:5,q:9,k:0},ANFANG={p:8,n:2,b:2,r:2,q:1};
+function farbe(c){return c===c.toUpperCase()?0:1}
+function svg(c,kl){var t=c.toLowerCase();return '<svg class="sa-svg '+(farbe(c)?'sa-s':'sa-w')+(kl||'')+'" viewBox="0 0 100 100" aria-hidden="true">'+FIGUR[t]+SOCKEL+'</svg>'}
+var U=null;
+function ort(s){var c=s&7,r=s>>3;if(U.dreh){c=7-c;r=7-r}return'translate('+c*100+'%,'+r*100+'%)'}
+function mitte(s){var c=s&7,r=s>>3;if(U.dreh){c=7-c;r=7-r}return{x:c,y:r}}
+function neueFigur(c,s){
+  var e=document.createElement('div');e.className='sa-fig';e.dataset.c=c;e.innerHTML=svg(c);e.style.transform=ort(s);U.figuren.appendChild(e);return e;
+}
+function setze(e,c,s){if(e.dataset.c!==c){e.dataset.c=c;e.innerHTML=svg(c)}var t=ort(s);if(e.style.transform!==t)e.style.transform=t}
+function geschlagen(e){if(U.still){e.remove();return}e.classList.add('weg');setTimeout(function(){e.remove()},260)}
+/* Figuren auf den neuen Stand bringen: erst den letzten Zug nachspielen, damit die richtige Figur gleitet */
+function stelle(S,letzt){
+  var f=U.da,z=letzt&&letzt.zug,i,e,c;
+  if(z&&f[z.von]){
+    e=f[z.von];
+    /* en passant: Bauer zieht schräg auf ein leeres Feld */
+    if(e.dataset.c.toLowerCase()==='p'&&(z.von&7)!==(z.nach&7)&&!f[z.nach]){var w=(z.von&56)|(z.nach&7);if(f[w]){geschlagen(f[w]);f[w]=null}}
+    if(f[z.nach])geschlagen(f[z.nach]);
+    f[z.nach]=e;f[z.von]=null;
+    e.style.zIndex=2;if(U.oben&&U.oben!==e)U.oben.style.zIndex='';U.oben=e;
+    if(e.dataset.c.toLowerCase()==='k'&&Math.abs(z.nach-z.von)===2){
+      var tv=z.nach>z.von?z.von+3:z.von-4,tn=z.nach>z.von?z.von+1:z.von-1;if(f[tv]){f[tn]=f[tv];f[tv]=null}
+    }
+  }
+  for(i=0;i<64;i++){
+    c=S.b.charAt(i);
+    if(c==='.'){if(f[i]){geschlagen(f[i]);f[i]=null}}
+    else if(!f[i])f[i]=neueFigur(c,i);
+    else setze(f[i],c,i);
+  }
+}
+function beute(S){
+  var da=[{},{}],raus=['',''],punkte=[0,0],i,c,s,t;
+  for(i=0;i<64;i++){c=S.b.charAt(i);if(c==='.')continue;s=farbe(c);t=c.toLowerCase();da[s][t]=(da[s][t]||0)+1;punkte[s]+=WERT[t]}
+  for(s=0;s<2;s++)['q','r','b','n','p'].forEach(function(t){for(i=da[s][t]||0;i<ANFANG[t];i++)raus[s]+=svg(s?t:t.toUpperCase())});
+  return{raus:raus,vor:punkte[0]-punkte[1]};
+}
+function meine(S,feld){var c=S.b.charAt(feld);return c!=='.'&&farbe(c)===S.w}
+function tipp(ev){
+  var x=U.ctx;if(!x||!x.darf||U.wahl)return;
+  var r=U.brett.getBoundingClientRect(),c=Math.floor((ev.clientX-r.left)/r.width*8),z=Math.floor((ev.clientY-r.top)/r.height*8);
+  if(c<0||c>7||z<0||z>7)return;
+  if(U.dreh){c=7-c;z=7-z}
+  var s=z*8+c,l=U.zuege.filter(function(m){return m.von===U.sel&&m.nach===s});
+  if(l.length){
+    if(l[0].um){U.wahl=l;x.neuZeichnen();return}
+    U.sel=-1;markiere(x);x.zug(l[0]);return;
+  }
+  U.sel=meine(x.S,s)&&s!==U.sel?s:-1;x.neuZeichnen();
+}
+function feldMarke(s,kl){var p=mitte(s);return '<rect class="'+kl+'" x="'+p.x+'" y="'+p.y+'" width="1" height="1"/>'}
+function markiere(x){
+  var h='',z=x.letzt&&x.letzt.zug;
+  if(z&&x.z)h+=feldMarke(z.von,'sa-letzt')+feldMarke(z.nach,'sa-letzt');
+  if(U.schach>=0){var k=mitte(U.schach);h+='<circle class="sa-schach" cx="'+(k.x+.5)+'" cy="'+(k.y+.5)+'" r=".62" fill="url(#sa-rot)"/>'}
+  if(U.sel>=0){
+    h+=feldMarke(U.sel,'sa-sel');var war={};
+    U.zuege.forEach(function(m){
+      if(m.von!==U.sel||war[m.nach])return;war[m.nach]=1;var p=mitte(m.nach),schlag=x.S.b.charAt(m.nach)!=='.'||(m.nach===x.S.ep&&x.S.b.charAt(m.von).toLowerCase()==='p');
+      h+=schlag?'<circle class="sa-ring" cx="'+(p.x+.5)+'" cy="'+(p.y+.5)+'" r=".43"/>':'<circle class="sa-punkt" cx="'+(p.x+.5)+'" cy="'+(p.y+.5)+'" r=".15"/>';
+    });
+  }
+  if(U.marken.dataset.h!==h){U.marken.dataset.h=h;U.marken.innerHTML=h}
+}
+/* Auswahl der Figur beim Umwandeln */
+function auswahl(x){
+  var d=U.brett.querySelector('.sa-um');
+  if(!U.wahl){if(d)d.remove();return}
+  if(d)return;
+  d=document.createElement('div');d.className='sa-um';var w=x.S.w;
+  d.innerHTML='<div><p>Dein Bauer wird zur</p><div class="sa-um-reihe">'+['q','r','b','n'].map(function(t){return '<button data-um="'+t+'" aria-label="'+NAME[t]+'">'+svg(w?t:t.toUpperCase())+'<small>'+NAME[t]+'</small></button>'}).join('')+'</div></div>';
+  d.addEventListener('click',function(e){
+    e.stopPropagation();
+    var b=e.target.closest('button'),l=U.wahl;U.wahl=null;U.sel=-1;
+    if(b&&l){var m=l.filter(function(z){return z.um===b.dataset.um})[0];if(m){d.remove();markiere(U.ctx);U.ctx.zug(m);return}}
+    U.ctx.neuZeichnen();
+  });
+  U.brett.appendChild(d);
+}
+return{
+  name:'Schach', kanal:'schach', pre:'sch_',
+  regeln:[
+    'Weiß beginnt. Wer den gegnerischen König <b>matt</b> setzt, gewinnt.',
+    '<b>Rochade:</b> König zwei Felder zum Turm, wenn beide noch nie gezogen haben, der Weg frei ist und der König weder im Schach steht noch durch eines zieht.',
+    '<b>En passant:</b> Ein Bauer, der mit einem Doppelschritt an deinem vorbeizieht, darf sofort geschlagen werden.',
+    'Am anderen Ende wird dein Bauer zur Dame, zum Turm, Läufer oder Springer.',
+    '<b>Unentschieden:</b> Patt, dreimal dieselbe Stellung, 50 Züge ohne Schlag und Bauernzug oder zu wenig Figuren für ein Matt.'
+  ],
+  optionen:[],
+  farben:['#f6ead0','#c99a62'],
+  tempo:450,
+  bau:function(el,S){
+    var i,f='';
+    for(i=0;i<64;i++)f+='<rect class="'+(((i>>3)+i)&1?'sa-dunkel':'sa-hell')+'" x="'+(i&7)+'" y="'+(i>>3)+'" width="1" height="1"/>';
+    el.innerHTML='<div class="sa-beute"></div><div class="sa-brett" role="group" aria-label="Schachbrett">'+
+      '<svg class="sa-grund" viewBox="0 0 8 8" aria-hidden="true"><defs><radialGradient id="sa-rot"><stop offset="0" stop-color="#ff2b3f"/><stop offset=".55" stop-color="#ff2b3f" stop-opacity=".75"/><stop offset="1" stop-color="#ff2b3f" stop-opacity="0"/></radialGradient></defs>'+f+'<g class="sa-marken"></g><g class="sa-rand"></g></svg><div class="sa-figuren"></div></div><div class="sa-beute"></div>';
+    U={brett:el.querySelector('.sa-brett'),marken:el.querySelector('.sa-marken'),rand:el.querySelector('.sa-rand'),figuren:el.querySelector('.sa-figuren'),beute:el.querySelectorAll('.sa-beute'),
+      da:new Array(64),dreh:null,sel:-1,wahl:null,z:-1,ctx:null,zuege:[],schach:-1,oben:null,still:true};
+    U.brett.addEventListener('click',tipp);
+  },
+  zeig:function(ctx){
+    var S=ctx.S,dreh=ctx.sicht===1,neuerZug=U.z!==ctx.z,sprung=ctx.neu||U.dreh!==dreh;
+    U.ctx=ctx;
+    if(U.dreh!==dreh){
+      U.dreh=dreh;U.figuren.innerHTML='';U.da=new Array(64);U.marken.dataset.h='';
+      var h='',i;for(i=0;i<8;i++){var r=dreh?i+1:8-i,b='abcdefgh'.charAt(dreh?7-i:i);
+        h+='<text class="'+(i&1?'sa-td':'sa-th')+'" x=".05" y="'+(i+.23)+'">'+r+'</text><text class="'+(i&1?'sa-th':'sa-td')+'" x="'+(i+.95)+'" y="7.94" text-anchor="end">'+b+'</text>'}
+      U.rand.innerHTML=h;
+    }
+    if(neuerZug){U.z=ctx.z;U.sel=-1;U.wahl=null}
+    if(!ctx.darf){U.sel=-1;U.wahl=null}
+    if(neuerZug||sprung){
+      U.still=sprung||REDUCE;U.brett.classList.toggle('still',U.still);
+      stelle(S,neuerZug&&!sprung?ctx.letzt:null);
+      var be=beute(S);U.beute[0].innerHTML=be.raus[dreh?1:0];U.beute[1].innerHTML=be.raus[dreh?0:1];
+      U.schach=REGELN.schach(S);
+      if(U.still){void U.brett.offsetWidth;U.brett.classList.toggle('still',REDUCE)}
+      if(!sprung&&ctx.letzt){
+        var weniger=U.figurenZahl>64-(S.b.split('.').length-1);
+        Ton.spiel(weniger?'stempel':'karte',{laut:weniger?.6:.5});if(U.schach>=0&&!ctx.ende)Ton.spiel('gut',{laut:.5,nach:.15});
+      }
+      U.figurenZahl=64-(S.b.split('.').length-1);
+    }
+    U.zuege=ctx.darf?REGELN.zuege(S):[];
+    markiere(ctx);auswahl(ctx);
+  },
+  text:function(ctx){
+    if(ctx.ende)return ctx.ende.text;
+    if(U.schach<0)return'';
+    var n=ctx.name(ctx.dran);return'Schach! '+(n==='Du'?'Du bist dran':n+' ist dran');
+  },
+  info:function(S,platz){
+    var v=beute(S).vor*(platz?-1:1);
+    return(platz?'Schwarz':'Weiß')+(v>0?' · +'+v:'');
+  }
+};
+})();
+</script>
+<script src="brett-runde.js?v=1"></script><script src="party.js?v=6"></script><script src="team.js?v=19"></script><script>los()</script></body></html>

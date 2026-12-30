@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex"><title>Tawla – Spieleabend</title>
 <link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="tawla.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
-<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="tawla-regeln.js?v=1"></script>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=1"></script><script src="tawla-regeln.js?v=2"></script>
 <script>
 /* Tawla: Anzeige. Das Brett steht, die Steine werden nur verschoben.
    Alles wird aus der Sicht dessen gezeichnet, der vor dem Handy sitzt: sein Haus ist unten rechts. */
@@ -16,12 +16,17 @@ var AUGEN=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
 var B=null;/* das Brett der laufenden Partie */
 
 function meinPlatz(G){return G.sitze.indexOf(me)}
-function sicht(G){var s=meinPlatz(G);return s<0?0:s}
+function sicht(G){var s=G.sitze.indexOf(ICH);return s<0?0:s}
 function spielerName(G,s){var id=G.sitze[s];return id?nameVon(id):COMPUTER}
 function ichDran(G){return (G.phase==='zug'||G.phase==='wurf')&&G.sitze[G.turn]===me}
 function dabei(G){return meinPlatz(G)>=0}
 
-var SPIEL={name:'Tawla',kanal:'tawla',pre:'taw_',min:1,cfg:{ziel:1,stufe:'stark'},
+var SPIEL={name:'Tawla',kanal:'tawla',pre:'taw_',min:1,cfg:{ziel:1,stufe:3},
+  sofort:true,sitze:{min:2,max:2,standard:2},
+  dran:function(G){return G.phase==='zug'||G.phase==='wurf'?G.sitze[G.turn]:null},
+  frisch:function(G){return !G.z&&G.runde===1},
+  koepfe:function(G){return G.sitze.filter(Boolean).length},
+  optionen:function(v){var o=Zahl.stand('taw_',{min:2,max:2,standard:2}).opt;return SPIEL.lobby({cfg:{ziel:o.ziel||v.cfg.ziel||1},spieler:v.spieler},true)},
   lobby:function(v,chef){
     var h='<ul class="regeln"><li>Bring deine 15 Steine in dein Haus unten rechts und <b>würfle sie raus</b>. Wer zuerst alle draußen hat, gewinnt.</li>'+
       '<li>Jeder Würfel ist ein Schritt, ein <b>Pasch</b> zählt viermal. Nutze so viele wie möglich, geht nur einer, dann den höheren.</li>'+
@@ -29,11 +34,6 @@ var SPIEL={name:'Tawla',kanal:'tawla',pre:'taw_',min:1,cfg:{ziel:1,stufe:'stark'
       '<li><b>Mars:</b> Hat der Verlierer noch keinen Stein draußen, zählt der Sieg doppelt.</li></ul>';
     var z=v.cfg.ziel,s=v.cfg.stufe;
     h+='<label>Match bis</label>'+(chef?'<div class="chips">'+opt('ziel',1,'1 Punkt')+opt('ziel',3,'3 Punkte')+opt('ziel',5,'5 Punkte')+'</div>':'<b style="font-size:19px">'+z+(z===1?' Punkt':' Punkte')+'</b>');
-    if(v.spieler.length<2){
-      if(chef)h+='<label>Computer</label><div class="chips">'+opt('stufe','locker','Locker')+opt('stufe','stark','Stark')+'</div>';
-      else h+='<label>Computer</label><b style="font-size:19px">'+(s==='locker'?'Locker':'Stark')+'</b>';
-      h+='<p class="erklaer">Allein spielst du gegen den Computer. Für zwei schick einen Link.</p>';
-    }else if(v.spieler.length>2)h+='<p class="erklaer">Die ersten zwei spielen, alle anderen schauen zu.</p>';
     return h;
   },
   badge:function(G){return G.ziel===1?'Ein Spiel':'Spiel '+G.runde+' · bis '+G.ziel},
@@ -317,4 +317,4 @@ function neuMessen(){
 window.addEventListener('resize',neuMessen);
 /* das iPad meldet nach dem Wiederöffnen manchmal erst eine falsche Größe: selbst nachmessen */
 setInterval(function(){if(!document.hidden)neuMessen()},500);
-</script><script src="party.js?v=5"></script><script src="team.js?v=18"></script><script>los()</script></body></html>
+</script><script src="party.js?v=6"></script><script src="team.js?v=19"></script><script>los()</script></body></html>

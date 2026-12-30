@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Reversi – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="reversi.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=1"></script><script src="reversi-regeln.js?v=1"></script>
+<script>
+var BRETT=(function(){
+  function stein(e){return e.firstChild}
+  /* Stein fällt aufs Brett */
+  function legen(s,hell){
+    if(!s.animate||REDUCE)return;
+    var r=' rotateY('+(hell?180:0)+'deg)';
+    s.animate([{transform:'perspective(300px) scale(1.45)'+r,opacity:0},{transform:'perspective(300px) scale(1)'+r,opacity:1}],{duration:220,easing:'cubic-bezier(.3,.7,.3,1)'});
+  }
+  /* Stein hebt ab, dreht sich und landet mit der anderen Seite oben */
+  function drehen(s,hell,warte){
+    if(!s.animate||REDUCE)return;
+    var a=hell?0:180,b=hell?180:360;
+    s.animate([{transform:'perspective(300px) scale(1) rotateY('+a+'deg)'},{transform:'perspective(300px) scale(1.2) rotateY('+(a+90)+'deg)'},{transform:'perspective(300px) scale(1) rotateY('+b+'deg)'}],
+      {duration:360,delay:warte,easing:'ease-in-out',fill:'backwards'});
+  }
+  return{
+    name:'Reversi',kanal:'reversi',pre:'rev_',
+    regeln:['Dunkel beginnt. Lege deinen Stein so, dass du eine Reihe fremder Steine zwischen dem neuen und einem deiner Steine einschließt: waagrecht, senkrecht oder schräg.',
+      'Alle eingeschlossenen Steine drehen sich auf deine Farbe. Goldene Punkte zeigen, wo du legen darfst.',
+      'Kannst du nirgends legen, setzt du von selbst aus. Kann keiner mehr, ist Schluss und die meisten Steine gewinnen.',
+      'Tipp: Ecken dreht dir niemand mehr um.'],
+    farben:['#c99560','#f1e5cc'],
+    tempo:800,
+    bau:function(el,S){
+      var h='<div class="rv-brett" role="group" aria-label="Spielbrett">',i;
+      for(i=0;i<64;i++)h+='<button class="rv-f" data-f="'+i+'" aria-disabled="true"><span class="rv-s"><i></i><i></i></span></button>';
+      el.innerHTML=h+'</div>';
+      var b=el.firstChild;
+      el.rv={felder:[].slice.call(b.children),alt:null,z:-1,ctx:null,frei:[]};
+      b.onclick=function(e){
+        var k=e.target.closest('.rv-f'),c=el.rv.ctx;
+        if(k&&c&&c.darf&&el.rv.frei[+k.dataset.f])c.zug({f:+k.dataset.f});
+      };
+    },
+    zeig:function(ctx){
+      var r=ctx.el.rv,S=ctx.S,i,frei=[],neuZug=!ctx.neu&&r.z!==ctx.z;
+      r.ctx=ctx;
+      if(ctx.darf&&!ctx.ende)REGELN.zuege(S).forEach(function(z){frei[z.f]=true});
+      r.frei=frei;
+      for(i=0;i<64;i++){
+        var e=r.felder[i],w=S.b.charAt(i),vor=r.alt?r.alt.charAt(i):'.';
+        if(!r.alt||w!==vor){
+          e.classList.toggle('voll',w!=='.');e.classList.toggle('hell',w==='1');
+          if(neuZug&&w!=='.'){
+            if(vor==='.')legen(stein(e),w==='1');
+            else drehen(stein(e),w==='1',110+55*(Math.max(Math.abs(i%8-S.l%8),Math.abs((i>>3)-(S.l>>3)))-1));
+          }
+        }
+        e.classList.toggle('frei',!!frei[i]);
+        e.classList.toggle('letzt',S.l===i);
+        var t='Feld '+'abcdefgh'[i%8]+((i>>3)+1)+', '+(w==='0'?'dunkler Stein':w==='1'?'heller Stein':frei[i]?'hier darfst du legen':'leer');
+        if(e.getAttribute('aria-label')!==t)e.setAttribute('aria-label',t);
+        var aus=frei[i]?'false':'true';
+        if(e.getAttribute('aria-disabled')!==aus)e.setAttribute('aria-disabled',aus);
+      }
+      if(neuZug){Ton.spiel('gib');if(S.p>=0&&!ctx.ende)Ton.spiel('schade',{nach:.5,laut:.5})}
+      r.alt=S.b;r.z=ctx.z;
+    },
+    text:function(ctx){
+      var S=ctx.S;
+      if(ctx.ende||S.p<0)return '';
+      var p=ctx.name(S.p),d=ctx.name(ctx.dran);
+      return (p==='Du'?'Du kannst nicht, ':p+' kann nicht, ')+(d==='Du'?'du bist':d+' ist')+' nochmal dran';
+    },
+    info:function(S,platz){return (platz?'Hell: ':'Dunkel: ')+REGELN.punkte(S)[platz]}
+  };
+})();
+</script>
+<script src="brett-runde.js?v=1"></script><script src="party.js?v=6"></script><script src="team.js?v=19"></script><script>los()</script></body></html>

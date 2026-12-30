@@ -17,7 +17,7 @@ function neu(cfg,ids,alt){
   var G={n:(alt.n||0)+1,runde:(alt.runde||0)+1,gid:Math.random().toString(36).slice(2,10),phase:'wurf',sitz:sitz,fig:fig,
     f:[0,1,2,3].map(function(){var a=[],k;for(k=0;k<fig;k++)a.push(-1);return a}),
     turn:0,w:0,versuch:0,sechs:0,schritt:0,wurfNr:0,zugNr:0,zug:null,wurf:null,sieger:null,raus:[0,0,0,0],
-    punkte:alt.punkte||{},dabei:leute.slice(),art:'',ende:0,warte:0};
+    punkte:alt.punkte||{},dabei:leute.slice(),stufe:+cfg.stufe||2,art:'',ende:0,warte:0};
   var l=benutzt(G);
   G.turn=alt.sieger!==null&&alt.sieger!==undefined&&sitz[alt.sieger]?alt.sieger:l[Math.floor(Math.random()*l.length)];
   return G;
@@ -109,8 +109,11 @@ function gefahr(G,s,p){
 }
 function botWahl(G){
   var s=G.turn,l=zuege(G,s,G.w),best=null,wert=-1e9;
+  /* Stufe 1 zieht meist irgendwas, 2 mit Zufall im Urteil, 3 immer den besten Zug */
+  if(G.stufe===1&&l.length&&Math.random()<.85)return l[Math.floor(Math.random()*l.length)].f;
+  var rauschen=G.stufe===3?0:3;
   l.forEach(function(m){
-    var v=Math.random()*3,o=getroffen(G,s,m.nach);
+    var v=Math.random()*rauschen,o=getroffen(G,s,m.nach);
     o.forEach(function(x){v+=40+x.von});
     if(m.nach>=FELDER&&m.von<FELDER)v+=60;
     if(m.von<0)v+=45;
@@ -143,7 +146,7 @@ function pruefe(G,da,spieler){
   G.dabei=menschen(G);
   if(G.art!=='fest'){
     var id=G.sitz[G.turn],auto=id==='bot'||da.indexOf(id)<0,
-      art=auto?'bot':menschen(G).filter(function(i){return da.indexOf(i)>=0}).length>1?'frist':'';
+      art=auto?'bot':menschen(G).filter(function(i){return da.indexOf(i)>=0&&i.indexOf('~')<0}).length>1?'frist':'';
     if(art!==G.art){
       G.art=art;G.ende=art==='bot'?Date.now()+(G.phase==='zug'?950:750)+(G.phase==='wurf'?G.warte:0):art==='frist'?Date.now()+45000:0;
       neues=true;

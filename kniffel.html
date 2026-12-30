@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Kniffel – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="kniffel.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=1"></script><script src="kniffel-regeln.js?v=1"></script>
+<script>
+var BRETT=(function(){
+var NAMEN=['Einer','Zweier','Dreier','Vierer','Fünfer','Sechser','3er-Pasch','4er-Pasch','Volles Haus','Kleine Straße','Große Straße','Kniffel','Chance'];
+var AUGEN=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+var B=null;
+function wuerfel(w){
+  var h='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="11"/>';
+  AUGEN[w].forEach(function(i){h+='<circle cx="'+(12+i%3*12)+'" cy="'+(12+Math.floor(i/3)*12)+'" r="4.3"/>'});
+  return h+'</svg>';
+}
+function klar(html){var e=document.createElement('i');e.innerHTML=html;return e.textContent}
+/* Kürzel für die schmalen Spalten: "Spieler 3" wird S3, sonst die ersten Buchstaben */
+function kuerzel(n,anzahl){var m=/^(\S)\S* (\d+)$/.exec(n);return anzahl<2?n.slice(0,12):m?m[1]+m[2]:n.slice(0,anzahl>2?2:5)}
+function karte(S,felder,oben){
+  var h='<div class="kn-karte"><div class="kn-zeile kn-kopf"><span></span>',i;
+  for(i=0;i<S.n;i++)h+='<span data-kopf="'+i+'"></span>';
+  h+='</div>';
+  felder.forEach(function(k){
+    h+='<div class="kn-zeile" data-k="'+k+'" role="button" aria-label="'+NAMEN[k]+'"><span class="kn-name">'+(k<6?wuerfel(k+1):'')+'<em>'+NAMEN[k]+'</em></span>';
+    for(i=0;i<S.n;i++)h+='<span data-p="'+i+'"></span>';
+    h+='</div>';
+  });
+  if(oben){h+='<div class="kn-zeile kn-bonus"><span class="kn-name"><em>Bonus 35<small>ab 63 oben</small></em></span>';for(i=0;i<S.n;i++)h+='<span data-bonus="'+i+'"></span>';h+='</div>'}
+  return h+'</div>';
+}
+function setze(e,t,kl){if(e.textContent!==t)e.textContent=t;if(e.className!==kl)e.className=kl}
+/* ein Feld antippen; wer null Punkte einträgt, muss zweimal tippen */
+function trage(k){
+  var c=B.ctx,S=c.S;if(!c.darf||!S.wurf||S.b[c.dran][k]>=0)return;
+  if(!REGELN.punkte(S.w,k)&&B.streich!==k){B.streich=k;c.neuZeichnen();return}
+  B.streich=-1;c.zug({t:'feld',k:k});
+}
+return{
+  name:'Kniffel', kanal:'kniffel', pre:'kni_',
+  regeln:['Wer dran ist, würfelt bis zu dreimal. Tippe Würfel an, um sie zu halten.',
+    'Danach trägst du genau ein Feld ein. Passt nichts, streichst du ein Feld mit 0 Punkten.',
+    'Zahlen: nur diese Augen zählen. Ab 63 oben gibt es 35 Bonus.',
+    '3er- und 4er-Pasch zählen alle Augen. Volles Haus (drei und zwei gleiche) 25, kleine Straße (vier in Folge) 30, große Straße (fünf in Folge) 40, Kniffel (fünf gleiche) 50, Chance alle Augen.',
+    'Ein weiterer Kniffel bringt nichts extra und ersetzt kein anderes Muster. Nach 13 Runden gewinnt die höchste Summe.'],
+  optionen:[],
+  tempo:750,
+  bau:function(el,S){
+    var h='<div class="kn-wuerfel">',i;
+    for(i=0;i<5;i++)h+='<button class="kn-w" data-i="'+i+'"></button>';
+    h+='</div><div class="kn-block n'+S.n+'">'+karte(S,[0,1,2,3,4,5],true)+karte(S,[6,7,8,9,10,11,12],false)+'</div><div class="kn-summe n'+S.n+'"><span>Gesamt</span>';
+    for(i=0;i<S.n;i++)h+='<b data-summe="'+i+'"></b>';
+    el.innerHTML=h+'</div>';
+    B={ctx:null,wn:S.wn,z:-1,streich:-1,tn:''};
+    el.querySelectorAll('.kn-w').forEach(function(b){b.onclick=function(){var c=B.ctx;if(c.darf&&c.S.wurf>0&&c.S.wurf<3)c.zug({t:'halt',i:+b.dataset.i})}});
+    el.querySelectorAll('[data-k]').forEach(function(z){z.onclick=function(){trage(+z.dataset.k)}});
+  },
+  zeig:function(ctx){
+    var S=ctx.S,el=ctx.el,d=ctx.dran,lebt=!ctx.ende;B.ctx=ctx;
+    var tn=S.r+':'+d;if(B.tn!==tn){B.tn=tn;B.streich=-1}
+    var neuWurf=B.wn!==S.wn&&!ctx.neu;B.wn=S.wn;
+    el.querySelectorAll('.kn-w').forEach(function(b,i){
+      var w=S.w[i],gehalten=S.wurf>0&&S.h[i];
+      if(b.dataset.w!=w){b.dataset.w=w;b.innerHTML=wuerfel(w)}
+      b.classList.toggle('leer',!S.wurf&&lebt);b.classList.toggle('halt',gehalten);
+      b.setAttribute('aria-label','Würfel '+w+(gehalten?', gehalten':''));b.setAttribute('aria-pressed',gehalten);
+      if(neuWurf&&!S.h[i]&&b.animate&&!REDUCE)b.firstChild.animate([{transform:'rotate(-220deg) scale(.6)',opacity:.4},{transform:'rotate(14deg) scale(1.08)',opacity:1,offset:.7},{transform:'none'}],{duration:380+i*45,easing:'ease-out'});
+    });
+    if(neuWurf)Ton.spiel('gib');
+    var i;
+    for(i=0;i<S.n;i++){
+      var kopf=el.querySelectorAll('[data-kopf="'+i+'"]'),kurz=kuerzel(klar(ctx.name(i)),S.n);
+      kopf.forEach(function(e){setze(e,kurz,lebt&&i===d?'dran':'');e.style.setProperty('--t',ctx.farben[i])});
+      var o=REGELN.oben(S.b[i]);
+      setze(el.querySelector('[data-bonus="'+i+'"]'),o>=63?'35':String(o),(o>=63?'fest':'blass')+(lebt&&i===d?' dran':''));
+      setze(el.querySelector('[data-summe="'+i+'"]'),String(REGELN.summe(S.b[i])),lebt&&i===d?'dran':'');
+      el.querySelector('[data-summe="'+i+'"]').style.setProperty('--t',ctx.farben[i]);
+    }
+    el.querySelectorAll('[data-k]').forEach(function(z){
+      var k=+z.dataset.k,frei=S.b[d][k]<0,kann=ctx.darf&&S.wurf>0&&frei;
+      z.classList.toggle('kann',kann);z.classList.toggle('streich',kann&&B.streich===k);
+      z.querySelectorAll('[data-p]').forEach(function(e){
+        var p=+e.dataset.p,v=S.b[p][k];
+        if(v>=0)setze(e,v?String(v):'–','fest'+(lebt&&p===d?' dran':''));
+        else if(p===d&&S.wurf>0&&lebt){var n=REGELN.punkte(S.w,k);setze(e,String(n),'vor dran'+(n?'':' null'))}
+        else setze(e,'',lebt&&p===d?'dran':'');
+      });
+    });
+    /* frisch eingetragenes Feld kurz aufploppen lassen */
+    if(B.z!==ctx.z){B.z=ctx.z;var l=ctx.letzt;
+      if(!ctx.neu&&l&&l.zug&&l.zug.t==='feld'){
+        var e=el.querySelector('[data-k="'+l.zug.k+'"] [data-p="'+l.s+'"]'),v=S.b[l.s][l.zug.k];
+        if(e&&e.animate&&!REDUCE)e.animate([{transform:'scale(2)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1.3)'});
+        Ton.spiel(l.zug.k===11&&v?'gut':'stempel');
+      }
+    }
+  },
+  text:function(ctx){
+    var S=ctx.S,n=ctx.name(ctx.dran);
+    if(ctx.ende)return'';
+    if(!ctx.darf||!S.wurf)return'';
+    if(B.streich>=0&&S.b[ctx.dran][B.streich]<0)return'Nochmal tippen streicht '+NAMEN[B.streich];
+    return(n==='Du'?'':n+': ')+(S.wurf<3?'Würfel halten oder Feld wählen':'Wähle ein Feld');
+  },
+  info:function(S,p){var x=REGELN.summe(S.b[p]);return x+(x===1?' Punkt':' Punkte')},
+  knoepfe:function(ctx){
+    var S=ctx.S,h=0,i;
+    for(i=0;i<5;i++)if(S.wurf&&S.h[i])h|=1<<i;
+    var rest=3-S.wurf;
+    return[{t:!S.wurf?'Würfeln':rest?'Nochmal würfeln (noch '+rest+')':'Jetzt eintragen',zug:{t:'wurf',h:h},kl:'go kn-go',aus:!ctx.darf||!rest}];
+  }
+};
+})();
+</script>
+<script src="brett-runde.js?v=1"></script><script src="party.js?v=6"></script><script src="team.js?v=19"></script><script>los()</script></body></html>

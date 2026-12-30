@@ -42,7 +42,7 @@ function geben(G){
 function neu(G){G.punkte=[0,0,0,0];G.round=1;G.starter=null;geben(G)}
 function newGame(o){
   var n=o&&+o.n>=2&&+o.n<=4?+o.n:2;
-  var G={o:{n:n,zieh:!(o&&o.zieh===false),target:o&&+o.target>0?+o.target:100},belegt:o&&o.belegt||null,v:0,id:0};
+  var G={o:{n:n,zieh:!(o&&o.zieh===false),target:o&&+o.target>0?+o.target:100,stufe:o&&+o.stufe||3},belegt:o&&o.belegt||null,v:0,id:0};
   neu(G);return G;
 }
 function ende(G,p){
@@ -99,6 +99,8 @@ function act(G,p,a){
 function botAct(G,p){
   if(!kann(G,p))return{t:darfZiehen(G)?'zieh':'passe'};
   var h=G.hands[p],e=enden(G),best=null,q=weiter(G,p);
+  /* Stufe 1 legt irgendetwas Passendes, Stufe 2 oft auch, Stufe 3 rechnet immer */
+  if(Math.random()<(G.o.stufe===1?.9:G.o.stufe===2?.35:0)){var frei=[];h.forEach(function(s){seiten(G,s).forEach(function(x){frei.push({t:'leg',k:s.slice(),seite:x})})});if(frei.length)return frei[Math.floor(Math.random()*frei.length)]}
   h.forEach(function(s){
     seiten(G,s).forEach(function(seite){
       var rest=h.filter(function(x){return x!==s}),neu;

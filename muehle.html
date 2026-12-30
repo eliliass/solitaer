@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Mühle – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="muehle.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=1"></script><script src="muehle-regeln.js?v=1"></script>
+<script>
+/* Mühle: nur die Anzeige. Regeln und Bot stehen in muehle-regeln.js */
+var BRETT=(function(){
+  var FARBE=['#f0e2c2','#b9826a'],B=null;
+  function ort(p){var q=REGELN.punkte[p];return{x:q[0]*50,y:q[1]*50}}
+  function lage(p){var o=ort(p);return 'translate('+o.x+'px,'+o.y+'px)'}
+  function stein(f){return '<g class="mue-s mue-f'+f+'"><ellipse cy="4" rx="19" ry="18" fill="#0006"/><circle r="18" class="k"/><circle r="12.5" class="r"/><circle r="6" class="r"/></g>'}
+  function neuerStein(f,p){
+    var g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=stein(f);var e=g.firstChild;
+    e.style.transform=lage(p);B.steine.appendChild(e);return e;
+  }
+  function brett(){
+    var h='<svg class="mue-brett" viewBox="-32 -32 364 364" role="group" aria-label="Mühlebrett">',i,o,d='';
+    h+='<defs><linearGradient id="mueholz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d5a32"/><stop offset=".5" stop-color="#74441f"/><stop offset="1" stop-color="#5b3217"/></linearGradient></defs>';
+    h+='<rect x="-31" y="-31" width="362" height="362" rx="22" fill="url(#mueholz)" stroke="#e8c27a" stroke-opacity=".55" stroke-width="2"/>';
+    /* Maserung */
+    for(i=0;i<9;i++){var y=-12+i*40;d+='M-28 '+y+'C60 '+(y-9)+' 150 '+(y+13)+' 328 '+(y+(i%3)*5-4)}
+    h+='<path d="'+d+'" fill="none" stroke="#2a1306" stroke-opacity=".16" stroke-width="3"/>';
+    d='';REGELN.muehlen.forEach(function(m){var a=ort(m[0]),b=ort(m[2]);d+='M'+a.x+' '+a.y+'L'+b.x+' '+b.y});
+    h+='<path d="'+d+'" fill="none" stroke="#f3ddab" stroke-width="3.5" stroke-linecap="round"/>';
+    for(i=0;i<24;i++){o=ort(i);h+='<circle cx="'+o.x+'" cy="'+o.y+'" r="6" fill="#f3ddab"/>'}
+    h+='<g class="mue-muehlen"></g><g class="mue-steine"></g><g class="mue-zeichen"></g><g class="mue-tasten">';
+    for(i=0;i<24;i++){o=ort(i);h+='<circle data-p="'+i+'" cx="'+o.x+'" cy="'+o.y+'" r="24"/>'}
+    return h+'</g></svg>';
+  }
+  function vorrat(f){var h='<div class="mue-vorrat mue-v'+f+'" aria-hidden="true">',i;for(i=0;i<9;i++)h+='<i></i>';return h+'</div>'}
+  function tipp(p){
+    var c=B&&B.ctx;if(!c||!c.darf||c.ende)return;
+    var S=c.S,d=c.dran,l=REGELN.zuege(S);
+    function such(f){return l.filter(f)[0]}
+    var z;
+    if(S.schlag)z=such(function(m){return m.pos===p});
+    else if(S.hand[d]>0)z=such(function(m){return m.nach===p});
+    else{
+      if(S.b[p]===d){B.wahl=B.wahl===p?-1:p;c.neuZeichnen();return}
+      z=such(function(m){return m.von===B.wahl&&m.nach===p});
+    }
+    if(z){B.wahl=-1;c.zug(z)}
+  }
+  /* was man antippen kann */
+  function marken(ctx){
+    var S=ctx.S,d=ctx.dran,h='',l=ctx.darf&&!ctx.ende?REGELN.zuege(S):[],war={},tasten={};
+    var z=ctx.letzt&&ctx.letzt.zug;
+    if(z&&typeof z.nach==='number'&&S.b[z.nach]>=0){var o=ort(z.nach);h+='<circle class="mue-letzt" cx="'+o.x+'" cy="'+o.y+'" r="22"/>';
+      if(z.t==='zieh'){var v=ort(z.von);h+='<circle class="mue-von" cx="'+v.x+'" cy="'+v.y+'" r="9"/>'}}
+    if(z&&z.t==='schlag'&&S.b[z.pos]<0){var w=ort(z.pos);h+='<path class="mue-weg" d="M'+(w.x-8)+' '+(w.y-8)+'l16 16m0-16l-16 16"/>'}
+    function ring(p,kl){if(war[p+kl])return;war[p+kl]=1;var o=ort(p);h+='<circle class="'+kl+'" cx="'+o.x+'" cy="'+o.y+'" r="'+(kl==='mue-ziel'?15:21)+'"/>'}
+    l.forEach(function(m){
+      if(m.t==='schlag'){ring(m.pos,'mue-beute');tasten[m.pos]='Stein schlagen'}
+      else if(m.t==='setz')tasten[m.nach]='Stein setzen';
+      else{tasten[m.von]='Stein wählen';
+        if(B.wahl<0)ring(m.von,'mue-kann');
+        else if(m.von===B.wahl){ring(m.von,'mue-gewaehlt');ring(m.nach,'mue-ziel');tasten[m.nach]='Hierhin ziehen'}}
+    });
+    var e=B.el.querySelector('.mue-zeichen');if(e.innerHTML!==h)e.innerHTML=h;
+    B.el.querySelectorAll('.mue-tasten circle').forEach(function(c){
+      var t=tasten[c.dataset.p];
+      if(t){c.setAttribute('tabindex','0');c.setAttribute('role','button');c.setAttribute('aria-label',t);c.classList.add('an')}
+      else{c.removeAttribute('tabindex');c.removeAttribute('role');c.classList.remove('an')}
+    });
+  }
+  function weg(e){
+    if(!e.animate||REDUCE){e.remove();return}
+    e.classList.add('geht');
+    var t=e.style.transform;e.animate([{transform:t+' scale(1)',opacity:1},{transform:t+' scale(1.6)',opacity:0}],{duration:420,easing:'ease-out',fill:'forwards'}).onfinish=function(){e.remove()};
+  }
+  /* Steine an den Stand angleichen: gezogene gleiten, neue fallen ein, geschlagene verfliegen */
+  function steine(ctx){
+    var S=ctx.S,p,f,neu=[[],[]],alt=[[],[]],ton='';
+    for(p=0;p<24;p++){
+      var e=B.an[p],ist=S.b[p],war=e?e.farbe:-1;
+      if(war===ist)continue;
+      if(e){alt[war].push(e);delete B.an[p]}
+      if(ist>=0)neu[ist].push(p);
+    }
+    for(f=0;f<2;f++){
+      neu[f].forEach(function(p){
+        var e=alt[f].pop();
+        if(e){e.style.transform=lage(p);B.steine.appendChild(e);ton='gib'}
+        else{
+          e=neuerStein(f,p);e.farbe=f;ton='gib';
+          if(!ctx.neu&&e.animate&&!REDUCE)e.animate([{transform:lage(p)+' scale(1.7)',opacity:0},{transform:lage(p)+' scale(1)',opacity:1}],{duration:260,easing:'cubic-bezier(.3,.7,.4,1)'});
+        }
+        B.an[p]=e;
+      });
+      alt[f].forEach(function(e){if(ctx.neu)e.remove();else{weg(e);ton='karte'}});
+    }
+    if(ton&&!ctx.neu)Ton.spiel(S.schlag?'stempel':ton,{laut:.6});
+  }
+  return{
+    name:'Mühle',kanal:'muehle',pre:'mue_',
+    regeln:['Erst setzt ihr abwechselnd je <b>9 Steine</b>, danach zieht ihr entlang der Linien zum nächsten freien Punkt.',
+      'Drei in einer Reihe sind eine <b>Mühle</b>: Du nimmst einen gegnerischen Stein, aber keinen aus einer Mühle, außer alle stehen in Mühlen.',
+      'Mit nur noch <b>3 Steinen</b> darfst du auf jeden freien Punkt springen.',
+      'Verloren hat, wer nur noch 2 Steine hat oder nicht mehr ziehen kann.',
+      'Remis: dreimal dieselbe Stellung oder 50 Züge je Seite ohne Schlagen nach dem Setzen.'],
+    optionen:[],
+    farben:FARBE,
+    geheim:false,
+    tempo:600,
+    bau:function(el,S){
+      el.innerHTML=vorrat(1)+brett()+vorrat(0);
+      B={el:el,steine:el.querySelector('.mue-steine'),an:{},wahl:-1,z:-1,ctx:null,unten:0};
+      var svg=el.querySelector('.mue-brett');
+      svg.addEventListener('click',function(e){var c=e.target.closest('[data-p]');if(c)tipp(+c.dataset.p)});
+      svg.addEventListener('keydown',function(e){var c=e.target.closest('[data-p].an');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tipp(+c.dataset.p)}});
+    },
+    zeig:function(ctx){
+      B.ctx=ctx;
+      if(B.z!==ctx.z){B.z=ctx.z;B.wahl=-1}
+      /* der eigene Vorrat liegt unten */
+      if(B.unten!==ctx.sicht){B.unten=ctx.sicht;var v=B.el.querySelectorAll('.mue-vorrat'),s=B.el.querySelector('.mue-brett');B.el.insertBefore(B.el.querySelector('.mue-v'+(1-ctx.sicht)),s);B.el.appendChild(B.el.querySelector('.mue-v'+ctx.sicht))}
+      steine(ctx);
+      var h='';
+      REGELN.muehlen.forEach(function(m){
+        var f=ctx.S.b[m[0]];if(f<0||ctx.S.b[m[1]]!==f||ctx.S.b[m[2]]!==f)return;
+        var a=ort(m[0]),b=ort(m[2]);h+='<path d="M'+a.x+' '+a.y+'L'+b.x+' '+b.y+'"/>';
+      });
+      var e=B.el.querySelector('.mue-muehlen');if(e.innerHTML!==h)e.innerHTML=h;
+      [0,1].forEach(function(f){B.el.querySelectorAll('.mue-v'+f+' i').forEach(function(i,n){i.classList.toggle('da',n<ctx.S.hand[f])})});
+      marken(ctx);
+    },
+    text:function(ctx){
+      if(ctx.ende)return '';
+      var S=ctx.S,d=ctx.dran,n=ctx.name(d),du=n==='Du';
+      if(S.schlag)return du?'Mühle! Schlag einen Stein':'Mühle! '+n+' schlägt';
+      if(!ctx.darf)return '';
+      var was=S.hand[d]>0?'setz einen Stein':S.b.filter(function(x){return x===d}).length===3?'spring, wohin du willst':B.wahl<0?'wähle einen Stein':'wähle das Ziel';
+      return (du?'Du bist dran: ':n+', ')+was;
+    },
+    info:function(S,s){
+      var da=S.b.filter(function(x){return x===s}).length;
+      return S.hand[s]>0?S.hand[s]+' zu setzen':da+' Steine';
+    }
+  };
+})();
+</script>
+<script src="brett-runde.js?v=1"></script><script src="party.js?v=6"></script><script src="team.js?v=19"></script><script>los()</script></body></html>
