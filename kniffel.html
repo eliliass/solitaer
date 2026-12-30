@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Kniffel – Spieleabend</title>
 <link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="kniffel.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=6"></script></head><body><div id="app"></div>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
 <script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=1"></script><script src="kniffel-regeln.js?v=1"></script>
 <script>
 var BRETT=(function(){
@@ -53,14 +53,16 @@ return{
     h+='</div><div class="kn-block n'+S.n+'">'+karte(S,[0,1,2,3,4,5],true)+karte(S,[6,7,8,9,10,11,12],false)+'</div><div class="kn-summe n'+S.n+'"><span>Gesamt</span>';
     for(i=0;i<S.n;i++)h+='<b data-summe="'+i+'"></b>';
     el.innerHTML=h+'</div>';
-    B={ctx:null,wn:S.wn,z:-1,streich:-1,tn:''};
-    el.querySelectorAll('.kn-w').forEach(function(b){b.onclick=function(){var c=B.ctx;if(c.darf&&c.S.wurf>0&&c.S.wurf<3)c.zug({t:'halt',i:+b.dataset.i})}});
+    B={ctx:null,wn:S.wn,z:-1,streich:-1,tn:'',q:[],qz:-1,qwn:S.wn};
+    function weiter(){var c=B.ctx;if(B.q.length&&c.darf&&B.qz!==c.z){B.qz=c.z;c.zug({t:'halt',i:B.q.shift()})}}B.weiter=weiter;
+    el.querySelectorAll('.kn-w').forEach(function(b){b.onclick=function(){var c=B.ctx;if(c.darf&&c.S.wurf>0&&c.S.wurf<3){B.q.push(+b.dataset.i);B.weiter()}}});
     el.querySelectorAll('[data-k]').forEach(function(z){z.onclick=function(){trage(+z.dataset.k)}});
   },
   zeig:function(ctx){
     var S=ctx.S,el=ctx.el,d=ctx.dran,lebt=!ctx.ende;B.ctx=ctx;
     var tn=S.r+':'+d;if(B.tn!==tn){B.tn=tn;B.streich=-1}
     var neuWurf=B.wn!==S.wn&&!ctx.neu;B.wn=S.wn;
+    if(B.qwn!==S.wn){B.qwn=S.wn;B.q=[]}B.weiter();
     el.querySelectorAll('.kn-w').forEach(function(b,i){
       var w=S.w[i],gehalten=S.wurf>0&&S.h[i];
       if(b.dataset.w!=w){b.dataset.w=w;b.innerHTML=wuerfel(w)}
@@ -114,4 +116,4 @@ return{
 };
 })();
 </script>
-<script src="brett-runde.js?v=1"></script><script src="party.js?v=6"></script><script src="team.js?v=19"></script><script>los()</script></body></html>
+<script src="brett-runde.js?v=1"></script><script src="party.js?v=7"></script><script src="team.js?v=19"></script><script>los()</script></body></html>

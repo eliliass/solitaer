@@ -42,9 +42,11 @@ function publish(){
 function fern(){return H.seats.filter(function(i){return i&&!hier(i)&&present(i)})}
 function starte(){
   var andere=fern(),w=Zahl.stand(SPIEL.pre,SPIEL.sitze),platz=[2,1,3],k,nr=0,m;
+  var schon=lokale(H.seats)?H.seats.filter(function(i){return String(i).indexOf(ICH+'~')===0}).length:0,lobby=/^\d{4}$/.test(room)&&Zahl.wahl().lobby>1;
+  var lokal=andere.length||lobby?Math.min(schon,w.menschen-1,3-Math.min(3,andere.length)):w.menschen-1;
   H.wahl=JSON.stringify(w);H.seats=[ICH,null,null,null];H.names[ICH]=nick;offen=ICH;me=ICH;
   if(andere.length)andere.slice(0,3).forEach(function(id){H.seats[platz[nr++]]=id});
-  else if(!(/^\d{4}$/.test(room)&&Zahl.wahl().lobby>1))for(k=2;k<=w.menschen;k++){H.seats[platz[nr++]]=ICH+'~'+k;H.names[ICH+'~'+k]='Spieler '+k}
+  for(k=2;k<=lokal+1;k++){H.seats[platz[nr++]]=ICH+'~'+k;H.names[ICH+'~'+k]='Spieler '+k}
   if(lokale(H.seats)&&nick==='Spieler')H.names[ICH]='Spieler 1';
   m=H.seats.filter(Boolean).length;
   H.cfg.n=Math.min(SPIEL.sitze.max,Math.max(SPIEL.sitze.min,m+w.bots));H.cfg.stufe=w.stufe;
@@ -116,7 +118,7 @@ function verbinde(){
     if(!isHost)return;var p=m.payload,id=String(p.id),back=!present(id),known=H.names[id]===clean(p.n)&&H.seats.indexOf(id)>=0;
     seen[id]=Date.now();H.names[id]=clean(p.n)||'Spieler';var neu=bildOk(p.b)&&BILDER[id]!==p.b;if(neu)BILDER[id]=p.b;sit(id);
     if(neu||p.fehlt)send('bilder',BILDER);
-    if(!known&&SPIEL.sofort&&H.G&&SPIEL.frisch(H.G)){starte();return}
+    if(!known&&H.seats.indexOf(id)>=0&&SPIEL.sofort&&H.G&&SPIEL.frisch(H.G)){starte();return}
     if(back||!known||neu)publish();
   });
   ch.on('broadcast',{event:'act'},function(m){if(isHost&&H.G&&(m.payload.v===H.G.v||m.payload.a.t==='doubt'))hostAct(String(m.payload.id),m.payload.a)});

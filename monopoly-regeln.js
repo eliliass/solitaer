@@ -163,7 +163,7 @@ var REGELN=(function(){
     if(f.a==='karte'){ziehe(S,p,f.d,wurf);return}
     if(f.a==='ecke')return;
     var b=S.bes[i];
-    if(b<0){if(S.geld[p]>=f.p)S.ph='kauf';return}
+    if(b<0){if(fluessig(S,p)>=f.p)S.ph='kauf';return}
     if(b===p||S.raus[b])return;
     var m=miete(S,i,wurf)*(doppelt?2:1);
     if(m){ev(S,'miete',p,m,b);schulde(S,p,m,b)}

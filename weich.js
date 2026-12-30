@@ -131,7 +131,7 @@ function hinten(ja){
 /* ---------- Blatt mit dem Finger ziehen ---------- */
 function ziehbar(w){
   var el=w.innen,s=null;
-  function rollt(e){for(var x=e.target;x&&x!==el;x=x.parentElement)if(x.scrollHeight>x.clientHeight+2&&/auto|scroll/.test(getComputedStyle(x).overflowY))return true;return el.scrollHeight>el.clientHeight+2&&el.scrollTop>0}
+  function rollt(e){for(var x=e.target;x&&x!==el;x=x.parentElement)if(/auto|scroll/.test(getComputedStyle(x).overflowY)&&(e.pointerType==='touch'||x.scrollHeight>x.clientHeight+2))return true;return el.scrollHeight>el.clientHeight+2&&el.scrollTop>0}
   el.style.touchAction='pan-x';el.addEventListener('dragstart',function(e){e.preventDefault()});
   el.addEventListener('pointerdown',function(e){
     if(e.button||s||!w.zu||w.el.classList.contains('geht')||e.target.closest('input')||rollt(e))return;
@@ -153,7 +153,7 @@ function ziehbar(w){
   }
   /* Liste schon ganz oben und der Finger zieht weiter runter: nicht ins Leere federn, das Blatt geht mit */
   var t=null;
-  function liste(x){for(;x&&x!==el;x=x.parentElement)if(x.scrollHeight>x.clientHeight+2&&/auto|scroll/.test(getComputedStyle(x).overflowY))return x;return null}
+  function liste(x){for(;x&&x!==el;x=x.parentElement)if(/auto|scroll/.test(getComputedStyle(x).overflowY))return x;return null}
   el.addEventListener('touchstart',function(e){
     var f=e.touches[0],l=e.touches.length===1&&!s&&w.zu&&!w.el.classList.contains('geht')&&liste(e.target);
     t=l&&l.scrollTop<=0?{x:f.clientX,y:f.clientY,l:l}:null;

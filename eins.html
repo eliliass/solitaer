@@ -14,7 +14,7 @@
 .weg svg{display:block;width:100%;height:100%;overflow:visible;opacity:.28;animation:weg 3.6s ease-in-out infinite;will-change:opacity}
 @keyframes weg{0%,46%,100%{opacity:.28}16%{opacity:.95}}
 </style><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=6"></script></head><body><div id="app"></div>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
 <script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="eins-regeln.js?v=2"></script>
 <script>
 /* Uno: Ablage in der Mitte, daneben der Stapel. Die Karten sind ein eigenes Blatt aus uno.webp. */
@@ -97,4 +97,4 @@ var SPIEL={name:'Uno',kanal:'eins',pre:'eins_',teams:false,cfg:{stapel:true},
     if(T.zeigt===G.round)return;T.zeigt=G.round;var o=[0,1,2,3].sort(function(a,b){return G.wins[b]-G.wins[a]||G.hands[a].length-G.hands[b].length}),ich=G.winner===mine;
     later(T.fresh?0:850,function(){tafel(G,{titel:ich?'Du hast gewonnen!':esc(nameOf(v,G.winner,mine))+' hat gewonnen',zeilen:o.map(function(p){return '<div class="'+(p===G.winner?'s1':'')+'"><span>'+esc(nameOf(v,p,mine))+'</span><b>'+(p===G.winner?'fertig':G.hands[p].length+(G.hands[p].length===1?' Karte':' Karten'))+' · ★'+G.wins[p]+'</b></div>'}),knopf:'Nächste Runde',sieg:ich,ton:ich?'sieg':'schade',punkte:200,zaehlt:true})});
   }};
-</script><script src="tisch.js?v=14"></script><script src="brett.js?v=6"></script><script src="team.js?v=19"></script></body></html>
+</script><script src="tisch.js?v=15"></script><script src="brett.js?v=6"></script><script src="team.js?v=19"></script></body></html>

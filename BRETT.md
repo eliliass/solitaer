@@ -35,7 +35,7 @@ if(typeof module!=='undefined')module.exports=REGELN;
 ## NAME.html
 
 Kopf wie `rauswurf.html` (gleiche Meta-Zeilen, Titel `Echter Name – Spieleabend`), Stile:
-`tisch.css?v=8 party.css?v=3 brett-runde.css?v=1 NAME.css?v=1`, dann `thema.js?v=1 weich.css?v=3 weich.js?v=6`.
+`tisch.css?v=8 party.css?v=3 brett-runde.css?v=1 NAME.css?v=1`, dann `thema.js?v=1 weich.css?v=3 weich.js?v=7`.
 
 ```html
 <body><div id="app"></div>
@@ -58,7 +58,7 @@ var BRETT=(function(){
   };
 })();
 </script>
-<script src="brett-runde.js?v=1"></script><script src="party.js?v=6"></script><script src="team.js?v=19"></script><script>los()</script></body></html>
+<script src="brett-runde.js?v=1"></script><script src="party.js?v=7"></script><script src="team.js?v=19"></script><script>los()</script></body></html>
 ```
 
 `ctx`: `el` (dasselbe wie bei bau), `S` (Kopie), `ich` (Platz, dessen Geheimes gezeigt werden darf, -1 = keins),

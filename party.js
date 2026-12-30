@@ -50,7 +50,9 @@ function aufstellen(){
   H.wahl=JSON.stringify(w);
   H.namen[ICH]=nick;
   var lobby=/^\d{4}$/.test(room)&&Zahl.wahl().lobby>1;
-  if(!andere.length&&!lobby)for(k=2;k<=w.menschen;k++){leute.push(ICH+'~'+k);H.namen[ICH+'~'+k]='Spieler '+k}
+  var schon=(H.spieler||[]).filter(function(i){return String(i).indexOf(ICH+'~')===0}).length;
+  var lokal=andere.length||lobby?Math.min(schon,w.menschen-1,SPIEL.sitze.max-1-andere.length):w.menschen-1;
+  for(k=2;k<=lokal+1;k++){leute.push(ICH+'~'+k);H.namen[ICH+'~'+k]='Spieler '+k}
   if(leute.length>1&&nick==='Spieler')H.namen[ICH]='Spieler 1';
   H.spieler=leute.concat(andere);
   var m=H.spieler.length;
@@ -111,6 +113,9 @@ function verbinde(){
     if(neuB||p.fehlt)send('bilder',BILDER);
     /* noch nichts gezogen: die Partie wird mit allen neu aufgestellt, in der Reihenfolge des Beitritts */
     if(!war&&SPIEL.sofort&&H.G&&SPIEL.frisch(H.G)){H.G=null;start();return}
+    /* der Gastgeber hat schon losgelegt, aber für den Neuen ist kein Platz frei: in den ersten Zügen noch einmal mit allen aufstellen */
+    var sz=H.G&&(H.G.sitz||H.G.sitze);
+    if(!war&&SPIEL.sofort&&sz&&sz.indexOf(id)<0&&sz.indexOf('bot')<0&&sz.indexOf(null)<0&&sz.length<SPIEL.sitze.max&&H.G.z<=2*SPIEL.sitze.max){H.G=null;start();return}
     if(!war||anders||neuB)publish();
   });
   ch.on('broadcast',{event:'act'},function(m){if(isHost&&m.payload.a){seen[m.payload.id]=Date.now();hostAct(String(m.payload.id),m.payload.a)}});
