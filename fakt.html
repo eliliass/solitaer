@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex"><title>Fake or Fakt – Spieleabend</title>
 <link rel="stylesheet" href="tisch.css?v=6"><link rel="stylesheet" href="party.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <link rel="stylesheet" href="weich.css?v=2"><script src="weich.js?v=4"></script></head><body><div id="app"></div>
-<script src="ton.js?v=3"></script><script src="konto.js?v=13"></script><script src="fx.js?v=1"></script><script src="fakt-fragen.js?v=2"></script><script src="fakt-regeln.js?v=2"></script>
+<script src="ton.js?v=3"></script><script src="konto.js?v=13"></script><script src="fx.js?v=1"></script><script src="fakt-fragen.js?v=3"></script><script src="fakt-regeln.js?v=3"></script>
 <script>
 /* Fake or Fakt: Karte nach rechts = Fakt, nach links = Fake */
 var risiko=false;
@@ -22,7 +22,7 @@ var SPIEL={name:'Fake or Fakt',kanal:'fakt',pre:'fof_',min:1,cfg:{anzahl:10,kat:
         '<button class="risiko" id="risiko" aria-pressed="false">Risiko: 2 Punkte oder −1</button><div class="wahl2"><button class="fake" id="fake">Fake</button><button class="fakt" id="fakt">Fakt</button></div>'}
     if(G.phase==='loesung'){
       var a=G.antwort[me],p=G.plus[me]||0,t=!a?'Zu spät':a.w===G.wahr?(p>1?'Richtig, +2!':'Richtig!'):(p<0?'Falsch, −1':'Falsch');
-      return '<h2>'+t+'</h2><div class="stapel"><div class="aus klar"><div class="urteil" style="color:'+(G.wahr?'#12806f':'#d32a40')+'">'+(G.wahr?'Fakt':'Fake')+'</div><div>'+G.text+'</div><p>'+G.warum+'</p></div></div>'+
+      return '<h2>'+t+'</h2><div class="stapel"><div class="aus klar"><div class="urteil" style="color:'+(G.wahr?'#12806f':'#d32a40')+'">'+(G.wahr?'Fakt':'Fake')+'</div><div>'+G.text+'</div>'+(G.warum?'<p>'+G.warum+'</p>':'')+'</div></div>'+
         (alle.length>1?koepfe(alle,function(i){var x=G.antwort[i],q=G.plus[i];return{unter:!x?'zu spät':(x.w?'Fakt':'Fake')+(q?' '+(q>0?'+':'−')+Math.abs(q):'')}}):'')+'<div class="fuss"><button class="go" id="bereit">'+(mehr?'Weiter':'Zum Ergebnis')+'</button></div>'}
     var l=alle.filter(function(i){return G.punkte[i]!==undefined}).sort(function(x,y){return G.punkte[y]-G.punkte[x]}),best=l.filter(function(i){return G.punkte[i]===G.punkte[l[0]]}),r=G.richtig[me]||0;
     return '<div><h2>'+(l.length<2?r+' von '+G.von+' richtig':best.length>1?'Gleichstand!':best[0]===me?'Du hast gewonnen!':nameVon(best[0])+' hat gewonnen')+'</h2><p>'+(l.length<2?(r>=G.von*.8?'Stark, dir macht keiner was vor.':r>=G.von*.5?'Solide. Da geht noch was.':'Du glaubst auch alles, oder?'):'Du hattest '+r+' von '+G.von+' richtig.')+'</p></div>'+rang(G.punkte,null,l.length>1)+'<div class="fuss">'+(isHost?'<button id="vor">Einstellungen</button>':'')+'<button class="go" id="nochmal">Nochmal</button></div>';
