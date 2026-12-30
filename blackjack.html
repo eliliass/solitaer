@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Blackjack – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="fx.js?v=1"></script><script src="casino-regeln.js?v=1"></script><script src="casino.js?v=1"></script>
+<script>
+(function(){
+var C=Casino,BJ=CR.BJ,S=null,Z={dn:0,auf:false,fertig:true},busy=false,D=[],H=[[]],W,Ho,M={},gez=0;
+C.los({id:'blackjack',name:'Blackjack',neu:bereit,gewaehlt:function(){if(!busy&&(!S||Z.fertig))bereit()},
+  regeln:['Komm näher an 21 als der Dealer, ohne drüber zu kommen.','Bilder zählen 10, das Ass zählt 1 oder 11.','<b>Karte</b> gibt dir noch eine, <b>Halten</b> beendet deinen Zug.','<b>Verdoppeln</b>: doppelter Einsatz und genau eine Karte mehr.','<b>Teilen</b> geht bei zwei gleichwertigen Karten, einmal pro Runde. Geteilte Asse bekommen je eine Karte.','Der Dealer nimmt bis 16 und steht ab 17.'],
+  gewinne:[['Blackjack (Ass und Zehnerkarte)','3 zu 2'],['Gewonnen','1 zu 1'],['Gleichstand','Einsatz zurück']],
+  ehrlich:'Sechs Decks, vor jeder Runde neu gemischt. Mit gutem Spiel bleibt der Bank rund ein halbes Prozent.'});
+C.feld.innerHTML='<div class="filz"></div>'+C.SCHUH+'<svg class="druckfarbe" id="druck"></svg><div class="platz" id="p0"></div><div class="platz" id="p1"></div><div class="wertung" id="wd"></div><div class="wertung" id="w0"></div><div class="wertung" id="w1"></div>';
+var B=C.buehne(),q=function(s){return C.feld.querySelector(s)};
+function mass(){
+  W=C.feld.clientWidth;Ho=C.feld.clientHeight;var gr=W>=700,quer=W>Ho*1.1,rand=gr?17:11;
+  var ch=Math.min(Ho*(quer?.335:gr?.255:.245),W*.39),cw=ch/1.4205;C.breite(cw);
+  M={cw:cw,ch:ch,rand:rand,dy:rand+(gr?26:16)+ch/2,py:Ho-rand-Ho*(gr?.075:.07)-ch/2,pr:gr?Math.min(74,Ho*.062):33};
+  M.quer=quer;M.br=quer?cw*3.1:0;M.by=quer?M.py:M.py-ch/2-M.pr-(gr?24:19);
+  if(quer){M.pr=Math.min(66,ch*.31);M.py=Ho-rand-Ho*.055-ch/2;M.by=M.py}
+  var sw=gr?Math.min(190,W*.17):84,s=q('.schuh');s.style.cssText='width:'+sw+'px;height:'+sw*.77+'px;right:'+(rand+(gr?26:9))+'px;top:'+(rand+(gr?22:14))+'px';
+  M.sx=W-rand-sw*.86;M.sy=rand+sw*.5;
+  /* Aufdruck: Bogen um den Dealer */
+  var o=M.dy+ch/2+(gr?34:24),u=quer?M.py-ch/2-14:M.by-M.pr-(gr?14:7),b=Math.min(W*.88,1050),x0=(W-b)/2,h=gr?46:26,f=Math.min(b*.064,(u-o)/3,50),y=(o+u)/2-h-f*.42;
+  function bogen(id,dy,e){return'<path id="'+id+'" d="M'+(x0+e)+' '+(y+dy)+'Q'+W/2+' '+(y+dy+h*2)+' '+(W-x0-e)+' '+(y+dy)+'" fill="none"/>'}
+  q('#druck').style.cssText='left:0;top:0;width:'+W+'px;height:'+Ho+'px';
+  q('#druck').innerHTML=bogen('b1',f*.35,0)+bogen('b2',f*1.42,b*.1)+'<g fill="none" stroke="#e9bf5e" stroke-opacity=".55"><use href="#b1" y="'+(-f*1.25)+'" stroke-width="1.500"/><use href="#b1" y="'+(-f*1.25-4)+'" stroke-width=".7"/><use href="#b1" y="'+f*1.75+'" stroke-width="1.500"/></g>'+
+    '<g text-anchor="middle" font-family="Georgia,serif" font-weight="700" fill="#f0cd78"><text font-size="'+f+'" letter-spacing="'+f*.03+'"><textPath href="#b1" startOffset="50%">BLACKJACK ZAHLT 3 ZU 2</textPath></text><text font-size="'+f*.6+'" fill="#fff" opacity=".72" letter-spacing="'+f*.02+'"><textPath href="#b2" startOffset="50%">Dealer nimmt bis 16 und steht ab 17</textPath></text></g>';
+  /* Kartenplätze */
+  function platz(x,y){return'<rect x="'+(x-cw/2)+'" y="'+(y-ch/2)+'" width="'+cw+'" height="'+ch+'" rx="'+cw*.1+'" fill="#0002" stroke="#e9bf5e" stroke-opacity=".5" stroke-width="'+(gr?2:1.500)+'"/>'}
+  var dx=W/2-(W<700?cw*.12:0),v=cw*(quer?.43:.28);q('#druck').innerHTML+='<g class="leer">'+platz(dx-v,M.dy)+platz(dx+v,M.dy)+platz(W/2-v,M.py)+platz(W/2+v,M.py)+'</g>';
+  C.feld.style.setProperty('--sw',M.pr*1.5+'px');stelle();
+}
+function hx(i){return S&&S.h.length>1?W*(i?M.quer?.77:.73:M.quer?.34:.27):W/2}
+/* alle Karten an ihren Platz, neue kommen aus dem Schlitten */
+function leg(l,k,n,cx,y,breit,zu,warte,folge){
+  var i,ab=n>1?Math.min(M.cw*(M.quer&&!(S&&S.h.length>1&&y===M.py)?.86:.56),(breit-M.cw)/(n-1)):0;
+  for(i=0;i<n;i++){
+    var neu=!l[i];if(neu){l[i]=B.add(C.gesicht(k[i]),{x:M.sx,y:M.sy,r:-28,f:180,s:.62});l[i].karte=k[i]}
+    var w=neu&&warte?warte+(folge||0)*i:0;
+    B.to(l[i],{x:cx+(i-(n-1)/2)*ab,y:y,r:0,s:1,f:zu&&i===1?180:0},{R:neu?.5:.42,z:.86,wait:w,zi:10+i});
+    if(neu)Ton.spiel('gib',{nach:w+.05,links:.3});
+  }
+}
+function stelle(){
+  var i;for(i=0;i<2;i++){var p=q('#p'+i),zeig=i===0||S&&S.h.length>1;p.style.cssText='left:'+(hx(i)-(M.quer?M.br/2+M.pr+26:0))+'px;top:'+M.by+'px;width:'+M.pr*2+'px;height:'+M.pr*2+'px;'+(zeig?'':'display:none')}
+  if(!S)return;
+  leg(D,S.d,Z.dn,W/2-(W<700?M.cw*.12:0),M.dy,W*(W<700?.5:.5),!Z.auf,Z.w?Z.w/2:0,Z.w);
+  S.h.forEach(function(h,i){if(!H[i])H[i]=[];leg(H[i],h.k,h.k.length,hx(i),M.py,M.quer?M.br:S.h.length>1?W*.42:W*.72,false,Z.w?.001:0,Z.w)});
+}
+function wert(){
+  function setz(e,k,x,y,art){e.style.left=x+'px';e.style.top=y+'px';if(!k||!k.length){e.textContent='';e.className='wertung';return}
+    var w=BJ.wert(k),t=BJ.blackjack(k)&&!(S.geteilt&&e.id!=='wd')?'Blackjack':w.weich&&!Z.fertig&&w.n<21&&e.id!=='wd'?(w.n-10)+' / '+w.n:String(w.n);e.textContent=t;e.className='wertung '+(art||'')}
+  if(!S){['#wd','#w0','#w1'].forEach(function(x){setz(q(x))});return}
+  setz(q('#wd'),Z.auf?S.d.slice(0,Z.dn):S.d.slice(0,1),W/2-(W<700?M.cw*.12:0),M.dy+M.ch/2);
+  var erg=Z.fertig?BJ.abrechnung(S):[];
+  [0,1].forEach(function(i){var h=S.h[i];setz(q('#w'+i),h&&h.k,hx(i),M.py+M.ch/2,erg[i]?({gewonnen:'gut',blackjack:'gut',gleich:''}[erg[i].art]===undefined?'schlecht':erg[i].art==='gleich'?'':'gut'):S.h.length>1&&i===S.i&&!S.ende?'an':'');
+    q('#p'+i).classList.toggle('an',!S.ende&&i===S.i);
+    (H[i]||[]).forEach(function(c){c.el.classList.toggle('blass',!!erg[i]&&!erg[i].zurueck);c.el.classList.toggle('hell',!!erg[i]&&erg[i].zurueck>h.e)})});
+}
+function chips(){[0,1].forEach(function(i){var h=S&&S.h[i];q('#p'+i).innerHTML=S&&!Z.fertig?h?C.stapel(h.e):'':i?'':C.stapel(C.einsatz())})}
+function bereit(){
+  if(Z.fertig&&S&&S.h.length<2||!S)q('#p0').innerHTML=C.geld()<20?'':C.stapel(C.einsatz());
+  if(!S)C.text('Wähle deinen Einsatz');
+  C.fuss('chips',[{t:'Geben',kl:'go',f:geben}]);
+}
+async function geben(){
+  if(busy)return;var e=C.einsatz();if(!C.ab(e))return;busy=true;
+  C.fuss('zu',[{t:'Geben',kl:'go',aus:true}]);C.text('');
+  var weg=D.concat(H[0]||[],H[1]||[]);S=null;wert();weg.forEach(function(c,i){c.el.classList.remove('hell','blass');B.to(c,{x:-M.cw*1.4,y:M.sy,r:-40,f:180,s:.7},{R:.42,z:1,wait:i*.02})});
+  D=[];H=[[]];if(weg.length)await C.warte(300);
+  S=BJ.neu(e);C.schreib('bj',S.ende?null:S);if(S.ende)C.dazu(summe());
+  Z={dn:2,auf:false,fertig:false,w:.34};stelle();Z.w=0;chips();setTimeout(function(){weg.forEach(B.kill)},500);
+  await C.warte(1050);wert();weiter();
+}
+function summe(){return BJ.abrechnung(S).reduce(function(s,x){return s+x.zurueck},0)}
+function setzt(){return S.h.reduce(function(s,h){return s+h.e},0)}
+function weiter(){
+  if(S.ende)return schluss();
+  busy=false;var k=BJ.kann(S),e=S.h[S.i].e,arm=C.geld()<e,o=[{t:'Verdoppeln',aus:k.indexOf('doppeln')<0||arm,f:zug('doppeln')}];
+  if(k.indexOf('teilen')>=0)o.push({t:'Teilen',aus:arm,f:zug('teilen')});
+  C.text(S.h.length>1?(S.i?'Rechte':'Linke')+' Hand: Karte oder halten?':'Karte oder halten?');
+  C.fuss(o,[{t:'Karte',kl:'go',f:zug('karte')},{t:'Halten',f:zug('halten')}]);
+}
+function zug(was){return async function(){
+  if(busy)return;busy=true;var e=S.h[S.i].e;if((was==='doppeln'||was==='teilen')&&!C.ab(e)){busy=false;return}
+  BJ.tu(S,was);C.schreib('bj',S.ende?null:S);if(S.ende)C.dazu(summe());
+  if(was==='teilen'){H=[[H[0][0]],[H[0][1]]];Z.w=.3}
+  stelle();Z.w=0;chips();if(was!=='halten'){await C.warte(was==='teilen'?950:520)}wert();weiter();
+}}
+async function schluss(){
+  busy=true;C.fuss('zu',[{t:'Dealer …',kl:'go',aus:true}]);C.text('');
+  var lebt=S.h.some(function(h){return BJ.wert(h.k).n<=21});
+  await C.warte(lebt?260:420);Z.auf=true;stelle();Ton.spiel('karte',{laut:.7});await C.warte(520);wert();
+  while(Z.dn<S.d.length){await C.warte(420);Z.dn++;stelle();await C.warte(480);wert()}
+  await C.warte(260);Z.fertig=true;wert();
+  var a=BJ.abrechnung(S),z=summe(),n=z-setzt();
+  if(n>0){C.text((a.length<2&&a[0].art==='blackjack'?'Blackjack! ':'Gewonnen ')+'+'+C.zahl(n),'gut');C.gewinn(q('#p0'),n,setzt())}
+  else{C.zeige();C.text(n===0?'Gleichstand, Einsatz zurück':a.length<2&&a[0].art==='zuviel'?'Über 21, verloren':a.length<2&&BJ.blackjack(S.d)?'Dealer hat Blackjack':'Verloren '+C.zahl(n).replace('-','−'),'aus')}
+  [0,1].forEach(function(i){var x=a[i];q('#p'+i).innerHTML=x&&x.zurueck?C.stapel(x.zurueck):''});
+  await C.warte(n>0?900:500);busy=false;bereitNach();
+}
+function bereitNach(){C.fuss('chips',[{t:'Geben',kl:'go',f:geben}])}
+C.beiGroesse(function(){mass();wert()});mass();
+/* angefangene Runde nach dem Schließen weiterspielen */
+var alt=C.lies('bj',null);
+try{if(alt&&!alt.ende&&BJ.kann(alt).length){S=alt;Z={dn:2,auf:false,fertig:false};stelle();chips();wert();weiter()}}catch(e){S=null;C.schreib('bj',null)}
+if(!S)bereit();
+})();
+</script></body></html>

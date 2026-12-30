@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Video-Poker – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="fx.js?v=1"></script><script src="casino-regeln.js?v=1"></script><script src="casino.js?v=1"></script>
+<script>
+(function(){
+var C=Casino,VP=CR.VP,S=null,busy=false,L=[],W,H,M={};
+C.los({id:'vp',name:'Video-Poker',neu:bereit,gewaehlt:function(){if(!busy&&(!S||S.ende))tafel()},
+  regeln:['Du bekommst fünf Karten.','Tippe die Karten an, die du behalten willst.','<b>Tauschen</b> ersetzt alle anderen, einmal.','Ab einem Paar Buben bekommst du etwas zurück.'],
+  gewinne:VP.NAMEN.map(function(n,i){return[n,VP.MAL[i]+' × Einsatz']}),
+  ehrlich:'Ein Deck mit 52 Karten, vor jeder Runde neu gemischt. Bei perfektem Spiel kommen im Schnitt 99,5 % zurück.'});
+C.feld.innerHTML='<div class="vp"><div class="vp-tab"><table>'+VP.NAMEN.map(function(n,i){return'<tr data-i="'+i+'"><td>'+n+'</td><td>'+VP.MAL[i]+' ×</td><td></td></tr>'}).join('')+'</table></div><div class="vp-blatt"><div class="filz"></div>'+[0,1,2,3,4].map(function(i){return'<button class="vp-feld" data-i="'+i+'"></button><div class="halt weg" data-i="'+i+'">Behalten</div>'}).join('')+'</div></div>';
+var feld=C.feld;C.feld=feld.querySelector('.vp-blatt');var B=C.buehne();C.feld=feld;
+var bl=feld.querySelector('.vp-blatt'),FE=[].slice.call(feld.querySelectorAll('.vp-feld')),HA=[].slice.call(feld.querySelectorAll('.halt'));
+FE.forEach(function(b,i){b.onclick=function(){if(busy||!S||S.ende)return;S.halt[i]=!S.halt[i];C.schreib('vp',S);Ton.spiel('gib',{hoch:S.halt[i]?1.4:1.1});stelle();tafel()}});
+function mass(){
+  W=feld.clientWidth;H=feld.clientHeight;var gr=W>=700,quer=W>H*1.1,zh=quer?Math.min(60,H*.078):gr?Math.min(60,H*.056):Math.min(27,H*.046);
+  feld.style.setProperty('--vz',zh+'px');feld.style.setProperty('--vf',zh*(quer?.42:gr?.5:.57)+'px');
+  var w=bl.clientWidth,h=bl.clientHeight,r=gr?17:11,lu=gr?12:5,cw=Math.min((w-r*2-(gr?50:12)-lu*4)/5,(h-r*2-(gr?64:44))/1.4205/1.08);C.breite(cw);if(w/cw>7)lu=Math.min(34,cw*.16);
+  /* schmal: zwei Reihen (3 und 2) machen die Karten doppelt so groß */
+  var zwei=!gr&&h>300;if(zwei){cw=Math.min((w-r*2-40)/3,(h-r*2-78)/2/1.4205);C.breite(cw);lu=9}
+  M={cw:cw,ch:cw*1.4205,w:w,h:h,p:[]};feld.style.setProperty('--hf',Math.max(12,cw*.135)+'px');var hh=gr?38:24;
+  for(var i=0;i<5;i++){
+    if(zwei){var o=i<3,n=o?3:2,j=o?i:i-3;M.p.push([w/2+(j-(n-1)/2)*(cw+lu),h/2+(o?-1:1)*(M.ch+hh+12)/2-hh/2+3])}
+    else M.p.push([w/2+(i-2)*(cw+lu),h/2-hh/2]);
+    FE[i].style.left=M.p[i][0]+'px';FE[i].style.top=M.p[i][1]+'px';HA[i].style.left=M.p[i][0]+'px';HA[i].style.top=M.p[i][1]+M.ch/2+(gr?10:5)+'px';
+  }
+  B.size();stelle();
+}
+function stelle(){L.forEach(function(c,i){if(c)B.to(c,{x:M.p[i][0],y:M.p[i][1]-(S&&!S.ende&&S.halt[i]?M.ch*.03:0),r:0,f:0,s:1},{R:.45,z:.84,zi:10+i})});
+  HA.forEach(function(e,i){var an=S&&S.halt[i];e.classList.toggle('an',!!an);e.classList.toggle('weg',!S||S.ende||!L[i]||busy);FE[i].classList.toggle('voll',!!L[i]);FE[i].setAttribute('aria-pressed',!!an);FE[i].setAttribute('aria-label',S&&L[i]?C.name(S.k[i])+(an?', behalten':''):'leer')});
+}
+function tafel(){
+  var e=S&&!S.ende?S.e:S&&busy?S.e:C.einsatz(),h=S&&L[4]&&!busy||S&&S.ende?VP.hand(S.k):-1;
+  feld.querySelectorAll('.vp-tab tr').forEach(function(t,i){t.lastChild.textContent=C.zahl(VP.MAL[i]*e);t.classList.toggle('an',i===h)});
+}
+function bereit(){tafel();if(!S)C.text('Wähle deinen Einsatz');C.fuss('chips',[{t:'Geben',kl:'go',f:geben}])}
+function neu(i,c,w){L[i]=B.add(C.gesicht(c),{x:M.w/2,y:-M.ch,r:-30,f:180,s:.8});B.to(L[i],{x:M.p[i][0],y:M.p[i][1],r:0,s:1,f:0},{R:.5,z:.84,wait:w,zi:10+i});Ton.spiel('gib',{nach:w+.06,links:(i-2)*.2})}
+function weg(c,w){if(!c)return;c.el.classList.remove('hell','blass');B.to(c,{y:M.h+M.ch*1.6,r:25,o:0},{R:.42,z:1,wait:w});setTimeout(function(){B.kill(c)},650)}
+async function geben(){
+  if(busy)return;var e=C.einsatz();if(!C.ab(e))return;busy=true;C.fuss('zu',[{t:'Geben',kl:'go',aus:true}]);C.text('');
+  var alt=L;L=[];S=null;alt.forEach(function(c,i){weg(c,i*.03)});stelle();tafel();if(alt.length)await C.warte(280);
+  S=VP.neu(e);C.schreib('vp',S);S.k.forEach(function(c,i){neu(i,c,.02+i*.13)});await C.warte(1050);busy=false;dran();
+}
+function dran(){stelle();tafel();C.text('Welche Karten behältst du?');C.fuss('zu',[{t:'Tauschen',kl:'go',f:tausche}])}
+async function tausche(){
+  if(busy)return;busy=true;VP.tausche(S);var h=VP.hand(S.k),z=h<0?0:VP.MAL[h]*S.e;C.dazu(z);C.schreib('vp',null);
+  C.fuss('zu',[{t:'Tauschen',kl:'go',aus:true}]);C.text('');HA.forEach(function(e){e.classList.add('weg')});
+  var n=0;S.k.forEach(function(c,i){if(!S.halt[i]){weg(L[i],n*.04);neu(i,c,.2+n*.15);n++}});stelle2();
+  await C.warte(n?700+n*150:200);
+  var t=VP.teile(S.k);L.forEach(function(c,i){c.el.classList.toggle('hell',t.indexOf(i)>=0);c.el.classList.toggle('blass',t.length>0&&t.indexOf(i)<0)});tafel();
+  if(z>S.e){C.text(VP.NAMEN[h]+' +'+C.zahl(z-S.e),'gut');C.gewinn(feld.querySelector('.vp-tab tr.an'),z-S.e,S.e)}
+  else{C.zeige();C.text(z?'Paar, Einsatz zurück':'Kein Treffer','aus')}
+  await C.warte(z>S.e?900:350);busy=false;bereit();
+}
+function stelle2(){S.k.forEach(function(c,i){if(S.halt[i])B.to(L[i],{y:M.p[i][1]})})}
+C.beiGroesse(mass);mass();
+var alt=C.lies('vp',null);
+try{if(alt&&!alt.ende&&alt.k.length===5){S=alt;L=S.k.map(function(c,i){return B.add(C.gesicht(c),{x:M.p[i][0],y:M.p[i][1],f:0})});dran()}}catch(e){S=null;C.schreib('vp',null)}
+if(!S)bereit();
+})();
+</script></body></html>

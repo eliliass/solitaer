@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Roulette – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="fx.js?v=1"></script><script src="casino-regeln.js?v=1"></script><script src="casino.js?v=1"></script>
+<script>
+(function(){
+var C=Casino,RO=CR.RO,E={},busy=false,W,H,M={},nr=null,ALT=C.lies('ro_alt',[]);if(!Array.isArray(ALT))ALT=[];
+C.los({id:'ro',name:'Roulette',neu:bereit,
+  regeln:['Wähle unten einen Chip und tippe auf den Tisch. Du kannst auf mehrere Felder setzen.','Halte den Finger auf dem Tisch und schiebe ihn, bis das richtige Feld leuchtet.','Auf großen Bildschirmen kannst du auch auf Linien und Ecken setzen, dann gilt der Chip für zwei, drei, vier oder sechs Zahlen.','<b>Drehen</b> startet die Kugel. Dein Einsatz bleibt für die nächste Runde liegen.','Bei 0 verlieren alle Felder außen.'],
+  gewinne:[['Eine Zahl','35 zu 1'],['Zwei Zahlen','17 zu 1'],['Drei Zahlen','11 zu 1'],['Vier Zahlen','8 zu 1'],['Sechs Zahlen','5 zu 1'],['Dutzend, Reihe','2 zu 1'],['Rot, Schwarz, Gerade, Ungerade, Hälften','1 zu 1']],
+  ehrlich:'37 Fächer, eine Null, jedes gleich wahrscheinlich. Vorteil der Bank: 2,7 %.'});
+/* ---------- Kessel ---------- */
+var G=360/37;
+function pol(r,g){g=(g-90)*Math.PI/180;return(r*Math.cos(g)).toFixed(2)+' '+(r*Math.sin(g)).toFixed(2)}
+function ring(a,b,g,w){return'M'+pol(a,g-w)+'A'+a+' '+a+' 0 0 1 '+pol(a,g+w)+'L'+pol(b,g+w)+'A'+b+' '+b+' 0 0 0 '+pol(b,g-w)+'Z'}
+function kessel(){
+  var F={rot:'url(#kwr)',schwarz:'url(#kws)',gruen:'url(#kwg)'},i,r='',s='';
+  RO.KESSEL.forEach(function(n,i){var f=RO.farbe(n),g=i*G;
+    r+='<path d="'+ring(147,119,g,G/2)+'" fill="'+F[f]+'"/><path d="'+ring(119,88,g,G/2)+'" fill="'+F[f]+'"/><path d="'+ring(119,88,g,G/2)+'" fill="url(#kwt)"/>';
+    s+='<text transform="rotate('+g+') translate(0 -128.500)" font-size="14.500">'+n+'</text>'});
+  var stege='';for(i=0;i<37;i++)stege+='<path d="M'+pol(147,(i+.5)*G)+'L'+pol(88,(i+.5)*G)+'"/>';
+  var raute='';for(i=0;i<8;i++)raute+='<g transform="rotate('+(i*45+22.500)+') translate(0 -163)'+(i%2?' rotate(90)':'')+'"><path d="M0-9L4.500 0L0 9L-4.500 0Z" fill="url(#kwm)" stroke="#4a2a08" stroke-width=".8"/><path d="M0-9L4.500 0H-4.500Z" fill="#fff" opacity=".45"/></g>';
+  var arme='';for(i=0;i<4;i++)arme+='<g transform="rotate('+i*90+')"><path d="M-3.600-14L-2.200-43H2.200L3.600-14Z" fill="url(#kwm)"/><circle cy="-46" r="6.500" fill="url(#kwk)"/></g>';
+  var holz='';for(i=0;i<12;i++)holz+='<path d="'+ring(88,30,i*30,15)+'" fill="'+(i%2?'#000':'#fff')+'" opacity="'+(i%2?.16:.05)+'"/>';
+  return'<svg viewBox="-200 -200 400 400" aria-hidden="true"><defs>'+
+    '<radialGradient id="kwh"><stop offset=".76" stop-color="#2a1108"/><stop offset=".83" stop-color="#7d4220"/><stop offset=".9" stop-color="#a86030"/><stop offset=".96" stop-color="#6b3517"/><stop offset="1" stop-color="#2e1409"/></radialGradient>'+
+    '<radialGradient id="kwb"><stop offset=".78" stop-color="#1f0c05"/><stop offset=".9" stop-color="#5a2d14"/><stop offset="1" stop-color="#8c4c25"/></radialGradient>'+
+    '<radialGradient id="kwc" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#c47a40"/><stop offset=".5" stop-color="#7c3f1c"/><stop offset="1" stop-color="#34170a"/></radialGradient>'+
+    '<linearGradient id="kwm" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#e2ae45"/><stop offset="1" stop-color="#7d4c12"/></linearGradient>'+
+    '<radialGradient id="kwk" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fffbe6"/><stop offset=".4" stop-color="#eec05a"/><stop offset="1" stop-color="#7d4c12"/></radialGradient>'+
+    '<radialGradient id="kwt" gradientUnits="userSpaceOnUse" r="119"><stop offset=".74" stop-color="#000" stop-opacity=".62"/><stop offset=".86" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>'+
+    '<radialGradient id="kwr" gradientUnits="userSpaceOnUse" r="147"><stop offset=".6" stop-color="#8f1426"/><stop offset="1" stop-color="#de3a4e"/></radialGradient><radialGradient id="kws" gradientUnits="userSpaceOnUse" r="147"><stop offset=".6" stop-color="#08080b"/><stop offset="1" stop-color="#34333d"/></radialGradient><radialGradient id="kwg" gradientUnits="userSpaceOnUse" r="147"><stop offset=".6" stop-color="#0b5534"/><stop offset="1" stop-color="#25a368"/></radialGradient></defs>'+
+    '<circle r="199" fill="url(#kwh)"/><circle r="198" fill="none" stroke="url(#kwm)" stroke-width="3"/><circle r="177" fill="url(#kwb)"/><circle r="177" fill="none" stroke="#1a0904" stroke-width="2.500" opacity=".8"/><circle r="175" fill="none" stroke="#e9bf5e" stroke-opacity=".45" stroke-width="1"/>'+raute+'</svg>'+
+    '<svg class="rotor" viewBox="-200 -200 400 400" aria-hidden="true"><circle r="151" fill="url(#kwm)"/><circle r="148.500" fill="#2a1108"/>'+r+'<g stroke="url(#kwm)" stroke-width="1.700" fill="none">'+stege.replace(/<path/g,'<path stroke="#e9c06a"')+'<circle r="119" stroke="#e9c06a" stroke-width="1.600"/></g><g fill="#fff" font-family="-apple-system,system-ui,sans-serif" font-weight="800" text-anchor="middle" letter-spacing="-.5">'+s+'</g>'+
+    '<circle r="89" fill="#e2ae45"/><circle r="86.500" fill="url(#kwc)"/>'+holz+'<circle r="60" fill="none" stroke="#e9bf5e" stroke-opacity=".55" stroke-width="1.200"/><circle r="30" fill="#000" opacity=".3" cy="3"/>'+arme+'<circle r="21" fill="url(#kwk)"/><circle r="13" fill="url(#kwm)"/><circle r="8" fill="url(#kwk)"/></svg>'+
+    '<svg class="ball" viewBox="-200 -200 400 400" aria-hidden="true"><defs><radialGradient id="kwu" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#e9e6df"/><stop offset="1" stop-color="#97917f"/></radialGradient></defs><g class="kug"><ellipse cx="1.500" cy="3" rx="7.500" ry="7" fill="#000" opacity=".5"/><circle r="6.800" fill="url(#kwu)"/></g></svg>'+
+    '<svg viewBox="-200 -200 400 400" aria-hidden="true" style="pointer-events:none"><defs><linearGradient id="kwl" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M-168-70A182 182 0 0 1 168-70Q90-128 0-128T-168-70Z" fill="url(#kwl)" opacity=".55"/></svg><div class="kerg"></div>';
+}
+/* ---------- Tisch ---------- */
+var felder='<div class="gruen" data-w="0" style="grid-area:1/1/4/2">0</div>',c,r;
+for(c=0;c<12;c++)for(r=0;r<3;r++){var n=c*3+3-r;felder+='<div class="'+RO.farbe(n)+'" data-w="'+n+'" style="grid-area:'+(r+1)+'/'+(c+2)+'">'+n+'</div>'}
+['k3','k2','k1'].forEach(function(k,i){felder+='<div class="aussen" data-w="'+k+'" style="grid-area:'+(i+1)+'/14">2:1</div>'});
+['1. Dutzend','2. Dutzend','3. Dutzend'].forEach(function(t,i){felder+='<div class="aussen" data-w="d'+(i+1)+'" style="grid-area:4/'+(2+i*4)+'/5/'+(6+i*4)+'">'+t+'</div>'});
+[['klein','1–18'],['gerade','Gerade'],['rot','<u class="rot"></u>'],['schwarz','<u class="schwarz"></u>'],['ungerade','Unger.'],['gross','19–36']].forEach(function(t,i){felder+='<div class="aussen" data-w="'+t[0]+'" style="grid-area:5/'+(2+i*2)+'/6/'+(4+i*2)+'">'+t[1]+'</div>'});
+felder+='<div class="aussen" style="grid-area:4/1/6/2"></div><div class="aussen" style="grid-area:4/14/6/15"></div>';
+C.feld.innerHTML='<div class="ro"><div class="ro-letzte" aria-label="Letzte Zahlen"></div><div class="kessel">'+kessel()+'</div><div class="tuch">'+felder+'</div><div class="quoten"></div></div>';
+var q=function(s){return C.feld.querySelector(s)},T=q('.tuch'),rotor=q('.rotor'),ball=q('.ball'),kug=q('.kug'),wa=0;
+function mass(){
+  W=C.feld.clientWidth;H=C.feld.clientHeight;var gr=W>=700,quer=W>=860&&W>H,k,tw,s=C.feld.style;
+  if(quer){k=Math.min(H,W*.43);tw=W-k-34-16}else tw=W-16;
+  var zb=Math.floor((tw-20)/(12+1.900)*2)/2,zh=quer?Math.min(zb*1.85,H*.13):gr?Math.min(72,H*.074):Math.min(46,H*.077),zu=quer?Math.min(70,H*.105):gr?56:Math.min(38,H*.063);
+  s.setProperty('--zb',zb+'px');s.setProperty('--z0',zb*.95+'px');s.setProperty('--zh',zh+'px');s.setProperty('--zu',zu+'px');M.fein=zb>=40;
+  q('.quoten').innerHTML=(M.fein?[['1 Zahl','35:1'],['2 Zahlen','17:1'],['3 Zahlen','11:1'],['4 Zahlen','8:1'],['6 Zahlen','5:1'],['Dutzend, Reihe','2:1'],['Rest','1:1']]:[['Zahl','35:1'],['Dutzend, Reihe','2:1'],['Rest','1:1']]).map(function(x){return'<span>'+x[0]+'<b>'+x[1]+'</b></span>'}).join('');
+  if(!quer)k=Math.min(W,H-(gr?38+48+10:28+30+2)-T.offsetHeight-q('.quoten').offsetHeight-16+(gr?0:6));
+  s.setProperty('--k',Math.floor(k)+'px');wetten();
+}
+/* Kästchen einer Zahl innerhalb des Tisches */
+function kasten(w){var e=T.querySelector('[data-w="'+w+'"]');return{x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight}}
+/* wo der Chip einer Wette liegt */
+function ort(w){
+  var z=w.split('-');if(z.length<2){var k=kasten(w);return[k.x+k.w/2,k.y+k.h/2]}
+  z=z.map(Number);var a=z.filter(Boolean).map(kasten),x=a.map(function(k){return k.x+k.w/2}),y=a.map(function(k){return k.y+k.h/2}),m=function(l){return(Math.min.apply(0,l)+Math.max.apply(0,l))/2};
+  var oben=a.length>2&&a.length!==4&&a.length%3===0;
+  return[z[0]===0?a[0].x:m(x),oben?kasten(3).y:m(y)];
+}
+/* Finger auf dem Tisch: welches Feld ist gemeint? Nah an einer Linie gilt der Chip für beide Seiten */
+function feldBei(e){
+  var r=T.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,el=null;
+  T.querySelectorAll('[data-w]').forEach(function(d){if(x>=d.offsetLeft-1&&x<d.offsetLeft+d.offsetWidth+1&&y>=d.offsetTop-1&&y<d.offsetTop+d.offsetHeight+1)el=d});
+  if(!el)return null;var w=el.dataset.w,n=+w;if(!M.fein||!(n>0))return w;
+  var fx=(x-el.offsetLeft)/el.offsetWidth,fy=(y-el.offsetTop)/el.offsetHeight,sp=Math.ceil(n/3)-1,re=2-(n-1)%3,q=.21,l=fx<q?-1:fx>1-q&&sp<11?1:0,v=fy<q?-1:fy>1-q&&re<2?1:0,u=sp*3+1;
+  if(!l&&!v)return w;
+  if(v===-1&&re===0){if(!l)return[u,u+1,u+2].join('-');if(l<0&&!sp)return'0-1-2-3';var b=l<0?u-3:u;return[b,b+1,b+2,b+3,b+4,b+5].join('-')}
+  var m=v?(v<0?[n,n+1]:[n-1,n]):[n];
+  if(l<0&&!sp)return[0].concat(m).join('-');
+  return(l?l<0?m.map(function(a){return a-3}).concat(m):m.concat(m.map(function(a){return a+3})):m).join('-');
+}
+var NAME={rot:'Rot',schwarz:'Schwarz',gerade:'Gerade',ungerade:'Ungerade',klein:'1 bis 18',gross:'19 bis 36',d1:'1 bis 12',d2:'13 bis 24',d3:'25 bis 36',k1:'Reihe unten',k2:'Reihe Mitte',k3:'Reihe oben'};
+var lupe=null,an=null;
+function zeige(e){
+  var w=feldBei(e);T.querySelectorAll('.ziel').forEach(function(d){d.classList.remove('ziel')});an=w;if(!w){if(lupe)lupe.style.opacity=0;return}
+  RO.zahlen(w).forEach(function(z){T.querySelector('[data-w="'+z+'"]').classList.add('ziel')});if(NAME[w])T.querySelector('[data-w="'+w+'"]').classList.add('ziel');
+  if(!lupe){lupe=document.createElement('div');lupe.className='lupe';document.body.appendChild(lupe)}
+  lupe.innerHTML=(NAME[w]||w.split('-').join(' · '))+'<small>zahlt '+RO.quote(w)+' zu 1</small>';lupe.style.opacity=1;
+  var b=lupe.offsetWidth/2+8;lupe.style.left=Math.max(b,Math.min(innerWidth-b,e.clientX))+'px';lupe.style.top=Math.max(70,e.clientY-(e.pointerType==='mouse'?16:46))+'px';
+}
+function fort(){if(lupe){lupe.remove();lupe=null}T.querySelectorAll('.ziel').forEach(function(d){d.classList.remove('ziel')});an=null;finger=null}
+var finger=null;
+T.addEventListener('pointerdown',function(e){if(busy||e.button||finger!==null)return;if(C.geld()<20)return;finger=e.pointerId;try{T.setPointerCapture(e.pointerId)}catch(x){}zeige(e)});
+T.addEventListener('pointermove',function(e){if(e.pointerId===finger)zeige(e)});
+T.addEventListener('pointerup',function(e){if(e.pointerId!==finger)return;zeige(e);var w=an;fort();if(w&&!busy)setze(w)});
+T.addEventListener('pointercancel',fort);
+function summe(){var s=0;for(var w in E)s+=E[w];return s}
+function setze(w){
+  if(nr!==null)klar();var c=C.einsatz();if(summe()+c>C.geld()){C.text('So viele Chips hast du nicht','aus');return}
+  E[w]=(E[w]||0)+c;Ton.spiel('gib',{hoch:1.6});wetten(w);bereit();
+}
+function wetten(neu){
+  T.querySelectorAll('.wette').forEach(function(x){x.remove()});
+  for(var w in E){var p=ort(w),e=document.createElement('div');e.className='wette';e.dataset.f=w;e.style.left=p[0]+'px';e.style.top=p[1]+'px';e.innerHTML=C.stapel(E[w],C.WERTE.indexOf(E[w])>=0).replace(/<b>.*<\/b>/,'<b>'+kurz(E[w])+'</b>');T.appendChild(e);
+    if(w===neu&&e.animate&&!C.RM)e.animate([{transform:'translate(-50%,-160%) scale(1.5)',opacity:0},{transform:'translate(-50%,-56%)',opacity:1}],{duration:300,easing:'cubic-bezier(.3,.7,.4,1)'})}
+}
+function kurz(n){return n<1000?String(n):String(Math.floor(n/100)/10).replace('.',',')+'k'}
+function klar(){nr=null;q('.kerg').innerHTML='';T.querySelectorAll('.sieg').forEach(function(d){d.classList.remove('sieg')})}
+function letzte(neu){var e=q('.ro-letzte');e.innerHTML=ALT.slice(-20).reverse().map(function(n){return'<i class="'+RO.farbe(n)+'">'+n+'</i>'}).join('');
+  if(neu&&e.firstChild.animate&&!C.RM)e.firstChild.animate([{transform:'scale(1.8)',opacity:0},{transform:'none',opacity:1}],{duration:450,easing:'ease-out'})}
+function bereit(){
+  if(summe()>C.geld()){E={};wetten()}
+  var s=summe();if(nr===null)C.text(s?'Einsatz '+C.zahl(s):'Tippe auf den Tisch');
+  C.fuss('chips',[{t:'Leeren',kl:'schmal',aus:!s,f:function(){klar();E={};wetten();bereit()}},{t:'Drehen',kl:'go',aus:!s,f:drehe}]);
+}
+function setzeKugel(g,r){ball.style.transform='rotate('+g+'deg)';kug.setAttribute('transform','translate(0 '+-r+')')}
+/* Die Zahl steht fest, bevor sich etwas dreht. Die Kugel läuft gegen den Kessel und fällt genau in dieses Fach. */
+function lauf(n){return new Promise(function(ok){
+  var ziel=RO.KESSEL.indexOf(n)*G,w0=wa;if(C.RM){setzeKugel(wa+ziel,103);return setTimeout(ok,250)}
+  var T0=performance.now(),D=6600,uL=.84,u1=.6,alt=0,tick=0;
+  requestAnimationFrame(function f(t){
+    var u=Math.min(1,Math.max(0,(t-T0)/D)),v=1-u;wa=w0+430*(1-v*v*(1+.4*u));
+    var x=Math.min(1,u/uL),d=360*7*Math.pow(1-x,1.900),s=Math.max(0,Math.min(1,(u-u1)/(uL-u1))),b;
+    /* fallen, aufspringen, noch einmal kleiner, liegen bleiben */
+    if(s<.46)b=Math.pow(s/.46,2);else if(s<.76){b=(s-.61)/.15;b=1-.34*(1-b*b)}else if(s<.92){b=(s-.84)/.08;b=1-.13*(1-b*b)}else b=1;
+    rotor.style.transform='rotate('+wa+'deg)';setzeKugel(wa+ziel+d,161-58*b);
+    var takt=s>0?Math.floor(d/G):Math.floor((wa+d)/45);if(takt!==alt&&x<1&&t-tick>42){alt=takt;tick=t;Ton.spiel('gib',{hoch:s>0?2.1:2.7,laut:s>0?.55:.14})}
+    if(u<1)requestAnimationFrame(f);else ok();
+  });
+})}
+async function drehe(){
+  if(busy)return;var s=summe();if(!s||!C.ab(s))return;busy=true;klar();
+  var n=RO.dreh(),z=RO.auszahlung(E,n);C.dazu(z);ALT.push(n);ALT=ALT.slice(-40);C.schreib('ro_alt',ALT);
+  C.fuss('zu',[{t:'Leeren',kl:'schmal',aus:true},{t:'Nichts geht mehr',kl:'go',aus:true}]);C.text('');
+  await lauf(n);nr=n;
+  var f=RO.farbe(n),k=q('.kerg');k.innerHTML='<span class="'+f+'">'+n+'</span>';if(k.firstChild.animate&&!C.RM)k.firstChild.animate([{transform:'scale(.3)',opacity:0},{transform:'none',opacity:1}],{duration:480,easing:Weich.kurve('--schwung')});
+  letzte(true);T.querySelector('[data-w="'+n+'"]').classList.add('sieg');for(var w in NAME)if(RO.zahlen(w).indexOf(n)>=0&&E[w])T.querySelector('[data-w="'+w+'"]').classList.add('sieg');
+  T.querySelectorAll('.wette').forEach(function(e){if(RO.zahlen(e.dataset.f).indexOf(n)<0)e.style.opacity=.3});
+  var g=z-s,name=n+' '+{rot:'Rot',schwarz:'Schwarz',gruen:'Null'}[f];if(!n)name='Null';
+  if(g>0){C.text(name+' +'+C.zahl(g),'gut');C.gewinn(T.querySelector('[data-w="'+n+'"]'),g,s)}
+  else{C.zeige();C.text(name+(g===0?', Einsatz zurück':', −'+C.zahl(-g)),'aus');Ton.spiel('karte',{laut:.5})}
+  await C.warte(g>0?900:400);busy=false;if(s>C.geld()){E={};wetten()}bereit();
+}
+C.beiGroesse(mass);mass();letzte();
+if(ALT.length){setzeKugel(RO.KESSEL.indexOf(ALT[ALT.length-1])*G,103)}else setzeKugel(0,103);
+bereit();
+})();
+</script></body></html>
