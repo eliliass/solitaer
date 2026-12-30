@@ -42,7 +42,7 @@ p{margin:0 0 6px;opacity:.75}
 #mehr .breit{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:10px 16px}#mehr .breit .bi{width:132px;flex:none;margin:0}#mehr .m5 i{background-image:url(uno.webp);background-size:1300% 500%}
 #mehr .m5 .o{animation:joker 3.8s cubic-bezier(.3,1.2,.4,1) infinite both}@keyframes joker{0%,10%{transform:translate(52px,-14px) rotate(34deg) scale(1.08);opacity:0}28%,86%{transform:translate(34px,3px) rotate(14deg);opacity:1}100%{transform:translate(34px,3px) rotate(14deg);opacity:0}}
 #mehr button{display:block;width:100%;margin-top:10px;border:0;border-radius:14px;padding:13px;font:600 16px -apple-system,system-ui,sans-serif;color:#fff;background:#fff1}
-#mehr .oben{display:flex;gap:7px;align-items:stretch;margin-bottom:12px}#mehr .reiter{flex:1;position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;background:#0004;border-radius:14px;padding:3px}#mehr .reiter u{position:absolute;left:3px;top:3px;bottom:3px;width:calc((100% - 6px)/3);border-radius:11px;background:#ffffff26;transition:transform .5s var(--feder)}#mehr #wieviele{width:auto;min-width:44px;margin:0;padding:0 9px;justify-content:center;background:#0004;opacity:.75;flex:none}#mehr #wieviele.gewaehlt{opacity:1;color:var(--akzent,#f3c545)}#zwahl{display:flex;gap:5px;margin:-4px 0 12px}#zwahl[hidden]{display:none}#mehr #zwahl button{margin:0;padding:9px 0;flex:1;font-size:14px;background:#0004}#mehr #zwahl button.on{box-shadow:inset 0 0 0 2px var(--akzent,#f3c545)}#mehr .gi{grid-auto-flow:row dense}#mehr .gi a{transition:opacity .35s}#mehr .gi a.blass{opacity:.34}#mehr .reiter.r1 u{transform:translateX(100%)}#mehr .reiter.r2 u{transform:translateX(200%)}#mehr .seiten{max-height:calc(100dvh - 150px);overflow-y:auto;overscroll-behavior:contain;border-radius:20px}
+#mehr .oben{display:flex;gap:7px;align-items:stretch;margin-bottom:12px}#mehr .reiter{flex:1;position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;background:#0004;border-radius:14px;padding:3px}#mehr .reiter u{position:absolute;left:3px;top:3px;bottom:3px;width:calc((100% - 6px)/3);border-radius:11px;background:#ffffff26;transition:transform .5s var(--feder)}#mehr #wieviele{width:auto;min-width:44px;margin:0;padding:0 9px;justify-content:center;background:#0004;opacity:.75;flex:none}#mehr #wieviele.gewaehlt{opacity:1;color:var(--akzent,#f3c545)}#zwahl{display:flex;gap:5px;margin:-4px 0 12px}#zwahl[hidden]{display:none}#mehr #zwahl button{margin:0;padding:9px 0;flex:1;font-size:14px;background:#0004}#mehr #zwahl button.on{box-shadow:inset 0 0 0 2px var(--akzent,#f3c545)}#mehr .gi{grid-auto-flow:row dense}#mehr .gi a{transition:opacity .35s}#mehr .gi a.blass{opacity:.34}#mehr .reiter.r1 u{transform:translateX(100%)}#mehr .reiter.r2 u{transform:translateX(200%)}#mehr .seiten{max-height:calc(100dvh - 150px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;touch-action:pan-y;border-radius:20px}#mehr .seiten a,#mehr .seiten button{touch-action:pan-y}
 #mehr .reiter button{position:relative;margin:0;padding:10px;background:none;opacity:.6}#mehr .reiter button[aria-selected=true]{opacity:1}#mehr .gi[hidden]{display:none}
 #mehr .m1 .o{animation:mau 3.6s cubic-bezier(.3,1.2,.4,1) infinite both}@keyframes mau{0%,12%{transform:translate(27px,-9px) rotate(24deg) scale(1.08);opacity:0}28%,86%{transform:translate(17px,-2px) rotate(9deg);opacity:1}100%{transform:translate(17px,-2px) rotate(9deg);opacity:0}}
 #mehr .m3 .o{animation:fang 4s cubic-bezier(.4,0,.2,1) infinite both}@keyframes fang{0%,14%,100%{transform:translate(0,-7px) scale(1.06)}30%,72%{transform:translate(0,3px)}}#mehr .m3 .g1,#mehr .m3 .g2{animation:gef 4s cubic-bezier(.4,0,.2,1) infinite both}@keyframes gef{0%,34%,96%,100%{transform:var(--p)}50%,76%{transform:var(--q)}}
@@ -58,7 +58,7 @@ p{margin:0 0 6px;opacity:.75}
 @media(min-width:700px) and (min-height:900px){:root{--cw:136px;--ch:193px}.fan{height:310px}.star{width:760px;height:760px;margin:-380px}h1{font-size:62px}#app>p{font-size:20px;margin-bottom:12px}#app>a{width:500px;height:122px;padding:0 30px;border-radius:30px}#app>a b{font-size:32px}#app>a span{font-size:18px}#app>a .mini{scale:1.35;margin-right:12px}#app{gap:16px}#pknopf{font-size:17px!important;padding:12px 16px!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>html{background:var(--tisch-grund,#49141f)!important}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=6"></script></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="p" viewBox="0 0 100 100"><path d="M50 3C50 3 7 38 7 62C7 76 18 85 30 85C38 85 44 81 47 75C46 87 42 93 33 97L67 97C58 93 54 87 53 75C56 81 62 85 70 85C82 85 93 76 93 62C93 38 50 3 50 3Z"/></symbol><symbol id="h" viewBox="0 0 100 100"><path d="M50 94C20 68 4 50 4 31C4 16 16 6 29 6C39 6 47 12 50 21C53 12 61 6 71 6C84 6 96 16 96 31C96 50 80 68 50 94Z"/></symbol></svg>
 <div id="app"><svg class="star" viewBox="-100 -100 200 200" fill="none" stroke="#ffe2a8" stroke-width="1"><rect x="-62" y="-62" width="124" height="124"/><rect x="-62" y="-62" width="124" height="124" transform="rotate(45)"/><circle r="96"/><rect x="-33" y="-33" width="66" height="66"/><rect x="-33" y="-33" width="66" height="66" transform="rotate(45)"/></svg>
 <div id="layer"></div><canvas id="fx"></canvas>
@@ -102,6 +102,34 @@ function seite(n,weich){
 }
 var gemerkt=0;try{gemerkt=+localStorage.getItem('reiter')%3||0}catch(e){}seite(gemerkt);reiter.onclick=function(e){var b=e.target.closest('button');if(b)seite(+b.dataset.r,true)};
 Weich.binde(document.getElementById('mehr'),'auf','blatt',{zu:function(){mehr(false)}});
+/* nach links oder rechts wischen wechselt den Reiter, die Liste hängt dabei am Finger */
+(function(){
+  var el=document.querySelector('#mehr .seiten'),s=null;
+  function gitter(){return el.querySelector('.gi:not([hidden])')}
+  el.addEventListener('dragstart',function(e){e.preventDefault()});
+  el.addEventListener('pointerdown',function(e){if(!e.button&&!s)s={id:e.pointerId,x:e.clientX,y:e.clientY,an:false,l:[]}});
+  el.addEventListener('pointermove',function(e){
+    if(!s||e.pointerId!==s.id)return;var dx=e.clientX-s.x,dy=e.clientY-s.y;
+    if(!s.an){
+      if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(Math.abs(dy)>=Math.abs(dx)){s=null;return}
+      s.an=true;try{el.setPointerCapture(e.pointerId)}catch(x){}
+    }
+    s.l.push([e.timeStamp,e.clientX]);if(s.l.length>8)s.l.shift();
+    var n=+reiter.dataset.n,am_rand=(n===0&&dx>0)||(n===2&&dx<0);
+    gitter().style.transform='translateX('+(am_rand?dx*.2:dx)+'px)';
+  });
+  function ende(e){
+    if(!s||e.pointerId!==s.id)return;var q=s;s=null;if(!q.an)return;
+    var g=gitter(),dx=e.clientX-q.x,a=q.l[0],b=q.l[q.l.length-1],v=a&&b&&b[0]>a[0]&&e.timeStamp-b[0]<90?(b[1]-a[1])/(b[0]-a[0]):0;
+    var n=+reiter.dataset.n,neu=n+(dx<0?1:-1),von=g.style.transform;g.style.transform='';
+    /* der Klick nach dem Wischen öffnet kein Spiel */
+    var stumm=function(x){x.stopPropagation();x.preventDefault()};window.addEventListener('click',stumm,true);setTimeout(function(){window.removeEventListener('click',stumm,true)},60);
+    var weiter=e.type==='pointerup'&&neu>=0&&neu<=2&&(Math.abs(dx)>70||Math.abs(v)>.35&&v*dx>0);
+    if(weiter){seite(neu,true);g=gitter();el.scrollTop=0;von='translateX('+(dx<0?60:-60)+'px)'}
+    if(g.animate&&!Weich.RM)g.animate([{transform:von||'none',opacity:weiter?0:1},{transform:'none',opacity:1}],{duration:380,easing:Weich.kurve()});
+  }
+  el.addEventListener('pointerup',ende);el.addEventListener('pointercancel',ende);
+})();
 /* Wie viele seid ihr? Passendes rutscht nach vorne, der Rest wird blass. Nichts verschwindet. */
 var zk=document.getElementById('wieviele'),zw=document.getElementById('zwahl');
 var kacheln=[].map.call(document.querySelectorAll('#mehr .gi a'),function(a,i){return{a:a,i:i,g:a.parentNode,seite:a.getAttribute('href')}});

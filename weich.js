@@ -144,10 +144,31 @@ function ziehbar(w){
       if(Math.abs(dy)<9&&Math.abs(dx)<9)return;if(Math.abs(dx)>Math.abs(dy)){s=null;return}
       s.an=true;s.y=e.clientY;s.p=stand(w)[0];dy=0;los(true);try{el.setPointerCapture(e.pointerId)}catch(x){}
     }
-    s.l.push([e.timeStamp,e.clientY]);if(s.l.length>12)s.l.shift();
-    var p=s.p-dy/w.H,m;if(p>1){m=(p-1)*w.H;p=1+m*.55*90/(90+.55*m)/w.H}
-    setze(w,p);
+    zieh(e.timeStamp,e.clientY);
   });
+  function zieh(t,y){
+    s.l.push([t,y]);if(s.l.length>12)s.l.shift();
+    var p=s.p-(y-s.y)/w.H,m;if(p>1){m=(p-1)*w.H;p=1+m*.55*90/(90+.55*m)/w.H}
+    setze(w,p);
+  }
+  /* Liste schon ganz oben und der Finger zieht weiter runter: nicht ins Leere federn, das Blatt geht mit */
+  var t=null;
+  function liste(x){for(;x&&x!==el;x=x.parentElement)if(x.scrollHeight>x.clientHeight+2&&/auto|scroll/.test(getComputedStyle(x).overflowY))return x;return null}
+  el.addEventListener('touchstart',function(e){
+    var f=e.touches[0],l=e.touches.length===1&&!s&&w.zu&&!w.el.classList.contains('geht')&&liste(e.target);
+    t=l&&l.scrollTop<=0?{x:f.clientX,y:f.clientY,l:l}:null;
+  },{passive:true});
+  el.addEventListener('touchmove',function(e){
+    if(!t)return;var f=e.touches[0],dx=f.clientX-t.x,dy=f.clientY-t.y;
+    if(!s){
+      if(dy<=0||Math.abs(dx)>dy||t.l.scrollTop>0){if(Math.abs(dx)>3||Math.abs(dy)>3)t=null;return}
+      e.preventDefault();if(dy<9)return;
+      s={id:'finger',y:f.clientY,an:true,l:[],p:stand(w)[0]};los(true);
+    }else if(s.id!=='finger')return;
+    e.preventDefault();zieh(e.timeStamp,f.clientY);
+  },{passive:false});
+  function fingerWeg(e){if(s&&s.id==='finger')ende({pointerId:'finger',type:e.type==='touchend'?'pointerup':'pointercancel',timeStamp:e.timeStamp});t=null}
+  el.addEventListener('touchend',fingerWeg);el.addEventListener('touchcancel',fingerWeg);
   function ende(e){
     if(!s||e.pointerId!==s.id)return;var q=s;s=null;if(!q.an)return;
     var l=q.l.filter(function(x){return e.timeStamp-x[0]<90}),a=l[0],b=l[l.length-1],v=a&&b&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0])*1000:0;
