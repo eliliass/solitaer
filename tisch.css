@@ -55,6 +55,7 @@ input{font:inherit;font-size:16px;width:100%;padding:11px;margin-top:4px;border-
 .lobby{margin:auto;width:min(350px,100%);text-align:center;overflow:auto;max-height:100%}
 .lobby h1{margin:0 0 4px;font-size:34px;letter-spacing:-.02em}
 .sitz{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.sitz div{background:#0004;border-radius:14px;padding:9px;font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1.5px var(--t);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sitz small{display:block;color:var(--t);font-size:11px}
+.sitz .frei{position:relative;cursor:pointer}.sitz .frei em{position:absolute;right:9px;top:50%;translate:0 -50%;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 18px/1 -apple-system,system-ui,sans-serif;color:var(--akzent,#f3c545);background:#ffffff14}
 .sitz .neu{animation:neu .7s var(--feder)}@keyframes neu{0%{transform:scale(.92);background:var(--t)}}
 .fresh .lobby>*{animation:up .6s var(--feder) both}.fresh .lobby>:nth-child(2){animation-delay:.03s}.fresh .lobby>:nth-child(n+3){animation-delay:.06s}.fresh .lobby>:nth-child(n+6){animation-delay:.09s}
 @keyframes up{from{opacity:0;transform:translateY(16px)}}

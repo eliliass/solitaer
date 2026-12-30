@@ -108,6 +108,8 @@ function leave(){
 var BOTS=['Karim','Yara','Sami','Nour'];
 function nameOf(v,seat,mine){var id=v.seats[seat];if(!id)return v.G?BOTS[seat]:'Computer';if(seat===mine)return 'Du';return v.names[id]||'Spieler'}
 function esc(s){return String(s).replace(/[<>&"]/g,'')}
+/* Freundesliste aus team.js, zur Not der Link */
+function einladen(b){if(window.Team)Team.oeffnen();else invite(b)}
 function invite(b){
   onlineGehen();
   var url=location.origin+location.pathname+'?raum='+room;
@@ -127,20 +129,20 @@ function lobbyBauen(v){
   var roll=$('.lobby')?$('.lobby').scrollTop:0,breit=$('#leave')?$('#leave').offsetWidth:0,war={};app.querySelectorAll('[data-k]').forEach(function(b){war[b.dataset.k+b.dataset.v]=b.classList.contains('on')});
   var mine=v?v.seats.indexOf(me):-1,first=!lobbySeen,old=lobbySeen||{};lobbySeen={};
   var seats=v?'<div class="sitz">'+[0,1,2,3].map(function(s){var n=nameOf(v,s,mine),neu=old[s]&&old[s]!==n;lobbySeen[s]=n;
-    return '<div class="'+(neu?'neu':'')+'" style="--t:'+SPIEL.farbe(s)+'"><small>'+(SPIEL.teams?'Team '+(s%2?'B':'A'):'Platz '+(s+1))+'</small>'+(bildVon(v,s)?'<img class="lbild" src="'+bildVon(v,s)+'" alt="">':'')+esc(n)+'</div>'}).join('')+'</div>':'';
+    return '<div class="'+(neu?'neu':'')+(v.seats[s]?'':' frei" role="button" aria-label="Freund einladen')+'" style="--t:'+SPIEL.farbe(s)+'"><small>'+(SPIEL.teams?'Team '+(s%2?'B':'A'):'Platz '+(s+1))+'</small>'+(bildVon(v,s)?'<img class="lbild" src="'+bildVon(v,s)+'" alt="">':'')+esc(n)+(v.seats[s]?'':'<em>+</em>')+'</div>'}).join('')+'</div>':'';
   function opt(k,val,t){return '<button data-k="'+k+'" data-v="'+val+'" class="'+(String(v.cfg[k])===String(val)?'on':'')+'">'+t+'</button>'}
   app.className=first?'fresh':'';
   app.innerHTML='<div class="top"><a class="pill" href="index.html">‹ Spiele</a><span class="luft"></span>'+leaveBtn()+'</div><div class="lobby"><h1>'+SPIEL.name+'</h1><div>'+(!online?'':live?(v?'':'Warte auf den Gastgeber …'):'Verbinde …')+'</div>'+
     '<label>Dein Name</label><input id="nick" maxlength="12" value="'+esc(nick)+'">'+seats+
     (SPIEL.lobby?SPIEL.lobby(v,opt):'')+
-    '<div class="row"><button id="inv">Link an Freund</button>'+(isHost?'<button class="go" id="start">Los geht’s</button>':'')+'</div>'+
+    '<div class="row"><button id="inv">Freunde einladen</button>'+(isHost?'<button class="go" id="start">Los geht’s</button>':'')+'</div>'+
     (isHost?'<p style="font-size:12px;opacity:.7">Lass diese Seite offen, du bist der Gastgeber. Freie Plätze übernimmt der Computer.</p>':'')+'</div>';
   $('.lobby').scrollTop=roll;Weich.breite($('#leave'),breit);
   /* gewählte Option blendet um, statt umzuspringen */
   app.querySelectorAll('[data-k]').forEach(function(b){var w=war[b.dataset.k+b.dataset.v],j=b.classList.contains('on');if(w===undefined||w===j)return;b.classList.toggle('on',w);void b.offsetWidth;b.classList.toggle('on',j)});
   if(app.querySelector('.sitz .neu'))Ton.spiel('gut');
   document.getElementById('nick').onchange=function(){nick=clean(this.value)||'Spieler';ls('sol_nick',nick);if(isHost){H.names[me]=nick;publish()}else hello()};
-  on('inv',invite);on('leave',leave);on('start',function(){H.G=newGame(H.cfg);H.G.gid=rnd(8);publish()});
+  on('inv',einladen);app.querySelectorAll('.sitz .frei').forEach(function(b){b.onclick=function(){einladen(document.getElementById('inv'))}});on('leave',leave);on('start',function(){H.G=newGame(H.cfg);H.G.gid=rnd(8);publish()});
   app.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var k=b.dataset.k,x=b.dataset.v;H.cfg[k]=k==='target'?+x:x==='true';publish()}});
 }
 function isRed(s){return s===1||s===2}

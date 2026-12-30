@@ -20,29 +20,42 @@ var qs=new URLSearchParams(location.search),inv=code(qs.get('team'));
 if(ZAHL.test(inv)){if(!team||team.code!==inv){team={code:inv,lead:false,j:Date.now()};save();frisch=true}history.replaceState(null,'',location.pathname)}
 
 var ch=null,client=null,live=false,leute={},born=Date.now(),geht=false;
-function ich(){return{id:me,n:clean(ls('sol_nick'))||'Spieler',lead:team.lead,j:team.j,at:page,pick:team.lead?json('team_pick'):null,ts:born,b:meinBild()}}
+function ich(){return{id:me,n:clean(ls('sol_nick'))||'Spieler',lead:team.lead,l:seit(),j:team.j,at:page,pick:team.lead?json('team_pick'):null,ts:born,b:meinBild()}}
+function seit(){return team.l||team.j}
 function track(){if(live&&team)ch.track(ich())}
 function liste(){
   var a=Object.keys(leute).filter(function(k){return k!==me}).map(function(k){return leute[k].d});
   if(team)a.push(ich());
-  return a.sort(function(x,y){return (y.lead-x.lead)||(x.j-y.j)}).slice(0,8);
+  return a.sort(function(x,y){return (y.lead-x.lead)||(x.lead?(y.l||y.j)-(x.l||x.j):0)||(x.j-y.j)}).slice(0,8);
 }
 function chef(){return liste().filter(function(p){return p.lead})[0]}
 function sync(){
   if(!ch)return;var st=ch.presenceState(),da={};
   Object.keys(st).forEach(function(k){var m=st[k].slice().sort(function(a,b){return b.ts-a.ts})[0];if(m){da[k]=1;leute[k]={d:m,weg:0}}});
   /* beim Seitenwechsel ist jemand kurz weg: erst nach ein paar Sekunden austragen */
-  Object.keys(leute).forEach(function(k){if(!da[k]&&!leute[k].weg){leute[k].weg=1;setTimeout(function(){if(leute[k]&&leute[k].weg){delete leute[k];zeigen()}},6000)}});
+  Object.keys(leute).forEach(function(k){if(!da[k]&&!leute[k].weg){leute[k].weg=1;setTimeout(function(){if(leute[k]&&leute[k].weg){delete leute[k];zeigen()}},10000)}});
+  /* zwei Leiter: wer zuletzt übernommen hat, bleibt es */
+  if(team&&team.lead&&Object.keys(da).some(function(k){var d=leute[k].d;return k!==me&&d.lead&&(d.l||d.j)>seit()})){team.lead=false;delete team.l;save();ls('team_pick',null);track()}
+  da_seit=da_seit||Date.now();
   zeigen();folgen();
 }
+/* Ist wirklich kein Leiter da? Erst sagen, wenn die Liste vom Server angekommen ist */
+var da_seit=0;
+function verwaist(){return !!team&&!team.lead&&live&&!!da_seit&&!chef()}
+/* Der alte Leiter ist weg: wer tippt, nimmt die anderen mit */
+function uebernehmen(){team.lead=true;team.l=Date.now();save();ls('team_pick',null);zeigen()}
 function folgen(){
   if(!team||team.lead||geht)return;var c=chef();if(!c||!c.pick)return;
-  var g=c.pick.game,s=SPIELE[g];if(!s||c.at!==g||String(c.pick.t)===ls('team_seen'))return;
+  var g=c.pick.game,raum=code(c.pick.raum)||team.code;
+  /* Spiel, das diese (ältere) Seite noch nicht kennt: trotzdem mitgehen */
+  var s=SPIELE[g]||(/^[a-z]{2,20}\.html$/.test(g)&&g!=='index.html'?{name:clean(c.pick.name)||'ein neues Spiel'}:null);if(!s||c.at!==g||String(c.pick.t)===ls('team_seen'))return;
   ls('team_seen',String(c.pick.t));
   /* schon am richtigen Tisch (außer die Runde wurde dort beendet) */
-  if(page===g&&code(new URLSearchParams(location.search).get('raum'))===team.code&&!window.gone)return;
+  if(page===g&&code(new URLSearchParams(location.search).get('raum'))===raum&&!window.gone)return;
+  /* Gastgeber ist der Leiter, auch wenn ich hier früher selbst einer war */
+  if(c.pick.host&&s.pre){ls(s.pre+'host_'+raum,null);ls(s.pre+'state_'+raum,null)}
   geht=true;toast(clean(c.n)+' startet '+s.name);
-  setTimeout(function(){Weich.gehe(g+'?raum='+team.code)},900);
+  setTimeout(function(){Weich.gehe(g+'?raum='+raum)},600);
 }
 function verbinden(){
   if(!team||ch)return;
@@ -51,17 +64,21 @@ function verbinden(){
   ch=client.channel('team-'+team.code,{config:{presence:{key:me},broadcast:{self:false}}});
   ch.on('presence',{event:'sync'},sync);
   ch.on('broadcast',{event:'ende'},function(){if(team&&!team.lead){raus();toast('Das Team wurde aufgelöst')}});
-  ch.subscribe(function(s){live=s==='SUBSCRIBED';if(live)track()});
+  ch.subscribe(function(s){live=s==='SUBSCRIBED';if(live)track();else da_seit=0});
 }
-function raus(){
-  team=null;save();ls('team_pick',null);ls('team_seen',null);leute={};live=false;
+function trennen(){
+  team=null;save();ls('team_pick',null);ls('team_seen',null);leute={};live=false;da_seit=0;
   if(ch){client.removeChannel(ch);ch=null}
-  zu();zeigen();
 }
+function raus(){trennen();zu();zeigen()}
 function verlassen(){
   if(team&&team.lead&&live){ch.send({type:'broadcast',event:'ende',payload:{}});setTimeout(raus,250)}else raus();
 }
-document.addEventListener('visibilitychange',function(){if(!document.hidden)track()});
+/* War die App im Hintergrund, kann die Verbindung tot sein: dann neu aufbauen */
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden)return;track();
+  setTimeout(function(){if(document.hidden||!team||!ch||geht||ch.state==='joined')return;live=false;da_seit=0;client.removeChannel(ch);ch=null;verbinden()},2500);
+});
 
 /* ---------- Freunde direkt einladen ---------- */
 function rpc(f,body){return fetch(SB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw 0;return r.json()})}
@@ -70,6 +87,24 @@ function gruenden(){
   if(team)return;team={code:String(1000+Math.floor(Math.random()*9000)),lead:true,j:Date.now()};save();
   /* kurze Codes kommen wieder vor: alten Spielstand unter dieser Nummer wegräumen */
   Object.keys(SPIELE).forEach(function(g){var p=SPIELE[g].pre;if(p){ls(p+'state_'+team.code,null);ls(p+'host_'+team.code,null)}});ls('team_pick',null);verbinden();zeigen();
+}
+/* Vor dem Einladen: Bin ich nur noch in einem Team ohne Leiter, fängt ein neues an.
+   In einem Spiel gilt der Tisch, an dem ich gerade sitze: dorthin kommen alle, die annehmen. */
+function tisch(){return !start&&window.SPIEL&&SPIELE[page]&&!SPIELE[page].solo&&typeof window.room==='string'?window.room:null}
+function bereit(){
+  return new Promise(function(ok){
+    var bis=Date.now()+2500;
+    (function warte(){if(team&&!team.lead&&!da_seit&&Date.now()<bis){setTimeout(warte,100);return}ok()})();
+  }).then(function(){
+    var r=tisch(),c=team&&!team.lead?chef():null;
+    if(team&&!team.lead&&(!c||(r&&(c.at!==page||(code(c.pick&&c.pick.raum)||team.code)!==r))))trennen();
+    gruenden();
+    if(!r)return;
+    if(window.onlineGehen)onlineGehen();
+    if(!team.lead)return;
+    var p=json('team_pick');if(p&&p.game===page&&(p.raum||team.code)===r)return;
+    ls('team_pick',JSON.stringify({game:page,name:SPIELE[page].name,raum:r,host:!!window.isHost,t:Date.now()}));track();
+  });
 }
 function beitreten(c){if(team&&team.code===c)return;if(team)raus();zu();team={code:c,lead:false,j:Date.now()};save();verbinden();zeigen()}
 function freundeZeigen(box){
@@ -98,14 +133,13 @@ function freundeZeigen(box){
   }).catch(function(){box.innerHTML='<small>Keine Verbindung</small>'});
 }
 function einlade(an){
-  gruenden();
-  return rpc('spiel_einladen',wer({p_an:an,p_code:team.code})).then(function(a){
+  return bereit().then(function(){return rpc('spiel_einladen',wer({p_an:an,p_code:team.code}))}).then(function(a){
     /* dem Freund auch eine Benachrichtigung schicken, falls seine App zu ist */
     var w=wer({});if(!a.fehler&&w)fetch(SB+'/functions/v1/spiel-push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({aktion:'senden',name:w.p_name,token:w.p_token,an:an}),keepalive:true}).catch(function(){});
     return a;
   });
 }
-window.Team={einlade:einlade};
+window.Team={einlade:einlade,oeffnen:function(){blatt()}};
 function postWeg(){var w=wer({p_weg:true});if(w)rpc('spiel_post',w).catch(function(){})}
 function einladung(e){
   if(document.querySelector('#tein:not(.geht)'))return;
@@ -124,7 +158,7 @@ function post(){
     if(e&&e.code&&ZAHL.test(e.code)&&String(e.t)!==ls('einl_t')&&!(team&&team.code===e.code))einladung(e);
   }).catch(function(){});
 }
-setInterval(post,12000);setTimeout(post,800);
+setInterval(post,6000);setTimeout(post,800);
 document.addEventListener('visibilitychange',post);
 
 /* ---------- Anzeige ---------- */
@@ -165,29 +199,31 @@ function zeigen(){
   }
   if(leiste.dataset.h!==html){leiste.dataset.h=html;leiste.innerHTML=html}
   var t='Was spielt ihr?';
-  if(team&&!team.lead){var c=chef();t=c&&c.id!==me?clean(c.n)+' wählt das Spiel':'Warte auf den Teamleiter …'}
-  else if(team&&a.length>1)t='Du wählst für alle';
+  if(team&&!team.lead){var c=chef();t=c&&c.id!==me?clean(c.n)+' wählt das Spiel':verwaist()?(a.length>1?'Tipp ein Spiel an, alle kommen mit':'Was spielt ihr?'):'Verbinde …'}
+  else if(team&&a.length>1)t='Tipp ein Spiel an, alle kommen mit';
   unter.textContent=t;
 }
 function zu(){Weich.weg(document.querySelector('#tblatt:not(.geht)'))}
 function blatt(){
-  zu();var b=document.createElement('div');b.id='tblatt';
+  var hier=!!tisch();zu();var b=document.createElement('div');b.id='tblatt';
   var namen=team?liste().map(function(p){return clean(p.n)+(p.lead?' (Leiter)':'')}).join(', '):'';
-  b.innerHTML='<div><b>Dein Team</b>'+(namen?'<small>'+namen+'</small>':'')+
-    '<input id="tname" maxlength="12" placeholder="Dein Name"><div id="tfreunde"></div>'+
-    (!team||team.lead?'<button class="gold" id="tlink">Link an Freunde</button>':'')+
+  b.innerHTML='<div><b>'+(hier?'Freunde einladen':'Dein Team')+'</b>'+(hier?'<small>Wer annimmt, landet direkt hier am Tisch.</small>':namen?'<small>'+namen+'</small>':'')+
+    (hier?'':'<input id="tname" maxlength="12" placeholder="Dein Name">')+'<div id="tfreunde"></div>'+
+    (hier||!team||team.lead?'<button class="'+(hier?'':'gold')+'" id="tlink">Link verschicken</button>':'')+
     (team?'<small>Team-Code: '+team.code+'</small>':'')+
-    (!team||!team.lead?'<div class="row2"><input id="tcode" maxlength="4" placeholder="Code eingeben" inputmode="numeric" pattern="[0-9]*"><button id="tjoin">Beitreten</button></div>':'')+
-    (team?'<button id="traus">'+(team.lead?'Team auflösen':'Team verlassen')+'</button>':'')+'</div>';
+    (!hier&&(!team||!team.lead)?'<div class="row2"><input id="tcode" maxlength="4" placeholder="Code eingeben" inputmode="numeric" pattern="[0-9]*"><button id="tjoin">Beitreten</button></div>':'')+
+    (team&&!hier?'<button id="traus">'+(team.lead?'Team auflösen':'Team verlassen')+'</button>':'')+'</div>';
   document.body.appendChild(b);Weich.auf(b,'blatt',{zu:zu});
   function el(i){return b.querySelector('#'+i)}
   freundeZeigen(el('tfreunde'));
-  el('tname').value=clean(ls('sol_nick'));
-  el('tname').oninput=function(){ls('sol_nick',clean(this.value)||null);track();zeigen()};
+  if(el('tname'))el('tname').value=clean(ls('sol_nick'));
+  if(el('tname'))el('tname').oninput=function(){ls('sol_nick',clean(this.value)||null);track();zeigen()};
   b.onclick=function(e){if(e.target===b)zu()};
   if(el('tlink'))el('tlink').onclick=function(){
-    var k=this;gruenden();
-    var url=location.origin+location.pathname+'?team='+team.code;
+    var k=this;
+    /* im Spiel führt der Link direkt an den Tisch. Das Teilen-Fenster muss sofort beim Tippen aufgehen */
+    if(hier){if(window.onlineGehen)onlineGehen()}else{if(verwaist())trennen();gruenden()}
+    var url=hier?location.origin+location.pathname+'?raum='+tisch():location.origin+location.pathname+'?team='+team.code;
     if(navigator.share)navigator.share({title:'Komm in mein Team',url:url}).catch(function(){});
     else navigator.clipboard.writeText(url).then(function(){k.textContent='Link kopiert'},function(){prompt('Link kopieren:',url)});
   };
@@ -204,13 +240,13 @@ if(start){
   document.querySelectorAll('#app a,#mehr a').forEach(function(a){
     var g=a.getAttribute('href'),s=SPIELE[g];
     a.addEventListener('click',function(){
-      a.setAttribute('href',g);if(!team||!s||s.solo)return;var c=chef();
+      a.setAttribute('href',g);if(!team||!s||s.solo)return;if(verwaist())uebernehmen();var c=chef();
       if(team.lead){
         if(!s.pre&&liste().length<2)return;
         if(s.pre)ls(s.pre+'host_'+team.code,'1');
-        ls('team_pick',JSON.stringify({game:g,t:Date.now()}));
+        ls('team_pick',JSON.stringify({game:g,name:s.name,host:!!s.pre,t:Date.now()}));
       }else if(!c||c.id===me||c.at!==g)return;
-      a.setAttribute('href',g+'?raum='+team.code);
+      a.setAttribute('href',g+'?raum='+(!team.lead&&c&&c.pick&&code(c.pick.raum)||team.code));
     },true);
   });
   zeigen();

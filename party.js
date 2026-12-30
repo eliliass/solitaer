@@ -105,6 +105,8 @@ function leave(){
   if(isHost){send('closed',{});['room','state_'+room,'host_'+room,'online_'+room].forEach(function(k){forget(SPIEL.pre+k)})}else send('leave',{id:me});
   setTimeout(function(){Weich.gehe('index.html')},120);
 }
+/* Freundesliste aus team.js, zur Not der Link */
+function einladen(b){if(window.Team)Team.oeffnen();else invite(b)}
 function invite(b){
   onlineGehen();var url=location.origin+location.pathname+'?raum='+room;
   if(navigator.share){navigator.share({title:SPIEL.name,url:url}).catch(function(){});return}
@@ -164,18 +166,18 @@ function lobbyBauen(){
   if(T){T.timers.forEach(clearTimeout);T.S.clear();T=null}
   var v=view,roll=$('.lobby')?$('.lobby').scrollTop:0,war={},da=v?v.spieler:[],fehlt=Math.max(0,SPIEL.min-da.filter(function(i){return !v.weg[i]}).length),neuer=false;
   app.querySelectorAll('[data-k]').forEach(function(b){war[b.dataset.k+b.dataset.v]=b.classList.contains('on')});
-  var leute='';if(v){leute='<div class="leute">'+da.map(function(i){var n=warDa&&warDa.indexOf(i)<0;if(n)neuer=true;return kopf(i,{kl:(n?'neu ':'')+(v.weg[i]?'weg':'')})}).join('');for(var f=0;f<fehlt;f++)leute+='<div class="kopf frei"><div class="av">?</div><b>frei</b></div>';leute+='</div>'}
+  var leute='';if(v){leute='<div class="leute">'+da.map(function(i){var n=warDa&&warDa.indexOf(i)<0;if(n)neuer=true;return kopf(i,{kl:(n?'neu ':'')+(v.weg[i]?'weg':'')})}).join('');for(var f=0;f<Math.max(fehlt,da.length<MAX?1:0);f++)leute+='<button class="kopf frei" aria-label="Freund einladen"><div class="av">+</div><b>Einladen</b></button>';leute+='</div>'}
   app.className=warDa?'':'fresh';if(v)warDa=da.slice();
   app.innerHTML='<div class="top"><a class="pill" href="index.html">‹ Spiele</a><span class="luft"></span>'+leaveBtn()+'</div><div class="lobby"><h1>'+SPIEL.name+'</h1><div>'+(!online?'':live?(v?'':'Warte auf den Gastgeber …'):'Verbinde …')+'</div>'+
     '<label>Dein Name</label><input id="nick" maxlength="12" value="'+esc(nick)+'">'+leute+(v?SPIEL.lobby(v,isHost):'')+
-    '<div class="row"><button id="inv">Link an Freunde</button>'+(isHost?'<button class="go" id="start"'+(fehlt?' disabled':'')+'>Los geht’s</button>':'')+'</div>'+
+    '<div class="row"><button id="inv">Freunde einladen</button>'+(isHost?'<button class="go" id="start"'+(fehlt?' disabled':'')+'>Los geht’s</button>':'')+'</div>'+
     '<p style="font-size:12px;opacity:.7">'+(fehlt?'Es '+(fehlt===1?'fehlt noch einer':'fehlen noch '+fehlt)+'. ':'')+(isHost?'Lass diese Seite offen, du bist der Gastgeber.':v?nameVon(v.spieler[0])+' startet das Spiel.':'')+'</p></div>';
   $('.lobby').scrollTop=roll;
   app.querySelectorAll('[data-k]').forEach(function(b){var w=war[b.dataset.k+b.dataset.v],j=b.classList.contains('on');if(w!==undefined&&w!==j){b.classList.toggle('on',w);void b.offsetWidth;b.classList.toggle('on',j)}
     b.onclick=function(){var x=b.dataset.v;H.cfg[b.dataset.k]=x==='true'?true:x==='false'?false:/^\d+$/.test(x)?+x:x;publish()}});
   if(neuer)Ton.spiel('gut');
   document.getElementById('nick').onchange=function(){nick=clean(this.value)||'Spieler';ls('sol_nick',nick);if(isHost){H.namen[me]=nick;publish()}else hello()};
-  on('inv',invite);on('leave',leave);on('start',function(){document.activeElement&&document.activeElement.blur();start()});
+  on('inv',einladen);app.querySelectorAll('.leute .frei').forEach(function(b){b.onclick=function(){einladen(document.getElementById('inv'))}});on('leave',leave);on('start',function(){document.activeElement&&document.activeElement.blur();start()});
 }
 /* ---------- Spielfläche ---------- */
 function flaeche(){

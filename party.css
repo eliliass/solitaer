@@ -44,7 +44,7 @@ button.kopf.on{box-shadow:none;background:#ffffff1f}button.kopf.on .av,.kopf.lic
 .uhr{position:relative;width:min(340px,82vw);height:6px;border-radius:3px;background:#0004;overflow:hidden}.uhr i{position:absolute;inset:0;border-radius:3px;background:var(--gold);transform-origin:0 50%}
 .szene.frage2{gap:6px;padding-top:4px}
 /* Vorraum */
-.leute{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 6px;margin-top:16px}.leute .kopf .av{width:50px;height:50px}.leute .frei .av{background:none;box-shadow:none;border:1.5px dashed #fff4;color:#fff6;font-weight:400}.leute .frei b{opacity:.5}
+.leute{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 6px;margin-top:16px}.leute .kopf .av{width:50px;height:50px}.leute .frei .av{background:none;box-shadow:none;border:1.5px dashed #fff4;color:#fff6;font-weight:400}.leute .frei b{opacity:.75;font-size:12px}.lobby .leute button.frei{background:none;border:0;padding:0;margin:0;box-shadow:none;color:inherit;font:inherit;cursor:pointer}.leute .frei .av{font-size:26px;color:var(--akzent,#f3c545)!important;border-color:color-mix(in srgb,var(--akzent,#f3c545) 55%,transparent)!important}
 .leute .neu{animation:neu2 .7s var(--feder)}@keyframes neu2{0%{transform:scale(.6);opacity:0}}
 .modi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.modi button{padding:12px 8px;font-size:15px}.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}.chips button{padding:9px 12px;font-size:14px;border-radius:11px}
 .erklaer{font-size:14px;line-height:1.4;opacity:.82;margin:12px 0 0;text-wrap:balance}

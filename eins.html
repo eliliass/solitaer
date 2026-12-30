@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Uno – Spieleabend</title>
-<link rel="preload" as="image" href="uno.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=7"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>
+<link rel="preload" as="image" href="uno.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=8"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>
 .c .fa i.e{background-image:url(uno.webp);background-size:1300% 500%;box-shadow:none}
 .c.f0 .fa{box-shadow:0 0 0 4px #ea5160,0 0 30px 3px #ea5160}.c.f1 .fa{box-shadow:0 0 0 4px #fbbb3c,0 0 30px 3px #fbbb3c}.c.f2 .fa{box-shadow:0 0 0 4px #3cb57f,0 0 30px 3px #3cb57f}.c.f3 .fa{box-shadow:0 0 0 4px #4a8fe8,0 0 30px 3px #4a8fe8}
 .c.ok .fa{box-shadow:0 0 0 2.5px var(--akzent,#f3c545)}
@@ -97,4 +97,4 @@ var SPIEL={name:'Uno',kanal:'eins',pre:'eins_',teams:false,cfg:{stapel:true},
     if(T.zeigt===G.round)return;T.zeigt=G.round;var o=[0,1,2,3].sort(function(a,b){return G.wins[b]-G.wins[a]||G.hands[a].length-G.hands[b].length}),ich=G.winner===mine;
     later(T.fresh?0:850,function(){tafel(G,{titel:ich?'Du hast gewonnen!':esc(nameOf(v,G.winner,mine))+' hat gewonnen',zeilen:o.map(function(p){return '<div class="'+(p===G.winner?'s1':'')+'"><span>'+esc(nameOf(v,p,mine))+'</span><b>'+(p===G.winner?'fertig':G.hands[p].length+(G.hands[p].length===1?' Karte':' Karten'))+' · ★'+G.wins[p]+'</b></div>'}),knopf:'Nächste Runde',sieg:ich,ton:ich?'sieg':'schade',punkte:200,zaehlt:true})});
   }};
-</script><script src="tisch.js?v=12"></script><script src="brett.js?v=6"></script><script src="team.js?v=17"></script></body></html>
+</script><script src="tisch.js?v=13"></script><script src="brett.js?v=6"></script><script src="team.js?v=18"></script></body></html>

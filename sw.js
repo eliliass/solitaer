@@ -1,7 +1,7 @@
 /* 1. Seiten und Bilder auf dem Gerät behalten. Immer erst im Netz nach der neuen Version fragen,
       nur ohne (oder bei sehr langsamem) Netz kommt die gemerkte. So bleibt niemand auf einer alten Version hängen.
    2. Einladungen als Benachrichtigung zeigen, auch wenn die App zu ist. */
-var LAGER='spieleabend-15';
+var LAGER='spieleabend-16';
 var ALLES=['./','index.html','solitaer.html','tarneb.html','luegner.html','ton.js','fx.js','konto.js','team.js','tisch.js','tisch.css','weich.css','weich.js','thema.js','karten.css','tarneb-regeln.js','luegner-regeln.js','brett.js','eins.html','eins-regeln.js','uno.webp','maumau.html','schwimmen.html','basra.html','gipfel.html','maumau-regeln.js','schwimmen-regeln.js','basra-regeln.js','gipfel-regeln.js','impostor.html','impostor-worte.js','impostor-regeln.js','fakt.html','fakt-fragen.js','fakt-regeln.js','party.js','party.css','karten.webp','rueck.webp','icon-180.png','manifest.json','trix-regeln.js','trix.html','konkan-regeln.js','konkan.html','arsch-regeln.js','arsch.html','baloot-regeln.js','baloot.html','stadt-regeln.js','stadt.css','stadt.html','wolf-regeln.js','wolf-worte.js','wolf.css','wolf.html','kritzel-regeln.js','kritzel-worte.js','kritzel.css','kritzel.html','eher-regeln.js','eher-worte.js','eher.css','eher.html','umschreib-regeln.js','umschreib-worte.js','umschreib.css','umschreib.html','funk-regeln.js','funk-worte.js','funk.css','funk.html','schaetz-regeln.js','schaetz-worte.js','schaetz.css','schaetz.html','werbin-regeln.js','werbin-worte.js','werbin.css','werbin.html','tawla-regeln.js','tawla.css','tawla.html','rauswurf-regeln.js','rauswurf.css','rauswurf.html','domino-regeln.js','domino.css','domino.html'];
 self.addEventListener('install',function(e){
   self.skipWaiting();
