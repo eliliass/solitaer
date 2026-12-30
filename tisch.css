@@ -94,3 +94,7 @@ input{font:inherit;font-size:16px;width:100%;padding:11px;margin-top:4px;border-
 
 .nums.trumps button:not(:disabled){background:linear-gradient(#fffefb,#eadfc8);color:#17181d;padding:12px 0}
 .r1 .dots,.r3 .dots{top:auto;bottom:-6px}
+
+/* iPad: Startseiten der Spiele nicht in Handygröße */
+@media(min-width:700px) and (min-height:700px){.lobby{zoom:1.25;width:420px}}
+@media(min-width:1000px) and (min-height:950px){.lobby{zoom:1.5;width:440px}}
