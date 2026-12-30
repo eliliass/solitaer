@@ -85,17 +85,27 @@ function freundeZeigen(box){
       var p=document.createElement('i');if(bildOk(x.bild)){var im=document.createElement('img');im.src=x.bild;im.alt='';p.appendChild(im)}else p.textContent=x.name[0].toUpperCase();
       var k=document.createElement('button');k.className='gold';k.textContent='Einladen';
       k.onclick=function(){
-        gruenden();k.disabled=true;
-        rpc('spiel_einladen',wer({p_an:x.name,p_code:team.code})).then(function(a){
+        k.disabled=true;
+        einlade(x.name).then(function(a){
           k.textContent=a.fehler?a.fehler:'Eingeladen';
-          /* dem Freund auch eine Benachrichtigung schicken, falls seine App zu ist */
-          var w2=wer({});if(!a.fehler&&w2)fetch(SB+'/functions/v1/spiel-push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({aktion:'senden',name:w2.p_name,token:w2.p_token,an:x.name}),keepalive:true}).catch(function(){});setTimeout(function(){k.disabled=false;k.textContent='Einladen'},5000);
+          setTimeout(function(){k.disabled=false;k.textContent='Einladen'},5000);
         }).catch(function(){k.disabled=false;k.textContent='Keine Verbindung'});
       };
+      /* Bild oder Name antippen: das Profil */
+      p.onclick=n.onclick=function(){if(window.Konto&&Konto.zeige){zu();Konto.zeige(x.name)}};p.dataset.druck=n.dataset.druck='';
       z.appendChild(p);z.appendChild(n);z.appendChild(k);box.appendChild(z);Weich.blende(z,{d:nr*30});
     });});
   }).catch(function(){box.innerHTML='<small>Keine Verbindung</small>'});
 }
+function einlade(an){
+  gruenden();
+  return rpc('spiel_einladen',wer({p_an:an,p_code:team.code})).then(function(a){
+    /* dem Freund auch eine Benachrichtigung schicken, falls seine App zu ist */
+    var w=wer({});if(!a.fehler&&w)fetch(SB+'/functions/v1/spiel-push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({aktion:'senden',name:w.p_name,token:w.p_token,an:an}),keepalive:true}).catch(function(){});
+    return a;
+  });
+}
+window.Team={einlade:einlade};
 function postWeg(){var w=wer({p_weg:true});if(w)rpc('spiel_post',w).catch(function(){})}
 function einladung(e){
   if(document.querySelector('#tein:not(.geht)'))return;
@@ -121,22 +131,22 @@ document.addEventListener('visibilitychange',post);
 document.head.insertAdjacentHTML('beforeend','<style>'+
 '#team{position:relative;z-index:4;display:flex;gap:10px;flex:none;animation:up .75s var(--feder) .34s both}'+
 '#team.voll{gap:5px}'+
-'#team button{width:38px;height:38px;border-radius:50%;border:0;padding:0;font:700 16px -apple-system,system-ui,sans-serif;background:#2a0a12;color:#37b9b4;box-shadow:inset 0 0 0 1.5px currentColor;cursor:pointer}'+
+'#team button{width:38px;height:38px;border-radius:50%;border:0;padding:0;font:700 16px -apple-system,system-ui,sans-serif;background:var(--blatt-hoch,#2a0a12);color:#37b9b4;box-shadow:inset 0 0 0 1.5px currentColor;cursor:pointer}'+
 '#team button{overflow:hidden}#team button img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box}#tblatt .fz i{width:30px;height:30px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#fff2;font-style:normal;flex:none}#tblatt .fz i img{width:100%;height:100%;object-fit:cover}#tblatt .fz span{flex:1}'+
-'#team button.ich{color:#f3c545}#team button.frei{background:linear-gradient(#fff8,#fff8) center/13px 1.5px no-repeat,linear-gradient(#fff8,#fff8) center/1.5px 13px no-repeat;box-shadow:none;border:1.5px dashed #fff4}'+
+'#team button.ich{color:var(--akzent,#f3c545)}#team button.frei{background:linear-gradient(#fff8,#fff8) center/13px 1.5px no-repeat,linear-gradient(#fff8,#fff8) center/1.5px 13px no-repeat;box-shadow:none;border:1.5px dashed #fff4}'+
 '#tblatt{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;--sch:#0008;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);color:#fff;font-family:-apple-system,system-ui,sans-serif}'+
-'#tblatt>div{width:min(350px,100%);background:#24070f;border-radius:26px;padding:22px 16px 16px;box-shadow:0 24px 60px #000a,inset 0 1px #fff3;display:flex;flex-direction:column;gap:9px;text-align:center}'+
+'#tblatt>div{width:min(350px,100%);background:var(--blatt,#24070f);border-radius:26px;padding:22px 16px 16px;box-shadow:0 24px 60px #000a,inset 0 1px #fff3;display:flex;flex-direction:column;gap:9px;text-align:center}'+
 '#tblatt input,#tblatt button{font:600 16px -apple-system,system-ui,sans-serif;color:#fff;border:0;border-radius:12px;background:#fff1;padding:12px;width:100%;margin:0;text-align:center}'+
-'#tblatt input{user-select:text;-webkit-user-select:text;min-width:0}#tblatt .gold{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}#tblatt small{opacity:.65;font-size:12px}#tblatt .row2{display:flex;gap:8px}#tblatt .row2 button{width:auto;flex:none}#tblatt>div{max-height:100%;overflow:auto}'+
+'#tblatt input{user-select:text;-webkit-user-select:text;min-width:0}#tblatt .gold{background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a));color:var(--akzent-text,#2a1a00)}#tblatt small{opacity:.65;font-size:12px}#tblatt .row2{display:flex;gap:8px}#tblatt .row2 button{width:auto;flex:none}#tblatt>div{max-height:100%;overflow:auto}'+
 '#tfreunde{display:flex;flex-direction:column;gap:6px;max-height:190px;overflow:auto;flex:none}#tblatt .fz{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;text-align:left;padding-left:6px}#tblatt .fz button{width:auto;padding:9px 14px;font-size:14px}'+
-'#tein{position:fixed;left:50%;top:calc(var(--kopf) + 34px);transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:8px;background:#24070ff7;color:#fff;font:600 14px -apple-system,system-ui,sans-serif;padding:8px 8px 8px 14px;border-radius:16px;box-shadow:0 8px 24px #000a,inset 0 0 0 1px #f3c54566;white-space:nowrap}#tein button{font:700 14px -apple-system,system-ui,sans-serif;border:0;border-radius:11px;padding:9px 12px;background:#fff1;color:#fff;margin:0;width:auto}#tein button.gold{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}'+
+'#tein{position:fixed;left:50%;top:calc(var(--kopf) + 34px);transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--blatt,#24070f) 97%,transparent);color:#fff;font:600 14px -apple-system,system-ui,sans-serif;padding:8px 8px 8px 14px;border-radius:16px;box-shadow:0 8px 24px #000a,inset 0 0 0 1px color-mix(in srgb,var(--akzent,#f3c545) 40%,transparent);white-space:nowrap}#tein button{font:700 14px -apple-system,system-ui,sans-serif;border:0;border-radius:11px;padding:9px 12px;background:#fff1;color:#fff;margin:0;width:auto}#tein button.gold{background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a));color:var(--akzent-text,#2a1a00)}'+
 '@media(min-width:700px) and (min-height:900px){#team{gap:14px!important}#team button{width:54px!important;height:54px!important;font-size:22px!important}}'+
 /* quer auf dem Handy ist kein Platz für Hand und Tisch */
-'@media(orientation:landscape) and (max-height:480px) and (min-width:560px){body::after{content:"Dreh dein Handy hochkant";position:fixed;inset:0;z-index:5000;display:grid;place-items:center;background:#3e101b;color:#fff;font:700 21px -apple-system,system-ui,sans-serif}}'+
+'@media(orientation:landscape) and (max-height:480px) and (min-width:560px){body::after{content:"Dreh dein Handy hochkant";position:fixed;inset:0;z-index:5000;display:grid;place-items:center;background:var(--tisch-tief,#3e101b);color:#fff;font:700 21px -apple-system,system-ui,sans-serif}}'+
 /* Als App bleibt auf dem iPhone unten ein Streifen: er bekommt immer die Farbe der Seite, auch wenn ein Fenster sie abdunkelt */
 'html.app,html.app body{background-color:var(--hb,#49141f)!important;transition:background-color .35s}'+
-'html.app:has(#mehr.auf,#tblatt:not(.geht),#pblatt:not(.geht)),html.app:has(#mehr.auf,#tblatt:not(.geht),#pblatt:not(.geht)) body{background-color:#220911!important}html.app:has(.modal.on),html.app:has(.modal.on) body{background-color:#1d080c!important}html.app:has(#pschnitt:not(.geht)),html.app:has(#pschnitt:not(.geht)) body{background-color:#14040a!important}'+
-'#ttoast{position:fixed;left:50%;top:calc(var(--kopf) + 46px);transform:translateX(-50%);z-index:30;background:#24070ff2;color:#fff;font:600 14px -apple-system,system-ui,sans-serif;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px #0008,inset 0 0 0 1px #f3c54566;white-space:nowrap}'+
+'html.app:has(#mehr.auf,#tblatt:not(.geht),#pblatt:not(.geht)),html.app:has(#mehr.auf,#tblatt:not(.geht),#pblatt:not(.geht)) body{background-color:var(--blatt,#220911)!important}html.app:has(.modal.on),html.app:has(.modal.on) body{background-color:var(--blatt-tief,#1d080c)!important}html.app:has(#pschnitt:not(.geht)),html.app:has(#pschnitt:not(.geht)) body{background-color:var(--blatt-tief,#14040a)!important}'+
+'#ttoast{position:fixed;left:50%;top:calc(var(--kopf) + 46px);transform:translateX(-50%);z-index:30;background:color-mix(in srgb,var(--blatt,#24070f) 95%,transparent);color:#fff;font:600 14px -apple-system,system-ui,sans-serif;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px #0008,inset 0 0 0 1px color-mix(in srgb,var(--akzent,#f3c545) 40%,transparent);white-space:nowrap}'+
 '</style>');
 /* Seiten auf dem Gerät behalten: öffnet sofort und Solitär geht auch ohne Netz */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});

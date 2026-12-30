@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Lügner</title>
-<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=6"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=7"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>
 .seat small.knapp{color:#ff97a3;opacity:1;font-weight:700}
 .bub{font-size:15px}.bub.wut{background:#e0263c;color:#fff;font-size:19px}
 .akt{position:absolute;left:8px;right:8px;display:flex;gap:8px;justify-content:center;height:46px;z-index:9;pointer-events:none}
@@ -11,16 +11,16 @@
 .akt button.weg{display:none}.akt #lay{flex:0 1 210px}.akt #lug{background:linear-gradient(#ff5468,#c8142b);box-shadow:0 6px 22px #e0263c77,inset 0 1px #fff6;font-weight:800;font-size:17px;padding:0 20px}
 .akt #lug.puls{animation:puls 1.2s ease-in-out infinite}@keyframes puls{50%{transform:scale(1.07)}}
 .stapel{position:absolute;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;background:#0006;border-radius:10px;padding:4px 10px;transition:opacity .3s;z-index:4;white-space:nowrap}
-.c.sel .fa{box-shadow:0 0 0 3px var(--gold),0 0 22px #f3c545aa}.c.echt .fa{box-shadow:0 0 0 3px #37d0ca,0 0 30px #37d0ca}.c.falsch .fa{box-shadow:0 0 0 4px #ff3b52,0 0 40px 4px #ff3b52}
-.stempel{position:absolute;left:0;right:0;text-align:center;font-weight:900;font-size:40px;letter-spacing:-.02em;line-height:1;text-shadow:0 4px 24px #000c}.stempel span{display:inline-block;border:5px solid;border-radius:14px;padding:6px 14px;background:#24070fee}
+.c.sel .fa{box-shadow:0 0 0 3px var(--gold),0 0 22px color-mix(in srgb,var(--akzent,#f3c545) 67%,transparent)}.c.echt .fa{box-shadow:0 0 0 3px #37d0ca,0 0 30px #37d0ca}.c.falsch .fa{box-shadow:0 0 0 4px #ff3b52,0 0 40px 4px #ff3b52}
+.stempel{position:absolute;left:0;right:0;text-align:center;font-weight:900;font-size:40px;letter-spacing:-.02em;line-height:1;text-shadow:0 4px 24px #000c}.stempel span{display:inline-block;border:5px solid;border-radius:14px;padding:6px 14px;background:color-mix(in srgb,var(--blatt,#24070f) 93%,transparent)}
 .stempel small{display:block;font-size:17px;letter-spacing:0;color:#fff;margin-top:11px;font-weight:700;text-shadow:0 1px 3px #000,0 0 12px #000}.stempel.l span{color:#ff4d62}.stempel.w span{color:#4fe0d8}
-.frage{position:absolute;left:50%;transform:translateX(-50%);background:#24070ff2;border-radius:16px;padding:10px 16px 14px;font-weight:700;text-align:center;font-size:15px;white-space:nowrap;box-shadow:0 12px 30px #0008;overflow:hidden}.frage i{position:absolute;left:0;bottom:0;height:5px;width:100%;background:#ff4d62;transform-origin:0 0}
-.raenge{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}.raenge button{padding:12px 0;font-size:18px}.raenge .no{grid-column:span 2;font-size:14px;background:#fff2}.raenge .hab{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}
+.frage{position:absolute;left:50%;transform:translateX(-50%);background:color-mix(in srgb,var(--blatt,#24070f) 95%,transparent);border-radius:16px;padding:10px 16px 14px;font-weight:700;text-align:center;font-size:15px;white-space:nowrap;box-shadow:0 12px 30px #0008;overflow:hidden}.frage i{position:absolute;left:0;bottom:0;height:5px;width:100%;background:#ff4d62;transform-origin:0 0}
+.raenge{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}.raenge button{padding:12px 0;font-size:18px}.raenge .no{grid-column:span 2;font-size:14px;background:#fff2}.raenge .hab{background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a));color:var(--akzent-text,#2a1a00)}
 @media(min-width:700px) and (min-height:700px){.akt{height:58px}.akt button{font-size:18px;padding:0 24px}.akt #lay{flex-basis:300px}.akt #lug{font-size:21px;padding:0 28px}.bub{font-size:19px}.bub.wut{font-size:24px}.stapel{font-size:16px}.frage{font-size:19px}.raenge button{font-size:23px;padding:15px 0}.stempel{font-size:56px}.stempel small{font-size:22px}}
 @media(max-width:350px){.akt{gap:5px}.akt button{padding:0 11px;font-size:14px}.akt #lay{flex-basis:150px}.akt #lug{padding:0 13px;font-size:15px}}
-</style><style>html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<link rel="stylesheet" href="weich.css?v=2"><script src="weich.js?v=4"></script></head><body><div id="app"></div>
-<script src="ton.js?v=3"></script><script src="konto.js?v=13"></script><script src="fx.js?v=1"></script><script src="luegner-regeln.js?v=4"></script>
+</style><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="luegner-regeln.js?v=4"></script>
 <script>
 var FARBE=['#f3c545','#37b9b4','#ff7a8a','#a98bff'];
 var SPIEL={name:'Lügner',kanal:'luegner',pre:'lue_',teams:false,
@@ -34,7 +34,7 @@ var SPIEL={name:'Lügner',kanal:'luegner',pre:'lue_',teams:false,
     botT=setTimeout(function(){var p=G.turn;
       act(G,p,botDoubts(G,p)?{t:'doubt',id:G.last.id}:G.phase==='final'?{t:'accept'}:botAct(G,p));publish()},G.phase==='final'?2600:!G.last?(G.moved?1900:3400):1500);
   }};
-</script><script src="tisch.js?v=11"></script><script>
+</script><script src="tisch.js?v=12"></script><script>
 /* ---------- Spieltisch: wird einmal aufgebaut und danach nur noch bewegt ---------- */
 function werte(k){return VIELE[k]||k+'er'}
 function kurz(k){return {1:'A',11:'J',12:'Q',13:'K'}[k]||k}
@@ -211,4 +211,4 @@ function render(){
 window.addEventListener('resize',function(){if(!T)return;measure();if(T.busy||!view.G)return;var i=0;
   if(view.G.phase!=='reveal')for(var k in T.pile){var q=platz(k,i++);T.S.to(T.pile[k],{x:q.x,y:q.y})}if(T.pan)T.pan.style.top=T.cy+'px';layHand(view.G)});
 los();
-</script><script src="team.js?v=15"></script></body></html>
+</script><script src="team.js?v=16"></script></body></html>

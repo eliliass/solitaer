@@ -134,7 +134,7 @@ function feiern(){
   S.confetti(0,Hh*.6,60,C,1150,true);S.confetti(W,Hh*.6,60,C,1150,true);
   for(var i=0;i<4;i++)later(200+i*420,function(){var x=W*(.15+Math.random()*.7),y=Hh*(.15+Math.random()*.4);S.ring(x,y,5,90,GOLD2,{lw:4});S.sparks(x,y,30,GOLD2,560)});
 }
-var GOLD2='#ffd566';
+var GOLD2=window.Thema?Thema.hell:'#ffd566';
 function stempel(el,t,f){
   if(!el)return;el.textContent=t;el.style.color=f;
   spring(el,[{transform:'scale(2.8) rotate(-12deg)',opacity:0,easing:'cubic-bezier(.6,0,.9,.6)'},{transform:'scale(.95) rotate(-3deg)',opacity:1,offset:.6},{transform:'scale(1) rotate(-3deg)',opacity:1}],520,{e:'linear'});

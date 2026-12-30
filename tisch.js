@@ -117,7 +117,7 @@ function invite(b){
 function on(id,f){var e=document.getElementById(id);if(e)e.onclick=function(){f(e)}}
 /* ---------- Gemeinsame Anzeige ---------- */
 var lobbySeen=null;
-var T=null,GOLD='#ffd566',TEAL='#5fe0da',ROBOT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="16" height="11" rx="3.5"/><path d="M12 8V4.5M9 13v1M15 13v1"/><circle cx="12" cy="3.6" r="1" fill="currentColor"/></svg>';
+var T=null,GOLD=window.Thema?Thema.hell:'#ffd566',TEAL='#5fe0da',ROBOT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="16" height="11" rx="3.5"/><path d="M12 8V4.5M9 13v1M15 13v1"/><circle cx="12" cy="3.6" r="1" fill="currentColor"/></svg>';
 /* Wer neu am Tisch sitzt, wird kurz angekündigt */
 function lobby(v){
   if(T){Weich.szene(app,function(){lobbyBauen(v)});return}lobbyBauen(v);

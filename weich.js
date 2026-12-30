@@ -1,4 +1,6 @@
 /* Weiche Bewegung: Fenster, Knöpfe und Seitenwechsel. Alles hängt an Federn und lässt sich mitten in der Bewegung umkehren. */
+/* Seiten, die thema.js nicht selbst einbinden, bekommen es hier noch vor dem ersten Bild */
+if(!window.Thema&&document.readyState==='loading')document.write('<script src="thema.js?v=1"><\/script>');
 var Weich=(function(){
 var RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),R=document.documentElement;
 function klemme(x,a,b){return x<a?a:x>b?b:x}
@@ -260,5 +262,5 @@ window.addEventListener('pageshow',function(e){geht=false;R.classList.remove('w-
 document.addEventListener('click',function(e){
   var a=e.target.closest&&e.target.closest('a.pill');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey)return;e.preventDefault();gehe(a.href);
 });
-return{auf:auf,zu:zu,weg:weg,binde:binde,hochziehen:hochziehen,wachse:wachse,blende:blende,fort:fort,breite:breite,umbau:umbau,szene:szene,kurve:kurve,gehe:gehe,zurueck:!!(VT&&vorher&&vorher!=='index.html'),RM:RM};
+return{feder:feder,auf:auf,zu:zu,weg:weg,binde:binde,hochziehen:hochziehen,wachse:wachse,blende:blende,fort:fort,breite:breite,umbau:umbau,szene:szene,kurve:kurve,gehe:gehe,zurueck:!!(VT&&vorher&&vorher!=='index.html'),RM:RM};
 })();

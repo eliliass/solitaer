@@ -2,4 +2,4 @@
 .c>div{position:absolute;inset:0;border-radius:calc(var(--cw)*.1)}
 .c .sh{box-shadow:0 2px 7px #140207aa}.c .sh.hoch{box-shadow:4px 20px 20px #14020788}
 .c .fa{background:#f8f3e8}.c .fa i{position:absolute;inset:0;border-radius:inherit;background:url(karten.webp) 0 0/1300% 400%;box-shadow:inset 0 0 0 .5px #0004}
-.c .bk{visibility:hidden;background:url(rueck.webp) center/100% 100%}
+.c .bk{visibility:hidden;background:var(--rueck,url(rueck.webp)) center/100% 100%}

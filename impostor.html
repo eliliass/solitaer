@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Impostor – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=6"><link rel="stylesheet" href="party.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<link rel="stylesheet" href="weich.css?v=2"><script src="weich.js?v=4"></script></head><body><div id="app"></div>
-<script src="ton.js?v=3"></script><script src="konto.js?v=13"></script><script src="fx.js?v=1"></script><script src="impostor-worte.js?v=1"></script><script src="impostor-regeln.js?v=2"></script>
+<link rel="stylesheet" href="tisch.css?v=7"><link rel="stylesheet" href="party.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="impostor-worte.js?v=1"></script><script src="impostor-regeln.js?v=2"></script>
 <script>
 /* Impostor in vier Arten */
 var MODI={wort:['Klassisch','Alle bekommen dasselbe Wort, nur der Impostor nicht. Jeder sagt ein Wort dazu, dann stimmt ihr ab. Fliegt der Impostor auf, darf er noch raten.'],
@@ -99,4 +99,4 @@ var SPIEL={name:'Impostor',kanal:'impostor',pre:'imp_',min:3,cfg:{modus:'wort',k
     if(p==='karte'&&b&&G.bereit[me]){b.disabled=true;text(b,'Warte auf die anderen')}
     app.querySelectorAll('.szene:not(.geht) [data-z]').forEach(function(e){e.classList.toggle('on',G.zahl[me]===+e.dataset.z)});
   }};
-</script><script src="party.js?v=2"></script><script src="team.js?v=15"></script><script>los()</script></body></html>
+</script><script src="party.js?v=3"></script><script src="team.js?v=16"></script><script>los()</script></body></html>
