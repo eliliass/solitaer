@@ -12,13 +12,13 @@ var REGELN=(function(){
   function karte(d){FELDER.push({a:'karte',d:d,n:d?'Stadtkasse':'Elbpost',k:d?'Kasse':'Post'})}
   function steuer(n,k,p){FELDER.push({a:'steuer',n:n,k:k,p:p})}
   ecke('Start','Start');
-  str(0,'Salbker Chaussee','Salb',60);karte(1);str(0,'Alt Salbke','Alts',70);steuer('Steuerbescheid','Steuer',200);
+  str(0,'Brenneckestraße','Bren',60);karte(1);str(0,'Wiener Straße','Wien',70);steuer('Steuerbescheid','Steuer',200);
   halt('Haltestelle Damaschkeplatz','Dama');
-  str(1,'Alt Fermersleben','Ferm',100);karte(0);str(1,'Halberstädter Straße','Halb',110);str(1,'Schönebecker Straße','Schö',130);
+  str(1,'Albert-Vater-Straße','Vater',100);karte(0);str(1,'Halberstädter Straße','Halb',110);str(1,'Schönebecker Straße','Schö',130);
   ecke('Knast, nur zu Besuch','Knast');
   str(2,'Leipziger Straße','Leipz',140);werk('Stromwerk','Strom');str(2,'Lübecker Straße','Lüb',150);str(2,'Olvenstedter Straße','Olven',170);
   halt('Haltestelle Hasselbachplatz','Hassel');
-  str(3,'Große Diesdorfer Straße','Diesd',180);karte(1);str(3,'Sternstraße','Stern',190);str(3,'Arndtstraße','Arndt',210);
+  str(3,'Große Diesdorfer Straße','Diesd',180);karte(1);str(3,'Sternstraße','Stern',190);str(3,'Goethestraße','Goethe',210);
   ecke('Elbpause','Pause');
   str(4,'Einsteinstraße','Einst',220);karte(0);str(4,'Walther-Rathenau-Straße','Rathe',230);str(4,'Jakobstraße','Jakob',250);
   halt('Haltestelle Alter Markt','Markt');
@@ -46,7 +46,7 @@ var REGELN=(function(){
     {t:'Du lädst alle zum Eis am Hasselbachplatz ein. Zahle jedem 20 €.',jeder:-20},
     {t:'Bummel durch die Leiterstraße. Rücke dorthin vor.',zu:29},
     {t:'Sturm über Magdeburg. Zahle 30 € je Haus und 100 € je Hotel.',bau:[30,100]},
-    {t:'Besuch in Salbke. Rücke nach Alt Salbke vor.',zu:3}
+    {t:'Besuch in Salbke. Rücke nach Wiener Straße vor.',zu:3}
   ],[
     {t:'Die Stadt zahlt zu viel Grundsteuer zurück. Du bekommst 80 €.',g:80},
     {t:'Du hast Geburtstag. Jeder schenkt dir 20 €.',jeder:20},

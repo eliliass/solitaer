@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Monopoly – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="monopoly.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="monopoly.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
-<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=1"></script><script src="monopoly-regeln.js?v=2"></script>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=1"></script><script src="monopoly-regeln.js?v=3"></script>
 <script>
 /* Monopoly: nur die Anzeige. Die Regeln stehen in monopoly-regeln.js */
 var BRETT=(function(){
@@ -14,12 +14,40 @@ var BRETT=(function(){
   var AUGEN=[[],[4],[2,6],[2,4,6],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
   function eur(n){return Math.round(n).toLocaleString('de-DE')+' €'}
   function marke(s,farbe){return '<svg viewBox="0 0 20 20" fill="'+farbe+'" stroke="#24070f" stroke-width="1.8" stroke-linejoin="round">'+FORM[s]+'</svg>'}
+  var E=132,Z=(1000-2*E)/9;
   function lage(i){
-    var s=Math.floor(i/10),k=i%10,e=1.6,r=10.6;
-    if(!k)return[[r,r],[0,r],[0,0],[r,0]][s].concat([e,e]);
-    return s===0?[r-k,r,1,e]:s===1?[0,r-k,e,1]:s===2?[e+k-1,0,1,e]:[r,e+k-1,e,1];
+    var s=Math.floor(i/10),k=i%10,r=1000-E,v=(k-1)*Z;
+    if(!k)return[[r,r],[0,r],[0,0],[r,0]][s].concat([E,E]);
+    return s===0?[r-Z-v,r,Z,E]:s===1?[0,r-Z-v,E,Z]:s===2?[E+v,0,Z,E]:[r,E+v,E,Z];
   }
-  function pz(u){return (u/12.2*100).toFixed(3)+'%'}
+  /* so stehen die Namen auf den Feldern: ganz, mit Trennung nur wo nötig */
+  var NAMEN={'Brenneckestraße':['Brennecke-','straße'],'Wiener Straße':['Wiener','Straße'],'Albert-Vater-Straße':['Albert-','Vater-Str.'],'Halberstädter Straße':['Halber-','städter Str.'],
+    'Schönebecker Straße':['Schöne-','becker Str.'],'Leipziger Straße':['Leipziger','Straße'],'Lübecker Straße':['Lübecker','Straße'],'Olvenstedter Straße':['Olven-','stedter Str.'],
+    'Große Diesdorfer Straße':['Gr. Dies-','dorfer Str.'],'Sternstraße':['Stern-','straße'],'Goethestraße':['Goethe-','straße'],'Einsteinstraße':['Einstein-','straße'],
+    'Walther-Rathenau-Straße':['Rathenau-','straße'],'Jakobstraße':['Jakob-','straße'],'Julius-Bremer-Straße':['Julius-','Bremer-Str.'],'Otto-von-Guericke-Straße':['Otto-v.-','Guericke-Str.'],
+    'Leiterstraße':['Leiter-','straße'],'Ernst-Reuter-Allee':['Ernst-','Reuter-Allee'],'Schleinufer':['Schlein-','ufer'],'Hegelstraße':['Hegel-','straße'],'Domplatz':['Domplatz'],'Breiter Weg':['Breiter','Weg'],
+    'Haltestelle Damaschkeplatz':['Damaschke-','platz'],'Haltestelle Hasselbachplatz':['Hasselbach-','platz'],'Haltestelle Alter Markt':['Alter','Markt'],'Haltestelle Hauptbahnhof':['Haupt-','bahnhof'],
+    'Stromwerk':['Strom-','werk'],'Wasserwerk':['Wasser-','werk'],'Stadtkasse':['Stadt-','kasse'],'Elbpost':['Elbpost'],'Steuerbescheid':['Steuer'],'Zweitwohnungssteuer':['Zweit-','wohnung']};
+  var BILD={
+    halt:'<rect x="6" y="5" width="28" height="27" rx="7" fill="#2a1a20"/><rect x="10" y="10" width="20" height="10" rx="2" fill="#bfe6ff"/><circle cx="13" cy="26" r="2.6" fill="#ffd566"/><circle cx="27" cy="26" r="2.6" fill="#ffd566"/><path d="M14 5L20 0L26 5M12 33L8 39M28 33L32 39" stroke="#2a1a20" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    strom:'<path d="M23 1L8 23H18L14 39L32 15H21Z" fill="#f2b21b" stroke="#6b4300" stroke-width="2.5" stroke-linejoin="round"/>',
+    wasser:'<path d="M20 2C26 13 32 19 32 27A12 12 0 0 1 8 27C8 19 14 13 20 2Z" fill="#3d9be0" stroke="#10456e" stroke-width="2.5"/><path d="M14 27a6 6 0 0 0 5 6" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+    kasse:'<rect x="4" y="16" width="32" height="20" rx="3" fill="#b5722f" stroke="#4a2608" stroke-width="2.5"/><path d="M4 17C4 3 36 3 36 17Z" fill="#d9974a" stroke="#4a2608" stroke-width="2.5"/><rect x="16" y="13" width="8" height="10" rx="2" fill="#ffd566" stroke="#4a2608" stroke-width="2"/>',
+    post:'<rect x="3" y="9" width="34" height="23" rx="3" fill="#fff" stroke="#1b4683" stroke-width="2.5"/><path d="M4 11L20 23L36 11" fill="none" stroke="#1b4683" stroke-width="2.5"/><circle cx="31" cy="27" r="7" fill="#e4485c"/>',
+    steuer:'<circle cx="20" cy="20" r="17" fill="#e4485c" stroke="#6e0f20" stroke-width="2.5"/><text x="20" y="28" text-anchor="middle" font-size="23" font-weight="800" fill="#fff">€</text>'};
+  function bild(n,cls){return '<svg class="'+(cls||'mo-ico')+'" viewBox="0 0 40 40">'+BILD[n]+'</svg>'}
+  var ECKEN=[
+    '<b>START</b><svg viewBox="0 0 80 40"><path d="M76 13H30V3L4 20L30 37V27H76Z" fill="#d6293f" stroke="#5c0a16" stroke-width="3" stroke-linejoin="round"/></svg><small>+200 €</small>',
+    '<svg viewBox="0 0 60 60"><rect x="5" y="5" width="50" height="50" rx="6" fill="#f09a2a" stroke="#5a2e0e" stroke-width="3"/><circle cx="30" cy="27" r="11" fill="#ffd9a0"/><path d="M14 55C14 40 46 40 46 55Z" fill="#33424f"/><path d="M15 5V55M25 5V55M35 5V55M45 5V55" stroke="#2a1a10" stroke-width="3.5"/></svg><b>KNAST</b>',
+    '<svg viewBox="0 0 80 52"><circle cx="58" cy="15" r="11" fill="#ffd23f"/><path d="M2 36q10-8 20 0t20 0t20 0t18 0M2 47q10-8 20 0t20 0t20 0t18 0" fill="none" stroke="#2f7fc4" stroke-width="5" stroke-linecap="round"/><path d="M14 30h26l-5 8H19zM27 30V12L40 27Z" fill="#c0392b"/></svg><b>ELBPAUSE</b>',
+    '<svg viewBox="0 0 60 56"><path d="M8 30C8 8 52 8 52 30L56 36H4Z" fill="#2c4a8a" stroke="#12224a" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="24" r="7" fill="#ffd23f"/><path d="M6 40H54" stroke="#12224a" stroke-width="7" stroke-linecap="round"/></svg><b>AB IN DEN KNAST</b>'];
+  /* Mitte: Magdeburg am Abend */
+  var STADT='<svg class="mo-stadt" viewBox="0 0 736 736" aria-hidden="true"><defs><linearGradient id="moH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141b46"/><stop offset=".55" stop-color="#5b2d63"/><stop offset=".78" stop-color="#e0725a"/></linearGradient><linearGradient id="moF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a78"/><stop offset="1" stop-color="#14204a"/></linearGradient></defs>'+
+    '<rect width="736" height="736" fill="url(#moH)"/><circle cx="560" cy="330" r="58" fill="#ffd27a"/><g fill="#fff" opacity=".8"><circle cx="80" cy="70" r="3"/><circle cx="190" cy="40" r="2"/><circle cx="330" cy="90" r="2.5"/><circle cx="520" cy="52" r="2"/><circle cx="650" cy="120" r="3"/><circle cx="420" cy="30" r="2"/></g>'+
+    '<g fill="#1a1233"><path d="M0 520V440h50v-30h44v55h40v-80h52v95h36V330l22-44 8-74 8 74 22 44v24h34v-24l22-44 8-74 8 74 22 44v130h24v-78l52-34 52 34v70h40v-52h56v40h46v-70h46v60h44v75z"/></g>'+
+    '<g fill="#ffd566"><path d="M258 372h14v30h-14zM352 372h14v30h-14zM297 420a15 15 0 0 1 30 0v40h-30z"/><path d="M110 405h10v14h-10zM130 405h10v14h-10zM482 430h11v15h-11zM508 430h11v15h-11zM612 462h10v14h-10zM676 450h10v14h-10z"/></g>'+
+    '<rect y="520" width="736" height="216" fill="url(#moF)"/><path d="M0 560h736v22H0z" fill="#1a1233"/><g fill="#1a1233"><path d="M80 582h26v62H80zM250 582h26v62h-26zM460 582h26v62h-26zM630 582h26v62h-26z"/></g><g stroke="#ffd566" stroke-width="7" stroke-linecap="round" opacity=".55"><path d="M525 606h70M540 632h44M552 660h24M250 668h60M90 690h50M420 696h64"/></g></svg>';
+  function pz(u){return (u/10).toFixed(3)+'%'}
   function farbeVon(f){return f.a==='str'?R.GRUPPEN[f.g]:f.a==='halt'?'#3a3036':f.a==='werk'?'#8d8a80':''}
   function wuerfel(w){return '<span class="mo-w">'+[0,1,2,3,4,5,6,7,8].map(function(i){return '<i'+(AUGEN[w].indexOf(i)>=0?' class="an"':'')+'></i>'}).join('')+'</span>'}
   var DU={landet:'landest',kauft:'kaufst',zahlt:'zahlst',bekommt:'bekommst',muss:'musst','würfelt':'würfelst',ist:'bist',baut:'baust',verkauft:'verkaufst',beleiht:'beleihst',bietet:'bietest',nimmt:'nimmst',lehnt:'lehnst'};
@@ -40,19 +68,67 @@ var BRETT=(function(){
   }
   /* ---------- Aufbau ---------- */
   function bau(el,S){
-    var h='<div class="mo-brett">',i,f;
+    var h='<div class="mo-sicht"><div class="mo-brett">',i,f,n,inh;
     for(i=0;i<40;i++){
       var l=lage(i);f=F[i];
-      h+='<button class="mo-f s'+Math.floor(i/10)+' a-'+f.a+(i%10?'':' ecke')+'" data-f="'+i+'" style="left:'+pz(l[0])+';top:'+pz(l[1])+';width:'+pz(l[2])+';height:'+pz(l[3])+'" aria-label="'+f.n+'">'+
-        (farbeVon(f)?'<i class="band" style="background:'+farbeVon(f)+'"></i>':'')+'<span>'+f.k+'</span><em></em></button>';
+      if(!(i%10))inh=ECKEN[i/10];
+      else{
+        n=NAMEN[f.n]||[f.n];
+        inh='<span class="mo-n">'+n.join('<br>')+'</span>'+
+          (f.a==='halt'?bild('halt'):f.a==='werk'?bild(/Strom/.test(f.n)?'strom':'wasser'):f.a==='karte'?bild(f.d?'kasse':'post'):f.a==='steuer'?bild('steuer'):'')+
+          (f.p?'<span class="mo-p">'+f.p+' €</span>':'');
+      }
+      h+='<button class="mo-f s'+Math.floor(i/10)+' a-'+f.a+(i%10?'':' ecke')+'" data-f="'+i+'" style="left:'+l[0]+'px;top:'+l[1]+'px;width:'+l[2]+'px;height:'+l[3]+'px" aria-label="'+f.n+'">'+
+        (f.a==='str'?'<i class="band" style="background:'+farbeVon(f)+'"></i>':'')+inh+'<em></em></button>';
     }
-    h+='<div class="mo-mitte"><div class="mo-titel">Monopoly<small>Magdeburg</small></div><div class="mo-wurf"></div><div class="mo-karte"></div><div class="mo-log"></div><div class="mo-stand"></div></div>';
+    h+='<div class="mo-mitte">'+STADT+'<div class="mo-titel">Monopoly<small>MAGDEBURG</small></div></div><button class="mo-urkunde"></button>';
     for(i=0;i<S.n;i++)h+='<div class="mo-fig" data-s="'+i+'"><i></i></div>';
-    el.innerHTML=h+'</div><div class="mo-fenster"></div>';
-    M={el:el,brett:el.firstChild,fen:el.lastChild,fenster:null,log:[],z:-1,sig:[],pos:[],fsig:'',ctx:null,dran:-1};
-    M.brett.addEventListener('click',function(e){var b=e.target.closest('.mo-f');if(b){M.fenster={k:'karte',f:+b.dataset.f};M.ctx.neuZeichnen()}});
+    h+='</div><button class="mo-lupe" aria-label="Ganzes Brett"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M15 15L21 21"/><path class="plus" d="M7 10h6M10 7v6"/><path class="minus" d="M7 10h6"/></svg></button></div>'+
+      '<div class="mo-unten"><div class="mo-kopfzeile"><div class="mo-wurf"></div><div class="mo-ort"></div></div><div class="mo-karte"></div><div class="mo-log"></div><div class="mo-stand"></div></div><div class="mo-fenster"></div>';
+    el.innerHTML=h;
+    var sicht=el.firstChild;
+    M={el:el,sicht:sicht,brett:sicht.firstChild,lupe:sicht.lastChild,fen:el.lastChild,fenster:null,log:[],z:-1,sig:[],pos:[],fsig:'',ctx:null,dran:-1,ganz:false,feld:0,dx:0,dy:0,zog:false};
+    M.brett.addEventListener('click',function(e){var b=e.target.closest('.mo-f,.mo-urkunde');if(b&&!M.zog){M.fenster={k:'karte',f:+b.dataset.f};M.ctx.neuZeichnen()}});
+    M.lupe.addEventListener('click',function(){M.ganz=!M.ganz;M.dx=M.dy=0;blick()});
     M.fen.addEventListener('click',tipp);
+    /* mit dem Finger über das Brett schieben */
+    var zug=null;
+    sicht.addEventListener('pointerdown',function(e){if(!e.target.closest('.mo-lupe')){zug={x:e.clientX,y:e.clientY,dx:M.dx,dy:M.dy,id:e.pointerId};M.zog=false}});
+    sicht.addEventListener('pointermove',function(e){
+      if(!zug||e.pointerId!==zug.id||M.ganz)return;var x=e.clientX-zug.x,y=e.clientY-zug.y;
+      if(!M.zog&&Math.abs(x)+Math.abs(y)<9)return;if(!M.zog){M.zog=true;try{sicht.setPointerCapture(zug.id)}catch(z){}M.brett.classList.add('fest')}
+      M.dx=zug.dx+x;M.dy=zug.dy+y;blick();
+    });
+    function los_(){zug=null;M.brett.classList.remove('fest')}
+    sicht.addEventListener('pointerup',los_);sicht.addEventListener('pointercancel',los_);
+    requestAnimationFrame(function(){blick()});
   }
+  /* Urkunde oder Karte groß neben dem Feld, auf dem gerade jemand steht */
+  function urkunde(ctx){
+    var S=ctx.S,i=S.pos[ctx.dran],f=F[i],o=S.bes[i],u=M.brett.querySelector('.mo-urkunde'),h='';
+    if(f.a==='str')h='<b class="mo-uk" style="background:'+farbeVon(f)+'">'+f.n+'</b>'+f.m.map(function(m,k){return '<span class="'+(o>=0&&S.h[i]===k?'jetzt':'')+'"><i>'+['Miete','1 Haus','2 Häuser','3 Häuser','4 Häuser','Hotel'][k]+'</i><i>'+m+' €</i></span>'}).join('')+'<em>Haus '+f.h+' €</em>';
+    else if(f.a==='halt')h='<b class="mo-uk dunkel">'+f.n.replace('Haltestelle ','')+'</b>'+bild('halt','mo-ub')+[25,50,100,200].map(function(m,k){return '<span><i>'+(k+1)+(k?' Halte':' Halt')+'</i><i>'+m+' €</i></span>'}).join('');
+    else if(f.a==='werk')h='<b class="mo-uk dunkel">'+f.n+'</b>'+bild(/Strom/.test(f.n)?'strom':'wasser','mo-ub')+'<em>Würfel mal 4,<br>mit beiden Werken mal 10</em>';
+    else if(f.a==='karte'&&S.karte)h='<b class="mo-uk dunkel">'+f.n+'</b>'+bild(f.d?'kasse':'post','mo-ub')+'<p>'+R.KARTEN[S.karte.d][S.karte.nr].t+'</p>';
+    if(u.dataset.t!==h){u.dataset.t=h;u.innerHTML=h}
+    u.style.display=h?'':'none';if(!h)return;
+    var l=lage(i),s=Math.floor(i/10),B=250,H=u.offsetHeight||300;
+    function in_(v,max){return Math.max(E+14,Math.min(1000-E-14-max,v))}
+    var x=s===1?E+22:s===3?1000-E-22-B:in_(l[0]+l[2]/2-B/2,B),y=s===0?1000-E-22-H:s===2?E+22:in_(l[1]+l[3]/2-H/2,H);
+    u.style.left=x+'px';u.style.top=y+'px';
+  }
+  /* Ausschnitt: nah am Feld dessen, der dran ist, oder das ganze Brett */
+  function blick(){
+    var b=M.sicht.clientWidth,h=M.sicht.clientHeight;if(!b)return;
+    var ganz=Math.min(b,h)/1000,nah=Math.max(ganz*2.2,b/460),s=M.ganz?ganz:nah,l=lage(M.feld),
+      x=b/2-(l[0]+l[2]/2)*s,y=h/2-(l[1]+l[3]/2)*s;
+    function klemm(v,auss){var g=1000*s;return g<=auss?(auss-g)/2:Math.max(auss-g,Math.min(0,v))}
+    if(M.ganz){x=klemm(0,b);y=klemm(0,h)}
+    else{var x0=klemm(x,b),y0=klemm(y,h);x=klemm(x0+M.dx,b);y=klemm(y0+M.dy,h);M.dx=x-x0;M.dy=y-y0}
+    M.brett.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+s.toFixed(4)+')';
+    M.lupe.classList.toggle('ganz',M.ganz);
+  }
+  window.addEventListener('resize',function(){if(M)blick()});
   /* ---------- Fenster ---------- */
   function liste(S,p){return R.KAUFBAR.filter(function(i){return S.bes[i]===p})}
   function marken(S,i){return (S.h[i]===5?'Hotel':S.h[i]?S.h[i]+(S.h[i]===1?' Haus':' Häuser'):'')+(S.hyp[i]?'beliehen':'')}
@@ -143,8 +219,10 @@ var BRETT=(function(){
     for(i=0;i<S.n;i++){
       var g=B.querySelector('.mo-fig[data-s="'+i+'"]'),p=S.pos[i],l=lage(p),dx=(i%2-.5)*.4,dy=(Math.floor(i/2)-.5)*.4;
       if(p===10&&S.knast[i]){dx+=.2;dy-=.2}
-      else if(p===10){dx-=.35;dy+=.35}
-      var t='translate('+pz(l[0]+l[2]/2+dx)+','+pz(l[1]+l[3]/2+dy)+')';
+      else if(p===10){dx-=.5;dy+=.5}
+      /* Figuren stehen neben dem Namen, nicht darauf */
+      var sx=0,sy=0;if(p%10){var seite=Math.floor(p/10);if(seite===1){sx=44;dx*=.4}else if(seite===3){sx=-44;dx*=.4}else{sy=52;dy*=.3}}
+      var t='translate('+pz(l[0]+l[2]/2+dx*62+sx)+','+pz(l[1]+l[3]/2+dy*62+sy)+')';
       if(!g.firstChild.innerHTML)g.firstChild.innerHTML=marke(i,ctx.farben[i]);
       g.classList.toggle('fest',neu);g.classList.toggle('weg',!!S.raus[i]);g.classList.toggle('dran',ctx.dran===i&&!ctx.ende);
       if(g.style.transform!==t)g.style.transform=t;
@@ -157,7 +235,7 @@ var BRETT=(function(){
       M.log=M.log.concat(l2).slice(-3);
       if(!neu){
         var toene=S.ev.map(function(e){return e[0]});
-        if(toene.indexOf('wurf')>=0){Ton.spiel('gib');var wu=B.querySelector('.mo-wurf');if(wu.animate&&!REDUCE)wu.animate([{transform:'rotate(-14deg) scale(1.15)'},{transform:'none'}],{duration:320})}
+        if(toene.indexOf('wurf')>=0){Ton.spiel('gib');var wu=M.el.querySelector('.mo-wurf');if(wu.animate&&!REDUCE)wu.animate([{transform:'rotate(-14deg) scale(1.15)'},{transform:'none'}],{duration:320})}
         if(toene.indexOf('kauf')>=0||toene.indexOf('bau')>=0)Ton.spiel('stempel',{laut:.6});
         else if(toene.indexOf('karte')>=0)Ton.spiel('karte',{laut:.6});
         S.ev.forEach(function(e){if(e[0]==='miete'&&e[3]===ctx.ich)Ton.spiel('gut');else if((e[0]==='knast'||e[0]==='pleite')&&e[1]===ctx.ich)Ton.spiel('schade')});
@@ -165,13 +243,18 @@ var BRETT=(function(){
       M.z=ctx.z;
     }
     var w=S.w?wuerfel(S.w[0])+wuerfel(S.w[1]):'';
-    var wu2=B.querySelector('.mo-wurf');if(wu2.dataset.w!==w){wu2.dataset.w=w;wu2.innerHTML=w}
-    var k=S.karte,kh=k?'<b>'+(k.d?'Stadtkasse':'Elbpost')+'</b>'+R.KARTEN[k.d][k.nr].t:'',ke=B.querySelector('.mo-karte');
+    var wu2=M.el.querySelector('.mo-wurf');if(wu2.dataset.w!==w){wu2.dataset.w=w;wu2.innerHTML=w}
+    var k=S.karte,kh=k?'<b>'+(k.d?'Stadtkasse':'Elbpost')+'</b>'+R.KARTEN[k.d][k.nr].t:'',ke=M.el.querySelector('.mo-karte');
     if(ke.dataset.t!==kh){ke.dataset.t=kh;ke.innerHTML=kh}
-    var log=M.log.map(function(e){return '<p>'+zeile(e,ctx)+'</p>'}).join(''),le=B.querySelector('.mo-log');
+    var log=M.log.map(function(e){return '<p>'+zeile(e,ctx)+'</p>'}).join(''),le=M.el.querySelector('.mo-log');
     if(le.dataset.t!==log){le.dataset.t=log;le.innerHTML=log}
-    B.querySelector('.mo-mitte').classList.toggle('mitkarte',!!k);
-    var st=S.kurz?'Noch '+Math.max(0,Math.ceil((R.KURZZEIT-S.zeit)/60000))+' Min · Runde '+Math.min(S.runde,R.KURZRUNDE)+' von '+R.KURZRUNDE:'Runde '+S.runde,se=B.querySelector('.mo-stand');
+    /* großes Schild: wo steht, wer dran ist */
+    var feld=S.pos[ctx.dran],ff=F[feld],bes=S.bes[feld],oh='<i style="background:'+(farbeVon(ff)||'#e9c77b')+'"></i><div><b>'+ff.n.replace('Haltestelle ','Halt ')+'</b><span>'+
+      (ff.p&&ff.a!=='steuer'?(bes>=0?(ctx.name(bes)==='Du'?'gehört dir':'gehört '+ctx.name(bes)):eur(ff.p)+', noch frei'):ctx.name(ctx.dran)==='Du'?'hier stehst du':'hier steht '+ctx.name(ctx.dran))+'</span></div>',oe=M.el.querySelector('.mo-ort');
+    if(oe.dataset.t!==oh){oe.dataset.t=oh;oe.innerHTML=oh}
+    if(M.feld!==feld||M.dran!==ctx.dran){M.feld=feld;M.dran=ctx.dran;M.dx=M.dy=0}
+    blick();urkunde(ctx);
+    var st=S.kurz?'Noch '+Math.max(0,Math.ceil((R.KURZZEIT-S.zeit)/60000))+' Min · Runde '+Math.min(S.runde,R.KURZRUNDE)+' von '+R.KURZRUNDE:'Runde '+S.runde,se=M.el.querySelector('.mo-stand');
     if(se.textContent!==st)se.textContent=st;
     malFenster(ctx);
   }

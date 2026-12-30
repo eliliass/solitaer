@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Schlangen und Leitern – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="leitern.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="leitern.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
 <script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=1"></script><script src="leitern-regeln.js?v=1"></script>
 <script>
@@ -14,7 +14,10 @@ var BRETT=(function(){
   var AUGEN=[[],[4],[2,6],[2,4,6],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
   /* Versatz, wenn mehrere auf einem Feld stehen */
   var PLAETZE={1:[[0,4]],2:[[-23,6],[23,6]],3:[[-23,-17],[23,-17],[0,23]],4:[[-23,-17],[23,-17],[-23,23],[23,23]]};
-  var SCHLANGENFARBEN=[['#3f7d4f','#d8e8a8'],['#8c3b52','#f0c6a0'],['#2f6f78','#bfe6da'],['#7a5a2e','#f3dc9a']];
+  /* Körper hell/dunkel und Muster je Schlange */
+  var SCHLANGENFARBEN=[['#34b36b','#14663d','#f5e663'],['#e4485c','#8c1b33','#ffd9a0'],['#3d8bdb','#1b4683','#bfeaff'],['#f09a2a','#99500c','#5b1d0e'],['#9b63d6','#52287f','#ffe27d']];
+  /* Feldfarben wie auf einem gedruckten Brett */
+  var FELD=['#fff1d0','#f7b955','#86cbbf','#f28f79'];
   var B=null;
 
   /* ---------- Geometrie ---------- */
@@ -30,42 +33,63 @@ var BRETT=(function(){
     return{x:a.x+dx*t+nx*aus,y:a.y+dy*t+ny*aus};
   }
   function schlangeSvg(von,nach,i){
-    var a=mitte(von),b=mitte(nach),f=SCHLANGENFARBEN[i%4],N=36,links=[],rechts=[],mittel=[],k;
+    var a=mitte(von),b=mitte(nach),f=SCHLANGENFARBEN[i%5],N=44,links=[],rechts=[],mittel=[],flecken='',glanz=[],k;
     for(k=0;k<=N;k++){
       var t=k/N,p=schlange(a,b,t,i),q=schlange(a,b,Math.min(1,t+.01),i),o=schlange(a,b,Math.max(0,t-.01),i),
-        dx=q.x-o.x,dy=q.y-o.y,l=Math.hypot(dx,dy)||1,breit=2+13*Math.pow(1-t,.7);
-      links.push(r1(p.x-dy/l*breit)+' '+r1(p.y+dx/l*breit));
-      rechts.unshift(r1(p.x+dy/l*breit)+' '+r1(p.y-dx/l*breit));
+        dx=q.x-o.x,dy=q.y-o.y,l=Math.hypot(dx,dy)||1,breit=2+21*Math.pow(1-t,.65),nx=-dy/l,ny=dx/l;
+      links.push(r1(p.x+nx*breit)+' '+r1(p.y+ny*breit));
+      rechts.unshift(r1(p.x-nx*breit)+' '+r1(p.y-ny*breit));
       mittel.push(r1(p.x)+' '+r1(p.y));
+      glanz.push(r1(p.x+nx*breit*.45)+' '+r1(p.y+ny*breit*.45));
+      if(k>3&&k<N-5&&k%3===0)flecken+='<ellipse cx="'+r1(p.x)+'" cy="'+r1(p.y)+'" rx="'+r1(breit*.42)+'" ry="'+r1(breit*.68)+'" transform="rotate('+r1(Math.atan2(dy,dx)*180/Math.PI)+' '+r1(p.x)+' '+r1(p.y)+')"/>';
     }
-    var v=schlange(a,b,.04,i),w=Math.atan2(a.y-v.y,a.x-v.x)*180/Math.PI;
-    return '<path d="M'+links.concat(rechts).join('L')+'Z" fill="'+f[0]+'" stroke="#1d0a0e" stroke-width="3" stroke-linejoin="round"/>'+
-      '<path d="M'+mittel.slice(2,-3).join('L')+'" fill="none" stroke="'+f[1]+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 17"/>'+
-      '<g transform="translate('+a.x+' '+a.y+') rotate('+r1(w)+')"><path d="M24 0L38 0L46 -7M38 0L46 7" fill="none" stroke="#c4283c" stroke-width="4" stroke-linecap="round"/>'+
-      '<ellipse cx="6" rx="25" ry="19" fill="'+f[0]+'" stroke="#1d0a0e" stroke-width="3"/>'+
-      '<circle cx="13" cy="-8" r="6" fill="#fff8e7"/><circle cx="13" cy="8" r="6" fill="#fff8e7"/><circle cx="15" cy="-8" r="3" fill="#1d0a0e"/><circle cx="15" cy="8" r="3" fill="#1d0a0e"/></g>';
+    var koerper='M'+links.concat(rechts).join('L')+'Z',v=schlange(a,b,.05,i),w=Math.atan2(a.y-v.y,a.x-v.x)*180/Math.PI;
+    return '<g><path d="'+koerper+'" transform="translate(7 11)" fill="#3a1a05" opacity=".26"/>'+
+      '<path d="'+koerper+'" fill="'+f[0]+'" stroke="'+f[1]+'" stroke-width="5" stroke-linejoin="round"/>'+
+      '<g fill="'+f[2]+'" opacity=".9">'+flecken+'</g>'+
+      '<path d="M'+glanz.slice(1,-6).join('L')+'" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".5"/>'+
+      '<g transform="translate('+a.x+' '+a.y+') rotate('+r1(w)+')">'+
+        '<path d="M34 0C44 0 46 0 52 0L62 -9M52 0L62 9" fill="none" stroke="#d51f3c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'+
+        '<path d="M-14 -20C6 -33 30 -26 40 -12C45 -4 45 4 40 12C30 26 6 33 -14 20Z" fill="'+f[0]+'" stroke="'+f[1]+'" stroke-width="5" stroke-linejoin="round"/>'+
+        '<path d="M-6 -15C6 -22 20 -21 28 -15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45"/>'+
+        '<g fill="#fff" stroke="'+f[1]+'" stroke-width="3"><circle cx="11" cy="-14" r="11"/><circle cx="11" cy="14" r="11"/></g>'+
+        '<g fill="#1d0a0e"><circle cx="15" cy="-13" r="6"/><circle cx="15" cy="13" r="6"/><circle cx="35" cy="-5" r="2.6"/><circle cx="35" cy="5" r="2.6"/></g>'+
+        '<g fill="#fff"><circle cx="17" cy="-16" r="2.2"/><circle cx="17" cy="10" r="2.2"/></g></g></g>';
   }
   function leiterSvg(von,nach){
-    var a=mitte(von),b=mitte(nach),dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy),nx=-dy/l*19,ny=dx/l*19,h='',sprossen='',k,n=Math.floor(l/34);
+    var a=mitte(von),b=mitte(nach),dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy),nx=-dy/l*24,ny=dx/l*24,holme,sprossen='',k,n=Math.max(3,Math.floor(l/38));
     for(k=1;k<n;k++){var x=a.x+dx*k/n,y=a.y+dy*k/n;sprossen+='M'+r1(x+nx)+' '+r1(y+ny)+'L'+r1(x-nx)+' '+r1(y-ny)}
-    sprossen+='M'+r1(a.x+nx)+' '+r1(a.y+ny)+'L'+r1(b.x+nx)+' '+r1(b.y+ny)+'M'+r1(a.x-nx)+' '+r1(a.y-ny)+'L'+r1(b.x-nx)+' '+r1(b.y-ny);
-    h+='<path d="'+sprossen+'" fill="none" stroke="#3d2008" stroke-width="12" stroke-linecap="round"/>';
-    return h+'<path d="'+sprossen+'" fill="none" stroke="#c8893a" stroke-width="6.5" stroke-linecap="round"/>';
+    holme='M'+r1(a.x+nx)+' '+r1(a.y+ny)+'L'+r1(b.x+nx)+' '+r1(b.y+ny)+'M'+r1(a.x-nx)+' '+r1(a.y-ny)+'L'+r1(b.x-nx)+' '+r1(b.y-ny);
+    function zug(d,f,br,extra){return '<path d="'+d+'" fill="none" stroke="'+f+'" stroke-width="'+br+'" stroke-linecap="round"'+(extra||'')+'/>'}
+    return '<g>'+zug(holme+sprossen,'#3a1a05',15,' transform="translate(7 11)" opacity=".26"')+
+      zug(sprossen,'#6b3a12',13)+zug(sprossen,'#d99a4e',8)+zug(holme,'#6b3a12',17)+zug(holme,'#c07f35',11)+
+      zug(holme,'#f2c483',3.5,' transform="translate(-2 -2)"')+'</g>';
+  }
+  /* Spielfigur: Kegel mit Kopf, von oben leicht schräg */
+  function figurSvg(s){
+    return '<g class="lt-fig" data-s="'+s+'"><g transform="scale(1.3) translate(0 -5)"><ellipse cy="24" rx="27" ry="10" fill="#2a1003" opacity=".4"/><ellipse class="ring" cy="21" rx="34" ry="15"/>'+
+      '<path d="M-24 21C-22 8-10 2-10 -12H10C10 2 22 8 24 21C16 31-16 31-24 21Z" fill="url(#ltf'+s+')" stroke="#24070f" stroke-width="4" stroke-linejoin="round"/>'+
+      '<circle cy="-24" r="19" fill="url(#ltf'+s+')" stroke="#24070f" stroke-width="4"/>'+
+      '<ellipse cx="-7" cy="-31" rx="6" ry="4" fill="#fff" opacity=".75"/><path d="'+ZEICHEN[s]+'" transform="translate(0 13) scale(.55)" fill="#24070f"/></g></g>';
   }
   function brettSvg(n){
-    var zahlen='',h='<svg class="lt-brett" viewBox="0 0 1000 1090" role="img" aria-label="Spielbrett mit hundert Feldern, Schlangen und Leitern"><rect x="-8" y="-8" width="1016" height="1016" rx="18" fill="#5a3416"/>',k,p,i=0,s;
+    var zahlen='',h='<svg class="lt-brett" viewBox="-22 -22 1044 1122" role="img" aria-label="Spielbrett mit hundert Feldern, Schlangen und Leitern"><defs>'+
+      FARBEN.map(function(f,s){return '<radialGradient id="ltf'+s+'" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff"/><stop offset=".28" stop-color="'+f+'"/><stop offset="1" stop-color="'+f+'"/></radialGradient>'}).join('')+
+      '<linearGradient id="ltr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9672c"/><stop offset=".5" stop-color="#7b4318"/><stop offset="1" stop-color="#5a2e0e"/></linearGradient></defs>'+
+      '<rect x="-20" y="-20" width="1040" height="1040" rx="34" fill="url(#ltr)"/><rect x="-7" y="-7" width="1014" height="1014" rx="10" fill="#f6d79a"/>',k,p,i=0,s;
     for(k=1;k<=100;k++){
       p=mitte(k);
-      var hell=((p.x+p.y-100)/100)%2===0,farbe=k===100?'#e9bd4f':REGELN.LEITERN[k]?'#dcd9ad':REGELN.SCHLANGEN[k]?'#ebc3ac':hell?'#f4e9d0':'#ddc9a2';
-      h+='<rect x="'+(p.x-50)+'" y="'+(p.y-50)+'" width="100" height="100" fill="'+farbe+'"/>';
+      var r=Math.floor((k-1)/10),c=(p.x-50)/100;
+      h+='<rect x="'+(p.x-48.5)+'" y="'+(p.y-48.5)+'" width="97" height="97" rx="9" fill="'+(k===100?'#ffd23f':FELD[(c+r*3)%4])+'"/>';
       /* Zahlen kommen zuletzt, damit keine Schlange eine verdeckt */
-      zahlen+='<text x="'+(p.x-44)+'" y="'+(p.y-23)+'">'+k+'</text>';
+      zahlen+='<text x="'+(p.x-42)+'" y="'+(p.y-20)+'">'+k+'</text>';
     }
+    var z=mitte(100);h+='<path d="M0 -30L8.8 -9.3L31 -8L14 6L19 27L0 15L-19 27L-14 6L-31 -8L-8.8 -9.3Z" transform="translate('+(z.x+6)+' '+(z.y+12)+')" fill="#fff" stroke="#b47b09" stroke-width="4" stroke-linejoin="round"/>';
     for(k in REGELN.LEITERN)h+=leiterSvg(+k,REGELN.LEITERN[k]);
     for(k in REGELN.SCHLANGEN)h+=schlangeSvg(+k,REGELN.SCHLANGEN[k],i++);
     h+='<g class="lt-zahlen">'+zahlen+'</g>';
-    h+='<rect x="0" y="1022" width="1000" height="68" rx="24" fill="#0004"/><text x="30" y="1068" font-size="34" fill="#f4e9d0" opacity=".8">Start</text>';
-    for(s=0;s<n;s++)h+='<g class="lt-fig" data-s="'+s+'"><ellipse cy="14" rx="27" ry="17" fill="#0006"/><circle class="ring" r="34"/><circle r="26" fill="'+FARBEN[s]+'" stroke="#24070f" stroke-width="5"/><path d="'+ZEICHEN[s]+'" fill="#24070f"/></g>';
+    h+='<rect x="0" y="1030" width="1000" height="66" rx="33" fill="#0005"/><text x="34" y="1074" font-size="34" fill="#f4e9d0" opacity=".85">Start</text>';
+    for(s=0;s<n;s++)h+=figurSvg(s);
     return h+'</svg>';
   }
 
