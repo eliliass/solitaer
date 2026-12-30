@@ -2,7 +2,7 @@
 (function(){
 var SB='https://vunklfxqbhqsrdhwxoam.supabase.co',KEY='sb_publishable_jBqJFlmKtstGITYgK_JvTg_2dENA4-y';
 var LIB='supabase.js?v=2121';
-var SPIELE={'tarneb.html':{name:'Tarneb',pre:'t41_'},'luegner.html':{name:'Lügner',pre:'lue_'},'solitaer.html':{name:'Solitär'},'eins.html':{name:'Uno',pre:'eins_'},'maumau.html':{name:'Mau-Mau',pre:'mau_'},'schwimmen.html':{name:'Schwimmen',pre:'schw_'},'basra.html':{name:'Basra',pre:'bas_'},'gipfel.html':{name:'Gipfel',solo:true}};
+var SPIELE={'tarneb.html':{name:'Tarneb',pre:'t41_'},'luegner.html':{name:'Lügner',pre:'lue_'},'solitaer.html':{name:'Solitär'},'eins.html':{name:'Uno',pre:'eins_'},'maumau.html':{name:'Mau-Mau',pre:'mau_'},'schwimmen.html':{name:'Schwimmen',pre:'schw_'},'basra.html':{name:'Basra',pre:'bas_'},'gipfel.html':{name:'Gipfel',solo:true},'impostor.html':{name:'Impostor',pre:'imp_'},'fakt.html':{name:'Fake or Fakt',pre:'fof_'}};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
 function json(k){try{return JSON.parse(ls(k)||'null')}catch(e){return null}}
 function rnd(n){var a='abcdefghjkmnpqrstuvwxyz23456789',s='',i;for(i=0;i<n;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
@@ -25,7 +25,7 @@ function track(){if(live&&team)ch.track(ich())}
 function liste(){
   var a=Object.keys(leute).filter(function(k){return k!==me}).map(function(k){return leute[k].d});
   if(team)a.push(ich());
-  return a.sort(function(x,y){return (y.lead-x.lead)||(x.j-y.j)}).slice(0,4);
+  return a.sort(function(x,y){return (y.lead-x.lead)||(x.j-y.j)}).slice(0,8);
 }
 function chef(){return liste().filter(function(p){return p.lead})[0]}
 function sync(){
@@ -120,6 +120,7 @@ document.addEventListener('visibilitychange',post);
 /* ---------- Anzeige ---------- */
 document.head.insertAdjacentHTML('beforeend','<style>'+
 '#team{position:relative;z-index:4;display:flex;gap:10px;flex:none;animation:up .75s var(--feder) .34s both}'+
+'#team.voll{gap:5px}'+
 '#team button{width:38px;height:38px;border-radius:50%;border:0;padding:0;font:700 16px -apple-system,system-ui,sans-serif;background:#2a0a12;color:#37b9b4;box-shadow:inset 0 0 0 1.5px currentColor;cursor:pointer}'+
 '#team button{overflow:hidden}#team button img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box}#tblatt .fz i{width:30px;height:30px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#fff2;font-style:normal;flex:none}#tblatt .fz i img{width:100%;height:100%;object-fit:cover}#tblatt .fz span{flex:1}'+
 '#team button.ich{color:#f3c545}#team button.frei{background:linear-gradient(#fff8,#fff8) center/13px 1.5px no-repeat,linear-gradient(#fff8,#fff8) center/1.5px 13px no-repeat;box-shadow:none;border:1.5px dashed #fff4}'+
@@ -146,7 +147,8 @@ function zeigen(){
   if(!leiste)return;var a=team?liste():[],i,html='';
   if(warenDa&&a.length>warenDa&&window.Ton)Ton.spiel('gut');warenDa=a.length;
   function innen(b,n){return bildOk(b)?'<img src="'+b+'" alt="">':n}
-  for(i=0;i<4;i++){var p=a[i];
+  var plaetze=Math.max(4,Math.min(8,a.length+1));leiste.classList.toggle('voll',plaetze>6);
+  for(i=0;i<plaetze;i++){var p=a[i];
     if(p){var n=clean(p.n)||'Spieler';html+='<button class="'+(p.id===me?'ich':'')+'" aria-label="'+n+'">'+innen(p.b,n[0].toUpperCase())+'</button>'}
     else if(!team&&i===0){var m=clean(ls('sol_nick'));html+='<button class="ich" aria-label="Du">'+innen(meinBild(),m?m[0].toUpperCase():'♠')+'</button>'}
     else html+='<button class="frei" aria-label="Freund einladen"></button>';

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Impostor – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=5"><link rel="stylesheet" href="party.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="weich.css?v=2"><script src="weich.js?v=3"></script></head><body><div id="app"></div>
+<script src="ton.js?v=2"></script><script src="konto.js?v=12"></script><script src="fx.js?v=1"></script><script src="impostor-worte.js?v=1"></script><script src="impostor-regeln.js?v=1"></script>
+<script>
+/* Impostor in vier Arten */
+var MODI={wort:['Klassisch','Alle bekommen dasselbe Wort, nur der Impostor nicht. Jeder sagt ein Wort dazu, dann stimmt ihr ab. Fliegt der Impostor auf, darf er noch raten.'],
+  spion:['Spion','Alle kennen den Ort, nur der Spion nicht. Ihr stellt euch reihum Fragen, 6 Minuten lang. Der Spion kann jederzeit den Ort erraten.'],
+  doppel:['Doppelagent','Einer hat ein leicht anderes Wort und weiß es selbst nicht. Jeder beschreibt seins, ohne es zu sagen.'],
+  zahl:['Zahlen','Alle beantworten eine Frage mit 1 bis 10. Einer hatte heimlich eine andere Frage. Wessen Zahl passt nicht?']};
+var MASKE='<svg viewBox="0 0 24 24"><path d="M3 8C6 6 9 7.5 12 7.5S18 6 21 8C21.5 13 19 17 16 17C14 17 13.5 14.5 12 14.5S10 17 8 17C5 17 2.5 13 3 8Z"/><path d="M6.5 11.5C7.5 10.5 9 10.5 10 11.8M17.5 11.5C16.5 10.5 15 10.5 14 11.8"/></svg>';
+function binImp(G){return G.imp===me}
+function geheimText(G){
+  if(G.modus==='zahl')return '<div class="vo"><span>Deine Frage</span><b class="lang">'+(binImp(G)?G.falsch:G.wort)+'</b></div>';
+  if(G.modus==='doppel')return '<div class="vo"><span>Dein Wort</span><b>'+(binImp(G)?G.falsch:G.wort)+'</b></div>';
+  if(binImp(G))return '<div class="vo boese">'+MASKE+'<b>'+(G.modus==='spion'?'Du bist der Spion':'Du bist der Impostor')+'</b><span>'+(G.modus==='spion'?'Finde heraus, wo ihr seid':G.tipp?'Tipp: '+G.tipp:'Lass dir nichts anmerken')+'</span></div>';
+  return '<div class="vo"><span>'+(G.modus==='spion'?'Ihr seid hier':G.kat)+'</span><b>'+G.wort+'</b></div>';
+}
+function geheim(G,klein){return '<div class="geheim '+(klein?'klein':'')+'" id="geheim" role="button" tabindex="0" aria-label="Karte halten zum Ansehen"><div><div class="hi"></div>'+geheimText(G)+'</div></div>'}
+function werIst(G){return G.modus==='spion'?'Spion':G.modus==='doppel'?'Doppelagent':'Impostor'}
+function skip(t){return isHost?'<button class="leise" id="skip">'+t+'</button>':''}
+var SPIEL={name:'Impostor',kanal:'impostor',pre:'imp_',min:3,cfg:{modus:'wort',kat:'',tipp:true},ruhig:3000,
+  lobby:function(v,chef){
+    var m=v.cfg.modus,h='';
+    if(chef)h+='<label>Spielart</label><div class="modi">'+Object.keys(MODI).map(function(k){return opt('modus',k,MODI[k][0])}).join('')+'</div>';else h+='<label>Spielart</label><b style="font-size:19px">'+MODI[m][0]+'</b>';
+    h+='<p class="erklaer">'+MODI[m][1]+'</p>';
+    if(chef&&m==='wort')h+='<label>Wörter</label><div class="chips">'+opt('kat','','Gemischt')+Object.keys(WORTE).map(function(k){return opt('kat',k,k)}).join('')+'</div><label>Impostor sieht das Thema</label><div class="chips">'+opt('tipp',true,'Ja')+opt('tipp',false,'Nein, schwerer')+'</div>';
+    return h+'<p class="erklaer" style="font-size:12.5px;opacity:.65">Ihr müsst euch hören können: zusammen in einem Raum oder im Anruf.</p>';
+  },
+  zeigUhr:function(G){return G.phase==='reden'||G.phase==='raten'},
+  badge:function(G,r){return this.zeigUhr(G)&&frist?Math.floor(r/60)+':'+('0'+r%60).slice(-2):'Runde '+G.runde},
+  bau:function(G,v){
+    if(G.dabei.indexOf(me)<0&&G.phase!=='ende')return '<div><h2>Runde läuft schon</h2><p>Bei der nächsten bist du dabei.</p></div>'+koepfe(G.dabei);
+    var p=G.phase;
+    if(p==='karte')return G.modus==='zahl'?
+      '<div><h2>Deine Frage</h2><p>Halte die Karte, um sie zu lesen. Dann tipp auf deine Zahl.</p></div>'+geheim(G)+'<div class="nummern">'+[1,2,3,4,5,6,7,8,9,10].map(function(i){return '<button data-z="'+i+'">'+i+'</button>'}).join('')+'</div>'+koepfe(G.dabei):
+      '<div><h2>Deine Karte</h2><p>Halten zum Ansehen. Pass auf, dass keiner mitliest.</p></div>'+geheim(G)+koepfe(G.dabei)+'<div class="fuss"><button class="go" id="bereit" disabled>Hab ich</button>'+skip('Ohne den Rest weiter')+'</div>';
+    if(p==='reden'){
+      var a=G.dabei[0],erst=a===me?'Du fängst an':nameVon(a)+' fängt an',txt={wort:'Reihum sagt jeder ein Wort, das dazu passt. Nicht zu eindeutig!',spion:'Frag jemanden etwas über den Ort. Wer geantwortet hat, fragt als Nächster.',doppel:'Beschreibt reihum euer Wort, ohne es zu sagen. Einer hat ein anderes.',zahl:'Erklärt eure Zahlen. Einer hatte eine andere Frage.'}[G.modus];
+      return (G.modus==='zahl'?'<div class="frage"><small>Die Frage war</small>'+G.wort+'</div><p style="margin:0">'+txt+'</p>':'<div><h2>'+erst+'</h2><p>'+txt+'</p></div>')+
+        koepfe(G.modus==='zahl'?G.dabei.slice().sort(function(x,y){return (G.zahl[x]||0)-(G.zahl[y]||0)}):G.dabei,function(i){return G.modus==='zahl'?{extra:'<div class="zahl">'+(G.zahl[i]||'–')+'</div>'}:{unter:i===a?'zuerst':''}})+
+        (G.modus==='zahl'?'':'<div class="nachsehen">'+geheim(G,true)+'<small>Halten zum Nachsehen</small></div>')+'<div class="fuss">'+(G.modus==='spion'?'<button id="orte">Orte</button>':'')+'<button class="go" id="bereit">Abstimmen</button></div>';
+    }
+    if(p==='wahl')return '<div><h2>Wer ist der '+werIst(G)+'?</h2><p>Du kannst dich umentscheiden, bis alle gewählt haben.</p></div>'+'<div class="n'+G.dabei.length+'">'+koepfe(G.dabei,function(i){return{tag:'button',kl:i===me?'ich':''}})+'</div>'+'<div class="fuss">'+skip('Ohne den Rest weiter')+'</div>';
+    if(p==='raus')return '<div><h2 id="rt">Eure Stimmen</h2></div>'+koepfe(G.dabei,function(i){return{extra:'',unter:''}})+'<div class="stempel" id="st" aria-live="polite">&nbsp;</div>';
+    if(p==='raten')return binImp(G)?'<div><h2>Erwischt! Letzte Chance</h2><p>'+(G.modus==='spion'?'An welchem Ort wart ihr?':'Welches Wort hatten die anderen?')+'</p></div><div class="worte">'+G.wahlen.map(function(w){return '<button data-w="'+w+'">'+w+'</button>'}).join('')+'</div>':
+      '<div><h2>'+nameVon(G.imp)+' ist aufgeflogen</h2><p>'+'Es gibt noch eine letzte Chance. Ist '+(G.modus==='spion'?'der Ort':'das Wort')+' richtig geraten, habt ihr trotzdem verloren.'+'</p></div>'+koepfe([G.imp],{kl:'gross'})+'<p>'+(G.modus==='spion'?'Der Ort war: ':'Das Wort war: ')+'<b>'+G.wort+'</b></p>';
+    /* ende */
+    if(G.grund==='weg')return '<div><h2>Runde abgebrochen</h2><p>Es ist jemand gegangen. Punkte gibt es keine.</p></div>'+rang(G.punkte)+this.unten(G);
+    var W=werIst(G),ich=binImp(G),wer=ich?'Du warst':nameVon(G.imp)+' war',hat=ich?'hast':'hat',t=G.sieg==='imp'?(ich?'Du gewinnst!':'Der '+W+' gewinnt'):(ich?'Du bist aufgeflogen':'Ihr gewinnt!');
+    var warum={entkommen:ich?'Keiner hat dich erwischt.':wer+' der '+W+'.',geraten:wer+' der '+W+' und '+hat+' es noch erraten.',erwischt:wer+' der '+W+(G.geraten?' und '+hat+' auf „'+G.geraten+'“ getippt.':'.'),frueh:wer+' der Spion und '+hat+' den Ort erraten.',verraten:wer+' der Spion und '+hat+' auf „'+G.geraten+'“ getippt.'}[G.grund];
+    var w=G.modus==='wort'?'<small>Das Wort</small>'+G.wort:G.modus==='spion'?'<small>Der Ort</small>'+G.wort:G.modus==='doppel'?'<small>Alle hatten</small>'+G.wort+'<small style="margin-top:8px">'+(ich?'Du hattest':nameVon(G.imp)+' hatte')+'</small>'+G.falsch:'<small>'+(ich?'Deine Frage':'Die Frage von '+nameVon(G.imp))+'</small>'+G.falsch;
+    return '<div><h2>'+t+'</h2><p>'+warum+'</p></div><div class="frage">'+w+'</div>'+rang(G.punkte,G.plus)+this.unten(G);
+  },
+  unten:function(G){return '<div class="fuss">'+(isHost?'<button id="vor">Einstellungen</button>':'')+'<button class="go" id="nochmal">Nächste Runde</button></div>'},
+  nach:function(G,v,spaet){
+    var p=G.phase,s=$('.szene:not(.geht)'),dabei=G.dabei.indexOf(me)>=0;
+    halten(document.getElementById('geheim'),function(){var b=document.getElementById('bereit');if(b&&p==='karte'&&b.disabled&&!G.bereit[me]){b.disabled=false;Weich.blende(b,{y:0})}});
+    on('skip',function(){tu({t:'skip'})});on('nochmal',function(b){b.disabled=true;setTimeout(function(){b.disabled=false},2500);tu({t:'nochmal'})});on('vor',function(){tu({t:'vorraum'})});
+    on('bereit',function(){tu({t:'bereit',an:!(p==='reden'&&view.G.bereit[me])})});
+    s.querySelectorAll('[data-z]').forEach(function(b){b.onclick=function(){tu({t:'zahl',z:+b.dataset.z})}});
+    s.querySelectorAll('button.kopf').forEach(function(b){if(b.dataset.id===me)b.disabled=true;else b.onclick=function(){tu({t:'wahl',w:b.dataset.id})}});
+    s.querySelectorAll('[data-w]').forEach(function(b){b.onclick=function(){tu({t:'raten',w:b.dataset.w});s.querySelectorAll('[data-w]').forEach(function(x){x.disabled=x!==b})}});
+    on('orte',function(){
+      var b=blatt('Mögliche Orte','<small>'+(binImp(G)?'Tipp den richtigen Ort an und du gewinnst sofort. Liegst du falsch, verlierst du.':'Einer davon ist eurer. Diese Liste sehen alle gleich.')+'</small><div class="worte">'+G.wahlen.map(function(w){return '<button data-o="'+w+'">'+w+'</button>'}).join('')+'</div>');b.dataset.n=G.n;
+      var sicher=null;b.querySelectorAll('[data-o]').forEach(function(x){x.onclick=function(){if(!binImp(G))return;if(sicher!==x){if(sicher)sicher.textContent=sicher.dataset.o;sicher=x;x.textContent='Sicher?';return}b.zu();tu({t:'raten',w:x.dataset.o})}});
+    });
+    if(p==='karte'&&dabei)Ton.spiel('gib');
+    if(p==='wahl'&&!spaet)Ton.spiel('gut');
+    if(p==='raus')this.enthuellen(G,s,spaet);
+    if(p==='ende'&&G.sieg&&dabei){var gut=(G.sieg==='imp')===binImp(G);if(gut)later(250,feiern);Ton.spiel(gut?'sieg':'schade',{nach:.2});werten('imp'+room+G.runde+G.wort,gut?(binImp(G)?150:60):0,gut)}
+  },
+  /* Stimmen erscheinen, dann wandert das Licht und bleibt am Rausgewählten hängen */
+  enthuellen:function(G,s,spaet){
+    var k={};s.querySelectorAll('.kopf').forEach(function(e){k[e.dataset.id]=e;var d=document.createElement('div');d.className='stimmen';e.appendChild(d)});
+    var l=Object.keys(G.stimme);l.forEach(function(i,n){later(spaet?0:350+n*170,function(){var z=k[G.stimme[i]];if(!z)return;var e=document.createElement('i');e.style.setProperty('--t',farbe(i));e.innerHTML=gesicht(i);z.lastChild.appendChild(e);spring(e,[{transform:'translateY(-16px) scale(.3)',opacity:0},{transform:'none',opacity:1}],420)})});
+    var t=spaet?0:650+l.length*170,wer=G.dabei.filter(function(i){return G.stimme[i]||l.some(function(j){return G.stimme[j]===i})}),n=0,ziel=G.raus?wer.indexOf(G.raus):0;
+    function licht(i){for(var j in k)k[j].classList.toggle('licht',j===i)}
+    function schluss(){
+      var h=document.getElementById('rt'),st=document.getElementById('st');licht(G.raus);
+      if(!G.raus){text(h,'Gleichstand');stempel(st,'Keiner fliegt','#ffd566');return}
+      for(var j in k)k[j].classList.toggle('dunkel',j!==G.raus);k[G.raus].classList.add('gross');text(h,G.raus===me?'Du fliegst raus':nameVon(G.raus)+' fliegt raus');
+      later(spaet?0:950,function(){if(G.raus===G.imp)stempel(st,werIst(G)+'!','#ff5a6c');else stempel(st,'Unschuldig','#7ff0a8')});
+    }
+    if(spaet||REDUCE||!G.raus){later(t,schluss);return}
+    var schritte=wer.length*(wer.length<5?2:1)+ziel;
+    for(var q=0;q<=schritte;q++){(function(q){var x=q/schritte;t+=q?60+190*x*x:0;later(t,q===schritte?schluss:function(){licht(wer[q%wer.length])})})(q)}
+  },
+  stand:function(G,v){
+    var p=G.phase,b=document.getElementById('bereit'),da=G.dabei.filter(function(i){return !v.weg[i]}),noch=0;
+    if(p==='karte')haken(function(i){return G.modus==='zahl'?G.zahl[i]:G.bereit[i]});
+    else if(p==='reden'){haken(function(i){return G.bereit[i]});if(b){noch=Math.floor(da.length/2)+1;var ja=da.filter(function(i){return G.bereit[i]}).length;text(b,(G.bereit[me]?'Doch nicht':'Abstimmen')+(ja?' ('+ja+' von '+noch+')':''));b.classList.toggle('go',!G.bereit[me])}}
+    else if(p==='wahl'){haken(function(i){return G.stimme[i]});app.querySelectorAll('.szene:not(.geht) button.kopf').forEach(function(e){e.classList.toggle('on',G.stimme[me]===e.dataset.id)})}
+    else haken(function(){return false});
+    if(p==='karte'&&b&&G.bereit[me]){b.disabled=true;text(b,'Warte auf die anderen')}
+    app.querySelectorAll('.szene:not(.geht) [data-z]').forEach(function(e){e.classList.toggle('on',G.zahl[me]===+e.dataset.z)});
+  }};
+</script><script src="party.js?v=1"></script><script src="team.js?v=14"></script><script>los()</script></body></html>

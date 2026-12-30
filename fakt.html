@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Fake or Fakt – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=5"><link rel="stylesheet" href="party.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="weich.css?v=2"><script src="weich.js?v=3"></script></head><body><div id="app"></div>
+<script src="ton.js?v=2"></script><script src="konto.js?v=12"></script><script src="fx.js?v=1"></script><script src="fakt-fragen.js?v=1"></script><script src="fakt-regeln.js?v=1"></script>
+<script>
+/* Fake or Fakt: Karte nach rechts = Fakt, nach links = Fake */
+var risiko=false;
+var SPIEL={name:'Fake or Fakt',kanal:'fakt',pre:'fof_',min:1,cfg:{anzahl:10},
+  lobby:function(v,chef){
+    return '<ul class="regeln"><li>Alle sehen dieselbe Behauptung und haben 20 Sekunden Zeit.</li><li>Wisch nach rechts für <b>Fakt</b>, nach links für <b>Fake</b>.</li><li>Richtig gibt 1 Punkt. Mit <b>Risiko</b> sind es 2, aber falsch kostet dann 1.</li></ul>'+(chef?'<label>Behauptungen</label><div class="chips">'+opt('anzahl',5,'5')+opt('anzahl',10,'10')+opt('anzahl',15,'15')+opt('anzahl',20,'20')+'</div>':'');
+  },
+  zeigUhr:function(G){return G.phase==='frage'},
+  badge:function(G){return G.phase==='ende'?'Fertig':G.nr+' von '+G.von},
+  bau:function(G,v){
+    var alle=v.spieler,mehr=G.nr<G.von;
+    if(G.phase==='frage'){risiko=false;
+      return '<div class="uhr"><i></i></div><div class="stapel">'+(G.nr<G.von-1?'<div class="aus unten"></div>':'')+(mehr?'<div class="aus unten"></div>':'')+'<div class="aus" id="karte"><span class="marke r">FAKT</span><span class="marke l">FAKE</span><div>'+G.text+'</div></div></div>'+(alle.length>1?koepfe(alle):'')+
+        '<button class="risiko" id="risiko" aria-pressed="false">Risiko: 2 Punkte oder −1</button><div class="wahl2"><button class="fake" id="fake">Fake</button><button class="fakt" id="fakt">Fakt</button></div>'}
+    if(G.phase==='loesung'){
+      var a=G.antwort[me],p=G.plus[me]||0,t=!a?'Zu spät':a.w===G.wahr?(p>1?'Richtig, +2!':'Richtig!'):(p<0?'Falsch, −1':'Falsch');
+      return '<h2>'+t+'</h2><div class="stapel"><div class="aus klar"><div class="urteil" style="color:'+(G.wahr?'#12806f':'#d32a40')+'">'+(G.wahr?'Fakt':'Fake')+'</div><div>'+G.text+'</div><p>'+G.warum+'</p></div></div>'+
+        (alle.length>1?koepfe(alle,function(i){var x=G.antwort[i],q=G.plus[i];return{unter:!x?'zu spät':(x.w?'Fakt':'Fake')+(q?' '+(q>0?'+':'−')+Math.abs(q):'')}}):'')+'<div class="fuss"><button class="go" id="bereit">'+(mehr?'Weiter':'Zum Ergebnis')+'</button></div>'}
+    var l=alle.filter(function(i){return G.punkte[i]!==undefined}).sort(function(x,y){return G.punkte[y]-G.punkte[x]}),best=l.filter(function(i){return G.punkte[i]===G.punkte[l[0]]}),r=G.richtig[me]||0;
+    return '<div><h2>'+(l.length<2?r+' von '+G.von+' richtig':best.length>1?'Gleichstand!':best[0]===me?'Du hast gewonnen!':nameVon(best[0])+' hat gewonnen')+'</h2><p>'+(l.length<2?(r>=G.von*.8?'Stark, dir macht keiner was vor.':r>=G.von*.5?'Solide. Da geht noch was.':'Du glaubst auch alles, oder?'):'Du hattest '+r+' von '+G.von+' richtig.')+'</p></div>'+rang(G.punkte,null,l.length>1)+'<div class="fuss">'+(isHost?'<button id="vor">Einstellungen</button>':'')+'<button class="go" id="nochmal">Nochmal</button></div>';
+  },
+  nach:function(G,v,spaet){
+    var s=$('.szene:not(.geht)'),k=document.getElementById('karte');
+    on('nochmal',function(b){b.disabled=true;setTimeout(function(){b.disabled=false},2500);tu({t:'nochmal'})});on('vor',function(){tu({t:'vorraum'})});
+    on('bereit',function(){tu({t:'bereit'})});
+    if(G.phase==='frage'){
+      on('fake',function(){antworte(false,0)});on('fakt',function(){antworte(true,0)});
+      on('risiko',function(b){risiko=!risiko;b.classList.toggle('on',risiko);b.setAttribute('aria-pressed',String(risiko))});
+      var u=s.querySelector('.uhr i'),r=Math.max(0,frist-Date.now());if(u&&u.animate)u.animate([{transform:'scaleX('+r/(G.sek*1000)+')'},{transform:'scaleX(0)',background:'#ff5a6c'}],{duration:Math.max(1,r),fill:'both'});
+      if(G.antwort[me]){k.style.transform='translateX('+(G.antwort[me].w?1:-1)*18+'px) rotate('+(G.antwort[me].w?4:-4)+'deg)';marke(k,G.antwort[me].w?1:-1)}else ziehbar(k);
+    }
+    if(G.phase==='loesung'){
+      var a=G.antwort[me],ok=a&&a.w===G.wahr,z=s.querySelector('.aus');
+      spring(z,[{transform:'perspective(900px) rotateY(80deg) scale(.94)'},{transform:'none'}],620,{f:'backwards'});
+      later(330,function(){var m=mitte(z);if(ok){Ton.spiel('gut');T.S.ring(m.x,m.y,60,240,'#7ff0a8',{lw:5});T.S.sparks(m.x,m.y,34,'#7ff0a8',620)}else{Ton.spiel('stempel',{laut:.4});kick(5)}});
+    }
+    if(G.phase==='ende'){
+      var p=G.punkte,b=Math.max.apply(null,Object.keys(p).map(function(i){return p[i]})),mit=Object.keys(p).length>1,sieg=mit?p[me]===b&&b>0:(G.richtig[me]||0)>=G.von*.8;
+      if(sieg)later(200,feiern);Ton.spiel(sieg?'sieg':'schade',{nach:.2});werten('fof'+room+G.runde+'-'+G.n,Math.max(0,p[me]||0)*10,mit&&sieg);
+    }
+  },
+  stand:function(G,v){
+    if(G.phase==='frage'){
+      haken(function(i){return G.antwort[i]});var a=G.antwort[me],f=document.getElementById('fake'),w=document.getElementById('fakt'),r=document.getElementById('risiko');
+      if(a&&f){f.disabled=w.disabled=r.disabled=true;f.classList.toggle('on',!a.w);w.classList.toggle('on',a.w);r.classList.toggle('on',a.r)}
+    }else if(G.phase==='loesung'){haken(function(i){return G.bereit[i]});var b=document.getElementById('bereit');if(b&&G.bereit[me]){b.disabled=true;text(b,'Warte auf die anderen')}}
+  }};
+function marke(k,x){var l=k.querySelector('.marke.l'),r=k.querySelector('.marke.r');r.style.opacity=Math.max(0,Math.min(1,x));l.style.opacity=Math.max(0,Math.min(1,-x))}
+var geantwortet=null;
+function antworte(w,v){
+  var G=view.G,k=document.getElementById('karte');if(G.phase!=='frage'||G.antwort[me]||geantwortet===G.runde+'-'+G.n)return;geantwortet=G.runde+'-'+G.n;
+  var von=k.style.transform||'none',d=w?1:-1;k.style.transform='translateX('+d*18+'px) rotate('+d*4+'deg)';marke(k,d);
+  spring(k,[{transform:von},{transform:'translateX('+d*70+'px) rotate('+d*9+'deg)',offset:.3},{transform:'translateX('+d*18+'px) rotate('+d*4+'deg)'}],600,{f:'none'});Ton.spiel('karte',{laut:.6});
+  tu({t:'antwort',w:w,r:risiko});
+}
+/* Karte hängt am Finger */
+function ziehbar(k){
+  var s=null;
+  k.addEventListener('pointerdown',function(e){if(e.button||s||view.G.antwort[me])return;s={id:e.pointerId,x:e.clientX,y:e.clientY,l:[],o:e.clientY-k.getBoundingClientRect().top>k.offsetHeight/2?-1:1};try{k.setPointerCapture(e.pointerId)}catch(x){}});
+  k.addEventListener('pointermove',function(e){if(!s||e.pointerId!==s.id)return;var x=e.clientX-s.x,y=(e.clientY-s.y)*.35;s.l.push([e.timeStamp,e.clientX]);if(s.l.length>10)s.l.shift();s.dx=x;k.style.transform='translate('+x+'px,'+y+'px) rotate('+x*.055*s.o+'deg)';marke(k,(x-Math.sign(x)*12)/70)});
+  function ende(e){
+    if(!s||e.pointerId!==s.id)return;var q=s;s=null;var x=q.dx||0,l=q.l.filter(function(p){return e.timeStamp-p[0]<90}),a=l[0],b=l[l.length-1],v=a&&b&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0])*1000:0,w=x+v*.12;
+    if(e.type==='pointerup'&&Math.abs(w)>90&&w*x>0){antworte(w>0,v);return}
+    var von=k.style.transform||'none';k.style.transform='';marke(k,0);if(x)spring(k,[{transform:von},{transform:'none'}],520,{f:'none'});
+  }
+  k.addEventListener('pointerup',ende);k.addEventListener('pointercancel',ende);
+}
+</script><script src="party.js?v=1"></script><script src="team.js?v=14"></script><script>los()</script></body></html>

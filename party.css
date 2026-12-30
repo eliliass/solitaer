@@ -1,0 +1,54 @@
+/* Partyspiele: Impostor, Fake or Fakt. Baut auf tisch.css auf */
+#app{padding:8px 14px 12px}.buehne{flex:1;position:relative;min-height:0;z-index:4}
+.szene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:10px;text-align:center;padding:10px 0 2px}
+.szene h2{margin:0;font-size:28px;line-height:1.12;letter-spacing:-.02em;text-wrap:balance}.szene p{margin:6px 0 0;font-size:15px;line-height:1.35;opacity:.78;text-wrap:balance}
+.fuss{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:100%}.fuss button{padding:14px 22px;font-size:16px;border-radius:15px;min-height:50px}.fuss button.leise{background:#0003;font-weight:500;padding:14px 16px;opacity:.8}
+.badge{min-width:0;padding:0 12px!important;white-space:nowrap}.badge.eng{color:#ff97a3}
+/* Köpfe */
+.koepfe{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 8px;width:100%;max-width:560px}
+.kopf{--t:var(--teal);position:relative;width:76px;font-size:13px;font-weight:600;background:none;padding:0;border-radius:18px;transition:opacity .4s,scale .5s var(--feder)}
+.kopf b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.kopf .av{width:54px;height:54px;font-size:22px;margin-bottom:6px;transition:box-shadow .25s}.kopf small{display:block;opacity:.7;font-size:12px}
+.kopf.weg{opacity:.4}.kopf .av::before{display:none}
+.kopf .ok{position:absolute;right:7px;top:36px;width:22px;height:22px;border-radius:50%;background:#7ff0a8;color:#0c3a20;display:grid;place-items:center;scale:.2;opacity:0;transition:scale .5s var(--schwung),opacity .2s;z-index:2}.kopf .ok svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.kopf.fertig .ok{scale:1;opacity:1}
+button.kopf{padding:8px 2px 8px;width:96px;color:#fff}button.kopf .av{width:64px;height:64px;font-size:26px}button.kopf .ok{right:10px;top:52px}button.kopf.ich{opacity:.35}
+button.kopf.on{box-shadow:none;background:#ffffff1f}button.kopf.on .av,.kopf.licht .av{box-shadow:inset 0 0 0 3px #fff,0 0 0 5px #ff4d62,0 0 34px #ff4d62aa}
+.kopf.dunkel{opacity:.3}.kopf.gross{scale:1.28;z-index:3}
+.kopf .zahl{position:absolute;left:50%;top:-10px;margin-left:12px;min-width:34px;height:34px;border-radius:12px;background:linear-gradient(#fffefb,#eadfc8);color:#2a0a12;font-size:20px;font-weight:800;display:grid;place-items:center;box-shadow:0 4px 12px #0007;z-index:2}
+.stimmen{display:flex;justify-content:center;min-height:24px;margin-top:5px}.stimmen i{width:24px;height:24px;margin:0 -4px;border-radius:50%;border:2px solid #5c1d2b;background:var(--t);color:#1c0a10;font:700 11px/20px -apple-system,system-ui,sans-serif;overflow:hidden}.stimmen img{width:100%;height:100%;object-fit:cover;display:block}
+.n4 .koepfe{max-width:230px}.n4 button.kopf{width:104px}.nachsehen .geheim{margin:0 auto}.nachsehen small{display:block;margin-top:10px;font-size:12px;opacity:.6}
+/* geheime Karte: halten zum Ansehen */
+.geheim{position:relative;width:min(58vw,250px,36vh);aspect-ratio:.704;perspective:900px;touch-action:none;cursor:pointer;flex:none;-webkit-touch-callout:none}
+.geheim.klein{width:min(26vw,112px,17vh)}
+.geheim>div{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .55s var(--schwung);will-change:transform}
+.geheim.auf>div{transform:translateY(-8px) rotateY(180deg) scale(1.05)}.geheim.klein.auf{z-index:9}.geheim.klein.auf>div{transform:translateY(-62%) rotateY(180deg) scale(2.1)}
+.geheim>div>*{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 16px 40px #0007}.geheim.klein>div>*{border-radius:9px}
+.geheim .hi{background:url(rueck.webp) center/100% 100%}
+.geheim .vo{transform:rotateY(180deg);background:linear-gradient(160deg,#fffefa,#ecdfc7);color:#24070f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em;padding:9%;font-size:calc(var(--k,14px));text-wrap:balance}
+.geheim .vo b{font-size:2em;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere;hyphens:auto}.geheim .vo b.lang{font-size:1.45em;line-height:1.2}.geheim .vo span{opacity:.62;font-weight:600;line-height:1.25}.geheim .vo.boese{background:linear-gradient(160deg,#ea5160,#8f1427);color:#fff}.geheim .vo.boese span{opacity:.9}
+.geheim .vo svg{width:3.6em;height:3.6em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.geheim.klein .vo{font-size:6.2px}.geheim:not(.klein) .vo{font-size:clamp(12px,min(3.7vw,2.3vh),16px)}
+.nummern{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:min(330px,100%)}.nummern button{font-size:21px;font-weight:700;padding:0;height:52px;background:linear-gradient(#ffffff2e,#ffffff14);box-shadow:inset 0 1px #fff4}.nummern button.on{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}
+.worte{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(400px,100%)}.worte button{padding:14px 8px;font-size:16px;background:linear-gradient(#ffffff2e,#ffffff14);box-shadow:inset 0 1px #fff4;overflow-wrap:anywhere}
+#tblatt .worte{width:100%}#tblatt .worte button{padding:12px 6px;font-size:14px;font-weight:600}
+.frage{background:linear-gradient(160deg,#fffefa,#ecdfc7);color:#24070f;border-radius:22px;padding:18px 20px;font-weight:700;font-size:20px;line-height:1.25;width:min(400px,100%);box-shadow:0 14px 34px #0006;text-wrap:balance}.frage small{display:block;font-size:13px;opacity:.6;margin-bottom:4px}
+.stempel{font-weight:900;font-size:44px;letter-spacing:-.03em;line-height:1;height:50px;opacity:0;text-shadow:0 3px 0 #24070f,0 8px 30px #000a}
+.rang{display:grid;gap:6px;width:min(400px,100%)}.rang div{display:flex;align-items:center;gap:10px;background:#0003;border-radius:13px;padding:7px 14px 7px 8px;font-weight:600;font-size:15px}.rang div span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rang em{font-style:normal;color:#7ff0a8;font-size:14px}.rang em.minus{color:#ff97a3}.rang b{min-width:26px;text-align:right;font-size:18px;font-variant-numeric:tabular-nums}
+.rang i{width:30px;height:30px;border-radius:50%;overflow:hidden;background:#2a0a12;color:var(--t);box-shadow:inset 0 0 0 1.5px var(--t);display:grid;place-items:center;font:700 13px -apple-system,system-ui,sans-serif;flex:none}.rang i img{width:100%;height:100%;object-fit:cover}.rang .s1{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}.rang .s1 em{color:#155c33}
+/* Fake or Fakt */
+.stapel{position:relative;width:min(340px,82vw,46vh);aspect-ratio:.82;flex:none;touch-action:none}
+.stapel .aus{position:absolute;inset:0;border-radius:26px;background:linear-gradient(160deg,#fffefa,#ecdfc7);color:#24070f;box-shadow:0 18px 44px #0007;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 22px;font-size:clamp(20px,min(6.4vw,3.3vh),28px);font-weight:750;line-height:1.22;letter-spacing:-.01em;text-wrap:balance;will-change:transform}
+.stapel .unten{transform:translateY(14px) scale(.93);filter:brightness(.72)}.stapel .unten+.unten{transform:translateY(7px) scale(.965);filter:brightness(.86)}
+.stapel .marke{position:absolute;top:20px;font-size:26px;font-weight:900;letter-spacing:.02em;padding:4px 12px;border:4px solid;border-radius:12px;opacity:0}.stapel .marke.l{right:18px;rotate:10deg;color:#d32a40}.stapel .marke.r{left:18px;rotate:-10deg;color:#12806f}
+.stapel .aus p{font-size:.66em;font-weight:600;opacity:.75;margin:12px 0 0;line-height:1.35}.stapel .aus.klar{font-size:clamp(17px,min(5.2vw,2.7vh),22px)}.stapel .urteil{font-size:2.1em;font-weight:900;letter-spacing:-.03em;margin-bottom:10px;line-height:1}
+.wahl2{display:flex;gap:10px;width:min(400px,100%)}.wahl2 button{flex:1;height:64px;font-size:21px;font-weight:800;border-radius:19px}.wahl2 .fake{background:linear-gradient(#ee5a69,#c42a40)}.wahl2 .fakt{background:linear-gradient(#3cc3ae,#178a78)}.wahl2 button:disabled{opacity:.28}.wahl2 button.on{box-shadow:0 0 0 3px #fff}.wahl2 button.on:disabled{opacity:1}
+.risiko{font-size:14px;padding:11px 16px;font-weight:600;background:#0004}.risiko.on{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00;box-shadow:none}
+.uhr{position:relative;width:min(340px,82vw);height:6px;border-radius:3px;background:#0004;overflow:hidden}.uhr i{position:absolute;inset:0;border-radius:3px;background:var(--gold);transform-origin:0 50%}
+.szene.frage2{gap:6px;padding-top:4px}
+/* Vorraum */
+.leute{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 6px;margin-top:16px}.leute .kopf .av{width:50px;height:50px}.leute .frei .av{background:none;box-shadow:none;border:1.5px dashed #fff4;color:#fff6;font-weight:400}.leute .frei b{opacity:.5}
+.leute .neu{animation:neu2 .7s var(--feder)}@keyframes neu2{0%{transform:scale(.6);opacity:0}}
+.modi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.modi button{padding:12px 8px;font-size:15px}.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}.chips button{padding:9px 12px;font-size:14px;border-radius:11px}
+.erklaer{font-size:14px;line-height:1.4;opacity:.82;margin:12px 0 0;text-wrap:balance}
+#tblatt h3{margin:0;font-size:19px}
+@media(min-width:700px) and (min-height:700px){.szene h2{font-size:40px}.szene p{font-size:20px}.kopf{width:104px;font-size:16px}.kopf .av{width:76px;height:76px;font-size:32px}.kopf .ok{top:54px;right:12px}button.kopf{width:130px}button.kopf .av{width:92px;height:92px;font-size:38px}button.kopf .ok{top:78px;right:16px}.koepfe{max-width:640px}.fuss button{font-size:19px;padding:17px 28px}.geheim:not(.klein) .vo{font-size:19px}.geheim:not(.klein){width:290px}.geheim.klein{width:140px}.geheim.klein .vo{font-size:8px}.nummern{width:460px}.nummern button{height:68px;font-size:27px}.worte{width:520px}.worte button{font-size:20px;padding:19px 10px}.frage{width:560px;font-size:27px;padding:26px}.rang{width:520px}.rang div{font-size:19px;padding:9px 18px 9px 10px}.rang i{width:40px;height:40px;font-size:17px}.rang b{font-size:23px}.stapel{width:440px}.wahl2{width:520px}.wahl2 button{height:80px;font-size:26px}.risiko{font-size:18px}.uhr{width:440px}.stempel{font-size:64px;height:70px}.modi button,.chips button{font-size:18px}.erklaer{font-size:17px}}
+@media(min-width:700px) and (min-height:700px){.n4 .koepfe{max-width:300px}.n4 button.kopf{width:134px}.nachsehen small{font-size:15px}}
+@media(max-height:700px){button.kopf .av{width:54px;height:54px}button.kopf .ok{top:42px;right:16px}.szene h2{font-size:23px}.szene p{font-size:14px;margin-top:3px}.szene{gap:6px}.koepfe{gap:6px 6px}.fuss button{padding:11px 18px;min-height:46px}.nummern button{height:44px}.worte button{padding:10px 6px;font-size:15px}.rang div{padding:4px 12px 4px 6px}}
