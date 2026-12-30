@@ -100,6 +100,8 @@ function brMasse(){
   BR.feld.style.setProperty('--w',w+'px');BR.feld.style.setProperty('--h',h+'px');BR.feld.style.setProperty('--s',Math.min(w,h)+'px');
 }
 window.addEventListener('resize',brMasse);
+/* das Feld wird kleiner, sobald Info- oder Knopfzeile dazukommen: dann neu messen, sonst ragt das Brett oben und unten raus */
+var brWaechter=window.ResizeObserver?new ResizeObserver(function(){brMasse()}):null;
 var SPIEL={name:BRETT.name,kanal:BRETT.kanal,pre:BRETT.pre,min:1,ruhig:0,sofort:true,
   cfg:{bots:1,stufe:2,plaetze:2},
   sitze:{min:REGELN.min,max:REGELN.max,standard:REGELN.standard||2},
@@ -113,7 +115,7 @@ var SPIEL={name:BRETT.name,kanal:BRETT.kanal,pre:BRETT.pre,min:1,ruhig:0,sofort:
   nach:function(G){
     var w=$('.szene:not(.geht) .br-spiel');
     BR={wurzel:w,feld:w.querySelector('.br-feld'),offen:-1,neu:true,spaet:G.phase==='ende',sent:-1,uhr:null};
-    BR.gid=G.gid;brMasse();BRETT.bau(BR.feld,G.S);
+    BR.gid=G.gid;if(brWaechter){brWaechter.disconnect();brWaechter.observe(BR.feld)}brMasse();BRETT.bau(BR.feld,G.S);
   },
   stand:function(G,v){
     if(!BR||!BR.wurzel.isConnected)return;
