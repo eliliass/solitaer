@@ -25,3 +25,12 @@
 .sa-um-reihe{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .sa-um button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;min-width:0;background:#ffffff1a}
 .sa-um .sa-svg{width:44px;height:44px}.sa-um small{font-size:11px}
+/* zweite Fassung: Holzrahmen, Maserung, plastische Figuren */
+.sa-brett{--b:min(calc(var(--w,340px) - 18px),calc(var(--h,400px) - 66px));border-radius:3px;margin:8px 0;box-shadow:0 0 0 2px #2a1308,0 0 0 4px #e4b872,0 0 0 9px #6b3b1f,0 0 0 10px #2a1308,0 18px 34px 8px #0007}
+.sa-hell{fill:#efd9ab}.sa-dunkel{fill:#9c6038}
+.sa-holz{fill:none;stroke:#3a1a08;stroke-opacity:.17;stroke-width:.018;shape-rendering:auto}
+.sa-w{fill:url(#sa-gw);stroke:#4a2a12;stroke-width:3}
+.sa-s{fill:url(#sa-gs);stroke:#e9c58a;stroke-width:2.2}
+.sa-fig .sa-svg{transform:scale(1.04) translateY(-2%);filter:drop-shadow(1.5px 3px 1.5px #1a0a0299)}
+.sa-glanz{fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:2}
+.sa-beute{background:#0003;border-radius:11px;height:26px}.sa-beute:empty{background:none}

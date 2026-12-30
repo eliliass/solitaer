@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Kniffel – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="kniffel.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="kniffel.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
 <script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=1"></script><script src="kniffel-regeln.js?v=1"></script>
 <script>
@@ -12,8 +12,8 @@ var NAMEN=['Einer','Zweier','Dreier','Vierer','Fünfer','Sechser','3er-Pasch','4
 var AUGEN=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
 var B=null;
 function wuerfel(w){
-  var h='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="11"/>';
-  AUGEN[w].forEach(function(i){h+='<circle cx="'+(12+i%3*12)+'" cy="'+(12+Math.floor(i/3)*12)+'" r="4.3"/>'});
+  var h='<svg viewBox="0 0 48 52" aria-hidden="true"><rect class="kante" x="2" y="6" width="44" height="44" rx="11"/><rect class="flaeche" x="2" y="2" width="44" height="43" rx="11"/><path class="glanz" d="M8 14Q8 6 16 6H30"/>';
+  AUGEN[w].forEach(function(i){var x=12+i%3*12,y=11.5+Math.floor(i/3)*12;h+='<circle class="mulde" cx="'+x+'" cy="'+(y+1)+'" r="4.6"/><circle cx="'+x+'" cy="'+y+'" r="4.3"/>'});
   return h+'</svg>';
 }
 function klar(html){var e=document.createElement('i');e.innerHTML=html;return e.textContent}

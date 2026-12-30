@@ -28,7 +28,7 @@ if(isHost){BILDER=H.bilder=H.bilder||{};BILDER[me]=meinBild}
 function send(ev,p){if(live)ch.send({type:'broadcast',event:ev,payload:p})}
 function present(id){return hier(id)||Date.now()-(seen[id]||0)<20000}
 function snapshot(){
-  return{seats:H.seats,names:H.names,hat:hat(),cfg:H.cfg,G:H.G,away:H.seats.map(function(id){return !!id&&!present(id)})};
+  return{seats:H.seats,ord:H.ord,names:H.names,hat:hat(),cfg:H.cfg,G:H.G,away:H.seats.map(function(id){return !!id&&!present(id)})};
 }
 function publish(){
   if(!isHost)return;
@@ -89,13 +89,18 @@ function schedule(){
 }
 function sit(id){
   if(H.seats.indexOf(id)>=0)return;
-  var order=[2,1,3],i,s;
+  var order=SPIEL.reihe||[2,1,3],i,s;
   for(i=0;i<3;i++){s=order[i];if(!H.seats[s]){H.seats[s]=id;return}}
   for(i=0;i<3;i++){s=order[i];if(!present(H.seats[s])){H.seats[s]=id;return}}
 }
 function hostAct(id,a){
   var p=H.seats.indexOf(id);if(p<0||!H.G||a.t==='clear')return;
   if(SPIEL.sofort&&a.t==='next'&&H.G.phase==='end'&&H.G.winner!==null){starte();return}
+  /* neue Runde: auf Wunsch des Spiels rücken alle außer dem Gastgeber einen Platz weiter (ord = wer das ist: Farbe und Computername) */
+  if(SPIEL.wechsel&&a.t==='next'&&H.G.phase==='end'){
+    var nach=[0,2,3,1],ruecke=function(l){var n=[];l.forEach(function(x,i){n[nach[i]]=x});return n};
+    H.seats=ruecke(H.seats);H.ord=ruecke(H.ord||[0,1,2,3]);H.G.wins=ruecke(H.G.wins);H.G.starter=nach[H.G.starter];p=H.seats.indexOf(id);
+  }
   if(act(H.G,p,a))publish();
 }
 function doAct(a){if(isHost)hostAct(me,a);else send('act',{id:me,a:a,v:view.G.v})}
@@ -158,7 +163,7 @@ function leave(){
 /* ---------- Anzeige ---------- */
 /* Computer haben am Tisch einen Namen, das Robotergesicht zeigt, wer keiner ist */
 var BOTS=['Karim','Yara','Sami','Nour'];
-function nameOf(v,seat,mine){var id=v.seats[seat];if(!id)return v.G?BOTS[seat]:'Computer';if(seat===mine&&!lokale(v.seats))return 'Du';return v.names[id]||'Spieler'}
+function nameOf(v,seat,mine){var id=v.seats[seat];if(!id)return v.G?BOTS[v.ord?v.ord[seat]:seat]:'Computer';if(seat===mine&&!lokale(v.seats))return 'Du';return v.names[id]||'Spieler'}
 function esc(s){return String(s).replace(/[<>&"]/g,'')}
 /* Freundesliste aus team.js, zur Not der Link */
 function einladen(b){if(window.Team)Team.oeffnen();else invite(b)}

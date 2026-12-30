@@ -9,3 +9,7 @@
 .hm-spur{fill:none;stroke:#fff;stroke-width:2;stroke-opacity:.45;stroke-dasharray:2 5;stroke-linecap:round}
 .hm-fig:focus{outline:none}
 .hm-fig:focus-visible .hm-ring{opacity:1;stroke:#ffd566}
+.hm-brett{filter:drop-shadow(0 12px 14px #0007)}
+.hm-fig .hm-ring{stroke:#3a1204}.hm-fig.gewaehlt .hm-ring{stroke:#fff}
+.hm-ziel circle{fill:#fff9;stroke:#3a1204}
+.hm-spur{stroke:#3a1204;stroke-opacity:.6}

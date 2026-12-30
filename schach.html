@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Schach – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="schach.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="schach.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
 <script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=1"></script><script src="schach-regeln.js?v=1"></script>
 <script>
@@ -20,7 +20,15 @@ var FIGUR={
 };
 var NAME={p:'Bauer',r:'Turm',n:'Springer',b:'Läufer',q:'Dame',k:'König'},WERT={p:1,n:3,b:3,r:5,q:9,k:0},ANFANG={p:8,n:2,b:2,r:2,q:1};
 function farbe(c){return c===c.toUpperCase()?0:1}
-function svg(c,kl){var t=c.toLowerCase();return '<svg class="sa-svg '+(farbe(c)?'sa-s':'sa-w')+(kl||'')+'" viewBox="0 0 100 100" aria-hidden="true">'+FIGUR[t]+SOCKEL+'</svg>'}
+function svg(c,kl){var t=c.toLowerCase();return '<svg class="sa-svg '+(farbe(c)?'sa-s':'sa-w')+(kl||'')+'" viewBox="0 0 100 100" aria-hidden="true">'+FIGUR[t]+SOCKEL+'<path class="sa-glanz" d="M36 85h28"/></svg>'}
+/* Verläufe für die Figuren und Maserung: einmal im Dokument */
+document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+
+  '<linearGradient id="sa-gw" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#fffdf4"/><stop offset=".55" stop-color="#f2e0b8"/><stop offset="1" stop-color="#b9965c"/></linearGradient>'+
+  '<linearGradient id="sa-gs" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#7a5648"/><stop offset=".4" stop-color="#3a221b"/><stop offset="1" stop-color="#120907"/></linearGradient></defs></svg>');
+/* feine Holzmaserung je Feld, immer gleich */
+function maserung(){var h='',i,k,z=7;function w(){z=(z*16807)%2147483647;return z/2147483647}
+  for(i=0;i<64;i++)for(k=0;k<3;k++){var x=i&7,y=(i>>3)+.15+k*.3+w()*.12,a=(w()-.5)*.12;h+='M'+x+' '+y.toFixed(2)+'q.3 '+a.toFixed(2)+' .55 0t.45 '+(a/3).toFixed(2)}
+  return '<path class="sa-holz" d="'+h+'"/>'}
 var U=null;
 function ort(s){var c=s&7,r=s>>3;if(U.dreh){c=7-c;r=7-r}return'translate('+c*100+'%,'+r*100+'%)'}
 function mitte(s){var c=s&7,r=s>>3;if(U.dreh){c=7-c;r=7-r}return{x:c,y:r}}
@@ -114,7 +122,7 @@ return{
     var i,f='';
     for(i=0;i<64;i++)f+='<rect class="'+(((i>>3)+i)&1?'sa-dunkel':'sa-hell')+'" x="'+(i&7)+'" y="'+(i>>3)+'" width="1" height="1"/>';
     el.innerHTML='<div class="sa-beute"></div><div class="sa-brett" role="group" aria-label="Schachbrett">'+
-      '<svg class="sa-grund" viewBox="0 0 8 8" aria-hidden="true"><defs><radialGradient id="sa-rot"><stop offset="0" stop-color="#ff2b3f"/><stop offset=".55" stop-color="#ff2b3f" stop-opacity=".75"/><stop offset="1" stop-color="#ff2b3f" stop-opacity="0"/></radialGradient></defs>'+f+'<g class="sa-marken"></g><g class="sa-rand"></g></svg><div class="sa-figuren"></div></div><div class="sa-beute"></div>';
+      '<svg class="sa-grund" viewBox="0 0 8 8" aria-hidden="true"><defs><radialGradient id="sa-rot"><stop offset="0" stop-color="#ff2b3f"/><stop offset=".55" stop-color="#ff2b3f" stop-opacity=".75"/><stop offset="1" stop-color="#ff2b3f" stop-opacity="0"/></radialGradient></defs>'+f+maserung()+'<g class="sa-marken"></g><g class="sa-rand"></g></svg><div class="sa-figuren"></div></div><div class="sa-beute"></div>';
     U={brett:el.querySelector('.sa-brett'),marken:el.querySelector('.sa-marken'),rand:el.querySelector('.sa-rand'),figuren:el.querySelector('.sa-figuren'),beute:el.querySelectorAll('.sa-beute'),
       da:new Array(64),dreh:null,sel:-1,wahl:null,z:-1,ctx:null,zuege:[],schach:-1,oben:null,still:true};
     U.brett.addEventListener('click',tipp);

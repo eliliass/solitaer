@@ -34,7 +34,7 @@ var SPIEL={name:'Domino',kanal:'domino',pre:'dom_',teams:false,cfg:{n:2,zieh:tru
     if(G.phase!=='play')return;var id=H.seats[G.turn];if(id&&present(id))return;
     botT=setTimeout(function(){act(G,G.turn,botAct(G,G.turn));publish()},G.last&&G.last.t==='zieh'?650:G.kette.length?1250:1900);
   }};
-</script><script src="tisch.js?v=15"></script>
+</script><script src="tisch.js?v=16"></script>
 <script>
 var U=40;/* Kantenlänge eines halben Steins auf dem Brett, bevor verkleinert wird */
 var PUNKTE=[[],[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];

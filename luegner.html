@@ -24,7 +24,9 @@
 <script>
 var FARBE=['#f3c545','#37b9b4','#ff7a8a','#a98bff'];
 var SPIEL={name:'Lügner',kanal:'luegner',pre:'lue_',teams:false,
-  farbe:function(s){return FARBE[s]},
+  /* Menschen sitzen nebeneinander, nach jeder Runde wechseln die Plätze */
+  reihe:[1,2,3],wechsel:true,
+  farbe:function(s){return FARBE[view&&view.ord?view.ord[s]:s]},
   lobby:function(){return '<ul class="regeln"><li>Leg 1 bis 4 Karten verdeckt ab und sag einen Wert an. Du darfst lügen.</li><li>Ass darf man nicht ansagen. Asse musst du als etwas anderes ausgeben.</li><li>Alle danach müssen denselben Wert ansagen oder passen.</li><li>Nur wer direkt danach dran ist, darf „Lügner!“ rufen. Wer falsch liegt, nimmt den ganzen Stapel.</li><li>Wer zuerst keine Karten mehr hat, gewinnt.</li></ul>'},
   plan:function(G){
     if(G.phase==='end')return;
@@ -34,7 +36,7 @@ var SPIEL={name:'Lügner',kanal:'luegner',pre:'lue_',teams:false,
     botT=setTimeout(function(){var p=G.turn;
       act(G,p,botDoubts(G,p)?{t:'doubt',id:G.last.id}:G.phase==='final'?{t:'accept'}:botAct(G,p));publish()},G.phase==='final'?2600:!G.last?(G.moved?1900:3400):1500);
   }};
-</script><script src="tisch.js?v=15"></script><script>
+</script><script src="tisch.js?v=16"></script><script>
 /* ---------- Spieltisch: wird einmal aufgebaut und danach nur noch bewegt ---------- */
 function werte(k){return VIELE[k]||k+'er'}
 function kurz(k){return {1:'A',11:'J',12:'Q',13:'K'}[k]||k}
@@ -182,7 +184,7 @@ function render(){
   /* Plätze */
   for(i=0;i<4;i++){
     var s=(mine+i)%4,e=T.seats[i],bot=!v.seats[s],n=nameOf(v,s,mine),active=G.turn===s&&!T.busy&&(G.phase==='play'||G.phase==='final');
-    e.style.setProperty('--t',FARBE[s]);
+    e.style.setProperty('--t',SPIEL.farbe(s));
     var av=e.querySelector('.av span'),bild=bot?null:bildVon(v,s),mark=bot?'bot':bild||(i?n:nick)[0].toUpperCase();if(av.dataset.m!==mark){av.dataset.m=mark;if(bot)av.innerHTML=ROBOT;else if(bild)av.innerHTML='<img src="'+bild+'" alt="">';else av.textContent=mark;if(!T.fresh)stups(e.querySelector('.av'),.8)}
     var hc=G.hands[s].length,sm=e.querySelector('small');text(e.querySelector('b'),n+(v.away[s]?' (weg)':''));
     text(sm,i===0&&active?(G.last?'Du bist dran':'Du fängst an'):hc<4&&hc?'nur noch '+hc+'!':hc+' Karten');sm.classList.toggle('knapp',hc<4&&!T.busy);

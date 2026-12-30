@@ -23,3 +23,6 @@
 .mue-tasten circle.an{cursor:pointer}
 .mue-tasten circle:focus-visible{stroke:#fff;stroke-width:3}
 @media(min-width:700px) and (min-height:700px){.mue-vorrat{height:36px;gap:6px}.mue-vorrat i{width:30px;height:30px}.mue-brett{width:min(var(--w),calc(var(--h) - 92px))}}
+.mue-brett{filter:drop-shadow(0 14px 16px #0007)}
+.mue-f0 .k{fill:url(#mue-g0)}.mue-f1 .k{fill:url(#mue-g1)}
+.mue-f0 .rand{fill:#8c7040}.mue-f1 .rand{fill:#0b0305;stroke:#b9826a;stroke-width:1}

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Mühle – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="muehle.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=8"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="muehle.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
 <script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=1"></script><script src="muehle-regeln.js?v=1"></script>
 <script>
@@ -12,21 +12,22 @@ var BRETT=(function(){
   var FARBE=['#f0e2c2','#b9826a'],B=null;
   function ort(p){var q=REGELN.punkte[p];return{x:q[0]*50,y:q[1]*50}}
   function lage(p){var o=ort(p);return 'translate('+o.x+'px,'+o.y+'px)'}
-  function stein(f){return '<g class="mue-s mue-f'+f+'"><ellipse cy="4" rx="19" ry="18" fill="#0006"/><circle r="18" class="k"/><circle r="12.5" class="r"/><circle r="6" class="r"/></g>'}
+  function stein(f){return '<g class="mue-s mue-f'+f+'"><ellipse cx="2" cy="7" rx="22" ry="20" fill="#0007"/><circle cy="3" r="21" class="rand"/><circle r="21" class="k"/><circle r="14.5" class="r"/><circle r="7" class="r"/><ellipse cx="-7" cy="-10" rx="9" ry="5" transform="rotate(-35 -7 -10)" fill="#fff" opacity="'+(f?.22:.75)+'"/></g>'}
   function neuerStein(f,p){
     var g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=stein(f);var e=g.firstChild;
     e.style.transform=lage(p);B.steine.appendChild(e);return e;
   }
   function brett(){
     var h='<svg class="mue-brett" viewBox="-32 -32 364 364" role="group" aria-label="Mühlebrett">',i,o,d='';
-    h+='<defs><linearGradient id="mueholz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d5a32"/><stop offset=".5" stop-color="#74441f"/><stop offset="1" stop-color="#5b3217"/></linearGradient></defs>';
+    h+='<defs><radialGradient id="mue-g0" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fffdf2"/><stop offset=".6" stop-color="#eddcb2"/><stop offset="1" stop-color="#b89a62"/></radialGradient><radialGradient id="mue-g1" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#7a4a46"/><stop offset=".55" stop-color="#341519"/><stop offset="1" stop-color="#14070a"/></radialGradient><linearGradient id="mueholz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d5a32"/><stop offset=".5" stop-color="#74441f"/><stop offset="1" stop-color="#5b3217"/></linearGradient></defs>';
     h+='<rect x="-31" y="-31" width="362" height="362" rx="22" fill="url(#mueholz)" stroke="#e8c27a" stroke-opacity=".55" stroke-width="2"/>';
     /* Maserung */
-    for(i=0;i<9;i++){var y=-12+i*40;d+='M-28 '+y+'C60 '+(y-9)+' 150 '+(y+13)+' 328 '+(y+(i%3)*5-4)}
-    h+='<path d="'+d+'" fill="none" stroke="#2a1306" stroke-opacity=".16" stroke-width="3"/>';
+    for(i=0;i<34;i++){var y=-26+i*10.6,a=(i*7%13)-6;d+='M-28 '+y+'C60 '+(y-a*1.6)+' 180 '+(y+a*2)+' 328 '+(y+(i%3)*3-3)}
+    h+='<path d="'+d+'" fill="none" stroke="#2a1306" stroke-opacity=".2" stroke-width="1.4"/>';
+    h+='<rect x="-20" y="-20" width="340" height="340" rx="14" fill="none" stroke="#2a1306" stroke-opacity=".55" stroke-width="3"/><rect x="-18" y="-18" width="340" height="340" rx="14" fill="none" stroke="#ffe2a8" stroke-opacity=".25" stroke-width="1.5"/>';
     d='';REGELN.muehlen.forEach(function(m){var a=ort(m[0]),b=ort(m[2]);d+='M'+a.x+' '+a.y+'L'+b.x+' '+b.y});
-    h+='<path d="'+d+'" fill="none" stroke="#f3ddab" stroke-width="3.5" stroke-linecap="round"/>';
-    for(i=0;i<24;i++){o=ort(i);h+='<circle cx="'+o.x+'" cy="'+o.y+'" r="6" fill="#f3ddab"/>'}
+    h+='<path d="'+d+'" fill="none" stroke="#2a1204" stroke-width="8" stroke-linecap="round"/><path d="'+d+'" transform="translate(0 1.2)" fill="none" stroke="#f3ddab" stroke-width="3" stroke-linecap="round"/>';
+    for(i=0;i<24;i++){o=ort(i);h+='<circle cx="'+o.x+'" cy="'+o.y+'" r="9" fill="#2a1204"/><circle cx="'+o.x+'" cy="'+(o.y+1.2)+'" r="5.5" fill="#f3ddab"/>'}
     h+='<g class="mue-muehlen"></g><g class="mue-steine"></g><g class="mue-zeichen"></g><g class="mue-tasten">';
     for(i=0;i<24;i++){o=ort(i);h+='<circle data-p="'+i+'" cx="'+o.x+'" cy="'+o.y+'" r="24"/>'}
     return h+'</g></svg>';
