@@ -1,0 +1,37 @@
+/* Schätzduell. Baut auf tisch.css und party.css auf */
+.sfrage{background:linear-gradient(160deg,#fffefa,#ecdfc7);color:#24070f;border-radius:22px;padding:14px 18px 16px;font-weight:750;font-size:clamp(17px,min(5.4vw,2.9vh),24px);line-height:1.25;width:min(400px,100%);box-shadow:0 14px 34px #0006;text-wrap:balance;flex:none}
+.sfrage small{display:block;font-size:12px;font-weight:600;opacity:.55;margin-bottom:5px}
+/* wer schon getippt hat */
+.wer{width:100%;flex:none}.wer:empty{display:none}.wer .koepfe{gap:4px 4px;max-width:420px;margin:auto}.wer .kopf{width:46px;font-size:10.5px}.wer .kopf .av{width:32px;height:32px;font-size:14px;margin-bottom:2px}.wer .kopf .ok{right:4px;top:18px;width:18px;height:18px}.wer .kopf .ok svg{width:11px;height:11px}
+/* Zahl und Tasten */
+.eingabe{width:min(320px,100%);display:grid;gap:8px;flex:none}
+.anzeige{display:flex;align-items:baseline;justify-content:center;gap:8px;background:#0004;border-radius:16px;padding:7px 14px;min-height:54px;box-shadow:inset 0 2px 8px #0005}
+.anzeige b{font-size:32px;line-height:40px;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}.anzeige.lang b{font-size:24px}.anzeige.leer b{opacity:.35}
+.anzeige span{font-size:13px;font-weight:600;opacity:.65;line-height:1.15;text-align:left;min-width:0}
+.tasten{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.tasten button{font-size:23px;font-weight:700;padding:0;height:clamp(40px,6.6vh,56px);background:linear-gradient(#ffffff2e,#ffffff14);box-shadow:inset 0 1px #fff4;font-variant-numeric:tabular-nums}
+.tasten button.null3{font-size:18px}.tasten button.weg{background:#0004;box-shadow:none}.tasten svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.tasten button:disabled{opacity:.25}
+/* Auflösung */
+.loes{flex:1 1 0;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+.loes h2{flex:none;font-size:25px}
+.sfrage.klein{font-size:14px;font-weight:600;padding:11px 16px 12px;line-height:1.3}.sfrage.klein span{display:block;opacity:.7}
+.sfrage .wert{display:block;font-size:40px;font-weight:900;letter-spacing:-.02em;line-height:1.1;margin-top:5px;color:#12806f;font-variant-numeric:tabular-nums}.sfrage .wert em{display:inline-block;font-style:normal}.sfrage .wert i{font-style:normal;font-size:16px;font-weight:700;letter-spacing:0;color:#24070f;opacity:.7}
+.sfrage p{margin:4px 0 0;font-size:13px;line-height:1.3;opacity:.65}
+.strahl{--n:1;position:relative;flex:none;width:min(400px,100%);height:calc(var(--n) * 17px + 36px)}
+.strahl u{position:absolute;left:0;right:0;bottom:20px;height:4px;border-radius:2px;background:linear-gradient(90deg,#ffffff1f,#ffffff66,#ffffff1f)}
+.strahl s{position:absolute;left:50%;bottom:13px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:#7ff0a8;box-shadow:0 0 12px #7ff0a8}
+.strahl small{position:absolute;bottom:0;font-size:11px;opacity:.55}.strahl small.l{left:0}.strahl small.r{right:0}
+.strahl i{position:absolute;bottom:calc(28px + var(--y,0) * 17px);width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#2a0a12;border:2px solid var(--t);color:var(--t);font:700 12px/22px -apple-system,system-ui,sans-serif;font-style:normal;overflow:hidden;box-shadow:0 3px 8px #0007;text-align:center}.strahl i img{width:100%;height:100%;object-fit:cover;display:block}
+.tipps{flex:0 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;width:min(400px,100%);display:grid;grid-template-columns:minmax(0,1fr);gap:5px;align-content:start;touch-action:pan-y;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tipps>div{display:flex;align-items:center;gap:9px;background:#0003;border-radius:13px;padding:5px 12px 5px 7px;text-align:left}
+.tipps i{width:30px;height:30px;border-radius:50%;overflow:hidden;background:#2a0a12;color:var(--t);box-shadow:inset 0 0 0 1.5px var(--t);display:grid;place-items:center;font:700 13px -apple-system,system-ui,sans-serif;flex:none}.tipps i img{width:100%;height:100%;object-fit:cover}
+.tipps span{flex:1;min-width:0;font-weight:600;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tipps span small{display:block;font-size:11.5px;font-weight:500;opacity:.65;overflow:hidden;text-overflow:ellipsis}
+.tipps b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}.tipps em{font-style:normal;font-weight:700;font-size:14px;color:#7ff0a8;min-width:22px;text-align:right}
+.tipps .s1{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00}.tipps .s1 em{color:#155c33}.tipps .aus{opacity:.55}.tipps .aus em{color:inherit}
+@media(min-width:700px) and (min-height:700px){.sfrage{width:560px;font-size:29px;padding:24px 26px}.sfrage small{font-size:16px}.wer .koepfe{max-width:640px}.wer .kopf{width:66px;font-size:13px}.wer .kopf .av{width:48px;height:48px;font-size:20px}.wer .kopf .ok{top:30px;right:8px}
+.eingabe{width:420px;gap:11px}.anzeige{min-height:72px}.anzeige b{font-size:44px;line-height:54px}.anzeige.lang b{font-size:36px}.anzeige span{font-size:17px}.tasten{gap:10px}.tasten button{height:clamp(52px,6vh,72px);font-size:29px}.tasten button.null3{font-size:23px}
+.loes h2{font-size:38px}.sfrage.klein{font-size:19px}.sfrage .wert{font-size:60px}.sfrage .wert i{font-size:23px}.sfrage p{font-size:17px}.strahl{width:560px}.tipps{width:520px}.tipps i{width:40px;height:40px;font-size:17px}.tipps span{font-size:19px}.tipps span small{font-size:14px}.tipps b{font-size:23px}.tipps em{font-size:19px}}
+@media(max-height:700px){.sfrage{padding:10px 14px 11px;font-size:17px}.sfrage small{margin-bottom:2px}.wer .kopf b{display:none}.wer .kopf{width:38px}.wer .kopf .av{width:30px;height:30px;margin-bottom:0}.wer .kopf .ok{right:0;top:14px}
+.anzeige{min-height:44px;padding:3px 12px}.anzeige b{font-size:26px;line-height:34px}.tasten{gap:5px}.eingabe{gap:5px}.tasten button{height:clamp(36px,6.4vh,46px);font-size:20px}
+.loes{gap:6px}.loes h2{font-size:21px}.sfrage.klein{font-size:13px;padding:8px 12px 9px}.sfrage .wert{font-size:30px;margin-top:2px}.strahl i{width:22px;height:22px;margin-left:-11px;line-height:18px}}

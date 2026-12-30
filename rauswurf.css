@@ -1,0 +1,32 @@
+/* Rauswurf: Brett, Würfel und die Leiste darüber. Baut auf tisch.css und party.css auf */
+.szene{justify-content:space-between;gap:6px;padding:8px 0 0}
+.rw-leute{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;width:100%;max-width:520px;flex:none}
+.rw-wer{--t:var(--teal);position:relative;background:#0003;border-radius:14px;padding:7px 4px 5px;font-size:12.5px;line-height:1.25;transition:background-color .3s,box-shadow .3s}
+.rw-wer.dran{background:#ffffff1f;box-shadow:inset 0 0 0 2px var(--t)}
+.rw-wer .av{width:34px;height:34px;font-size:15px;margin:0 auto 3px}.rw-wer .av::before{display:none}.rw-wer .av svg{width:20px;height:20px;fill:none}
+.rw-wer .rw-sym{position:absolute;left:50%;top:3px;margin-left:9px;width:17px;height:17px;z-index:1}
+.rw-wer b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rw-wer small{opacity:.7;white-space:nowrap}
+.rw-wer.weg .av{opacity:.4}
+.rw-feld{position:relative;flex:1;min-height:0;width:100%}
+.rw-feld>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:manipulation}
+.rw-fig{cursor:default}.rw-fig .ring{opacity:0;fill:none;stroke:#fff}
+.rw-fig.kann{cursor:pointer}.rw-fig.kann .ring{opacity:1;animation:rwpuls 1.1s ease-in-out infinite}
+.rw-fig:focus{outline:none}.rw-fig:focus-visible .ring{opacity:1;stroke-width:5}
+@keyframes rwpuls{0%,100%{stroke-width:2;stroke-opacity:1}50%{stroke-width:5;stroke-opacity:.55}}
+.rw-ziel{cursor:pointer}.rw-ziel circle{fill:none;stroke-width:3;stroke-dasharray:5 4}
+.rw-fuss{display:flex;align-items:center;justify-content:center;gap:16px;width:100%;flex:none;min-height:88px;padding-bottom:2px}
+button.rw-w{--t:var(--gold);width:78px;height:78px;flex:none;padding:11px;border-radius:21px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);background:linear-gradient(160deg,#fffefa,#ecdfc7);box-shadow:0 0 0 3px var(--t),0 10px 24px #0007,inset 0 -4px 0 #0002}
+button.rw-w:disabled{opacity:.62}button.rw-w.leer i:nth-child(odd){opacity:.16}
+button.rw-w.los{opacity:1;animation:rwlos 1.2s ease-in-out infinite}
+button.rw-w.rollt{opacity:1}
+@keyframes rwlos{0%,100%{box-shadow:0 0 0 3px var(--t),0 0 0 3px var(--t),0 10px 24px #0007,inset 0 -4px 0 #0002}50%{box-shadow:0 0 0 3px var(--t),0 0 0 11px #ffffff2b,0 10px 24px #0007,inset 0 -4px 0 #0002}}
+.rw-w i{width:13px;height:13px;border-radius:50%;background:#24070f;place-self:center;opacity:0}.rw-w i.an{opacity:1}
+.rw-info{margin:0!important;width:196px;text-align:left;font-size:16px!important;font-weight:700;line-height:1.3;opacity:1!important}
+.rw-info small{display:block;font-size:13px;font-weight:500;opacity:.7}
+.rw-ruf{position:absolute;left:50%;top:44%;transform:translateX(-50%);z-index:3}
+.rw-ende{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(340px,96%);background:color-mix(in srgb,var(--blatt,#24070f) 96%,transparent);border-radius:24px;padding:18px 14px 14px;box-shadow:0 24px 60px #000a,inset 0 1px #fff3;z-index:5;max-height:100%;overflow:auto}
+.rw-ende h2{font-size:24px;margin-bottom:12px}.rw-ende .rang{width:100%}.rw-ende .rang small{opacity:.7;font-weight:600}.rw-ende .fuss{margin-top:12px;flex-wrap:nowrap}.rw-ende .fuss button{padding:12px 14px;font-size:15px;white-space:nowrap}
+.rw-ende .rang i svg{width:18px;height:18px}
+@media(min-width:700px) and (min-height:700px){.rw-leute{max-width:640px}.rw-wer{font-size:16px}.rw-wer .av{width:52px;height:52px;font-size:22px}.rw-wer .av svg{width:30px;height:30px}.rw-wer .rw-sym{margin-left:17px;width:22px;height:22px}
+button.rw-w{width:104px;height:104px;padding:15px;border-radius:28px}.rw-w i{width:17px;height:17px}.rw-fuss{min-height:124px;gap:24px}.rw-info{width:280px;font-size:22px!important}.rw-info small{font-size:17px}.rw-ende{width:480px}}
+@media(max-height:700px){.rw-wer{padding:4px 4px 3px}.rw-wer .av{width:28px;height:28px}.rw-fuss{min-height:74px}button.rw-w{width:66px;height:66px;padding:9px;border-radius:18px}.rw-w i{width:11px;height:11px}.szene{padding-top:4px;gap:3px}}

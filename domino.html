@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Domino – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=7"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><link rel="stylesheet" href="domino.css?v=1"><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="domino-regeln.js?v=1"></script>
+<script>
+/* Domino: die Kette liegt in Schlangenlinien und wird immer so verkleinert, dass sie ganz zu sehen ist. */
+/* wer mitspielt, hängt davon ab, wer gerade am Tisch sitzt */
+var regelNeu=newGame,regelAct=act;
+newGame=function(c){return regelNeu({n:c.n,zieh:c.zieh,target:c.target,belegt:H.seats.map(Boolean)})};
+act=function(G,p,a){if(a&&a.t==='next')G.belegt=H.seats.map(Boolean);return regelAct(G,p,a)};
+var FARBE=['#f3c545','#37b9b4','#ff7a8a','#a98bff'],SEITE={l:'var(--akzent-hell,#ffd566)',r:'#5fe0da'};
+var SPIEL={name:'Domino',kanal:'domino',pre:'dom_',teams:false,cfg:{n:2,zieh:true,target:100},
+  farbe:function(s){return FARBE[s]},
+  lobby:function(v,opt){
+    var h='<ul class="regeln"><li>Leg reihum an: Eine Zahl deines Steins muss zu einem offenen Ende passen.</li><li>Geht nichts, ziehst du aus dem Vorrat. Ist er leer, passt du.</li><li>Wer zuerst alle Steine los ist, bekommt die Augen der anderen als Punkte.</li><li>Kann keiner mehr, gewinnt die kleinste Augenzahl und bekommt den Unterschied.</li></ul>';
+    if(!isHost||!v)return h;
+    return h+'<label>Spieler am Tisch</label><div class="row">'+[[2,'Zu zweit'],[3,'Zu dritt'],[4,'Zu viert']].map(function(x){return '<button data-n="'+x[0]+'" class="'+(v.cfg.n===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
+      '<label>Vorrat zum Nachziehen</label><div class="row">'+opt('zieh',true,'Mit Ziehen')+opt('zieh',false,'Ohne, nur passen')+'</div>'+
+      '<label>Gewonnen bei</label><div class="row">'+opt('target',50,'50')+opt('target',100,'100')+opt('target',150,'150')+'</div>';
+  },
+  plan:function(G){
+    if(G.phase!=='play')return;var id=H.seats[G.turn];if(id&&present(id))return;
+    botT=setTimeout(function(){act(G,G.turn,botAct(G,G.turn));publish()},G.last&&G.last.t==='zieh'?650:G.kette.length?1250:1900);
+  }};
+</script><script src="tisch.js?v=12"></script>
+<script>
+var U=40;/* Kantenlänge eines halben Steins auf dem Brett, bevor verkleinert wird */
+var PUNKTE=[[],[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
+function halb(n){return '<span class="aug">'+PUNKTE[n].map(function(p){return '<i style="grid-area:'+Math.ceil(p/3)+'/'+((p-1)%3+1)+'"></i>'}).join('')+'</span>'}
+function male(e,a,b){var k=a+'|'+b;if(e.dataset.w!==k){e.dataset.w=k;e.innerHTML=halb(a)+halb(b)}}
+function mini(s){return '<span class="st h">'+halb(s[0])+halb(s[1])+'</span>'}
+function zahlfeld(n){return '<span class="feld" aria-label="'+n+'">'+halb(n)+'</span>'}
+/* ---------- Wo liegt welcher Stein? ----------
+   Der erste Stein liegt in der Mitte. Rechts davon schlängelt sich die Kette nach unten, links davon nach oben.
+   L = halbe Reihenbreite in halben Steinen. Liegende Steine rücken nie mehr um. */
+function lege(kette,anker,L){
+  var pos=[],k=kette[anker],pasch=k.a===k.b;
+  pos[anker]=pasch?{x:-.5,y:-1,w:1,h:2,a:k.a,b:k.b}:{x:-1,y:-.5,w:2,h:1,a:k.a,b:k.b};
+  function arm(von,schritt,h,v){
+    var e=h*(pasch?.5:1),y=0,halbh=pasch?1:.5,i,t,nah,fern,d,x;
+    for(i=von;i>=0&&i<kette.length;i+=schritt){
+      t=kette[i];nah=schritt>0?t.a:t.b;fern=schritt>0?t.b:t.a;d=t.a===t.b;
+      if(!d&&h*(e+2*h)>L+.01){
+        /* Ecke: ein Stein steht senkrecht und führt in die nächste Reihe */
+        x=h>0?e-1:e;
+        pos[i]={x:x,y:v>0?y+halbh:y-halbh-2,w:1,h:2,a:v>0?nah:fern,b:v>0?fern:nah};
+        y+=v*(halbh+1.5);e-=h;h=-h;halbh=.5;continue;
+      }
+      if(d){pos[i]={x:h>0?e:e-1,y:y-1,w:1,h:2,a:nah,b:fern};e+=h;halbh=1}
+      else{pos[i]={x:h>0?e:e-2,y:y-.5,w:2,h:1,a:h>0?nah:fern,b:h>0?fern:nah};e+=2*h;halbh=.5}
+    }
+  }
+  arm(anker+1,1,1,1);arm(anker-1,-1,-1,-1);
+  return pos;
+}
+function rahmen(pos){
+  var r={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
+  pos.forEach(function(p){r.x0=Math.min(r.x0,p.x);r.y0=Math.min(r.y0,p.y);r.x1=Math.max(r.x1,p.x+p.w);r.y1=Math.max(r.y1,p.y+p.h)});
+  return r;
+}
+/* Reihenbreite so wählen, dass auch die volle Kette mit allen 28 Steinen groß bleibt.
+   Von den fast gleich guten die breiteste: lange Reihen lesen sich leichter. */
+function breite2(W,Hh){
+  var probe=[],i,l=[],L,r,best=0,cap=gross()?48:34;
+  for(i=0;i<28;i++)probe.push(i%4===2?{a:1,b:1}:{a:1,b:2});
+  for(L=3.5;L<=18;L+=.5){r=rahmen(lege(probe,14,L));l.push({L:L,u:Math.min(W/(r.x1-r.x0+.6),Hh/(r.y1-r.y0+.6),cap)});best=Math.max(best,l[l.length-1].u)}
+  return l.filter(function(x){return x.u>=best*.93}).pop().L;
+}
+/* ---------- Spielfläche ---------- */
+function gross(){return app.clientWidth>=700&&app.clientHeight>=700}
+function bauen(){
+  app.className='';
+  app.innerHTML='<div class="top"><a class="pill" href="index.html" aria-label="Alle Spiele">‹</a><div class="pill badge"></div><span class="luft"></span>'+leaveBtn()+'</div>'+
+    '<div class="gegner"></div><div class="table"><div class="kette"></div></div><div class="lage" aria-live="polite"></div>'+
+    '<div class="ich"><div class="wer"><div class="av"><span></span></div><div><b>&nbsp;</b><small>&nbsp;</small></div></div><div class="tun"></div></div>'+
+    '<div class="handr"><div class="hand"></div></div><div id="layer"></div><canvas id="fx"></canvas><div id="ui"></div>';
+  T={timers:[],panel:'',brett:{},hand:{},sent:0,ev:null,fresh:true,wahl:null,L:0,mass:'',zeigt:0,tun:'',geg:''};
+  $('.handr').style.height=(gross()?134:98)+'px';
+  T.S=Stage($('#layer'),$('#fx'));on('leave',leave);messen();
+  $('.table').addEventListener('click',function(ev){
+    /* auf dem Brett zählt der nächste Vorschlag, man muss ihn nicht genau treffen */
+    var best=null;$('.kette').querySelectorAll('.geist').forEach(function(g){var r=g.getBoundingClientRect(),d=Math.hypot(ev.clientX-r.left-r.width/2,ev.clientY-r.top-r.height/2);if(!best||d<best.d)best={d:d,g:g}});
+    if(best&&best.d<70)anlegen(best.g.dataset.seite);
+  });
+  $('.hand').addEventListener('click',function(ev){var b=ev.target.closest('.st');if(b)tippe(b.dataset.k,b)});
+}
+function messen(){T.mass=app.clientWidth+'x'+app.clientHeight;T.cy=app.clientHeight/2;T.cx=app.clientWidth/2;T.W=app.clientWidth;T.L=0;T.S.size()}
+/* ---------- Züge ---------- */
+function tu(a){
+  if(!T||T.sent)return;var v=T.sent=view.G.v,t=T;T.wahl=null;
+  setTimeout(function(){if(T===t&&T&&T.sent===v){T.sent=0;if(!gone)render()}},2500);doAct(a);
+}
+function nein(el){spring(el,[{transform:'none'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(-3px)'},{transform:'none'}],300,{e:'linear',f:'none'})}
+function tippe(k,el){
+  var G=view.G,m=view.seats.indexOf(me);if(G.phase!=='play'||T.sent)return;
+  if(G.turn!==m){nein(el);return}
+  var s=k.split('-').map(Number),l=seiten(G,s),e=enden(G);if(!l.length){nein(el);return}
+  if(l.length===2&&e[0]!==e[1]){T.wahl=T.wahl===k?null:k;render();return}
+  /* beide Enden gleich: an die kürzere Seite */
+  tu({t:'leg',k:s,seite:l.length===2?(G.anker<G.kette.length-1-G.anker?'l':'r'):l[0]});
+}
+function anlegen(seite){if(T&&T.wahl){var k=T.wahl.split('-').map(Number);tu({t:'leg',k:k,seite:seite})}}
+/* ---------- Brett ---------- */
+function mitteVon(el){var r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,w:Math.min(r.width,r.height)}}
+function brett(G,m,neuEv){
+  var feld=$('.table'),box=$('.kette'),W=feld.clientWidth,Hh=feld.clientHeight;
+  /* immer mit einreihiger Hand rechnen: so hängt die Reihenbreite nicht davon ab, wie viel man gerade gezogen hat */
+  if(!T.L)T.L=breite2(W,Hh+$('.handr').offsetHeight-(gross()?134:98));
+  var liste=G.kette.map(function(s){return{key:skey([s.a,s.b]),a:s.a,b:s.b}}),anker=G.anker,geister={};
+  if(T.wahl){
+    var w=T.wahl.split('-').map(Number),e=enden(G);
+    liste.unshift({key:'geist-l',a:w[0]===e[0]?w[1]:w[0],b:e[0],geist:'l'});anker++;
+    liste.push({key:'geist-r',a:e[1],b:w[0]===e[1]?w[1]:w[0],geist:'r'});
+  }
+  var pos=liste.length?lege(liste,anker,T.L):[],r=rahmen(pos);
+  var s=1,tx=W/2,ty=Hh/2,max=(gross()?48:34)/U;
+  if(pos.length){
+    s=Math.min(max,(W-14)/((r.x1-r.x0)*U),(Hh-14)/((r.y1-r.y0)*U));
+    tx=W/2-s*U*(r.x0+r.x1)/2;ty=Hh/2-s*U*(r.y0+r.y1)/2;
+  }
+  box.style.transition=T.fresh?'none':'';box.style.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+s.toFixed(4)+')';
+  var da={},fr=feld.getBoundingClientRect(),letzte=G.last&&G.last.t==='leg'?skey(G.last.k):'';
+  liste.forEach(function(st,i){
+    var p=pos[i],el=T.brett[st.key],neu=!el;da[st.key]=1;
+    if(neu){el=T.brett[st.key]=document.createElement('div');box.appendChild(el)}
+    var kl='st '+(p.w>p.h?'q':'h')+(st.geist?' geist':st.key===letzte?' zuletzt':'');if(el.className!==kl)el.className=kl;
+    if(st.geist){el.dataset.seite=st.geist;el.style.setProperty('--f',SEITE[st.geist])}
+    el.style.left=p.x*U+'px';el.style.top=p.y*U+'px';el.style.width=p.w*U+'px';el.style.height=p.h*U+'px';male(el,p.a,p.b);
+    el.setAttribute('aria-label',(st.geist?'Hier anlegen: ':'')+p.a+' und '+p.b);
+    if(neu&&!T.fresh){
+      /* der Stein fliegt von der Hand oder vom Mitspieler an seinen Platz */
+      var von=null,h=T.hand[st.key],g;
+      if(!st.geist&&neuEv&&st.key===letzte){if(h)von=mitteVon(h);else{g=app.querySelector('.geg[data-s="'+G.last.p+'"] .av');if(g)von=mitteVon(g)}}
+      if(von){var zx=fr.left+tx+s*U*(p.x+p.w/2),zy=fr.top+ty+s*U*(p.y+p.h/2),f=Math.max(.5,von.w/(U*s));
+        el.style.zIndex=5;var an=spring(el,[{transform:'translate('+((von.x-zx)/s)+'px,'+((von.y-zy)/s)+'px) scale('+f+')'},{transform:'none'}],520,{f:'backwards'});if(an)an.onfinish=function(){el.style.zIndex=''};
+        later(330,function(){Ton.spiel('stempel',{hoch:2.1,laut:.35});var q=mitteVon(el),a=app.getBoundingClientRect();T.S.ring(q.x-a.left,q.y-a.top,8,46,'#ffe2a8',{lw:3,al:.5})});
+      }else spring(el,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],420,{f:'backwards'});
+    }
+  });
+  for(var k in T.brett)if(!da[k]){var x=T.brett[k];delete T.brett[k];if(k.indexOf('geist')===0||T.fresh)x.remove();else Weich.fort(x,260)}
+}
+/* ---------- Eigene Hand ---------- */
+function hand(G,m,dran){
+  var box=$('.hand'),l=G.hands[m]||[],n=l.length,da={},W=app.clientWidth-20,reihen=n<=8?1:n<=18?2:3,je=Math.max(1,Math.ceil(n/reihen));
+  var max=gross()?[60,46,38][reihen-1]:[42,32,25][reihen-1],u=Math.floor(Math.min(max,(W-(je-1)*6)/Math.max(7,je)));
+  box.style.setProperty('--u',u+'px');box.style.width=(je*u+(je-1)*6+1)+'px';
+  $('.handr').style.height=Math.max(gross()?134:98,reihen*2*u+(reihen-1)*8+14)+'px';
+  var vor=$('.lage .vorrat'),neu=[];
+  l.forEach(function(s,i){
+    var k=skey(s),el=T.hand[k];da[k]=1;
+    if(!el){el=T.hand[k]=document.createElement('button');el.dataset.k=k;el.setAttribute('aria-label','Stein '+s[0]+' und '+s[1]);neu.push(el)}
+    var geht=dran&&seiten(G,s).length>0,kl='st h'+(geht?' geht2':dran?' aus2':'')+(T.wahl===k?' sel':'');
+    if(el.classList.contains('druck'))kl+=' druck';if(el.className!==kl)el.className=kl;male(el,s[0],s[1]);
+    if(box.children[i]!==el)box.insertBefore(el,box.children[i]||null);
+  });
+  for(var k in T.hand)if(!da[k]){T.hand[k].remove();delete T.hand[k]}
+  neu.forEach(function(el,i){
+    var von=neu.length===1&&vor?mitteVon(vor):mitteVon($('.table')),z=mitteVon(el),w=neu.length===1?0:i*70;
+    spring(el,[{translate:(von.x-z.x)+'px '+(von.y-z.y)+'px',opacity:0,scale:.5},{translate:getComputedStyle(el).translate,opacity:1,scale:1}],560,{d:w,f:'backwards'});
+    Ton.spiel('gib',{nach:w/1000,laut:.5});
+  });
+}
+/* ---------- Mitspieler, Lage, Knöpfe ---------- */
+function gesicht(el,v,s,m){
+  var bot=!v.seats[s],bild=bot?null:bildVon(v,s),n=s===m?nick:nameOf(v,s,m),mark=bot?'bot':bild||n[0].toUpperCase(),a=el.querySelector('.av span');
+  if(a.dataset.m!==mark){a.dataset.m=mark;if(bot)a.innerHTML=ROBOT;else if(bild)a.innerHTML='<img src="'+bild+'" alt="">';else a.textContent=mark}
+}
+function leute(v,G,m){
+  var box=$('.gegner'),l=[1,2,3].map(function(r){return (m+r)%4}).filter(function(s){return G.aktiv.indexOf(s)>=0}),sig=l.join();
+  if(T.geg!==sig){T.geg=sig;box.className='gegner n'+l.length;box.innerHTML=l.map(function(s){return '<div class="geg" data-s="'+s+'"><div class="av"><span></span><div class="dots"><i></i><i></i><i></i></div></div><div class="txt"><b></b><small></small><div class="ruecken"></div></div><div class="bub"></div></div>'}).join('')}
+  l.forEach(function(s){
+    var e=box.querySelector('[data-s="'+s+'"]'),dran=G.phase==='play'&&G.turn===s,n=G.hands[s].length;
+    e.style.setProperty('--t',FARBE[s]);e.classList.toggle('turn',dran);e.classList.toggle('think',dran);gesicht(e,v,s,m);
+    text(e.querySelector('b'),nameOf(v,s,m)+(v.away[s]?' (weg)':''));
+    text(e.querySelector('small'),G.punkte[s]+(G.punkte[s]===1?' Punkt':' Punkte'));
+    var rk=e.querySelector('.ruecken');if(rk.dataset.n!==String(n)){rk.dataset.n=n;rk.innerHTML=Array(Math.min(n,8)+1).join('<i></i>')+(n>8?'<em>+'+(n-8)+'</em>':'');rk.setAttribute('aria-label',n+(n===1?' Stein':' Steine'))}
+    var bub=e.querySelector('.bub'),said=G.phase==='play'?G.said[s]:'';if(said){text(bub,said);bub.classList.add('no')}bub.classList.toggle('on',!!said);
+  });
+}
+function lage(v,G,m,mit){
+  var e=enden(G),dran=G.phase==='play'&&G.turn===m,t;
+  if(!mit)t='Ab nächster Runde dabei';
+  else if(G.phase!=='play')t='Runde vorbei';
+  else if(dran&&G.muss)t='Du fängst an';
+  else if(dran&&T.wahl)t='An welches Ende?';
+  else if(dran&&!kann(G,m))t=darfZiehen(G)?'Nichts passt, zieh':'Nichts passt';
+  else if(dran)t='Du bist dran';
+  else t=esc(nameOf(v,G.turn,m))+(G.kette.length?' ist dran':' fängt an');
+  var h='<span class="'+(dran?'ich-dran':'')+'">'+t+'</span>'+(e&&mit&&G.phase==='play'?'<span class="offen">offen '+zahlfeld(e[0])+zahlfeld(e[1])+'</span>':'')+(G.o.zieh?'<span class="vorrat">Vorrat '+G.stock.length+'</span>':'');
+  var box=$('.lage');if(box.dataset.h!==h){box.dataset.h=h;box.innerHTML=h}
+}
+function knoepfe(G,m,dran){
+  var l=[];
+  if(dran&&T.wahl){var e=enden(G);l=['l','r'].map(function(s,i){return{id:'an'+s,kl:'seite',f:SEITE[s],t:'An die '+zahlfeld(e[i]),los:function(){anlegen(s)}}})}
+  else if(dran&&!kann(G,m))l=[darfZiehen(G)?{id:'zieh',kl:'go',t:'Stein ziehen',los:function(){tu({t:'zieh'})}}:{id:'passe',kl:'go',t:'Passen',los:function(){tu({t:'passe'})}}];
+  var sig=JSON.stringify(l);if(T.tun===sig)return;T.tun=sig;var box=$('.tun');
+  Weich.umbau(box,function(){
+    box.querySelectorAll('button:not(.geht)').forEach(function(b){b.remove()});
+    l.forEach(function(x){var b=document.createElement('button');b.id=x.id;b.className=x.kl;b.innerHTML=x.t;if(x.f)b.style.setProperty('--f',x.f);b.onclick=x.los;box.appendChild(b)});
+  });
+}
+/* ---------- Rundenende ---------- */
+function wucht(t,f){
+  var e=document.createElement('div');e.className='wucht';e.textContent=t;var q=mitteVon($('.table')),a=app.getBoundingClientRect(),y=q.y-a.top;e.style.top=(y-30)+'px';e.style.color=f;$('#ui').appendChild(e);
+  spring(e,[{transform:'scale(3) rotate(-14deg)',opacity:0,easing:'cubic-bezier(.6,0,.9,.6)'},{transform:'scale(.95) rotate(-5deg)',opacity:1,offset:.28},{transform:'scale(1) rotate(-5deg)',opacity:1,offset:.8},{transform:'scale(1.1) rotate(-5deg)',opacity:0}],1250,{e:'linear',hold:900});
+  later(200,function(){Ton.spiel('stempel',{laut:.7});kick(10);T.S.ring(T.cx,y,40,T.W*.6,f,{lw:8,life:.7});T.S.sparks(T.cx,y,44,f,740)});later(1300,function(){e.remove()});
+}
+function feiern(){
+  var S=T.S,C=['#f3c545','#5fe0da','#ff6f7d','#fff7e6','#a98bff'],W=T.W,h=app.clientHeight;
+  S.confetti(0,h*.65,60,C,1150,true);S.confetti(W,h*.65,60,C,1150,true);
+  for(var i=0;i<4;i++)later(200+i*420,function(){var x=W*(.15+Math.random()*.7),y=h*(.15+Math.random()*.4);S.ring(x,y,5,90,GOLD,{lw:4});S.sparks(x,y,30,GOLD,560)});
+}
+function tafel(v,G,m){
+  var r=G.ergebnis,ich=r.sieger===m,match=G.winner!==null,wer=r.sieger===null?'':esc(nameOf(v,r.sieger,m));
+  var titel=match?(ich?'Du hast gewonnen!':wer+' gewinnt'):r.sieger===null?'Gleichstand':ich?'Deine Runde!':wer+' gewinnt die Runde';
+  var warum=r.art==='domino'?(ich?'Du hast alle Steine abgelegt.':wer+' hat alle Steine abgelegt.'):r.sieger===null?'Gesperrt, keiner bekommt Punkte.':'Gesperrt: kleinste Augenzahl.';
+  var l=G.aktiv.slice().sort(function(a,b){return G.punkte[b]-G.punkte[a]});
+  var zeilen=l.map(function(p){return '<div class="'+(p===r.sieger?'s1':'')+'" style="--t:'+FARBE[p]+'"><span class="wn">'+esc(nameOf(v,p,m))+'</span>'+(p===r.sieger&&r.plus?'<em>+'+r.plus+'</em>':'')+'<b>'+G.punkte[p]+'</b><div class="rest">'+(G.hands[p].length?G.hands[p].map(mini).join('')+'<small>'+r.werte[p]+(r.werte[p]===1?' Auge':' Augen')+'</small>':'<small>keine Steine</small>')+'</div></div>'}).join('');
+  if(!openPanel('end'+G.id,'<h2>'+titel+'</h2><p>'+warum+'</p><div class="erg">'+zeilen+'</div><p class="ziel">Ziel: '+G.o.target+' Punkte</p><div class="row"><button class="go" id="next">'+(match?'Neues Spiel':'Nächste Runde')+'</button></div>'))return;
+  Ton.spiel(ich?'sieg':r.sieger===null?'frei':'schade',{nach:.1});
+  if(match&&G.aktiv.indexOf(m)>=0)werten(G.gid&&G.gid+'-'+G.id,ich?300:0,ich);
+  on('next',function(b){b.disabled=true;setTimeout(function(){b.disabled=false},2500);doAct({t:'next'})});if(ich)feiern();
+}
+/* ---------- Anzeige ---------- */
+function vorraum(v){
+  var l=app.querySelectorAll('.sitz>div');
+  if(v&&l.length){var da=plaetze(v.cfg.n,v.seats.map(Boolean)),nr=0;[].forEach.call(l,function(d,s){if(da.indexOf(s)<0){d.style.display='none';return}var k=d.querySelector('small');if(k)k.textContent='Spieler '+(++nr)})}
+  app.querySelectorAll('[data-n]').forEach(function(b){b.onclick=function(){if(!isHost)return;H.cfg.n=+b.dataset.n;publish()}});
+}
+function render(){
+  if(gone)return;
+  var v=view;
+  if(!v||!v.G){if(document.activeElement&&document.activeElement.id==='nick')return;lobby(v);vorraum(v);return}
+  var G=v.G,m=v.seats.indexOf(me);
+  if(m<0){tearDown();app.innerHTML='<div class="lobby">'+(live?'Kein Platz frei, alle vier sind besetzt.':'Verbinde …')+'<div class="row"><a class="pill" href="index.html">Zu den Spielen</a></div></div>';return}
+  if(!T)Weich.szene(app,bauen);
+  if(T.sent&&T.sent!==G.v)T.sent=0;
+  wort(document.getElementById('leave'),armed?'Wirklich?':'Verlassen');
+  var mit=G.aktiv.indexOf(m)>=0,dran=mit&&G.phase==='play'&&G.turn===m&&!T.sent;
+  if(T.wahl&&(!dran||!G.hands[m].some(function(s){return skey(s)===T.wahl})||seiten(G,T.wahl.split('-').map(Number)).length<2))T.wahl=null;
+  var neuEv=!T.fresh&&T.ev!==G.id;T.ev=G.id;
+  text($('.badge'),'Runde '+G.round+' · bis '+G.o.target);
+  leute(v,G,m);
+  var ich=$('.ich .wer');ich.style.setProperty('--t',FARBE[m]);ich.classList.toggle('turn',dran);gesicht(ich,v,m,m);
+  text(ich.querySelector('b'),'Du');text(ich.querySelector('small'),G.punkte[m]+(G.punkte[m]===1?' Punkt':' Punkte'));
+  lage(v,G,m,mit);knoepfe(G,m,dran);
+  /* erst das Brett (der Stein startet bei der Hand), dann die Hand, dann das Brett nachmessen */
+  var hoehe=$('.table').clientHeight;
+  brett(G,m,neuEv);hand(G,mit?m:-1,dran);
+  if($('.table').clientHeight!==hoehe)brett(G,m,false);
+  if(neuEv&&G.last&&G.last.t==='passe'&&G.last.p!==m)Ton.spiel('gib',{laut:.3,hoch:.8});
+  if(G.phase==='end'){
+    if(T.zeigt!==G.id){
+      T.zeigt=G.id;var id=G.id,warte=T.fresh?0:1500;
+      if(!T.fresh)later(520,function(){wucht(G.ergebnis.art==='domino'?'Domino!':'Gesperrt!',G.ergebnis.art==='domino'?GOLD:'#ff6f7d')});
+      later(warte,function(){if(view&&view.G&&view.G.id===id&&view.G.phase==='end')tafel(view,view.G,view.seats.indexOf(me))});
+    }
+  }else if(T.panel.indexOf('end')===0)closePanel();
+  T.fresh=false;
+}
+window.addEventListener('resize',function(){if(!T)return;messen();if(view&&view.G){T.fresh=true;render();if(T.pan)T.pan.style.top=T.cy+'px'}});
+</script><script src="team.js?v=17"></script><script>los()</script></body></html>

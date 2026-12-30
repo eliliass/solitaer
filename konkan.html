@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Konkan – Spieleabend</title>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=7"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
+/* Großdruck: der Rang oben links bleibt auch im engen Fächer und in den kleinen Auslagen lesbar */
+.c .fa i.kk{background-color:#f8f3e8;color:#17181d;font-style:normal;overflow:hidden}
+.c .fa i.kk:not(.hof){background-image:none}
+.c .fa i.kk.rot{color:#c4121f}
+.kk b{position:absolute;left:7%;top:3%;font:800 calc(var(--cw)*.46)/1 -apple-system,system-ui,sans-serif;letter-spacing:-.07em;font-variant-numeric:tabular-nums}
+.kk svg{position:absolute;fill:currentColor}
+.kk .ks{left:9%;top:36%;width:31%;height:22%}.kk .kg{right:8%;bottom:7%;width:56%;height:40%}
+.kk.hof span{position:absolute;left:0;top:0;width:44%;height:60%;background:#f8f3e8;border-radius:0 0 30% 0}
+.kk.hof span b{left:16%;top:5%}.kk.hof span .ks{left:19%;top:60%;width:68%;height:36%}
+.kk.jok{color:#6a3fd0}.kk.jok .ks{left:7%;top:5%;width:38%;height:27%}.kk.jok .kg{right:8%;bottom:20%;width:64%;height:45%;color:#d99a12}
+.kk.jok em{position:absolute;left:0;right:0;bottom:4%;text-align:center;font:800 calc(var(--cw)*.19)/1 -apple-system,system-ui,sans-serif;font-style:normal;letter-spacing:.04em}
+.kk.jok u{position:absolute;left:7%;top:36%;font:800 calc(var(--cw)*.36)/1 -apple-system,system-ui,sans-serif;text-decoration:none;letter-spacing:-.07em;opacity:.75}
+.c.w1 u::after{content:"A"}.c.w2 u::after{content:"2"}.c.w3 u::after{content:"3"}.c.w4 u::after{content:"4"}.c.w5 u::after{content:"5"}.c.w6 u::after{content:"6"}.c.w7 u::after{content:"7"}.c.w8 u::after{content:"8"}.c.w9 u::after{content:"9"}.c.w10 u::after{content:"10"}.c.w11 u::after{content:"J"}.c.w12 u::after{content:"Q"}.c.w13 u::after{content:"K"}.c.w14 u::after{content:"A"}
+.c.neu .fa{box-shadow:0 0 0 3px #37d0ca,0 0 16px #37d0ca88}.c.sel .fa{box-shadow:0 0 0 3px var(--gold),0 0 22px #f3c545aa}
+/* Die drei anderen sitzen in einer Reihe oben, die Mitte gehört den Auslagen */
+.star{display:none}.seat{width:100px}.seat.r1,.seat.r2,.seat.r3{top:2px!important}.seat.r1{right:0}.seat.r3{left:0}.r2{margin-left:-50px}
+.av{width:38px;height:38px;margin-bottom:3px;font-size:16px}.av svg{width:22px;height:22px}
+.r0{bottom:0;margin-left:-150px;width:300px}.r0 .av{width:30px;height:30px;font-size:13px}.r0 .av svg{width:18px;height:18px}
+.r1 .bub,.r2 .bub,.r3 .bub{left:50%;right:auto;top:44px;font-size:14px;transform:translateX(-50%) scale(.4);transform-origin:50% 0}
+.r1 .bub.on,.r2 .bub.on,.r3 .bub.on{transform:translateX(-50%)}.r0 .bub{top:-32px;font-size:14px}
+.siege{left:-13px}
+.room{height:calc(var(--ch)*1.78 + 62px)!important}
+.akt{top:auto!important;bottom:calc(var(--ch)*1.78 + 20px)}.akt button{padding:0 14px}
+@media(max-width:390px){.akt{gap:6px;left:4px;right:4px}.akt button{padding:0 11px;font-size:14px}}
+.stand .s1 .gut{color:#2a1a00}
+#ausl{position:absolute;inset:0;pointer-events:none}
+#ausl div{position:absolute;border-radius:9px}
+#ausl .satz{background:#0003;box-shadow:inset 0 -3px 0 var(--t);pointer-events:auto}
+#ausl .satz.ziel{background:#f3c54533;box-shadow:0 0 0 2px var(--gold),0 0 18px #f3c54588,inset 0 -3px 0 var(--t)}
+#ausl .platz{border:1.5px dashed #fff3;pointer-events:auto}
+#ausl .schild{font-size:11px;font-weight:700;opacity:.65;text-align:center;white-space:nowrap}
+#ausl .leer{left:16px;right:16px;text-align:center;font-size:13px;line-height:1.5;opacity:.6}
+.stand.drei div{display:grid;grid-template-columns:1fr 62px 62px;gap:8px;text-align:right}.stand.drei span{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.regeln{font-size:12.5px}
+@media(min-width:700px) and (min-height:700px){.seat{width:140px}.av{width:54px;height:54px;font-size:22px}.av svg{width:30px;height:30px}.r2{margin-left:-70px}.r0{width:380px;margin-left:-190px}.r0 .av{width:44px;height:44px}.r1 .bub,.r2 .bub,.r3 .bub{top:62px;font-size:18px}#ausl .schild{font-size:14px}#ausl .leer{font-size:17px}.room{height:calc(var(--ch)*1.78 + 78px)!important}}
+/* sehr niedrige Bildschirme: die eigene Zeile macht den Auslagen Platz */
+@media(max-height:600px){.r0{visibility:hidden}}
+</style><style>html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="konkan-regeln.js?v=1"></script>
+<script>
+/* Konkan: 14 Karten auf der Hand, oben die anderen, in der Mitte Stapel, Ablage und Auslagen */
+/* eigene Kartenbilder mit großem Rang, beide Blätter gleich */
+(function(){
+  var Z={1:'A',11:'J',12:'Q',13:'K'},s,r,n;
+  function sym(s,kl){return '<svg class="'+kl+'" viewBox="0 0 100 100" aria-hidden="true"><use href="#s'+s+'"/></svg>'}
+  function stern(kl){return '<svg class="'+kl+'" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3L62 36L97 38L70 60L79 95L50 75L21 95L30 60L3 38L38 36Z"/></svg>'}
+  for(n=0;n<2;n++){
+    for(s=0;s<4;s++)for(r=1;r<=13;r++){
+      var rot=s===1||s===2?' rot':'',t=Z[r]||r;
+      CARD_FACES[s+'_'+(r+20*n)]=r>10?'<i class="kk hof'+rot+'" style="background-position:'+((r-1)/12*100).toFixed(3)+'% '+(s/3*100).toFixed(3)+'%"><span><b>'+t+'</b>'+sym(s,'ks')+'</span></i>'
+        :'<i class="kk'+rot+'"><b>'+t+'</b>'+sym(s,'ks')+sym(s,'kg')+'</i>';
+    }
+    CARD_FACES['4_'+(14+20*n)]='<i class="kk jok">'+stern('ks')+stern('kg')+'<u></u><em>JOKER</em></i>';
+  }
+})();
+var SORT=(function(){try{return localStorage.getItem('konk_sort')||'farbe'}catch(e){return 'farbe'}})();
+function handSortiert(h){
+  if(SORT==='farbe')return h.slice();
+  function v(c){return c.s===4?99:rang(c)===1?14:rang(c)}
+  return h.slice().sort(function(a,b){return v(a)-v(b)||a.s-b.s||a.r-b.r});
+}
+/* die eigene Hand: ab neun Karten in zwei Reihen, ohne Fächerwinkel, damit jeder Rang gerade steht */
+function platzKonk(i,n){
+  var g=1.1,cw=T.cw*g,hinten=n>8?Math.ceil(n/2):0,vorn=i>=hinten,cnt=vorn?n-hinten:hinten,j=vorn?i-hinten:i,per=Math.max(n-hinten,hinten);
+  var pitch=Math.min(cw*.84,(T.W-14-cw)/Math.max(1,per-1));
+  return{x:T.cx+(j-(cnt-1)/2)*pitch,y:T.handY-T.ch*(g-1)*.5+3-(vorn?0:T.ch*.56),r:0,s:g,f:0,z:(vorn?240:200)+j,kl:'hand'};
+}
+function meineKarten(G,m,keys){return G.hands[m].filter(function(c){return keys.indexOf(kid(c))>=0})}
+function wahlKeys(){return Object.keys(T.wahl)}
+/* an welche Auslagen passt die Auswahl? */
+function ziele(G,m){
+  if(G.phase!=='play'||G.turn!==m||!G.drew||!G.offen[m])return[];
+  var l=meineKarten(G,m,wahlKeys()),n=G.hands[m].length,aus=[];
+  if(!l.length)return aus;
+  G.melds.forEach(function(x,i){
+    if(l.length===1&&tauschbar(x,l[0]))aus.push({i:i,a:{t:'swap',m:i,k:kid(l[0])}});
+    else if(l.length<n&&anlegen(x,l))aus.push({i:i,a:{t:'add',m:i,k:l.map(kid)}});
+  });
+  return aus;
+}
+/* der Vorschlag markiert nur, gelegt wird selbst */
+function vorschlag(G,m){
+  var h=G.hands[m],b,x;
+  if(!G.offen[m]){
+    b=besteAuslage(h,{muss:G.pflicht});if(b&&b.pts>=OEFFNEN)return[].concat.apply([],b.g);
+    b=besteAuslage(h,{muss:G.pflicht,viele:true});return b&&b.n===h.length-1?[].concat.apply([],b.g):null;
+  }
+  b=besteAuslage(h,{muss:G.pflicht,viele:true});if(b)return[].concat.apply([],b.g);
+  x=anlegbar(G,m,G.pflicht);return x?[x.t==='add'?x.k[0]:x.k]:null;
+}
+/* Ziehen behält die Auswahl, die man sich schon zurechtgelegt hat */
+function zieh(){var w=T.wahl;tu({t:'draw'});if(T){T.wahl=w;render()}}
+var SPIEL={name:'Konkan',kanal:'konkan',pre:'konk_',teams:false,gross:1.1,cfg:{target:5},
+  farbe:function(s){return FARBE[s]},
+  lobby:function(v,opt){return '<ul class="regeln"><li>Zwei Blätter mit zwei Jokern, jeder bekommt 14 Karten. Zieh eine, leg aus, wirf eine ab.</li><li><b>Auslegen:</b> Folgen in einer Farbe (5 6 7) oder Sätze in verschiedenen Farben, mindestens 3 Karten, höchstens ein Joker.</li><li><b>Rauskommen:</b> beim ersten Mal mindestens 51 Punkte. Ass 11 (in A 2 3 nur 1), Bilder 10.</li><li>Danach darfst du überall anlegen und Joker gegen die passende Karte tauschen.</li><li>Die abgelegte Karte gibt es nur, wenn du sie sofort auslegst.</li><li>Wer keine Karte mehr hat, bekommt −30. Die anderen zählen ihre Handkarten (Joker 15), wer noch nicht rausgekommen ist, 100.</li><li><b>Hand:</b> alles auf einen Schlag bringt −60, die anderen zählen doppelt.</li><li>Am Ende gewinnt, wer die wenigsten Punkte hat.</li></ul>'+(isHost?'<label>Länge</label><div class="row">'+opt('target',3,'3 Runden')+opt('target',5,'5 Runden')+opt('target',7,'7 Runden')+'</div>':'')},
+  plan:function(G){if(G.phase==='play'&&botDran(G))botZug(G,!G.last?3800:!G.drew?850:G.last.t==='draw'||G.last.t==='take'?950:800)},
+  frisch:function(G){var e=$('#ausl');if(e&&!G.last){e.innerHTML='';e.dataset.s=''}return !G.last},
+  lage:function(){
+    var Hh=app.clientHeight,kurz=window.innerHeight<=600,s=kurz?.68:Hh<700?.8:.98,y=T.oben+6+T.ch*s*.5;
+    return{s:s,stapel:{x:T.cx-T.cw*1.05,y:y,s:s},ablage:{x:T.cx+T.cw*.75,y:y,s:s},oben:y+T.ch*s*.5+16,unten:T.unten+(kurz?30:-6)};
+  },
+  /* Auslagen in Reihen packen, so groß wie es der Platz erlaubt */
+  packen:function(G,mine,L){
+    var liste=G.melds.map(function(m,i){return{m:m,i:i}}).sort(function(a,b){return relZu(a.m.o,mine)-relZu(b.m.o,mine)||a.i-b.i}),breit=T.W-14,hoch=L.unten-L.oben,s,r;
+    for(s=Math.min(.78,Math.max(.6,hoch/(T.ch*3.4)));;s-=.02){
+      var mw=T.cw*s,mh=T.ch*s,p=mw*.53,reihen=[{b:-7,l:[]}];
+      liste.forEach(function(e){
+        var w=mw+(e.m.cards.length-1)*p+4;r=reihen[reihen.length-1];
+        if(r.l.length&&r.b+7+w>breit){r={b:-7,l:[]};reihen.push(r)}
+        r.l.push({e:e,w:w});r.b+=7+w;
+      });
+      if(reihen.length*(mh+9)<=hoch||s<=.32)return{s:s,mw:mw,mh:mh,p:p,reihen:reihen};
+    }
+  },
+  karten:function(G,mine){
+    var Z={},L=this.lage(),D=L.stapel,A=L.ablage,h=handSortiert(G.hands[mine]),dran=G.phase==='play'&&G.turn===mine&&!T.sent,i;
+    for(i=0;i<Math.min(3,G.draw.length);i++)Z['d'+i]={x:D.x-i*1.2,y:D.y-i*2,r:0,s:D.s,f:180,z:10+i,kl:dran&&!G.drew?'hand'+(kannNehmen(G,mine)?'':' ruf'):''};
+    var oben=G.ablage.slice(-3);
+    oben.forEach(function(c,j){var k=kid(c),x=oben.length-1-j;Z[k]={x:A.x-x*T.cw*.34,y:A.y+wob(k+'y')*T.ch*.04,r:wob(k+'r')*(x?9:4),s:A.s,f:0,z:30+j,R:.4,kl:(dran?'hand':'')+(x?' dim':'')}});
+    var P=this.packen(G,mine,L),boxen=[],z=40,y=L.oben+P.mh*.5+2,zl=ziele(G,mine).map(function(x){return x.i});
+    P.reihen.forEach(function(r){
+      var x=(T.W-r.b)/2;
+      r.l.forEach(function(q){
+        var m=q.e.m;
+        m.cards.forEach(function(c,j){
+          var kl=dran?'hand':'';if(c.s===4)kl+=' w'+(m.typ==='s'?(m.r===1?14:m.r):m.lo+j);
+          Z[kid(c)]={x:x+2+P.mw*.5+j*P.p,y:y,r:0,s:P.s,f:0,z:z++,kl:kl,R:.42};
+        });
+        boxen.push({i:q.e.i,o:m.o,x:x,y:y-P.mh*.5-3,w:q.w,h:P.mh+8,ziel:zl.indexOf(q.e.i)>=0});x+=q.w+7;
+      });
+      y+=P.mh+9;
+    });
+    h.forEach(function(c,j){var p=platzKonk(j,h.length),k=kid(c);if(G.neu===k&&G.turn===mine&&G.phase==='play')p.kl+=' neu';if(T.wahl[k]){p.y-=T.ch*.17;p.kl+=' sel'}Z[k]=p});
+    this.tischBild(G,mine,L,boxen);
+    return Z;
+  },
+  /* Rahmen um die Auslagen, Platz der Ablage, Beschriftung */
+  tischBild:function(G,mine,L,boxen){
+    var e=$('#ausl');if(!e){e=document.createElement('div');e.id='ausl';$('.table').appendChild(e)}
+    function lage(x,y,w,h){return 'left:'+(x-8).toFixed(1)+'px;top:'+(y-T.top).toFixed(1)+'px;width:'+w.toFixed(1)+'px'+(h?';height:'+h.toFixed(1)+'px':'')}
+    var D=L.stapel,A=L.ablage,cw=T.cw*L.s,ch=T.ch*L.s,html='';
+    html+='<div class="platz" data-ab="1" style="'+lage(A.x-cw/2,A.y-ch/2,cw,ch)+'"></div>';
+    html+='<div class="schild" style="'+lage(D.x-50,D.y+ch/2+1,100)+'">Stapel '+G.draw.length+'</div><div class="schild" style="'+lage(A.x-50,A.y+ch/2+1,100)+'">Ablage</div>';
+    boxen.forEach(function(b){html+='<div class="satz'+(b.ziel?' ziel':'')+'" data-m="'+b.i+'" style="--t:'+FARBE[b.o]+';'+lage(b.x,b.y,b.w,b.h)+'"></div>'});
+    if(!boxen.length)html+='<div class="leer" style="top:'+((L.oben+L.unten)/2-T.top-20).toFixed(0)+'px">Noch liegt nichts.<br>Zum Rauskommen brauchst du 51 Punkte.</div>';
+    if(e.dataset.s===html)return;e.dataset.s=html;e.innerHTML=html;
+    e.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){if(T&&!T.busy&&!T.sent)SPIEL.lege(+b.dataset.m)}});
+    e.querySelector('[data-ab]').onclick=function(){if(T&&!T.busy&&!T.sent)SPIEL.abwurf()};
+  },
+  her:function(k){
+    var G=view.G,m=view.seats.indexOf(me),L=this.lage(),l=G.last;
+    if(k[0]!=='d'&&l&&l.p!==m&&(l.t==='meld'||l.t==='add'||l.t==='swap'||l.t==='discard')){var p=T.pos[relZu(l.p,m)];return{x:p.x,y:p.y,s:.4,r:-60}}
+    return{x:L.stapel.x,y:L.stapel.y,s:L.s};
+  },
+  /* Karten, die verschwinden: in eine fremde Hand, unter die Ablage oder zurück in den Stapel */
+  hin:function(k){
+    var G=view.G,m=view.seats.indexOf(me),L=this.lage(),p;
+    if(k[0]==='d')return{x:L.stapel.x,y:L.stapel.y,s:L.s};
+    if(G.ablage.some(function(c){return kid(c)===k}))return null;
+    for(p=0;p<4;p++)if(p!==m&&G.hands[p].some(function(c){return kid(c)===k})){var q=T.pos[relZu(p,m)];return{x:q.x,y:q.y,s:.34}}
+    return{x:L.stapel.x,y:L.stapel.y,s:L.s};
+  },
+  gueltig:function(G,m,k){return G.phase==='play'&&G.hands[m].some(function(c){return kid(c)===k})},
+  tipp:function(k,c){
+    var G=view.G,m=view.seats.indexOf(me),i;if(G.phase!=='play')return;
+    /* eigene Karten darf man jederzeit zurechtlegen */
+    if(G.hands[m].some(function(x){return kid(x)===k})){if(T.wahl[k])delete T.wahl[k];else T.wahl[k]=1;c.v.h=180;render();return}
+    if(G.turn!==m){if(k[0]!=='d')nein(c);return}
+    if(k[0]==='d'){if(!G.drew)zieh();return}
+    if(G.ablage.some(function(x){return kid(x)===k})){if(!G.drew&&!kannNehmen(G,m)){nein(c);sage('Die könntest du nicht auslegen')}else this.abwurf();return}
+    for(i=0;i<G.melds.length;i++)if(G.melds[i].cards.some(function(x){return kid(x)===k})){this.lege(i);return}
+  },
+  /* Antippen der Ablage: vor dem Ziehen nehmen, danach die gewählte Karte abwerfen */
+  abwurf:function(){
+    var G=view.G,m=view.seats.indexOf(me);if(G.phase!=='play'||G.turn!==m)return;
+    if(!G.drew){if(kannNehmen(G,m))tu({t:'take'});return}
+    var w=wahlKeys();if(w.length!==1){sage('Wähle genau eine Karte');return}
+    if(G.pflicht){sage('Erst die genommene Karte auslegen');return}
+    var x=meineKarten(G,m,w)[0];if(istJoker(x)&&!G.hands[m].every(istJoker)){sage('Joker wirft man nicht ab');return}
+    tu({t:'discard',k:w[0]});
+  },
+  lege:function(i){
+    var G=view.G,m=view.seats.indexOf(me);if(G.phase!=='play'||G.turn!==m)return;
+    if(!G.drew){sage('Zieh zuerst eine Karte');return}
+    if(!G.offen[m]){sage('Anlegen geht erst nach dem Rauskommen');return}
+    if(!wahlKeys().length){sage('Wähle erst deine Karte');return}
+    var z=ziele(G,m).filter(function(x){return x.i===i})[0];
+    if(!z){sage('Das passt dort nicht');return}
+    var a=z.a,pf=G.pflicht!==null&&(a.t==='add'?a.k:[a.k]).indexOf(G.pflicht)>=0;
+    if(a.t==='add'&&G.pflicht!==null&&!pf&&G.hands[m].length-a.k.length<2){sage('Erst die genommene Karte auslegen');return}
+    tu(a);
+  },
+  sitz:function(G,s,mine){
+    var n=G.hands[s].length,t=n+(n===1?' Karte':' Karten'),dran='';
+    if(s===mine&&G.phase==='play'){
+      if(!G.offen[s]){var b=besteAuslage(G.hands[s],{alle:false});var p=b?b.pts:0;t+=p<OEFFNEN?' · '+p+' von 51':' · '+p+' Punkte bereit'}
+      else t+=' · rausgekommen';
+      dran=!G.drew?'Zieh eine Karte':G.pflicht?'Leg die genommene Karte aus':'Auslegen oder abwerfen';
+    }
+    return{t:t,knapp:n<=3,dran:dran,marke:G.total[s]||G.nr>1?String(G.total[s]).replace('-','−'):''};
+  },
+  tafelText:function(G){return '<span>'+(G.nr>G.target?'Stechen':'Runde '+G.nr+'/'+G.target)+'</span>'},
+  sortKnopf:function(){return{id:'sort',t:SORT==='farbe'?'Nach Wert':'Nach Farbe',f:function(){SORT=SORT==='farbe'?'wert':'farbe';ls('konk_sort',SORT);render()}}},
+  nebenbei:function(){return[this.sortKnopf()]},
+  knoepfe:function(G,mine){
+    var h=G.hands[mine];
+    if(!G.drew){var kann=kannNehmen(G,mine);return[{id:'zieh',t:'Ziehen',kl:'go',f:zieh},{id:'nimm',t:'Ablage nehmen',aus:!kann,f:function(){tu({t:'take'})}},this.sortKnopf()]}
+    var w=wahlKeys(),l=[],sel=meineKarten(G,mine,w),z=ziele(G,mine);
+    if(G.pflicht)l.push({id:'zurueck',t:'Zurücklegen',f:function(){tu({t:'back'})}});
+    var b=sel.length>=3&&sel.length<h.length?besteAuslage(sel,{alle:true}):null;
+    if(b){
+      var pf=!G.pflicht||w.indexOf(G.pflicht)>=0,rest=h.length-sel.length,off=G.offen[mine];
+      if(!off&&!pf)l.push({id:'leg',t:'Neue Karte fehlt',aus:true});
+      else if(!off&&b.pts<OEFFNEN&&rest>1)l.push({id:'leg',t:b.pts+' von 51',aus:true});
+      else if(!pf&&rest<2)l.push({id:'leg',t:'Neue Karte fehlt',aus:true});
+      else l.push({id:'leg',t:'Auslegen · '+b.pts,kl:'go',f:function(){tu({t:'meld',g:b.g})}});
+    }else if(z.length){
+      l.push({id:'an',t:z[0].a.t==='swap'?'Joker holen':'Anlegen',kl:z.length===1&&sel.length>1?'go':'',f:function(){SPIEL.lege(z[0].i)}});
+    }else if(sel.length>1)l.push({id:'leg',t:sel.length===h.length?'Eine muss bleiben':'Passt noch nicht',aus:true});
+    else if(!sel.length){
+      var v=vorschlag(G,mine);
+      if(v)l.push({id:'tipp',t:'Vorschlag',kl:G.pflicht?'go':'',f:function(){T.wahl={};v.forEach(function(k){T.wahl[k]=1});render()}});
+      else l.push({id:'info',t:'Karte antippen',aus:true});
+    }
+    if(sel.length===1&&!G.pflicht){var j=istJoker(sel[0])&&!h.every(istJoker);l.push({id:'weg',t:'Abwerfen',kl:j?'':'go',aus:j,f:function(){SPIEL.abwurf()}})}
+    if(l.length<(G.pflicht?2:3))l.push(this.sortKnopf());
+    return l;
+  },
+  nachher:function(G,mine,v){
+    var l=G.last;if(!l)return;var rel=relZu(l.p,mine),L=this.lage(),name=esc(nameOf(v,l.p,mine));
+    if(G.misch>(T.misch||0))sage('Die Ablage wird neu gemischt');T.misch=G.misch;
+    if(l.t==='draw'){if(rel)schick(1,L.stapel,T.pos[rel]);else Ton.spiel('gib')}
+    else if(l.t==='take'){if(rel)puls(rel,TEAL);else Ton.spiel('gib')}
+    else if(l.t==='discard'){if(rel)later(220,function(){Ton.spiel('karte',{laut:.5})});else Ton.spiel('karte',{laut:.8})}
+    else if(l.t==='meld'||l.t==='add'||l.t==='swap'){
+      var i=l.t==='meld'?l.m:l.m,m=G.melds[i];
+      later(280,function(){
+        Ton.spiel(l.erst?'stich':'karte',{laut:.75});
+        var c=m&&T.k[kid(m.cards[Math.floor(m.cards.length/2)])];if(c)T.S.ring(c.t.x,c.t.y,T.cw*.4,T.cw*1.5,FARBE[l.p],{lw:4});
+        if(l.erst&&G.phase==='play'){sage((rel?name+' kommt':'Du kommst')+' raus: '+l.pts);if(c)T.S.sparks(c.t.x,c.t.y,26,FARBE[l.p],480)}
+        else if(l.t==='swap'){sage((rel?name+' holt':'Du holst')+' den Joker');puls(rel,GOLD)}
+      });
+    }
+  },
+  ende:function(v,G,mine){
+    if(T.zeigt===G.round)return;T.zeigt=G.round;var fertig=G.winner!==null,ich=fertig?G.winner===mine:G.aus===mine;
+    var o=[0,1,2,3].sort(function(a,b){return G.total[a]-G.total[b]});
+    function z(x){return String(x).replace('-','−')}
+    if(G.hand&&!T.fresh)later(500,function(){wucht('HAND!',G.aus===mine?GOLD:TEAL)});
+    later(T.fresh?0:G.hand?1900:900,function(){tafel(G,{kl:'drei',
+      titel:fertig?(G.winner===mine?'Du hast gewonnen!':esc(nameOf(v,G.winner,mine))+' gewinnt'):G.aus===null?'Stapel aufgebraucht':G.aus===mine?'Du bist fertig!':esc(nameOf(v,G.aus,mine))+' ist fertig',
+      unter:G.hand?'Hand: die anderen zählen doppelt.':'Wenig Punkte sind gut.',
+      zeilen:['<div class="kopf"><span></span><i>Runde</i><i>Gesamt</i></div>'].concat(o.map(function(p){return '<div class="'+(fertig&&p===G.winner?'s1':p===mine?'wir':'')+'"><span>'+esc(nameOf(v,p,mine))+'</span><b class="'+(G.res[p]<0?'gut':'')+'">'+z(G.res[p])+'</b><b>'+z(G.total[p])+'</b></div>'})),
+      knopf:fertig?'Neues Spiel':'Nächste Runde',sieg:fertig&&ich,ton:fertig?(ich?'sieg':'schade'):ich?'frei':'',punkte:400,zaehlt:fertig})});
+  }};
+</script><script src="tisch.js?v=12"></script><script src="brett.js?v=6"></script><script>
+/* auch beim Austeilen landen die Karten gleich auf ihrem Platz */
+platzHand=platzKonk;
+</script><script src="team.js?v=17"></script></body></html>

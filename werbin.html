@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Wer bin ich? – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=7"><link rel="stylesheet" href="party.css?v=2"><link rel="stylesheet" href="werbin.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="werbin-worte.js?v=1"></script><script src="werbin-regeln.js?v=1"></script>
+<script>
+/* Wer bin ich: der eigene Begriff steht groß auf dem Handy an der Stirn, nur die anderen sehen ihn */
+var MODI={frage:['Jeder ein Handy','Jeder hält sein Handy quer an die Stirn, Display zu den anderen. Reihum fragt ihr, was man mit Ja oder Nein beantworten kann. Bei Nein ist der Nächste dran. Wer sich zuerst errät, bekommt die meisten Punkte.'],
+  tempo:['Reihum auf Zeit','Ein Handy reicht. Wer dran ist, hält es an die Stirn und errät so viele Begriffe wie möglich. Die anderen antworten mit Ja oder Nein oder geben Hinweise, ohne das Wort zu sagen.']};
+var wbZu=false,wbPhase=null,wbTipp=0,wbKipp=false,wbTick=0;
+/* Wer ist in dieser Runde gerade dran, und halte ich dessen Handy? */
+try{wbKipp=localStorage.getItem('werbin_kipp')==='1'}catch(e){}
+function amZug(G){return G.reihe[G.dran]}
+function halte(G){return G.modus==='frage'?G.dabei.indexOf(me)>=0&&!G.fertig[me]:G.virtuell?G.dabei.indexOf(me)>=0:amZug(G)===me}
+function wbName(G,i){return G.virtuell?G.namen[i]:nameVon(i)}
+/* "Du bist" / "Mia ist" */
+function istDran(G,i){return !G.virtuell&&i===me?'Du bist dran':wbName(G,i)+' ist dran'}
+/* was die Szene zeigt: ändert es sich innerhalb eines Schritts, wird neu gebaut */
+function wbArt(G){
+  if(G.modus==='frage'&&G.phase==='spiel')return G.dabei.indexOf(me)<0?'zuschauen':G.fertig[me]?'fertig':'stirn';
+  if(G.phase==='stirn')return halte(G)?'stirn':'helfen';
+  return G.phase;
+}
+function skip(t){return isHost?'<button class="leise" id="skip">'+t+'</button>':''}
+function huelle(G,h,kl){return '<div class="wb '+(kl||'')+'" id="wb" data-art="'+wbArt(G)+'">'+h+'</div>'}
+/* Die Karte an der Stirn, dazu die Abdeckung für den Fall, dass man das Handy herunternimmt */
+function stirn(G,decke){
+  return '<div class="stirn" id="stirn"><div class="quer"><div class="wb-kopf"><button id="zudecken">Verdecken</button><span id="wbwer"></span><button id="drehen">Drehen</button></div><div class="wb-wort" id="wbwort"><b></b></div><div class="wb-unten" id="wbunten"></div></div></div>'+
+    '<div class="wb-decke"><div><h2>Verdeckt</h2><p>Halt das Handy an die Stirn, Display nach außen, und tipp dann auf Weiter.</p></div><div class="fuss"><button class="go" id="zeigen">Weiter</button></div><div class="fuss">'+decke+'</div></div>';
+}
+function rangEigen(G){
+  var l=G.reihe.slice().sort(function(a,b){return G.punkte[b]-G.punkte[a]}),best=G.punkte[l[0]];
+  return '<div class="rang">'+l.map(function(i){var f=FARBEN[(+i.slice(1)-1)%8],p=G.plus[i];return '<div class="'+(best>0&&G.punkte[i]===best?'s1':'')+'" style="--t:'+f+'"><i>'+esc(G.namen[i][0].toUpperCase())+'</i><span>'+G.namen[i]+'</span>'+(p?'<em>+'+p+'</em>':'')+'<b>'+G.punkte[i]+'</b></div>'}).join('')+'</div>';
+}
+/* Wer war was, mit den Punkten */
+function endListe(G){
+  var l=G.dabei.filter(function(i){return view.spieler.indexOf(i)>=0}).sort(function(a,b){return G.punkte[b]-G.punkte[a]});
+  return '<div class="rang wb-rang">'+l.map(function(i){var f=G.fertig[i],n=G.nein[i],p=G.plus[i];return '<div class="'+(f===1?'s1':'')+'" style="--t:'+farbe(i)+'"><i data-g="'+i+'">'+gesicht(i)+'</i><span>'+G.wort[i]+'<small>'+nameVon(i)+(f>0?' · '+n+' Nein':f?' · aufgegeben':' · offen')+'</small></span>'+(p?'<em>+'+p+'</em>':'')+'<b>'+G.punkte[i]+'</b></div>'}).join('')+'</div>';
+}
+function unten(){return '<div class="fuss">'+(isHost?'<button id="vor">Einstellungen</button>':'')+'<button class="go" id="nochmal">Nächste Runde</button></div>'}
+/* ---------- Passform: Karte drehen und den Begriff so groß wie möglich machen ---------- */
+function masse(){
+  var s=app.querySelector('.szene:not(.geht) .stirn');if(!s)return;var q=s.firstChild,w=s.clientWidth,h=s.clientHeight,dreh=h>w;
+  q.style.width=(dreh?h:w)+'px';q.style.height=(dreh?w:h)+'px';q.style.transform='translate(-50%,-50%) rotate('+(dreh?(wbKipp?-90:90):0)+'deg)';einpassen();
+}
+function einpassen(){
+  var e=document.getElementById('wbwort');if(!e)return;var b=e.firstChild,lo=20,hi=230,m;
+  while(hi-lo>1){m=(lo+hi)>>1;b.style.fontSize=m+'px';if(b.scrollWidth<=e.clientWidth&&b.scrollHeight<=e.clientHeight)lo=m;else hi=m}
+  b.style.fontSize=lo+'px';
+}
+window.addEventListener('resize',function(){setTimeout(masse,60)});
+function decke(zu){
+  var w=document.getElementById('wb');if(!w||!document.getElementById('stirn'))return;
+  wbZu=zu;w.classList.toggle('zu',zu);document.body.classList.toggle('wb-stirn',!zu);
+  if(!zu)masse();
+}
+/* Knopf, der zur Sicherheit zweimal getippt werden will */
+function zweimal(id,f){
+  var e=document.getElementById(id);if(!e)return;var t=e.textContent,bis=0,u;
+  e.onclick=function(){var j=Date.now();if(j<bis){if(j>bis-2300){clearTimeout(u);f()}return}bis=Date.now()+2600;e.textContent='Sicher?';u=setTimeout(function(){e.textContent=t},2600)};
+}
+/* kurz nach einem Wechsel zählt kein Tipp, damit nichts doppelt losgeht */
+function tipp(t){if(Date.now()-wbTipp<500||!view.G)return;wbTipp=Date.now();tu({t:t,z:view.G.zug})}
+function blinkt(k){var s=document.getElementById('stirn');if(!s)return;s.classList.remove('gut','nein');void s.offsetWidth;s.classList.add(k)}
+var SPIEL={name:'Wer bin ich?',kanal:'werbin',pre:'wbi_',min:1,cfg:{modus:'frage',kat:'',sek:60,leute:3,namen:''},ruhig:3000,
+  lobby:function(v,chef){
+    document.body.classList.remove('wb-stirn');wbPhase='vorraum';
+    var m=v.cfg.modus,da=v.spieler.filter(function(i){return !v.weg[i]}).length,h='';
+    if(chef)h+='<label>Spielart</label><div class="modi">'+Object.keys(MODI).map(function(k){return opt('modus',k,MODI[k][0])}).join('')+'</div>';else h+='<label>Spielart</label><b style="font-size:19px">'+MODI[m][0]+'</b>';
+    h+='<p class="erklaer">'+MODI[m][1]+'</p>';
+    if(chef&&m==='tempo'){
+      h+='<label>Zeit pro Person</label><div class="chips">'+opt('sek',60,'60 Sekunden')+opt('sek',90,'90')+opt('sek',120,'120')+'</div>';
+      if(v.spieler.length<2)h+='<label>Wie viele raten?</label><div class="chips">'+[2,3,4,5,6,7,8].map(function(n){return opt('leute',n,n)}).join('')+'</div><label>Namen (freiwillig, mit Komma)</label><input id="namen" maxlength="110" placeholder="Mia, Ben, Lea" value="'+esc(v.cfg.namen||'')+'">';
+    }
+    if(chef)h+='<label>Thema</label><div class="chips">'+opt('kat','','Gemischt')+Object.keys(BEGRIFFE).map(function(k){return opt('kat',k,k)}).join('')+'</div>';else if(v.cfg.kat)h+='<label>Thema</label><b style="font-size:19px">'+esc(v.cfg.kat)+'</b>';
+    if(chef&&m==='frage'&&da<2){
+      h+='<p class="erklaer wb-hinweis">Hier braucht jeder ein Handy. Lad jemanden ein oder nimm „Reihum auf Zeit“.</p>';
+      setTimeout(function(){var s=document.getElementById('start');if(s)s.disabled=true},0);
+    }
+    return h;
+  },
+  zeigUhr:function(G){return G.phase==='stirn'},
+  badge:function(G,r){
+    var z=document.getElementById('wbzahl'),u=document.getElementById('wbzeit');
+    if(z&&G.phase==='gleich'){var n=Math.max(1,Math.min(4,r));if(r<=3&&wbTick!==G.n*10+n){wbTick=G.n*10+n;Ton.spiel('gib')}text(z,String(n))}
+    var zeit=Math.floor(r/60)+':'+('0'+r%60).slice(-2);if(u&&G.phase==='stirn'&&frist){text(u,zeit);u.classList.toggle('eng',r<=10)}
+    if(G.phase==='stirn'&&frist)return zeit;
+    return G.modus==='frage'&&G.phase==='spiel'?G.dabei.filter(function(i){return G.fertig[i]>0}).length+' von '+G.dabei.length+' erraten':'Runde '+G.runde;
+  },
+  bau:function(G,v){
+    var p=G.phase,art=wbArt(G);document.body.classList.toggle('wb-stirn',art==='stirn');
+    if(G.dabei.indexOf(me)<0&&p!=='ende')return huelle(G,'<div><h2>Runde läuft schon</h2><p>Bei der nächsten bist du dabei.</p></div>'+koepfe(G.dabei));
+    if(p==='gleich'){
+      if(G.modus==='tempo'&&!halte(G))return huelle(G,'<div><h2>Gleich geht’s los</h2><p>'+wbName(G,amZug(G))+' nimmt das Handy an die Stirn.</p></div><div class="wb-zahl" id="wbzahl">4</div>');
+      return huelle(G,'<div><h2>An die Stirn!</h2><p>Quer halten, Display zu den anderen.</p></div><div class="wb-zahl" id="wbzahl">4</div><p>Nicht selbst draufschauen.</p>');
+    }
+    if(art==='stirn')return huelle(G,stirn(G,G.modus==='frage'?'<button class="leise" id="auf">Aufgeben</button>'+(isHost?'<button class="leise" id="schluss">Runde beenden</button>':''):'<button class="leise" id="schluss">Meine Zeit beenden</button>'));
+    if(G.modus==='frage'){
+      if(p==='start')return huelle(G,'<div><h2>Gleich an die Stirn</h2><p>Jeder bekommt einen Begriff. Halt das Handy quer an die Stirn, Display zu den anderen. Deinen eigenen darfst du nicht sehen.</p></div>'+koepfe(G.dabei)+'<div class="fuss"><button class="go" id="bereit">Bereit</button>'+skip('Ohne den Rest los')+'</div>');
+      if(art==='zuschauen')return huelle(G,'<h2>Die Runde läuft</h2>');
+      if(art==='fertig')return huelle(G,'<h2>'+(G.fertig[me]>0?'Erraten!':'Aufgegeben')+'</h2><div class="frage"><small>Du warst</small><b>'+G.wort[me]+'</b></div><div><p>Jetzt hilfst du beim Antworten.</p></div><div class="wb-liste" id="wbandere"></div>'+(isHost?'<div class="fuss"><button class="leise" id="schluss">Runde beenden</button></div>':''));
+      /* Ende */
+      if(G.grund==='weg')var t='Runde abgebrochen',u='Es sind zu wenige da.';
+      else{var s=G.platz[0];t=!s?'Keiner hat es erraten':s===me?'Du warst zuerst!':nameVon(s)+' war zuerst';u=G.grund==='abbruch'?'Die Runde wurde beendet.':'Das wart ihr:'}
+      return huelle(G,'<div><h2>'+t+'</h2><p>'+u+'</p></div>'+endListe(G)+unten());
+    }
+    var wer=amZug(G),darf=isHost||wer===me;
+    if(p==='bereit')return huelle(G,'<div><h2>'+istDran(G,wer)+'</h2><p>'+(G.virtuell?'Gib '+G.namen[wer]+' das Handy. ':'')+'Nach dem Start: quer an die Stirn, Display zu den anderen. '+G.sek+' Sekunden.</p></div>'+(G.dran||G.runde>1?(G.virtuell?rangEigen(G):rang(G.punkte)):G.virtuell?'':koepfe(G.reihe,function(i){return{kl:i===wer?'gross':''}}))+
+      '<div class="fuss">'+(darf?'<button class="go" id="los">Los</button>':'')+(wer!==me?skip('Überspringen'):'')+'</div>');
+    if(p==='stirn')return huelle(G,'<div><h2>'+wbName(G,wer)+' rät</h2><p>Antwortet mit Ja oder Nein oder gebt Hinweise. Das Wort bleibt geheim.</p></div><div class="frage"><small id="wbthema"></small><b id="wbtext"></b></div><div class="wahl2"><button class="fake" id="passe">Weiter</button><button class="fakt" id="richtig">Richtig</button></div>');
+    if(p==='bilanz'){
+      var n=G.lauf.filter(function(x){return x.ok}).length;
+      return huelle(G,'<div><h2>'+(!G.virtuell&&wer===me?'Du hast ':wbName(G,wer)+' hat ')+'<span id="wbn">'+n+'</span> erraten</h2><p>'+(darf?'Verklickt? Tipp den Begriff an.':'Gleich geht’s weiter.')+'</p></div><div class="wb-liste">'+(G.lauf.length?G.lauf.map(function(x,i){return '<button data-i="'+i+'"'+(darf?'':' disabled')+'><span></span><em></em></button>'}).join(''):'<div><span>Kein Begriff geschafft</span></div>')+'</div><div class="fuss">'+(darf?'<button class="go" id="weiter">'+(G.dran+1<G.reihe.length?'Weiter':'Zum Ergebnis')+'</button>':'')+'</div>');
+    }
+    var best=Math.max.apply(null,G.reihe.map(function(i){return G.punkte[i]})),vorn=G.reihe.filter(function(i){return G.punkte[i]===best});
+    return huelle(G,'<div><h2>'+(!best?'Keine Punkte':vorn.length>1?'Gleichstand!':!G.virtuell&&vorn[0]===me?'Du liegst vorn!':wbName(G,vorn[0])+' liegt vorn')+'</h2><p>Jeder erratene Begriff zählt einen Punkt.</p></div>'+(G.virtuell?rangEigen(G):rang(G.punkte,G.plus,true))+unten());
+  },
+  nach:function(G,v){
+    var p=G.phase,art=wbArt(G);
+    if(wbPhase!==p)wbZu=wbPhase===null;wbPhase=p;
+    on('skip',function(){tu({t:'skip'})});on('vor',function(){tu({t:'vorraum'})});on('nochmal',function(b){b.disabled=true;setTimeout(function(){b.disabled=false},2500);tu({t:'nochmal'})});
+    on('bereit',function(){tu({t:'bereit'})});on('los',function(){tu({t:'los'})});on('weiter',function(b){b.disabled=true;tu({t:'weiter'})});
+    zweimal('schluss',function(){tu({t:'schluss'})});zweimal('auf',function(){tu({t:'auf'})});
+    if(art==='stirn'){
+      on('zudecken',function(){decke(true)});on('zeigen',function(){decke(false)});
+      on('drehen',function(){wbKipp=!wbKipp;ls('werbin_kipp',wbKipp?'1':'0');masse()});
+      decke(wbZu);Ton.spiel('start',{laut:.6});
+    }
+    on('richtig',function(){tipp('richtig')});on('passe',function(){tipp('passe')});
+    app.querySelectorAll('.szene:not(.geht) [data-i]').forEach(function(b){b.onclick=function(){tu({t:'dreh',i:+b.dataset.i})}});
+    if(art==='fertig'&&G.fertig[me]>0){later(250,feiern);Ton.spiel('sieg')}
+    if(p==='bilanz')Ton.spiel('ruf');
+    if(p==='ende'&&G.grund!=='weg'&&G.dabei.indexOf(me)>=0){
+      if(G.modus==='frage'){var erste=G.fertig[me]===1;if(erste)later(250,feiern);Ton.spiel(erste?'sieg':'schade',{nach:.2});werten('wbi'+room+G.runde+G.wort[me],(G.plus[me]||0)*20,erste)}
+      else{
+        var best=Math.max.apply(null,G.reihe.map(function(i){return G.punkte[i]}));
+        if(best&&(G.virtuell||G.punkte[me]===best)){later(250,feiern);Ton.spiel('sieg',{nach:.2})}else Ton.spiel('schade',{nach:.2});
+        if(!G.virtuell)werten('wbi'+room+G.runde+'-'+G.n,(G.plus[me]||0)*5,best>0&&G.punkte[me]===best&&G.reihe.length>1);
+      }
+    }
+  },
+  stand:function(G,v){
+    var w=document.getElementById('wb'),p=G.phase,k;
+    if(w&&w.dataset.art!==wbArt(G)){wechsel(SPIEL.bau(G,v));SPIEL.nach(G,v);w=document.getElementById('wb')}
+    /* Gäste merken sich die Begriffe auch: starten sie später selbst, kommen sie nicht wieder */
+    if(!isHost){if(G.begriff&&gesehen().indexOf(G.begriff)<0)merken(G.begriff);if(G.wort&&p==='spiel')for(k in G.wort)if(gesehen().indexOf(G.wort[k])<0)merken(G.wort[k])}
+    if(!w)return;
+    if(p==='start'){haken(function(i){return G.bereit[i]});var b=document.getElementById('bereit');if(b&&G.bereit[me]){b.disabled=true;text(b,'Warte auf die anderen')}return}
+    haken(function(){return false});
+    if(w.dataset.art==='fertig'){
+      var a=document.getElementById('wbandere'),dran=amZug(G);
+      var h=G.reihe.filter(function(i){return i!==me}).map(function(i){return '<div><span>'+nameVon(i)+': '+G.wort[i]+'</span><em>'+(G.fertig[i]>0?'erraten':G.fertig[i]?'aufgegeben':i===dran?'fragt':'wartet')+'</em></div>'}).join('');
+      if(a.dataset.h!==h){a.dataset.h=h;a.innerHTML=h}
+    }
+    if(w.dataset.art==='stirn')this.anDerStirn(G);
+    if(w.dataset.art==='helfen'){var t=document.getElementById('wbtext');if(t.textContent!==G.begriff){text(t,G.begriff);text(document.getElementById('wbthema'),G.thema)}}
+    if(p==='bilanz'){
+      text(document.getElementById('wbn'),String(G.lauf.filter(function(x){return x.ok}).length));
+      w.querySelectorAll('[data-i]').forEach(function(e){var x=G.lauf[+e.dataset.i];e.classList.toggle('ok',x.ok);text(e.firstChild,x.w);text(e.lastChild,x.ok?'richtig':'nicht')});
+    }
+  },
+  anDerStirn:function(G){
+    var s=document.getElementById('stirn'),u=document.getElementById('wbunten'),kopfz=document.getElementById('wbwer'),b=document.getElementById('wbwort').firstChild;
+    var frageArt=G.modus==='frage',wer=amZug(G),dran=!frageArt||wer===me,neues=frageArt?G.wort[me]:G.begriff;
+    if(b.textContent!==neues){b.textContent=neues;einpassen()}
+    if(s.dataset.z===String(G.zug))return;var erst=s.dataset.z===undefined;s.dataset.z=G.zug;
+    if(!erst&&!frageArt&&G.lauf.length){var gut=G.lauf[G.lauf.length-1].ok;blinkt(gut?'gut':'nein');Ton.spiel(gut?'gut':'karte',{laut:.6})}
+    s.classList.toggle('dran',frageArt&&dran);
+    if(frageArt){
+      /* die Zeile oben ist für die anderen: wessen Handy das ist */
+      kopfz.innerHTML=esc(nick)+' <small>'+esc(G.thema[me])+'</small>';
+      u.innerHTML=dran?'<button class="wb-nein" id="nein">Nein</button><button class="wb-ja" id="erraten">Erraten!</button>':'<p>'+nameVon(wer)+' fragt</p>';
+      on('nein',function(){tipp('nein')});zweimal('erraten',function(){tipp('erraten')});
+      if(dran&&!erst&&navigator.vibrate)try{navigator.vibrate(120)}catch(e){}
+    }else{
+      var n=G.lauf.filter(function(x){return x.ok}).length;
+      kopfz.innerHTML='<b id="wbzeit">'+(frist?Math.floor(Math.ceil((frist-Date.now())/1000)/60)+':'+('0'+Math.max(0,Math.ceil((frist-Date.now())/1000))%60).slice(-2):'')+'</b> <small>'+n+' richtig · '+esc(G.thema)+'</small>';
+      if(!u.firstChild){u.innerHTML='<button class="wb-nein" id="passe">Weiter</button><button class="wb-ja" id="richtig">Richtig</button>';on('passe',function(){tipp('passe')});on('richtig',function(){tipp('richtig')})}
+    }
+  }};
+/* Namen fürs Spiel an einem Handy: beim Tippen merken, ohne den Vorraum neu zu bauen */
+app.addEventListener('input',function(e){if(e.target.id!=='namen')return;H.cfg.namen=view.cfg.namen=e.target.value;ls(SPIEL.pre+'state_'+room,JSON.stringify(H))});
+</script><script src="party.js?v=4"></script><script src="team.js?v=17"></script><script>los();
+/* allein und noch ohne Netz zeigt view sonst auf dieselben Objekte wie H, dann wird die erste Änderung nicht gezeichnet */
+if(view)view=JSON.parse(JSON.stringify(view));</script></body></html>

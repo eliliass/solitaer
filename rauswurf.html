@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Rauswurf – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=7"><link rel="stylesheet" href="party.css?v=2"><link rel="stylesheet" href="rauswurf.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="rauswurf-regeln.js?v=1"></script>
+<script>
+/* Rauswurf: Würfelrennen um einen geschwungenen Rundweg */
+var SITZ=['#f3c545','#ff7a8a','#37b9b4','#a98bff'],NAMEN=['Karim','Yara','Sami','Nour'];
+/* jede Farbe hat auch ein eigenes Zeichen, damit man sie ohne Farbsehen unterscheidet */
+var ZEICHEN=['M0 -7.6L2.1 -2.6L7.4 -2.3L3.3 1.2L4.7 6.4L0 3.5L-4.7 6.4L-3.3 1.2L-7.4 -2.3L-2.1 -2.6Z','M0 -5.6A5.6 5.6 0 1 1 -.1 -5.6Z','M0 -7.4L6.2 0L0 7.4L-6.2 0Z','M-5.2 -5.2H5.2V5.2H-5.2Z'];
+var ROBOTER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="16" height="11" rx="3.5"/><path d="M12 8V4.5M9 13v1M15 13v1"/><circle cx="12" cy="3.6" r="1" fill="currentColor"/></svg>';
+var AUGEN=[[],[4],[2,6],[2,4,6],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+/* ---------- Geometrie: eine Blüte mit vier Buchten, in den Buchten beginnen die Zielwege ---------- */
+var RX=160,RY=196,WELLE=.1,LAGER=[[-143,189],[-143,-189],[143,-189],[143,189]],PLATZ=[[-14,-14],[14,-14],[-14,14],[14,14]];
+function bogen(th){var f=1+WELLE*Math.cos(4*th);return{x:RX*f*Math.cos(th),y:RY*f*Math.sin(th)}}
+function r1(x){return Math.round(x*10)/10}
+var WEG=(function(){
+  var felder=[],j,i,k,N=240;
+  for(j=0;j<4;j++){
+    var a=(135+90*j)*Math.PI/180,l=[0],p=bogen(a),q;
+    for(i=1;i<=N;i++){q=bogen(a+Math.PI/2*i/N);l.push(l[i-1]+Math.hypot(q.x-p.x,q.y-p.y));p=q}
+    for(k=1;k<=10;k++){
+      var soll=l[N]*k/10;for(i=1;i<N&&l[i]<soll-.001;i++);
+      var th=a+Math.PI/2*(i-1+(soll-l[i-1])/(l[i]-l[i-1]))/N,m=bogen(th),v=bogen(th-.01),n=bogen(th+.01);
+      felder.push({x:r1(m.x),y:r1(m.y),w:r1(Math.atan2(n.y-v.y,n.x-v.x)*180/Math.PI)});
+    }
+  }
+  return felder;
+})();
+/* k-tes Zielfeld der Ecke j bei n Figuren */
+function zielPos(j,k,n){var v=bogen((135+90*j)*Math.PI/180),d=Math.hypot(v.x,v.y),r=d-(k+1)*(n===4?27:40);return{x:r1(v.x/d*r),y:r1(v.y/d*r),w:r1(Math.atan2(v.y,v.x)*180/Math.PI)}}
+/* wo steht Figur i der Farbe s, wenn sie auf p ist? Jeder sieht sein eigenes Lager unten links */
+function ecke(s){return (s-B.rot+4)%4}
+function ort(s,i,p){
+  var j=ecke(s);
+  if(p<0)return{x:LAGER[j][0]+PLATZ[i][0],y:LAGER[j][1]+(B.fig===2?0:PLATZ[i][1])};
+  if(p>=40)return zielPos(j,p-40,B.fig);
+  return WEG[(j*10+p)%40];
+}
+function zeichen(s,farbe,g){return '<path d="'+ZEICHEN[s]+'" fill="'+farbe+'"'+(g?' transform="scale('+g+')"':'')+'/>'}
+function brettSvg(G){
+  var h='<svg viewBox="-186 -228 372 456" role="group" aria-label="Spielbrett">',i,s,k,p,d='';
+  for(i=0;i<=160;i++){p=bogen(i/160*Math.PI*2);d+=(i?'L':'M')+r1(p.x)+' '+r1(p.y)}
+  h+='<path d="'+d+'Z" fill="#0000001f" stroke="none"/><path d="'+d+'Z" fill="none" stroke="#ffffff17" stroke-width="31"/>';
+  /* Zielwege und Lager */
+  for(s=0;s<4;s++){
+    var j=ecke(s),f=SITZ[s],an=!!G.sitz[s],v=bogen((135+90*j)*Math.PI/180),z=zielPos(j,G.fig-1,G.fig);
+    h+='<g opacity="'+(an?1:.32)+'"><path d="M'+r1(v.x)+' '+r1(v.y)+'L'+z.x+' '+z.y+'" stroke="'+f+'" stroke-width="5" stroke-opacity=".35"/>';
+    for(k=0;k<G.fig;k++){p=zielPos(j,k,G.fig);h+='<rect x="-10.5" y="-10.5" width="21" height="21" rx="7" style="fill:var(--blatt-tief,#2a0a12)" stroke="'+f+'" stroke-width="2.4" transform="translate('+p.x+' '+p.y+') rotate('+p.w+')"/>'}
+    h+='<circle cx="'+LAGER[j][0]+'" cy="'+LAGER[j][1]+'" r="36" fill="'+f+'" fill-opacity=".16" stroke="'+f+'" stroke-width="2.5"/>';
+    for(k=0;k<G.fig;k++){p=ort(s,k,-1);h+='<circle cx="'+p.x+'" cy="'+p.y+'" r="11.5" fill="#0000008c"/><g transform="translate('+p.x+' '+p.y+')" opacity=".45">'+zeichen(s,f,.8)+'</g>'}
+    h+='</g>';
+  }
+  /* die 40 Felder des Rundwegs */
+  for(i=0;i<40;i++){
+    p=WEG[i];var start=i%10===0?(Math.floor(i/10)+B.rot)%4:-1,an2=start>=0&&G.sitz[start];
+    h+='<rect x="-11.5" y="-11.5" width="23" height="23" rx="7.5" fill="'+(an2?SITZ[start]:'#f1e5cc')+'" fill-opacity="'+(an2?1:.93)+'" transform="translate('+p.x+' '+p.y+') rotate('+p.w+')"/>';
+    if(an2)h+='<g transform="translate('+p.x+' '+p.y+')">'+zeichen(start,'#24070f',.95)+'</g>';
+  }
+  h+='<g fill="none" stroke="#ffe2a8" stroke-opacity=".3" stroke-width="1.4"><rect x="-17" y="-17" width="34" height="34"/><rect x="-17" y="-17" width="34" height="34" transform="rotate(45)"/><circle r="31"/></g>';
+  h+='<g id="rwz"></g><g id="rwf">';
+  for(s=0;s<4;s++)if(G.sitz[s])for(k=0;k<G.fig;k++)h+='<g class="rw-fig" data-s="'+s+'" data-f="'+k+'"><ellipse cy="5" rx="12" ry="10" fill="#0007"/><circle class="ring" r="17"/><circle r="12.5" fill="'+SITZ[s]+'" stroke="#24070f" stroke-width="2.2"/><circle r="9.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.3"/>'+zeichen(s,'#24070f',.85)+'</g>';
+  return h+'</g></svg>';
+}
+/* ---------- Anzeige ---------- */
+var B=null;
+function meinSitz(G){return G.sitz.indexOf(me)}
+function wer(G,s){var id=G.sitz[s];return id==='bot'?NAMEN[s]:nameVon(id)}
+function szeneJetzt(){return $('.szene:not(.geht)')}
+function lage(p){return 'translate('+p.x+'px,'+p.y+'px)'}
+function figur(s,i){return B.el.querySelector('.rw-fig[data-s="'+s+'"][data-f="'+i+'"]')}
+/* Bildschirmpunkt eines Brettpunkts */
+function massstab(){var r=B.svg.getBoundingClientRect();return{r:r,k:Math.min(r.width/372,r.height/456)}}
+function aufApp(p){var m=massstab(),a=app.getBoundingClientRect();return{x:m.r.left+m.r.width/2+p.x*m.k-a.left,y:m.r.top+m.r.height/2+p.y*m.k-a.top}}
+function bauBrett(G){
+  var s=szeneJetzt(),sitz=meinSitz(G),feld=s.querySelector('.rw-feld');
+  B={el:s,rot:sitz<0?0:sitz,fig:G.fig,sitze:G.sitz.join(),zugNr:G.zugNr,wurfNr:G.wurfNr,rollt:false,ende:false,dran:null,gesendet:-1,frisch:true};
+  feld.innerHTML=brettSvg(G);B.svg=feld.firstChild;
+  G.f.forEach(function(l,c){if(G.sitz[c])l.forEach(function(p,i){figur(c,i).style.transform=lage(ort(c,i,p))})});
+  B.svg.addEventListener('click',tipp);
+  B.svg.addEventListener('keydown',function(e){var g=e.target.closest('.rw-fig.kann');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();waehle(+g.dataset.f)}});
+}
+function meineZuege(G){return G.phase==='zug'&&G.sitz[G.turn]===me&&!B.rollt&&B.gesendet!==G.schritt?zuege(G,G.turn,G.w):[]}
+/* Tipp aufs Brett: die nächste Figur oder das nächste Zielfeld, das gerade geht */
+function tipp(e){
+  var G=view.G,l=meineZuege(G);if(!l.length)return;
+  var m=massstab(),x=(e.clientX-m.r.left-m.r.width/2)/m.k,y=(e.clientY-m.r.top-m.r.height/2)/m.k,best=null,d=34;
+  l.forEach(function(z){[ort(G.turn,z.f,z.von),ort(G.turn,z.f,z.nach)].forEach(function(p,n){var a=Math.hypot(p.x-x,p.y-y)+n*.5;if(a<d){d=a;best=z}})});
+  if(best)waehle(best.f);
+}
+function waehle(i){var G=view.G;if(!meineZuege(G).some(function(z){return z.f===i}))return;B.gesendet=G.schritt;markiere();tu({t:'zug',f:i,s:G.schritt})}
+/* was man antippen kann */
+function markiere(){
+  var G=view.G,l=meineZuege(G),z=B.svg.querySelector('#rwz'),h='',war={};
+  B.el.querySelectorAll('.rw-fig').forEach(function(g){
+    var an=l.some(function(m){return +g.dataset.s===G.turn&&+g.dataset.f===m.f});g.classList.toggle('kann',an);
+    if(an){g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label','Figur ziehen');g.parentNode.appendChild(g)}else{g.removeAttribute('tabindex');g.removeAttribute('role')}
+  });
+  l.forEach(function(m){if(war[m.nach])return;war[m.nach]=1;var p=ort(G.turn,m.f,m.nach),treffer=getroffen(G,G.turn,m.nach).length;
+    h+='<g class="rw-ziel" transform="translate('+p.x+' '+p.y+')"><circle r="15.5" stroke="'+(treffer?'#ff4d62':'#fff')+'"/></g>'});
+  if(z.innerHTML!==h)z.innerHTML=h;
+}
+function setzeAugen(w){
+  var b=B.el.querySelector('.rw-w');b.classList.toggle('leer',!w);
+  b.querySelectorAll('i').forEach(function(e,i){e.classList.toggle('an',!!w&&AUGEN[w].indexOf(i)>=0)});
+}
+function rolle(w){
+  var b=B.el.querySelector('.rw-w'),bb=B,n=0;B.rollt=true;Ton.spiel('gib');
+  if(b.animate&&!REDUCE)b.animate([{rotate:'0deg',scale:1},{rotate:'200deg',scale:1.16,offset:.55},{rotate:'360deg',scale:1}],{duration:480,easing:'cubic-bezier(.3,.7,.4,1)'});
+  (function weiter(){if(B!==bb)return;if(++n>6){B.rollt=false;setzeAugen(view.G.wurf.w);Ton.spiel('karte',{laut:.45});texte(view.G);markiere();return}setzeAugen(1+Math.floor(Math.random()*6));later(68,weiter)})();
+}
+/* Figur hüpft Feld für Feld, Rausgeworfene fliegen heim */
+function huepfe(G){
+  var z=G.zug,g=figur(z.s,z.f),orte=[ort(z.s,z.f,z.von)],p,dauer;if(!g)return;
+  if(z.von<0)orte.push(ort(z.s,z.f,z.nach));else for(p=z.von+1;p<=z.nach;p++)orte.push(ort(z.s,z.f,p));
+  dauer=z.von<0?420:(orte.length-1)*150;
+  g.parentNode.appendChild(g);g.style.transform=lage(orte[orte.length-1]);
+  if(g.animate&&!REDUCE){
+    var k=[{transform:lage(orte[0])+' scale(1)',easing:'ease-out'}],n=orte.length-1,i;
+    for(i=0;i<n;i++){var a=orte[i],b=orte[i+1];
+      k.push({transform:lage({x:(a.x+b.x)/2,y:(a.y+b.y)/2-(z.von<0?46:15)})+' scale('+(z.von<0?1.45:1.22)+')',offset:(i+.5)/n,easing:'ease-in'});
+      k.push({transform:lage(b)+' scale(1)',offset:(i+1)/n,easing:'ease-out'});}
+    g.animate(k,{duration:dauer});
+  }else dauer=0;
+  z.raus.forEach(function(o){
+    var e=figur(o.s,o.f);if(!e)return;var von=ort(o.s,o.f,o.von),heim=ort(o.s,o.f,-1);e.style.transform=lage(heim);
+    if(e.animate&&!REDUCE)e.animate([{transform:lage(von)+' scale(1) rotate(0deg)'},{transform:lage({x:(von.x+heim.x)/2,y:(von.y+heim.y)/2-70})+' scale(1.5) rotate(200deg)',offset:.5},{transform:lage(heim)+' scale(1) rotate(360deg)'}],{duration:620,delay:dauer,fill:'backwards',easing:'ease-in-out'});
+  });
+  if(z.raus.length)later(dauer,function(){
+    var q=aufApp(orte[orte.length-1]),opfer=z.raus[0].s;Ton.spiel('stempel',{laut:.75});kick(7);
+    T.S.ring(q.x,q.y,10,70,SITZ[z.s],{lw:6});T.S.sparks(q.x,q.y,26,SITZ[opfer],420);
+    rufe(G.sitz[opfer]===me?wer(G,z.s)+' wirft dich raus!':z.s===meinSitz(G)?'Du wirfst '+wer(G,opfer)+' raus!':wer(G,opfer)+' fliegt raus!');
+  });
+  else if(G.sitz[z.s]===me)later(dauer,function(){Ton.spiel('karte',{laut:.6})});
+}
+function rufe(t){
+  var f=B.el.querySelector('.rw-feld'),alt=f.querySelector('.rw-ruf');if(alt)alt.remove();
+  var e=document.createElement('div');e.className='says rw-ruf';e.innerHTML=t;f.appendChild(e);
+  spring(e,[{transform:'translateX(-50%) translateY(12px) scale(.9)',opacity:0},{transform:'translateX(-50%)',opacity:1}],520);later(1600,function(){Weich.fort(e,280)});
+}
+function malLeute(G,v){
+  var box=B.el.querySelector('.rw-leute'),start=B.rot,k,h='',reihe=[];
+  for(k=0;k<4;k++){var s=(start+k)%4;if(G.sitz[s])reihe.push(s)}
+  var sig=reihe.map(function(s){return s+G.sitz[s]+(G.sitz[s]==='bot'?'':gesicht(G.sitz[s]).length+nameVon(G.sitz[s]))}).join();
+  if(box.dataset.sig!==sig){
+    box.dataset.sig=sig;
+    box.innerHTML=reihe.map(function(s){var id=G.sitz[s],bot=id==='bot';return '<div class="rw-wer" data-s="'+s+'" style="--t:'+SITZ[s]+'"><div class="av"'+(bot?'':' data-g="'+id+'"')+'>'+(bot?ROBOTER:gesicht(id))+'</div>'+
+      '<svg class="rw-sym" viewBox="-10 -10 20 20" aria-hidden="true"><circle r="10" fill="'+SITZ[s]+'"/>'+zeichen(s,'#24070f',.9)+'</svg><b>'+wer(G,s)+'</b><small></small></div>'}).join('');
+  }
+  box.querySelectorAll('.rw-wer').forEach(function(e){
+    var s=+e.dataset.s,drin=G.f[s].filter(function(p){return p>=40}).length;
+    text(e.querySelector('small'),drin+' von '+G.fig+' im Ziel');
+    e.classList.toggle('dran',G.turn===s&&G.phase!=='ende');e.classList.toggle('weg',!!v.weg[G.sitz[s]]);
+  });
+}
+function texte(G){
+  var mein=G.sitz[G.turn]===me,n=wer(G,G.turn),t='',u='',b=B.el.querySelector('.rw-w'),kann=mein&&G.phase==='wurf'&&!B.rollt&&B.gesendet!==G.schritt;
+  b.disabled=!kann;b.classList.toggle('los',kann);b.classList.toggle('rollt',B.rollt);b.style.setProperty('--t',SITZ[B.rollt&&G.wurf?G.wurf.s:G.turn]);
+  b.setAttribute('aria-label',kann?'Würfeln':G.wurf?'Gewürfelt: '+G.wurf.w:'Würfel');
+  if(B.rollt){return}
+  if(G.phase==='wurf'){
+    var nochmal=G.w===6&&G.wurf&&G.wurf.s===G.turn&&!G.versuch;
+    t=mein?(nochmal?'Eine 6! Würfle nochmal':'Du bist dran'):n+(nochmal?' würfelt nochmal':' ist dran');
+    u=G.versuch?(3-G.versuch===1?'Noch ein Versuch auf die 6':'Noch '+(3-G.versuch)+' Versuche auf die 6'):mein?'Tipp auf den Würfel':'';
+  }else if(G.phase==='zug'){
+    var l=verschiedene(zuege(G,G.turn,G.w)),eins=l.length===1;
+    t=mein?(eins?'Nur ein Zug möglich':'Wähle eine Figur'):n+' zieht';
+    u=eins&&l[0].von<0?'Raus aus dem Lager':mein&&!eins?'Tipp auf Figur oder Zielfeld':'';
+  }else if(G.phase==='passt'){t=mein?'Kein Zug möglich':n+' kann nicht ziehen';u='Gewürfelt: '+G.w}
+  else{t=G.sieger===meinSitz(G)?'Du hast gewonnen':wer(G,G.sieger)+' gewinnt'}
+  var p=B.el.querySelector('.rw-info'),h=t+(u?'<small>'+u+'</small>':'');if(p.innerHTML!==h)p.innerHTML=h;
+}
+function schluss(G,spaet){
+  var f=B.el.querySelector('.rw-feld');if(f.querySelector('.rw-ende'))return;
+  var mine=meinSitz(G),ich=G.sieger===mine,l=[0,1,2,3].filter(function(s){return G.sitz[s]}).sort(function(a,b){return (b===G.sieger)-(a===G.sieger)||stand(G,b)-stand(G,a)});
+  var d=document.createElement('div');d.className='rw-ende';
+  d.innerHTML='<h2>'+(ich?'Du hast gewonnen!':wer(G,G.sieger)+' gewinnt')+'</h2><div class="rang">'+l.map(function(s){
+    var id=G.sitz[s],bot=id==='bot',siege=bot?0:G.punkte[id]||0,drin=G.f[s].filter(function(p){return p>=40}).length;
+    return '<div class="'+(s===G.sieger?'s1':'')+'" style="--t:'+SITZ[s]+'"><i'+(bot?'':' data-g="'+id+'"')+'>'+(bot?ROBOTER:gesicht(id))+'</i><span>'+wer(G,s)+(siege?' <small>'+siege+(siege===1?' Sieg':' Siege')+'</small>':'')+'</span><b>'+drin+'/'+G.fig+'</b></div>'}).join('')+'</div>'+
+    '<div class="fuss">'+(isHost?'<button id="vor">Einstellungen</button>':'')+'<button class="go" id="nochmal">Noch eine Runde</button></div>';
+  f.appendChild(d);
+  spring(d,[{opacity:0,scale:.9},{opacity:1,scale:1}],520);
+  on('nochmal',function(b){b.disabled=true;setTimeout(function(){b.disabled=false},2500);tu({t:'nochmal'})});on('vor',function(){tu({t:'vorraum'})});
+  if(mine>=0){werten('raus'+room+G.gid,ich?200:0,ich);if(!spaet)Ton.spiel(ich?'sieg':'schade',{nach:.2});if(ich&&!spaet)feiern()}
+}
+var SPIEL={name:'Rauswurf',kanal:'rauswurf',pre:'raus_',min:1,cfg:{plaetze:4,figuren:4},ruhig:0,
+  lobby:function(v,chef){
+    var h='';
+    if(chef)h+='<label>Farben am Brett</label><div class="chips">'+opt('plaetze',2,'Zwei')+opt('plaetze',3,'Drei')+opt('plaetze',4,'Vier')+'</div><label>Figuren je Farbe</label><div class="chips">'+opt('figuren',4,'Vier, lange Partie')+opt('figuren',2,'Zwei, schnelle Partie')+'</div><p class="erklaer">Freie Farben übernimmt der Computer.</p>';
+    else h+='<p class="erklaer">'+v.cfg.plaetze+' Farben, '+v.cfg.figuren+' Figuren je Farbe. Freie Farben übernimmt der Computer.</p>';
+    return h+'<ul class="regeln"><li>Mit einer <b>6</b> kommt eine Figur aus dem Lager. Nach jeder 6 würfelst du noch einmal.</li><li>Wartet noch eine im Lager, muss sie bei einer 6 raus, und das Startfeld muss danach frei werden.</li><li>Ist keine Figur unterwegs, hast du drei Würfe für die 6.</li><li>Landest du auf einer fremden Figur, fliegt sie zurück ins Lager. Auf eigene darfst du nicht.</li><li>Ins Ziel geht es nur mit passender Zahl. Wer zuerst alle Figuren drin hat, gewinnt.</li></ul>';
+  },
+  zeigUhr:function(G){return G.art==='frist'},
+  badge:function(G,r){return G.art==='frist'&&frist&&r<=15?r+' s':'Runde '+G.runde},
+  bau:function(){
+    return '<div class="rw-leute"></div><div class="rw-feld"></div><div class="rw-fuss"><button class="rw-w leer" id="wurf" aria-label="Würfel">'+'<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></button><p class="rw-info" aria-live="polite"></p></div>';
+  },
+  nach:function(G,v,spaet){
+    B=null;
+    on('wurf',function(){var g=view.G;if(!B||g.phase!=='wurf'||g.sitz[g.turn]!==me||B.gesendet===g.schritt)return;B.gesendet=g.schritt;texte(g);tu({t:'wurf',s:g.schritt})});
+  },
+  stand:function(G,v){
+    var sitz=meinSitz(G),rot=sitz<0?0:sitz;
+    if(!B||B.el!==szeneJetzt()||B.rot!==rot||B.sitze.split(',').map(function(x){return x?1:0}).join()!==G.sitz.map(function(x){return x?1:0}).join()){bauBrett(G);if(G.wurf)setzeAugen(G.wurf.w)}
+    frist=G.art==='frist'&&v.rest?Date.now()+v.rest:0;
+    malLeute(G,v);
+    var neuZug=B.zugNr!==G.zugNr,neuWurf=B.wurfNr!==G.wurfNr;
+    if(neuZug){B.zugNr=G.zugNr;huepfe(G)}
+    /* Sicherheitsnetz: alles, was nicht gerade hüpft, steht dort, wo es laut Stand steht */
+    G.f.forEach(function(l,c){if(G.sitz[c])l.forEach(function(p,i){var g=figur(c,i),t=lage(ort(c,i,p));if(g.style.transform!==t)g.style.transform=t})});
+    if(neuWurf){B.wurfNr=G.wurfNr;rolle(G.wurf.w)}
+    if(G.sitz[G.turn]===me&&B.dran!==G.turn&&!B.frisch&&G.dabei.length>1&&G.phase==='wurf')Ton.spiel('frei');
+    B.dran=G.turn;
+    texte(G);markiere();
+    if(G.phase==='ende'&&!B.ende){B.ende=true;var spaet=B.frisch;later(spaet?0:G.warte+500,function(){schluss(view.G,spaet)})}
+    B.frisch=false;
+  }};
+</script><script src="party.js?v=4"></script><script src="team.js?v=17"></script><script>
+/* am Brett ist Platz für vier */
+MAX=4;
+var zeigen=render;
+render=function(){
+  if(!gone&&!isHost&&view&&view.spieler.length>=MAX&&view.spieler.indexOf(me)<0){T=null;app.innerHTML='<div class="lobby">Diese Runde ist voll, vier Leute sind schon da.<div class="row"><a class="pill" href="index.html">Zu den Spielen</a></div></div>';return}
+  zeigen();
+};
+los();</script></body></html>

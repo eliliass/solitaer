@@ -1,0 +1,29 @@
+/* Stadt Land Fluss. Baut auf tisch.css und party.css auf */
+.bst{display:grid;place-items:center;flex:none;width:64px;height:72px;border-radius:16px;background:linear-gradient(160deg,#fffefa,#ecdfc7);color:#24070f;font-size:46px;font-weight:900;line-height:1;box-shadow:0 10px 26px #0007}
+.bst.riesig{width:min(62vw,240px,32vh);height:auto;aspect-ratio:.82;border-radius:28px;font-size:min(36vw,140px,19vh)}
+.szene.liste{justify-content:flex-start;gap:8px;padding-top:6px}.szene.liste>*{flex:none}
+.kopfz{display:flex;align-items:center;justify-content:center;gap:14px;width:min(400px,100%);text-align:left}.szene .kopfz h2{font-size:24px}.szene .kopfz p{margin-top:3px;font-size:14px}
+.szene.liste>.felder,.szene.liste>.antw{flex:1 1 0;min-height:0;width:min(400px,100%);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;padding:2px 3px}
+/* Zettel zum Ausfüllen */
+label.feld{position:relative;display:block;flex:none;margin:0;opacity:1;text-align:left;font-size:13px;background:#0004;border-radius:14px;padding:6px 40px 4px 12px;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .25s}
+label.feld span{display:block;opacity:.65;font-weight:600;line-height:1.2}
+label.feld input{display:block;margin:0;padding:2px 0;background:none;border-radius:0;text-align:left;font-size:19px;font-weight:600;outline:none}label.feld input::placeholder{color:#fff4;font-weight:400}
+label.feld:focus-within{box-shadow:inset 0 0 0 1.5px #fff8}label.feld.gut{box-shadow:inset 0 0 0 1.5px #7ff0a8aa}label.feld.falsch{box-shadow:inset 0 0 0 1.5px #ff5a6c}
+label.feld i{position:absolute;right:12px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:#7ff0a8;color:#0c3a20;display:grid;place-items:center;scale:.2;opacity:0;transition:scale .4s var(--schwung),opacity .2s}label.feld i svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}label.feld.gut i{scale:1;opacity:1}
+/* wie weit die anderen sind */
+.mit .koepfe{gap:4px 3px}.mit .kopf{width:37px;font-size:11px}.mit .kopf .av{width:32px;height:32px;font-size:14px;margin-bottom:2px}.mit .kopf .ok{right:0;top:18px;width:18px;height:18px}.mit .kopf small{font-size:11px;font-variant-numeric:tabular-nums}
+.fuss button.stopp{min-width:200px;font-size:20px;font-weight:900;letter-spacing:.02em;background:linear-gradient(#ee5a69,#c42a40);box-shadow:0 6px 20px #c42a4066,inset 0 1px #fff5}.fuss button.stopp:disabled{opacity:.35;box-shadow:none}
+/* Antworten prüfen */
+.antw button{display:flex;align-items:center;gap:10px;flex:none;width:100%;min-height:52px;text-align:left;padding:5px 12px 5px 8px;border-radius:14px;background:#0004}
+.antw button:disabled{opacity:1}.antw button.ich{background:#0002}
+.antw button>i{position:relative;width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;background:#2a0a12;color:var(--t);box-shadow:inset 0 0 0 1.5px var(--t);display:grid;place-items:center;font:700 14px -apple-system,system-ui,sans-serif}.antw button>i img{width:100%;height:100%;object-fit:cover}
+.antw span{flex:1;min-width:0}.antw small{display:block;font-size:12px;font-weight:500;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.antw b{display:block;font-size:18px;line-height:1.2;overflow-wrap:anywhere}
+.antw em{flex:none;font-style:normal;text-align:right;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:#7ff0a8}.antw em small{font-weight:600}.antw .null em{color:#ff97a3}
+.antw .null b{opacity:.5}.antw .raus b{text-decoration:line-through;text-decoration-thickness:2px}.antw button.meins{box-shadow:inset 0 0 0 2px #ff5a6c}
+.antw .nein{display:flex;flex:none;gap:0}.antw .nein u{width:18px;height:18px;margin-left:-5px;border-radius:50%;overflow:hidden;background:#ff5a6c;color:#2a0a12;border:1.5px solid #ff5a6c;display:grid;place-items:center;text-decoration:none;font:700 9px -apple-system,system-ui,sans-serif}.antw .nein u img{width:100%;height:100%;object-fit:cover}
+.szene .uhr{width:min(400px,100%)}
+.eigene{display:flex;gap:8px;margin-top:14px}#tblatt .eigene input{margin:0;flex:1;min-width:0;width:auto}#tblatt .eigene button{flex:none;width:auto;margin:0;padding:0 20px}
+/* Tastatur offen: alles Entbehrliche weg */
+html.tasten .mit,html.tasten .top,html.tasten .kopfz p{display:none}html.tasten .bst{width:40px;height:44px;font-size:28px;border-radius:11px}html.tasten .szene.liste{padding:2px 0;gap:5px}html.tasten .fuss button{padding:8px 18px;min-height:40px}html.tasten .fuss .leise{display:none}html.tasten .buehne{margin-top:0}
+@media(min-width:700px) and (min-height:700px){.bst{width:92px;height:104px;font-size:66px}.szene .kopfz h2{font-size:36px}.szene .kopfz p{font-size:18px}.kopfz,.szene.liste>.felder,.szene.liste>.antw,.szene .uhr{width:560px}label.feld{font-size:16px}label.feld input{font-size:24px}.antw button{min-height:66px}.antw b{font-size:23px}.mit .kopf{width:70px;font-size:14px}.mit .kopf .av{width:52px;height:52px;font-size:22px}}
+@media(max-height:700px){.bst{width:52px;height:58px;font-size:37px}.bst.riesig{width:min(50vw,30vh);height:auto;font-size:17vh}.szene .kopfz h2{font-size:21px}.antw button{min-height:44px;padding-top:2px;padding-bottom:2px}.antw b{font-size:16px}.mit .kopf b{display:none}}

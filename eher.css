@@ -1,0 +1,20 @@
+/* Wer würde eher ...? Baut auf tisch.css und party.css auf */
+.abstimmen{width:100%;display:flex;justify-content:center}.szene p.zaehl{margin:0;font-size:13px}
+.n5 .koepfe,.n6 .koepfe{max-width:330px}
+@media(max-width:699px){.n7 .koepfe,.n8 .koepfe{max-width:350px;gap:10px 6px}.n7 button.kopf,.n8 button.kopf{width:78px}.n7 button.kopf .av,.n8 button.kopf .av{width:56px;height:56px;font-size:22px}.n7 button.kopf .ok,.n8 button.kopf .ok{right:8px;top:44px}}
+.szene p.wfrage{font-size:17px;font-weight:600;opacity:.9;max-width:420px}
+/* Ergebnis einer Frage: eine Zeile je Person, der Balken wächst */
+.balken{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;width:min(400px,100%)}
+.bz{display:flex;align-items:center;gap:10px;background:#0003;border-radius:13px;padding:6px 14px 7px 8px;text-align:left;transition:scale .5s var(--feder),background-color .3s}
+.bz>i,.urk>i{width:30px;height:30px;border-radius:50%;overflow:hidden;background:#2a0a12;color:var(--t);box-shadow:inset 0 0 0 1.5px var(--t);display:grid;place-items:center;font:700 13px -apple-system,system-ui,sans-serif;flex:none}.bz>i img,.urk>i img{width:100%;height:100%;object-fit:cover}
+.bz>div{flex:1;min-width:0}.bz .nz{display:flex;align-items:center;gap:8px;min-height:20px}.bz .nz span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:15px}
+.bz .stimmen{margin:0;min-height:0;font-style:normal;flex:none}.bz .stimmen i{width:20px;height:20px;margin:0 -3px;font-size:10px;line-height:16px;text-align:center}
+.bz u{display:block;height:7px;border-radius:4px;background:#0005;overflow:hidden;margin-top:3px}.bz s{display:block;height:100%;border-radius:4px;background:var(--t);transform:scaleX(0);transform-origin:0 50%;transition:transform .7s var(--feder)}
+.bz>b{min-width:18px;text-align:right;font-size:20px;font-variant-numeric:tabular-nums}.bz>b,.bz .stimmen{opacity:0;transition:opacity .35s}.bz.da>b,.bz.da .stimmen{opacity:1}
+.bz.s1{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00;scale:1.03}.bz.s1 u{background:#0000002e}.bz.s1 s{background:#2a1a00}
+/* Schluss: Rangliste und Urkunden, zusammen rollbar */
+.roll{width:min(400px,100%);flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;touch-action:pan-y;border-radius:13px}
+.roll>*{flex:none}.roll .rang{width:100%}.roll h3{margin:12px 0 2px;font-size:15px;opacity:.8;font-weight:600}
+.urk{display:flex;align-items:center;gap:10px;text-align:left;background:linear-gradient(160deg,#fffefa,#ecdfc7);color:#24070f;border-radius:13px;padding:8px 12px 8px 8px}.urk div{flex:1;min-width:0}.urk b{display:block;font-size:12px;opacity:.6}.urk span{display:block;font-size:14px;font-weight:700;line-height:1.3}
+@media(min-width:700px) and (min-height:700px){.szene p.wfrage{font-size:24px;max-width:560px}.szene p.zaehl{font-size:17px}.balken,.roll{width:520px}.bz{padding:9px 18px 10px 10px}.bz>i,.urk>i{width:40px;height:40px;font-size:17px}.bz .nz span{font-size:19px}.bz>b{font-size:25px}.urk span{font-size:19px}.urk b{font-size:15px}}
+@media(max-height:700px){.abstimmen button.kopf{padding:4px 2px}.szene .frage{font-size:17px;padding:12px 16px}.szene p.wfrage{font-size:15px}.balken{gap:4px}.bz{padding:3px 12px 5px 6px}.bz .nz span{font-size:14px}.bz u{height:5px;margin-top:2px}.bz>b{font-size:17px}}

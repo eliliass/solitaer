@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Trix – Spieleabend</title>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=7"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>
+.seat.raus{opacity:.5}
+.seat.koenig .av::after{content:"";position:absolute;right:-10px;top:-9px;width:21px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 15'%3E%3Cpath d='M1 3l4.5 4L10 .5 14.5 7 19 3l-2 11.5H3z' fill='%23ffd566' stroke='%232a1a00' stroke-width='1'/%3E%3C/svg%3E") center/contain no-repeat}
+.siege{font-size:10.5px;letter-spacing:-.3px;z-index:1}
+.top .badge{gap:7px;padding:0 4px 0 11px;cursor:pointer}.top .badge em{font-style:normal;font-weight:600;font-size:12px;opacity:.6}.top .badge i{font-size:16px;width:26px;height:26px}
+.opt{flex-wrap:nowrap}.opt button{flex:1;font-size:14px;padding:10px 6px}.opt.zu{pointer-events:none}
+.wahl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.wahl button{padding:10px 6px;line-height:1.25;background:linear-gradient(#ffffff2e,#ffffff14);box-shadow:inset 0 1px #fff4}.wahl button small{display:block;font-size:12px;font-weight:500;opacity:.7}.wahl button:last-child:nth-child(odd){grid-column:1/-1}
+.stand.drei div{display:grid;grid-template-columns:1fr 62px 62px;gap:6px;text-align:right}.stand.drei span{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.geist{position:absolute;box-sizing:border-box;opacity:.34;border:1.5px dashed #fff;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;font-weight:800;font-size:15px;line-height:1}.geist .su{font-size:20px}
+.info{transform:translate(-50%,-50%);z-index:2;width:min(340px,92%);background:var(--blatt,#24070f)}.info .regeln{margin-top:8px;font-weight:400;opacity:.95}
+@media(min-width:700px) and (min-height:700px){.opt button{font-size:18px}.wahl button{font-size:20px}.wahl button small{font-size:15px}.stand.drei div{grid-template-columns:1fr 86px 86px}.info{width:460px}.top .badge em{font-size:15px}}
+</style><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="trix-regeln.js?v=1"></script>
+<script>
+/* Trix: in der Mitte der Stich, beim Kontrakt Trix die vier Farbreihen */
+var ORDNUNG=['Erster','Zweiter','Dritter','Letzter'];
+var KURZ={koenig:'−75',damen:'je −25',karo:'je −10',stiche:'je −15',trix:'+200 bis +50',komplex:'alle Strafen'};
+function zahl(x){return x<0?'−'+(-x):String(x)}
+function plus(x){return (x>0?'+':'')+zahl(x)}
+/* Meldung unter dem Stich, damit die Karten zu sehen bleiben */
+function unten(t){sage(t);var e=app.querySelector('.says:not(.geht)');if(e)e.style.top=(T.cy+T.ch+16)+'px'}
+function paar(){return view&&view.G?view.G.o.partner:!!(view&&view.cfg&&view.cfg.partner)}
+var REGELN='<ul class="regeln"><li>Vier Königreiche. Wer eins hat (Krone), wählt jede Runde einen Kontrakt, jeden nur einmal, und spielt aus. Das erste bekommt die Herz 7.</li>'+
+  '<li>Stichspiel ohne Trumpf: Farbe bedienen, sonst abwerfen. Die höchste Karte der angespielten Farbe holt den Stich.</li>'+
+  '<li><b>Herzkönig</b> −75, jede <b>Dame</b> −25, jede <b>Karo</b>-Karte −10, jeder <b>Stich</b> −15. Beim Herzkönig darf Herz nur anspielen, wer nichts anderes hat.</li>'+
+  '<li><b>Doppeln:</b> Herzkönig oder Dame vorher zeigen. Wer sie nimmt, verliert doppelt, du bekommst den einfachen Wert. Nimmst du sie selbst, bekommt ihn, wer den Stich angespielt hat.</li>'+
+  '<li><b>Trix:</b> Jede Farbe beginnt mit dem Buben, dann bis zum Ass und bis zur 2. Wer nicht kann, passt. Fertig werden bringt +200, +150, +100, +50.</li>'+
+  '<li><b>Komplex:</b> Die vier Strafen in einer Runde, dazu Trix. 8 statt 20 Runden.</li></ul>';
+var SPIEL={name:'Trix',kanal:'trix',pre:'trix_',cfg:{komplex:false,partner:false},
+  get teams(){return paar()},
+  farbe:function(s){return paar()?(s%2?'var(--teal)':'var(--gold)'):FARBE[s]},
+  lobby:function(v,opt){
+    function zeile(k,a,b){return '<div class="row opt'+(isHost?'':' zu')+'">'+opt(k,false,a)+opt(k,true,b)+'</div>'}
+    /* ein Gast kennt die Einstellungen erst, wenn der Gastgeber geantwortet hat */
+    return (v?zeile('komplex','Klassisch','Komplex')+zeile('partner','Jeder für sich','2 gegen 2'):'')+REGELN;
+  },
+  plan:function(G){
+    if(G.phase==='end')return;
+    if(G.step==='stich'){botT=setTimeout(function(){act(G,0,{t:'clear'});publish()},G.last.minus>=25?2300:1500);return}
+    if(G.step==='dopp'){
+      var b=G.offen.filter(function(p){var id=H.seats[p];return !(id&&present(id))});
+      if(b.length)botT=setTimeout(function(){b.forEach(function(p){act(G,p,botAct(G,p))});publish()},2400);return;
+    }
+    if(botDran(G))botZug(G,G.step==='wahl'?5600:!Object.keys(G.played).length?2600:G.k==='trix'?900:850);
+  },
+  frisch:function(G){return G.step==='wahl'},
+  stichPlatz:function(rel){var dx=T.cw*.66,dy=T.ch*.46;return{x:T.cx+[0,dx,0,-dx][rel],y:T.cy+[dy,0,-dy,0][rel]}},
+  /* Maße der vier Trix-Reihen zwischen den Plätzen */
+  brett:function(){
+    var pitch=Math.min(T.cw*.9,(T.W-(T.W<700?184:300))/4),g=pitch*.91/T.cw,h=T.ch*g,frei=T.unten-T.oben-24,step=Math.min(h*.31,(frei-h)/12),y0=T.oben+6+(frei-h-12*step)/2+h/2;
+    return{g:g,w:T.cw*g,h:h,x:function(s){return T.cx+(REIHE.indexOf(s)-1.5)*pitch},y:function(v){return y0+(14-v)*step}};
+  },
+  karten:function(G,mine){
+    var Z={},h=G.hands[mine],play=G.phase==='play',dran=play&&G.step==='zug'&&G.turn===mine&&!T.sent;
+    var ok=dran?legal(G,mine).map(key):play&&G.step==='dopp'&&G.offen.indexOf(mine)>=0?doppelbar(G,mine).map(key):null;
+    h.forEach(function(c,i){
+      var z=platzHand(i,h.length),k=key(c);
+      if(ok){if(ok.indexOf(k)>=0){z.kl+=' ok';z.y-=T.ch*.07}else z.kl+=' dim'}
+      if(G.dopp[k]===mine)z.kl+=' echt';
+      if(T.wahl[k]){z.y-=T.ch*.14;z.kl+=' sel'}
+      Z[k]=z;
+    });
+    if(G.k==='trix'){
+      var m=this.brett(),s,v;
+      for(s in G.board)for(v=G.board[s].lo;v<=G.board[s].hi;v++)Z[s+'-'+(v===14?1:v)]={x:m.x(+s),y:m.y(v),r:0,s:m.g,f:0,z:20+14-v,R:.4};
+    }
+    var self=this;
+    G.trick.forEach(function(x,i){
+      var q=self.stichPlatz(relZu(x.p,mine)),k=key(x.c),sieg=G.step==='stich'&&x.p===G.lastWinner;
+      Z[k]={x:q.x+wob(k)*6,y:q.y,r:wob(k+'r')*12,s:sieg?1.14:1,f:0,z:60+i,kl:sieg?'sel':'',R:.36};
+    });
+    this.offen(G,mine,Z);
+    this.drumherum(G,mine);
+    return Z;
+  },
+  /* Aufgedeckte und eingesammelte Könige und Damen liegen klein beim Besitzer */
+  offen:function(G,mine,Z){
+    var l=[[],[],[],[]],id;
+    for(id in G.dopp){var o=G.dopp[id];if(o!==mine&&G.hands[o].some(function(c){return key(c)===id}))l[relZu(o,mine)].push({k:id,kl:'echt'})}
+    G.genommen.forEach(function(c){
+      var k=key(c);if(Z[k])return;
+      if((c.s===1&&c.r===13&&G.k!=='karo')||(c.r===12&&(G.k==='damen'||G.k==='komplex')))l[relZu(c.p,mine)].push({k:k,kl:G.dopp[k]!==undefined?'echt':''});
+    });
+    l.forEach(function(a,rel){
+      if(!a.length)return;
+      var g=.44,w=T.cw*g,schritt=w*.6,halb=(a.length-1)*schritt/2+w/2,P=T.pos[rel];
+      var gross=T.W>=700,e=T.seats[rel],x=rel===0?T.cx+(gross?170:112):rel===2?T.cx-(gross?122:86):P.x;
+      var y=rel===0?P.y:rel===2?P.y+10:T.top+e.offsetTop+e.offsetHeight+T.ch*g/2+2;
+      x=Math.max(10+halb,Math.min(T.W-10-halb,x));
+      a.forEach(function(c,i){var d=i-(a.length-1)/2;Z[c.k]={x:x+d*schritt,y:y,r:d*7,s:g,f:0,z:40+i,kl:c.kl}});
+    });
+  },
+  /* alles, was nicht Karte ist: leere Reihen, Hinweis, Auswahl des Königs */
+  drumherum:function(G,mine){
+    var m=this.brett(),L=$('#layer');
+    [0,1,2,3].forEach(function(s){
+      var e=L.querySelector('.geist[data-s="'+s+'"]'),soll=G.phase==='play'&&G.step==='zug'&&G.k==='trix'&&!G.board[s];
+      if(!soll){if(e)e.remove();return}
+      if(!e){e=document.createElement('div');e.className='geist';e.dataset.s=s;e.innerHTML=glyph(s)+'B';L.appendChild(e)}
+      e.style.left=(m.x(s)-m.w/2)+'px';e.style.top=(m.y(11)-m.h/2)+'px';e.style.width=m.w+'px';e.style.height=m.h+'px';
+    });
+    var t='';
+    if(G.phase==='play'&&G.step==='wahl'&&G.turn!==mine)t=nameOf(view,G.owner,mine)+' wählt …';
+    if(G.phase==='play'&&G.step==='dopp')t=G.offen.indexOf(mine)>=0?'Aufdecken? Karte antippen':'Warten aufs Doppeln …';
+    var n=T.note;
+    if(!t){if(n){T.note=null;Weich.fort(n)}}
+    else{if(!n){n=T.note=document.createElement('div');n.className='note';$('#ui').appendChild(n)}n.textContent=t;n.style.top=(T.cy+(G.step==='wahl'?-18:34))+'px'}
+    if(G.phase==='play'&&G.step==='wahl'&&G.turn===mine&&!T.sent){
+      var offen=offeneKontrakte(G);
+      if(openPanel('wahl'+G.round,'<h2>Dein Königreich</h2><p>Was wird gespielt?</p><div class="wahl">'+kontrakte(G.o).map(function(k){return '<button data-w="'+k+'"'+(offen.indexOf(k)<0?' disabled':'')+'>'+KONTRAKT[k].name+'<small>'+(offen.indexOf(k)<0?'gespielt':KURZ[k])+'</small></button>'}).join('')+'</div>'))
+        T.pan.querySelectorAll('[data-w]').forEach(function(b){b.onclick=function(){tu({t:'wahl',k:b.dataset.w})}});
+    }else if(T.panel.indexOf('wahl')===0)closePanel();
+  },
+  her:function(k){
+    var G=view.G,m=view.seats.indexOf(me),p=null;
+    if(G.last&&G.last.c&&key(G.last.c)===k)p=G.last.p;
+    else if(G.dopp[k]!==undefined)p=G.dopp[k];
+    else G.trick.forEach(function(x){if(key(x.c)===k)p=x.p});
+    if(p!==null&&p!==m){var P=T.pos[relZu(p,m)];return{x:P.x,y:P.y,s:.4,r:-80}}
+    return{x:T.cx,y:T.cy,s:.6};
+  },
+  hin:function(k){
+    var G=view.G,m=view.seats.indexOf(me);if(k[0]==='d')return{x:-T.cw*1.5,y:T.cy-T.ch*.4,s:.9,r:-160};
+    if(G.last&&G.last.t==='clear'){var P=T.pos[relZu(G.lastWinner,m)];return{x:P.x,y:P.y}}
+    return{x:T.cx,y:T.cy,s:.4,f:0,R:.4};
+  },
+  gueltig:function(G,m,k){return G.step==='dopp'&&G.offen.indexOf(m)>=0&&doppelbar(G,m).some(function(c){return key(c)===k})},
+  tipp:function(k,c){
+    var G=view.G,m=view.seats.indexOf(me);if(G.phase!=='play'||k[0]==='d'||!G.hands[m].some(function(x){return key(x)===k}))return;
+    if(G.step==='dopp'){if(!this.gueltig(G,m,k)){nein(c);return}if(T.wahl[k])delete T.wahl[k];else T.wahl[k]=1;c.v.h=220;render();return}
+    if(G.step!=='zug')return;
+    if(G.turn!==m||!legal(G,m).some(function(x){return key(x)===k})){nein(c);return}
+    tu({t:'card',c:vonKey(k)});
+  },
+  sitz:function(G,s,mine){
+    var rel=relZu(s,mine),n=G.hands[s].length,platz=G.raus.indexOf(s),d=G.delta[s],t=n+(n===1?' Karte':' Karten'),raus=false;
+    T.seats[rel].classList.toggle('koenig',s===G.owner);
+    if(G.phase==='end')t=plus(d);
+    else if(G.k==='trix'){if(platz>=0){t=ORDNUNG[platz]+' · +'+PLATZ[platz];raus=true}}
+    else{
+      var meine=G.genommen.filter(function(c){return c.p===s}),a=G.stiche[s];
+      if(G.k==='koenig'&&meine.length)t='hat den König';
+      else if(G.k==='damen'&&meine.length)t=meine.length+(meine.length===1?' Dame':' Damen');
+      else if(G.k==='karo'&&meine.length)t=meine.length+' Karo';
+      else if(G.k==='stiche'&&a)t=a+(a===1?' Stich':' Stiche');
+      else if(d)t=plus(d);
+      else if(rel===2&&G.o.partner)t='dein Partner';
+    }
+    return{t:t,knapp:d<0&&G.k!=='trix'&&!(s===mine&&G.turn===s),raus:raus,dran:'Du bist dran',marke:zahl(G.score[s])};
+  },
+  tafelText:function(G){
+    var nr=G.log.length+(G.phase==='end'?0:1);
+    return '<span>'+(G.k?KONTRAKT[G.k].name:'Trix')+'</span><em>'+nr+'/'+runden(G)+'</em><i>?</i>';
+  },
+  knoepfe:function(){return[]},
+  /* Doppeln geht nebenbei: alle Besitzer antworten gleichzeitig */
+  nebenbei:function(G,mine){
+    if(G.step!=='dopp'||G.offen.indexOf(mine)<0)return[];
+    var n=Object.keys(T.wahl).length;
+    function melde(l){tu({t:'doubt',n:view.G.round,l:l})}
+    return[{id:'ohne',t:'Nicht doppeln',f:function(){melde([])}},{id:'dopp',t:n>1?n+' Karten doppeln':'Doppeln',kl:'go',aus:!n,f:function(){melde(Object.keys(T.wahl))}}];
+  },
+  nachher:function(G,mine,v){
+    var l=G.last;if(!l)return;var rel=relZu(l.p,mine),name=esc(nameOf(v,l.p,mine));
+    if(l.t==='wahl'){wucht(KONTRAKT[G.k].name,GOLD);later(1200,function(){sage(KONTRAKT[G.k].kurz)})}
+    else if(l.t==='doubt'){
+      var d=[0,1,2,3].filter(function(p){return G.said[p]==='Doppelt!'});
+      if(d.length){Ton.spiel('ruf');kick(6);d.forEach(function(p){puls(relZu(p,mine),'#ff4d62')})}
+    }else if(l.t==='card'){
+      if(rel)later(230,function(){Ton.spiel('karte',{laut:.8})});
+      if(l.platz)later(300,function(){puls(rel,GOLD);Ton.spiel('gut');sage((l.p===mine?'Du bist':name+' ist')+' fertig: +'+PLATZ[l.platz-1])});
+    }else if(l.t==='stich'){
+      if(rel)later(230,function(){Ton.spiel('karte',{laut:.8})});
+      var w=relZu(l.w,mine),wer=l.w===mine?'dich':esc(nameOf(v,l.w,mine));
+      later(520,function(){
+        if(!l.minus){if(!w)Ton.spiel('stich',{laut:.6});return}
+        puls(w,'#ff4d62');var k=G.trick.filter(function(x){return x.c.s===1&&x.c.r===13}).length,q=G.trick.filter(function(x){return x.c.r===12}).length;
+        if(k&&(G.k==='koenig'||G.k==='komplex')){wucht('Herzkönig!','#ff4d62');later(1150,function(){unten('Für '+wer)})}
+        else if(q&&(G.k==='damen'||G.k==='komplex')){kick(7);unten((q>1?q+' Damen':'Dame')+' für '+wer)}
+        else Ton.spiel(w?'gib':'stempel',{laut:.6});
+      });
+    }
+  },
+  ende:function(v,G,mine){
+    if(T.zeigt===G.round)return;T.zeigt=G.round;
+    var p2=G.o.partner,ich=G.over&&G.sieger.indexOf(mine)>=0;
+    var o=[0,1,2,3].sort(function(a,b){return summe(G,b)-summe(G,a)||(p2?a%2-b%2:0)||G.score[b]-G.score[a]});
+    function wer(p){return esc(nameOf(v,p,mine))}
+    var titel='Abrechnung: '+KONTRAKT[G.k].name,unter,offen=offeneKontrakte(G);
+    if(G.over){
+      titel=p2?(ich?'Ihr habt gewonnen!':'Die anderen gewinnen'):ich?(G.sieger.length>1?'Geteilter Sieg!':'Du hast gewonnen!'):G.sieger.map(wer).join(' und ')+(G.sieger.length>1?' gewinnen':' gewinnt');
+      unter='Endstand nach '+runden(G)+' Runden';
+    }else if(offen.length)unter=(G.owner===mine?'Du wählst':wer(G.owner)+' wählt')+' weiter. Offen: '+offen.map(function(k){return KONTRAKT[k].name}).join(', ');
+    else unter='Nächstes Königreich: '+((G.owner+1)%4===mine?'du':wer((G.owner+1)%4));
+    if(p2)unter+='<br>Ihr '+zahl(summe(G,mine))+' · Die anderen '+zahl(summe(G,(mine+1)%4));
+    var zeilen=o.map(function(p){var d=G.delta[p],kl=p2?(p%2===mine%2?'wir':'die'):G.over&&G.sieger.indexOf(p)>=0?'s1':'';
+      return '<div class="'+kl+'"><span>'+wer(p)+(p2&&relZu(p,mine)===2?' (Partner)':'')+'</span><i class="'+(kl==='s1'?'':d>0?'gut':d<0?'schlecht':'')+'">'+plus(d)+'</i><b>'+zahl(G.score[p])+'</b></div>'});
+    later(T.fresh?0:G.k==='trix'?1600:900,function(){
+      tafel(G,{kl:'drei',titel:titel,unter:unter,zeilen:zeilen,knopf:G.over?'Neues Spiel':'Nächste Runde',sieg:ich,ton:G.over?(ich?'sieg':'schade'):G.delta[mine]>0?'frei':'',punkte:500,zaehlt:G.over});
+    });
+  }};
+</script><script src="tisch.js?v=12"></script><script src="brett.js?v=6"></script><script src="team.js?v=17"></script>
+<script>
+/* Ein Tipp auf den Kontrakt oben zeigt die Regeln */
+app.addEventListener('click',function(e){
+  if(!T)return;var alt=$('.info');
+  if(alt){if(!e.target.closest('.info')||e.target.closest('button'))alt.remove();return}
+  if(!e.target.closest('.badge'))return;
+  var b=document.createElement('div');b.className='panel info';b.style.top=T.cy+'px';b.innerHTML='<h2>So geht Trix</h2>'+REGELN+'<div class="row"><button class="go">Weiter</button></div>';$('#ui').appendChild(b);
+  spring(b,[{opacity:0},{opacity:1}],240,{f:'none'});
+});
+</script></body></html>

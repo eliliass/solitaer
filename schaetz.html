@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Schätzduell – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=7"><link rel="stylesheet" href="party.css?v=2"><link rel="stylesheet" href="schaetz.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="schaetz-worte.js?v=1"></script><script src="schaetz-regeln.js?v=1"></script>
+<script>
+/* Schätzduell: alle tippen eine Zahl, wer am nächsten liegt, gewinnt */
+function tsd(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+/* Jahreszahlen ohne Tausenderpunkt */
+function zahlText(n,e){return jahr(e)?String(n):tsd(n)}
+function mitEinheit(n,e){return e==='Jahr'?String(n):zahlText(n,e)+(e?' '+e:'')}
+function abstand(z,q){
+  var d=Math.abs(z-q.v);if(!d)return 'genau';
+  if(q.e==='Jahr')return tsd(d)+(d===1?' Jahr ':' Jahre ')+(z>q.v?'zu spät':'zu früh');
+  if(q.e==='v. Chr.')return tsd(d)+(d===1?' Jahr ':' Jahre ')+(z>q.v?'zu früh':'zu spät');
+  return tsd(d)+(z>q.v?' zu viel':' zu wenig');
+}
+function enden(q){return q.e==='Jahr'?['zu früh','zu spät']:q.e==='v. Chr.'?['zu spät','zu früh']:['zu wenig','zu viel']}
+var eingabe='',zielTaste='<svg viewBox="0 0 24 24"><path d="M9 6H20V18H9L3 12Z M12 9.5L17 14.5M17 9.5L12 14.5"/></svg>';
+var SPIEL={name:'Schätzduell',kanal:'schaetz',pre:'sz_',min:1,cfg:{anzahl:10,zeit:30,kat:''},ruhig:23000,
+  lobby:function(v,chef){
+    return '<ul class="regeln"><li>Alle bekommen dieselbe Frage und tippen heimlich eine Zahl.</li><li>Am nächsten dran gibt <b>2 Punkte</b>, ab drei Tipps der Zweite 1.</li><li>Genau getroffen gibt 1 Punkt extra.</li><li>Allein zählt, wie nah du kommst: 0 bis 3 Punkte.</li></ul>'+
+      (chef?'<label>Fragen</label><div class="chips">'+[5,10,15,20].map(function(n){return opt('anzahl',n,n)}).join('')+'</div><label>Sekunden pro Frage</label><div class="chips">'+[20,30,45,60].map(function(n){return opt('zeit',n,n)}).join('')+'</div><label>Thema</label><div class="chips">'+opt('kat','','Gemischt')+Object.keys(SCHAETZ_THEMEN).map(function(k){return opt('kat',k,SCHAETZ_THEMEN[k])}).join('')+'</div>':
+      v.cfg.kat?'<label>Thema</label><b style="font-size:19px">'+SCHAETZ_THEMEN[v.cfg.kat]+'</b>':'');
+  },
+  zeigUhr:function(G){return G.phase==='frage'},
+  badge:function(G){return G.phase==='ende'?'Fertig':G.nr+' von '+G.von},
+  bau:function(G,v){
+    var alle=v.spieler,q=G.q;
+    if(G.phase==='frage'){eingabe='';
+      return '<div class="uhr"><i></i></div><div class="sfrage"><small>'+SCHAETZ_THEMEN[q.kat]+'</small>'+q.t+'</div>'+
+        '<div class="wer">'+(alle.length>1?koepfe(alle):'')+'</div>'+
+        '<div class="eingabe"><div class="anzeige leer" id="anzeige" aria-live="polite"><b id="zahl">?</b><span>'+(q.e==='Jahr'?'Jahreszahl':q.e==='v. Chr.'?'v. Chr.':q.e)+'</span></div>'+
+        '<div class="tasten">'+[1,2,3,4,5,6,7,8,9].map(function(i){return '<button data-t="'+i+'">'+i+'</button>'}).join('')+'<button data-t="000" class="null3">000</button><button data-t="0">0</button><button data-t="weg" class="weg" aria-label="Löschen">'+zielTaste+'</button></div></div>'+
+        '<div class="fuss"><button class="go" id="ab" disabled>Tipp abgeben</button></div>';
+    }
+    if(G.phase==='loesung'){
+      var ids=Object.keys(G.tipp).sort(function(a,b){return Math.abs(G.tipp[a]-q.v)-Math.abs(G.tipp[b]-q.v)}),mehr=G.nr<G.von,meins=G.tipp[me],t;
+      if(G.solo||(alle.length<2&&ids.length<2))t=meins===undefined?'Zeit vorbei':['Daneben','Nicht schlecht','Sehr nah!','Volltreffer!'][G.plus[me]||0];
+      else if(!ids.length)t='Keiner hat getippt';
+      else{var g=G.best,genau=G.tipp[g[0]]===q.v,ich=g.indexOf(me)>=0;
+        t=ich?(g.length>1?(genau?'Volltreffer, geteilt!':'Gleich nah dran!'):genau?'Volltreffer!':'Du bist am nächsten dran!'):g.length>1?'Mehrere sind gleich nah':nameVon(g[0])+(genau?' trifft genau':' ist am nächsten dran')}
+      var e=enden(q),ohne=alle.filter(function(i){return G.tipp[i]===undefined});
+      return '<div class="loes"><h2 id="lt">'+t+'</h2><div class="sfrage klein"><span>'+q.t+'</span><b class="wert"><em id="wert">'+zahlText(q.v,q.e)+'</em>'+(q.e&&q.e!=='Jahr'?' <i>'+q.e+'</i>':'')+'</b>'+(q.i?'<p>'+q.i+'</p>':'')+'</div>'+
+        (ids.length?'<div class="strahl" id="strahl" aria-hidden="true"><u></u><s></s><small class="l">'+e[0]+'</small><small class="r">'+e[1]+'</small></div>':'')+
+        '<div class="tipps">'+ids.map(function(i){var p=G.plus[i]||0;return '<div class="'+(G.best.indexOf(i)>=0&&!(G.solo&&!p)?'s1':'')+'" style="--t:'+farbe(i)+'" data-z="'+i+'"><i data-g="'+i+'">'+gesicht(i)+'</i><span>'+nameVon(i)+'<small>'+abstand(G.tipp[i],q)+'</small></span><b>'+zahlText(G.tipp[i],q.e)+'</b><em>'+(p?'+'+p:'0')+'</em></div>'}).join('')+
+        ohne.map(function(i){return '<div class="aus" style="--t:'+farbe(i)+'"><i data-g="'+i+'">'+gesicht(i)+'</i><span>'+nameVon(i)+'<small>kein Tipp</small></span><b>–</b><em>0</em></div>'}).join('')+'</div></div>'+
+        '<div class="fuss"><button class="go" id="bereit">'+(mehr?'Weiter':'Zum Ergebnis')+'</button></div>';
+    }
+    var l=alle.filter(function(i){return G.punkte[i]!==undefined}).sort(function(x,y){return G.punkte[y]-G.punkte[x]}),best=l.filter(function(i){return G.punkte[i]===G.punkte[l[0]]}),p=G.punkte[me]||0,max=G.von*3,h,u;
+    if(l.length<2){h=p+' von '+max+' Punkten';u=p>=max*.6?'Du hast ein verdammt gutes Gefühl für Zahlen.':p>=max*.3?'Solide geschätzt. Da geht noch was.':'Zahlen sind nicht so deins.'}
+    else{h=G.punkte[l[0]]===0?'Keiner hat gepunktet':best.length>1?'Gleichstand!':best[0]===me?'Du hast gewonnen!':nameVon(best[0])+' hat gewonnen';var n=G.nah[me]||0;u=n?'Du warst '+(n===1?'einmal':n+'-mal')+' am nächsten dran.':'Ganz vorn warst du diesmal nie.'}
+    return '<div><h2>'+h+'</h2><p>'+u+'</p></div>'+rang(G.punkte,null,l.length>1)+'<div class="fuss">'+(isHost?'<button id="vor">Einstellungen</button>':'')+'<button class="go" id="nochmal">Nochmal</button></div>';
+  },
+  nach:function(G,v,spaet){
+    var s=$('.szene:not(.geht)');
+    on('nochmal',function(b){b.disabled=true;setTimeout(function(){b.disabled=false},2500);tu({t:'nochmal'})});on('vor',function(){tu({t:'vorraum'})});
+    on('bereit',function(){tu({t:'bereit'})});
+    if(G.phase==='frage'){
+      /* jeder merkt sich, was er schon gesehen hat: startet er später selbst ein Spiel, kommt es nicht wieder */
+      if(!isHost&&G.k)merken(G.k);
+      s.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){taste(b.dataset.t)}});
+      on('ab',abgeben);
+      var u=s.querySelector('.uhr i'),r=Math.max(0,frist-Date.now());if(u&&u.animate)u.animate([{transform:'scaleX('+r/(G.sek*1000)+')'},{transform:'scaleX(0)',background:'#ff5a6c'}],{duration:Math.max(1,r),fill:'both'});
+      /* wer getippt, aber nicht abgeschickt hat: kurz vor Schluss geht die Zahl von selbst raus */
+      if(frist)later(Math.max(0,r-1200),abgeben);
+    }
+    if(G.phase==='loesung')this.enthuellen(G,s,spaet);
+    if(G.phase==='ende'){
+      var p=G.punkte,b=Math.max.apply(null,Object.keys(p).map(function(i){return p[i]})),mit=Object.keys(p).length>1,sieg=mit?p[me]===b&&b>0:(p[me]||0)>=G.von*1.8;
+      if(sieg)later(200,feiern);Ton.spiel(sieg?'sieg':'schade',{nach:.2});werten('sz'+room+G.runde+'-'+G.n,(p[me]||0)*5,mit&&sieg);
+    }
+  },
+  /* erst läuft die richtige Zahl hoch, dann fallen die Tipps auf den Zahlenstrahl */
+  enthuellen:function(G,s,spaet){
+    var q=G.q,ids=Object.keys(G.tipp),w=s.querySelector('#wert'),st=s.querySelector('.strahl'),ruhe=spaet||REDUCE,dauer=ruhe?0:850,max=1;
+    if(!ruhe){
+      var von=jahr(q.e)?Math.max(0,q.v-150):0,t0=null,k=T.key;w.textContent=zahlText(von,q.e);
+      (function lauf(){requestAnimationFrame(function(t){if(!T||T.key!==k||!w.isConnected)return;if(t0===null)t0=t;var x=Math.min(1,(t-t0)/dauer),y=1-Math.pow(1-x,3);w.textContent=zahlText(Math.round(von+(q.v-von)*y),q.e);if(x<1)lauf()})})();
+      /* falls der Bildschirm aus war und keine Bilder gezeichnet wurden */
+      later(dauer+200,function(){w.textContent=zahlText(q.v,q.e)});
+    }
+    later(dauer,function(){Ton.spiel(G.best.indexOf(me)>=0&&!(G.solo&&!G.plus[me])?'gut':'stempel',{laut:.5});spring(w,[{transform:'scale(1.25)'},{transform:'none'}],420,{f:'none'})});
+    if(!st)return;
+    ids.forEach(function(i){max=Math.max(max,Math.abs(G.tipp[i]-q.v))});
+    /* Wurzel, damit ein wilder Tipp die anderen nicht in die Mitte quetscht */
+    var spuren=[],punkte=ids.map(function(i){var d=G.tipp[i]-q.v;return{i:i,x:50+(d<0?-1:1)*Math.sqrt(Math.abs(d)/max)*43}}).sort(function(a,b){return a.x-b.x});
+    punkte.forEach(function(p){var n=0;while(spuren[n]!==undefined&&p.x-spuren[n]<8.5)n++;spuren[n]=p.x;p.y=n});
+    st.style.setProperty('--n',Math.max(1,Math.min(4,spuren.length)));
+    punkte.forEach(function(p,n){
+      var e=document.createElement('i');e.style.left=p.x+'%';e.style.setProperty('--y',p.y%4);e.style.setProperty('--t',farbe(p.i));e.dataset.g=p.i;e.innerHTML=gesicht(p.i);st.appendChild(e);
+      if(!ruhe){spring(e,[{translate:'0 -22px',scale:.3,opacity:0},{translate:'0 0',scale:1,opacity:1}],450,{d:dauer+120+n*110});later(dauer+120+n*110,function(){Ton.spiel('gib',{laut:.6})})}
+    });
+    if(!ruhe)s.querySelectorAll('.tipps>div').forEach(function(e,n){spring(e,[{opacity:0,translate:'0 14px'},{opacity:e.classList.contains('aus')?.55:1,translate:'0 0'}],420,{d:dauer+200+n*80,f:'backwards'})});
+    if(!ruhe&&G.best.indexOf(me)>=0&&Object.keys(G.punkte).length>1)later(dauer+300+punkte.length*110,function(){var z=s.querySelector('[data-z="'+me+'"]');if(!z)return;var m=mitte(z);T.S.ring(m.x,m.y,30,170,'#ffd566',{lw:4});T.S.sparks(m.x,m.y,30,'#ffd566',560)});
+  },
+  stand:function(G,v){
+    if(G.phase==='frage'){
+      /* kommt oder geht jemand mitten in der Frage, stimmt die Leiste trotzdem */
+      var wer=$('.szene:not(.geht) .wer'),l=v.spieler.join();
+      if(wer&&wer.dataset.l!==l){if(wer.dataset.l!==undefined)wer.innerHTML=koepfe(v.spieler);wer.dataset.l=l}
+      haken(function(i){return G.tipp[i]!==undefined});var z=G.tipp[me],ab=document.getElementById('ab');
+      if(z!==undefined&&ab){eingabe=String(z);zeige();ab.disabled=true;text(ab,v.spieler.length>1?'Warte auf die anderen':'Abgegeben');app.querySelectorAll('.szene:not(.geht) [data-t]').forEach(function(b){b.disabled=true})}
+    }else if(G.phase==='loesung'){var b=document.getElementById('bereit');if(b&&G.bereit[me]){b.disabled=true;var da=v.spieler.filter(function(i){return !v.weg[i]});text(b,'Warte auf die anderen ('+da.filter(function(i){return G.bereit[i]}).length+' von '+da.length+')')}}
+  }};
+function zeige(){
+  var e=document.getElementById('zahl'),a=document.getElementById('anzeige');if(!e||!view.G.q)return;
+  text(e,eingabe===''?'?':zahlText(+eingabe,view.G.q.e));a.classList.toggle('leer',eingabe==='');a.classList.toggle('lang',e.textContent.length>9);
+  var ab=document.getElementById('ab');if(ab&&view.G.tipp[me]===undefined&&gesendet!==view.G.runde+'-'+view.G.n)ab.disabled=eingabe==='';
+}
+function darfTippen(){var G=view&&view.G;return !!(G&&G.phase==='frage'&&G.tipp[me]===undefined&&gesendet!==G.runde+'-'+G.n&&document.getElementById('ab'))}
+var gesendet=null;
+function taste(t){
+  if(!darfTippen())return;
+  if(t==='weg')eingabe=eingabe.slice(0,-1);
+  else{if(eingabe==='0')eingabe='';if(eingabe===''&&t==='000')t='0';var n=eingabe+t;if(n.length>12)return;eingabe=n}
+  zeige();
+}
+function abgeben(){
+  if(!darfTippen()||eingabe==='')return;var G=view.G;gesendet=G.runde+'-'+G.n;
+  var ab=document.getElementById('ab');ab.disabled=true;app.querySelectorAll('.szene:not(.geht) [data-t]').forEach(function(b){b.disabled=true});
+  Ton.spiel('karte',{laut:.6});tu({t:'tipp',z:+eingabe});
+}
+/* am Rechner geht auch die Tastatur */
+document.addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT'||!darfTippen())return;
+  if(/^\d$/.test(e.key))taste(e.key);else if(e.key==='Backspace')taste('weg');else if(e.key==='Enter')abgeben();else return;e.preventDefault();
+});
+</script><script src="party.js?v=4"></script><script src="team.js?v=17"></script><script>los()</script></body></html>

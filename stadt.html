@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Stadt Land Fluss – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=7"><link rel="stylesheet" href="party.css?v=2"><link rel="stylesheet" href="stadt.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="stadt-regeln.js?v=1"></script>
+<script>
+/* Stadt Land Fluss: ein Buchstabe, alle schreiben, wer fertig ist ruft Stopp */
+/* ---------- Mein Zettel: bleibt bis zum Stopp nur auf diesem Gerät ---------- */
+var zettel=null,gemeldet=-1,meldeT=null;
+function meins(G){
+  var k=room+'/'+G.runde+'/'+G.nr+'/'+G.b;
+  if(!zettel||zettel.k!==k){var alt=null;try{alt=JSON.parse(ls('slf_zettel')||'null')}catch(e){}zettel=alt&&alt.k===k?alt:{k:k,w:[]};gemeldet=-1}
+  return zettel.w;
+}
+function merke(){ls('slf_zettel',JSON.stringify(zettel))}
+function melde(){
+  var G=view&&view.G;if(!G||G.phase!=='schreiben'||G.dabei.indexOf(me)<0)return;
+  var z=voll(G,meins(G));if(z===gemeldet)return;gemeldet=z;
+  /* nur die Anzahl, ohne Nachfassen: geht sie verloren, kommt die nächste */
+  var a={t:'voll',z:z,n:G.n};if(isHost)hostAct(me,a);else send('act',{id:me,a:a});
+}
+function abgeben(){var G=view&&view.G;if(G&&G.dabei.indexOf(me)>=0&&!G.w[me])tu({t:'abgabe',w:meins(G).slice(0,G.kats.length)})}
+function leise(t){return isHost?'<button class="leise" id="skip">'+t+'</button>':''}
+function kopfz(G,titel,unter){return '<div class="kopfz"><div class="bst">'+G.b+'</div><div><h2>'+titel+'</h2><p id="unter">'+unter+'</p></div></div>'}
+/* ---------- Vorraum ---------- */
+function chip(k,an,wahr,t,zu){return '<button data-k="'+k+'" data-v="'+wahr+'" class="'+(an?'on':'')+'"'+(zu?' disabled':'')+'>'+t+'</button>'}
+function einstellungen(c){
+  var eig=eigeneListe(c.eigene),an=Object.keys(KATS).filter(function(k){return c['kat_'+k]}),n=an.length+eig.length;
+  var h='<label>Kategorien ('+n+' von höchstens '+KMAX+')</label><div class="chips">';
+  h+=Object.keys(KATS).map(function(k){var a=!!c['kat_'+k];return chip('kat_'+k,a,a&&n>1?'false':'true',KATS[k],!a&&n>=KMAX)}).join('');
+  h+=eig.map(function(x){return chip('eigene',true,eig.filter(function(y){return y!==x}).join('|'),x)}).join('');
+  h+='<button id="eigen"'+(n>=KMAX?' disabled':'')+'>+ Eigene</button></div>';
+  h+='<label>Runden</label><div class="chips">'+RUNDEN.map(function(r){return opt('runden',r,r)}).join('')+'</div>';
+  h+='<label>Zeit pro Runde</label><div class="chips">'+opt('zeit',60,'1 Min.')+opt('zeit',120,'2 Min.')+opt('zeit',180,'3 Min.')+opt('zeit',0,'Ohne')+'</div>';
+  h+='<label>Buchstaben</label><div class="chips">'+opt('schwer',false,'Ohne C, Q, X, Y')+opt('schwer',true,'Alle')+'</div>';
+  return h;
+}
+function eigeneFenster(){
+  var b=blatt('Eigene Kategorie','<div class="eigene"><input id="ek" maxlength="22" placeholder="z. B. Lehrerspruch" autocomplete="off" enterkeyhint="done"><button class="gold" id="eplus">Dazu</button></div>');
+  var e=b.querySelector('#ek');
+  function dazu(){var x=katName(e.value);if(!x)return;var l=eigeneListe(H.cfg.eigene);if(l.indexOf(x)<0)l.push(x);H.cfg.eigene=l.join('|');b.zu();publish()}
+  b.querySelector('#eplus').onclick=dazu;e.onkeydown=function(v){if(v.key==='Enter'){e.blur();dazu()}};setTimeout(function(){e.focus()},50);
+}
+app.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#eigen');if(b&&isHost)eigeneFenster()});
+
+/* jede Kategorie ist eine eigene Einstellung, die fünf klassischen sind schon an */
+var CFG={runden:5,zeit:120,schwer:false,eigene:''};
+Object.keys(KATS).forEach(function(k){CFG['kat_'+k]=['stadt','land','fluss','name','tier'].indexOf(k)>=0});
+var SPIEL={name:'Stadt Land Fluss',kanal:'stadt',pre:'slf_',min:2,cfg:CFG,ruhig:2000,
+  lobby:function(v,chef){
+    var h='<ul class="regeln"><li>Ein Buchstabe, und alle füllen ihren Zettel aus.</li><li>Wer alles hat, ruft <b>Stopp</b>. Dann ist für alle Schluss.</li><li>Antwort, die nicht gilt? Antippen. Ist mehr als die Hälfte dagegen, fliegt sie.</li><li>Allein eine Antwort: 20 Punkte, eigene: 10, doppelte: 5.</li></ul>';
+    if(chef)return h+einstellungen(v.cfg);
+    return h+'<label>Kategorien</label><b style="font-size:16px;line-height:1.5">'+kategorien(v.cfg).join(' · ')+'</b><label>'+v.cfg.runden+' Runden, '+(v.cfg.zeit?v.cfg.zeit/60+' Min. pro Runde':'ohne Zeit')+'</label>';
+  },
+  zeigUhr:function(G){return G.phase==='schreiben'&&G.sek>0},
+  badge:function(G,r){return this.zeigUhr(G)&&frist?Math.floor(r/60)+':'+('0'+r%60).slice(-2):G.phase==='ende'?'Fertig':'Runde '+G.nr+' von '+G.von},
+  bau:function(G,v){
+    var p=G.phase,dabei=G.dabei.indexOf(me)>=0;
+    if(!dabei&&p!=='ende')return '<div><h2>Runde läuft schon</h2><p>'+(G.nr<G.von?'Ab dem nächsten Buchstaben bist du dabei.':'Beim nächsten Spiel bist du dabei.')+'</p></div>'+koepfe(G.dabei);
+    if(p==='start')return '<p style="margin:0">Runde '+G.nr+' von '+G.von+'</p><div class="bst riesig" id="bu" aria-live="polite">?</div><p style="margin:0">'+G.kats.join(' · ')+'</p>';
+    if(p==='schreiben'){
+      var w=meins(G);
+      return kopfz(G,'Alles mit '+G.b,'&nbsp;')+'<div class="felder">'+G.kats.map(function(k,i){return '<label class="feld"><span>'+esc(k)+'</span><input data-i="'+i+'" maxlength="'+WMAX+'" value="'+saeubere(w[i]||'')+'" placeholder="'+G.b+' …" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="'+(i<G.kats.length-1?'next':'done')+'"><i>'+HAKEN+'</i></label>'}).join('')+
+        '</div><div class="mit">'+koepfe(G.dabei.filter(function(i){return v.spieler.indexOf(i)>=0}),function(){return{unter:'&nbsp;'}})+'</div><div class="fuss"><button class="stopp" id="stopp" disabled>Stopp!</button>'+(G.sek?'':leise('Ohne Stopp beenden'))+'</div>';
+    }
+    if(p==='sammeln')return '<div><h2>'+(!G.stopper?'Schluss!':G.stopper===me?'Du hast gestoppt':nameVon(G.stopper)+' hat gestoppt')+'</h2><p>Stifte weg, die Zettel werden eingesammelt.</p></div>'+(G.stopper?koepfe([G.stopper],{kl:'gross'}):'')+'<div class="stempel" id="st">&nbsp;</div>';
+    if(p==='pruefen')return kopfz(G,esc(G.kats[G.k]),(G.k+1)+' von '+G.kats.length+'. Tipp an, was nicht gilt.')+'<div class="uhr"><i></i></div><div class="antw"></div><div class="fuss"><button class="go" id="bereit">Passt so</button>'+leise('Weiter')+'</div>';
+    if(p==='zwischen')return '<div><h2>Zwischenstand</h2><p>Nach Runde '+G.nr+' von '+G.von+'</p></div>'+rang(G.punkte,G.plus)+'<div class="fuss"><button class="go" id="bereit">Nächster Buchstabe</button></div>';
+    /* ende */
+    var unten='<div class="fuss">'+(isHost?'<button id="vor">Einstellungen</button>':'')+'<button class="go" id="nochmal">Nochmal</button></div>';
+    if(G.grund==='weg')return '<div><h2>Spiel abgebrochen</h2><p>Allein geht es nicht weiter.</p></div>'+rang(G.punkte)+unten;
+    var l=v.spieler.filter(function(i){return G.punkte[i]!==undefined}).sort(function(x,y){return G.punkte[y]-G.punkte[x]}),best=l.filter(function(i){return G.punkte[i]===G.punkte[l[0]]});
+    return '<div><h2>'+(best.length>1?'Gleichstand!':best[0]===me?'Du hast gewonnen!':nameVon(best[0])+' hat gewonnen')+'</h2><p>Nach '+G.von+' Runden</p></div>'+rang(G.punkte,G.plus,true)+unten;
+  },
+  nach:function(G,v,spaet){
+    var p=G.phase,s=$('.szene:not(.geht)'),dabei=G.dabei.indexOf(me)>=0;
+    on('skip',function(){tu({t:'skip'})});on('nochmal',function(b){b.disabled=true;setTimeout(function(){b.disabled=false},2500);tu({t:'nochmal'})});on('vor',function(){tu({t:'vorraum'})});
+    on('bereit',function(){tu({t:'bereit'})});
+    if(document.activeElement&&document.activeElement.tagName==='INPUT'&&p!=='schreiben')document.activeElement.blur();
+    if(!dabei&&p!=='ende')return;
+    s.classList.toggle('liste',p==='schreiben'||p==='pruefen');
+    if(p==='start')this.wuerfeln(G,spaet);
+    if(p==='schreiben')this.schreiben(G,s);
+    if(p==='sammeln'){
+      if(!spaet)Ton.spiel('ruf');
+      later(120,function(){stempel(document.getElementById('st'),'STOPP','#ff5a6c')});
+      later(350,abgeben);later(2000,abgeben);
+    }
+    if(p==='pruefen'){
+      var u=s.querySelector('.uhr i'),r=Math.max(0,frist-Date.now());if(u&&u.animate&&frist)u.animate([{transform:'scaleX('+Math.min(1,r/60000)+')'},{transform:'scaleX(0)'}],{duration:Math.max(1,r),fill:'both'});
+      s.querySelector('.antw').onclick=function(e){
+        var b=e.target.closest('button');if(!b||b.disabled)return;var G=view.G;if(G.phase!=='pruefen')return;
+        tu({t:'veto',w:b.dataset.id,an:!(G.veto[b.dataset.id]&&G.veto[b.dataset.id][me]),s:Date.now()});
+      };
+      if(G.k===0)later(600,abgeben);
+    }
+    if(p==='ende'&&!G.grund&&dabei){
+      var P=G.punkte,best=Math.max.apply(null,Object.keys(P).map(function(i){return P[i]})),sieg=P[me]===best&&best>0;
+      if(sieg)later(200,feiern);Ton.spiel(sieg?'sieg':'schade',{nach:.2});werten('slf'+room+G.runde+'-'+G.n,Math.min(200,Math.round((P[me]||0)/2)),sieg);
+    }
+  },
+  /* die Buchstaben rattern durch und bleiben stehen */
+  wuerfeln:function(G,spaet){
+    var el=document.getElementById('bu'),t=250,i;
+    function fest(){el.textContent=G.b;if(!spaet){Ton.spiel('stempel',{laut:.6});spring(el,[{scale:1.18},{scale:1}],420);var m=mitte(el);T.S.ring(m.x,m.y,60,260,GOLD2,{lw:6});T.S.sparks(m.x,m.y,36,GOLD2,640)}}
+    if(spaet||REDUCE){fest();return}
+    for(i=0;i<16;i++){t+=45+i*i*.7;(function(c){later(t,function(){el.textContent=c})})(LEICHT[zufall(LEICHT.length)])}
+    later(t+240,fest);
+  },
+  schreiben:function(G,s){
+    var w=meins(G),felder=[].slice.call(s.querySelectorAll('input[data-i]')),st=document.getElementById('stopp'),self=this;
+    felder.forEach(function(f,i){
+      f.addEventListener('input',function(){w[i]=f.value;merke();self.zaehlen(view.G,s);clearTimeout(meldeT);meldeT=setTimeout(melde,500)});
+      f.addEventListener('blur',function(){f.parentNode.classList.toggle('falsch',!!f.value.trim()&&!passt(f.value,G.b));setTimeout(tasten,80)});
+      f.addEventListener('focus',function(){f.parentNode.classList.remove('falsch');setTimeout(function(){tasten();f.parentNode.scrollIntoView({block:'nearest'})},250)});
+      f.addEventListener('keydown',function(e){if(e.key!=='Enter')return;e.preventDefault();if(felder[i+1])felder[i+1].focus();else f.blur()});
+    });
+    /* der Knopf nimmt dem Feld nicht den Fokus, sonst rutscht er beim Tippen weg */
+    ['pointerdown','mousedown'].forEach(function(n){st.addEventListener(n,function(e){e.preventDefault()})});
+    st.onclick=function(){var G=view.G;if(G.phase!=='schreiben'||voll(G,w)<G.kats.length)return;st.disabled=true;setTimeout(function(){self.zaehlen(view.G,s)},9000);tu({t:'stopp',w:w.slice(0,G.kats.length)})};
+    this.zaehlen(G,s);later(400,melde);
+  },
+  zaehlen:function(G,s){
+    if(!G||G.phase!=='schreiben')return;var w=meins(G),z=voll(G,w),n=G.kats.length;
+    s.querySelectorAll('input[data-i]').forEach(function(f){var l=f.parentNode,gut=passt(f.value,G.b);l.classList.toggle('gut',gut);if(gut)l.classList.remove('falsch');else if(f.value.trim()&&document.activeElement!==f)l.classList.add('falsch')});
+    var st=s.querySelector('.stopp');if(st)st.disabled=z<n;
+    text(s.querySelector('#unter'),z<n?z+' von '+n+' ausgefüllt':'Alles voll. Ruf Stopp!');
+  },
+  stand:function(G,v){
+    var p=G.phase,s=$('.szene:not(.geht)'),b=document.getElementById('bereit');if(G.dabei.indexOf(me)<0&&p!=='ende')return;
+    if(p==='schreiben'){
+      haken(function(i){return G.voll[i]===G.kats.length});
+      s.querySelectorAll('.mit .kopf').forEach(function(e){var i=e.dataset.id,x=e.querySelector('small');if(x)text(x,(i===me?voll(G,meins(G)):G.voll[i]||0)+'/'+G.kats.length)});
+      this.zaehlen(G,s);
+    }else if(p==='pruefen')this.antworten(G,v,s);
+    else if(p==='zwischen'){if(b&&G.bereit[me]){b.disabled=true;text(b,'Warte auf die anderen')}}
+    else haken(function(){return false});
+    if(p==='pruefen'&&b){
+      var da=G.dabei.filter(function(i){return !v.weg[i]}),ja=da.filter(function(i){return G.bereit[i]}).length;
+      b.disabled=!!G.bereit[me];text(b,(G.bereit[me]?'Warte':'Passt so')+(ja?' ('+ja+' von '+da.length+')':''));
+    }
+  },
+  /* Zeilen bleiben stehen, nur ihr Inhalt ändert sich */
+  antworten:function(G,v,s){
+    var box=s.querySelector('.antw'),r=werte(G,G.k,G.dabei.filter(function(i){return !v.weg[i]}));
+    G.dabei.filter(function(i){return G.w[i]||v.spieler.indexOf(i)>=0}).forEach(function(id){
+      var x=r[id],e=box.querySelector('[data-id="'+id+'"]');
+      if(!e){e=document.createElement('button');e.dataset.id=id;box.appendChild(e)}
+      var ich=id===me,fehlt=!G.w[id],
+        grund=fehlt?'Zettel fehlt':!x.wort?'nichts':!x.passt?'falscher Buchstabe':x.raus?'abgelehnt':x.doppelt?'doppelt':x.p===20?'als Einziger':'';
+      var h='<i style="--t:'+farbe(id)+'" data-g="'+id+'">'+gesicht(id)+'</i><span><small>'+nameVon(id)+(grund?' · '+grund:'')+'</small><b>'+(x.wort?esc(x.wort):'–')+'</b></span>'+
+        (x.gegen.length?'<span class="nein" style="flex:none" title="dagegen">'+x.gegen.map(function(i){return '<u data-g="'+i+'">'+gesicht(i)+'</u>'}).join('')+'</span>':'')+'<em>'+x.p+'</em>';
+      if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}
+      e.className=(ich?'ich':'')+(x.gilt?'':' null')+(x.raus?' raus':'')+(G.veto[id]&&G.veto[id][me]?' meins':'');
+      e.disabled=ich||!x.passt;e.setAttribute('aria-pressed',String(!!(G.veto[id]&&G.veto[id][me])));
+    });
+  }};
+/* ---------- Tastatur: die Spielfläche auf den sichtbaren Teil ziehen ---------- */
+var vv=window.visualViewport;
+function tasten(){
+  var a=document.activeElement,auf=!!(vv&&a&&a.tagName==='INPUT'&&a.dataset.i!==undefined&&window.innerHeight-vv.height>120);
+  document.documentElement.classList.toggle('tasten',auf);
+  app.style.top=auf?vv.offsetTop+'px':'';app.style.height=auf?vv.height+'px':'';app.style.bottom=auf?'auto':'';
+}
+if(vv){vv.addEventListener('resize',tasten);vv.addEventListener('scroll',tasten)}
+</script><script src="party.js?v=4"></script><script src="team.js?v=17"></script><script>los()</script></body></html>

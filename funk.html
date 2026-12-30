@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Funkspruch – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=7"><link rel="stylesheet" href="party.css?v=2"><link rel="stylesheet" href="funk.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="funk-worte.js?v=1"></script><script src="funk-regeln.js?v=1"></script>
+<script>
+/* Funkspruch: ein Funkwort, mehrere Treffer. Die Logik steht in funk-regeln.js */
+var TEAM=['Gold','Türkis'],TF=['#f3c545','#37d0ca'],FELD=['Gold','Türkis','Rauschen','Störsender'];
+var ANTENNE='<svg viewBox="0 0 24 24"><path d="M12 11v11M8.5 22h7M8 13.5a6 6 0 010-9M16 4.5a6 6 0 010 9"/><circle cx="12" cy="9" r="2"/></svg>';
+var tipp={w:'',zahl:1,z:-1},merkZ=null;
+/* Wahlen, die man schnell ändern kann, bekommen eine laufende Nummer (siehe funk-regeln.js) */
+var nrZuletzt=0;
+function waehle(a){a.nr=nrZuletzt=Math.max(Date.now(),nrZuletzt+1);tu(a)}
+function meinT(G){return fkTeam(G,me)}
+function dabei(G){return G.dabei.indexOf(me)>=0}
+function funke(G){return dabei(G)&&G.funker[meinT(G)]===me}
+function teamName(G,t){return G.koop?'Euer Team':'Team '+TEAM[t]}
+function laenge(w){return w.length>10?' xl':w.length>8?' lang':''}
+function feld(G,i,sicht){
+  var w=esc(G.worte[i]),o=G.offen[i];
+  return{kl:'fk-k'+laenge(w)+(o?' auf f'+G.farbe[i]:sicht?' sicht f'+G.farbe[i]:''),
+    name:w+(o?', aufgedeckt: '+FELD[G.farbe[i]]:sicht?', '+FELD[G.farbe[i]]:'')};
+}
+function protokoll(){
+  var G=view.G,h='';
+  G.log.slice().reverse().forEach(function(l){
+    h+='<div class="fk-log"><span class="fk-z f'+l.t+'"></span><b>'+esc(l.w)+'</b><em>'+l.zahl+'</em><small>'+(l.tr.length?l.tr.map(function(i){return '<i class="f'+G.farbe[i]+'">'+esc(G.worte[i])+'</i>'}).join(''):'noch nichts')+'</small></div>';
+  });
+  var spielt=G.phase==='funk'||G.phase==='raten';
+  var b=blatt('Funkprotokoll','<div class="fk-logs">'+(h||'<small>Noch kein Funkspruch.</small>')+'</div>'+(isHost&&spielt?'<button data-h="skip">Zug überspringen</button><button data-h="ersetzen">Funker wechseln</button>':''));
+  b.dataset.n=G.n;
+  b.querySelectorAll('[data-h]').forEach(function(x){x.onclick=function(){
+    if(x.dataset.j){b.zu();tu({t:x.dataset.h,z:view.G.z});return}
+    x.dataset.j=1;x.textContent='Wirklich?';
+  }});
+}
+var SPIEL={name:'Funkspruch',kanal:'funk',pre:'funk_',min:2,cfg:{modus:'duell',uhr:0},
+  lobby:function(v,chef){
+    var h='<ul class="regeln"><li>Auf dem Brett liegen 20 Wörter. Nur die <b>Funker</b> sehen, welche wem gehören.</li><li>Der Funker sendet <b>ein</b> Wort und eine Zahl: so viele Felder passen dazu.</li><li>Das Team deckt auf. Vorsicht vor dem <b>Störsender</b>, der beendet alles.</li></ul>';
+    if(chef)h+='<label>Spielart</label><div class="modi">'+opt('modus','duell','Zwei Teams')+opt('modus','koop','Gemeinsam')+'</div><label>Zeit pro Zug</label><div class="chips">'+opt('uhr',0,'Ohne')+opt('uhr',60,'1 Minute')+opt('uhr',120,'2 Minuten')+'</div>';
+    else h+='<label>Spielart</label><b style="font-size:19px">'+(v.cfg.modus==='koop'?'Gemeinsam':'Zwei Teams')+'</b>';
+    return h+'<p class="erklaer" style="font-size:12.5px;opacity:.65">Zwei Teams ab vier Leuten. Zu zweit oder zu dritt spielt ihr gemeinsam.</p>';
+  },
+  zeigUhr:function(G){return !!G.sek&&(G.phase==='funk'||G.phase==='raten')},
+  badge:function(G,r){return this.zeigUhr(G)&&frist?Math.floor(r/60)+':'+('0'+r%60).slice(-2):'Runde '+G.runde},
+  bau:function(G,v){
+    if(G.phase==='teams')return '<div class="fk fk-wahl"><div><h2>Wer funkt?</h2><p class="fk-info"></p></div><div class="fk-seiten"></div><div class="fk-unten"></div></div>';
+    if(G.phase!=='ende'){
+      var h='';for(var i=0;i<G.worte.length;i++)h+='<button class="fk-k" data-i="'+i+'"><span></span><u></u><em></em></button>';
+      return '<div class="fk fk-spiel"><div class="fk-stand"></div><div class="fk-radio"><div class="fk-skala"><i></i></div><div class="fk-anz" aria-live="polite"></div></div><div class="fk-brett">'+h+'</div><div class="fk-fuss"></div></div>';
+    }
+    return this.ende(G,v);
+  },
+  ende:function(G,v){
+    var t,warum,mt=meinT(G),mit=dabei(G),stoer=G.letzt?'„'+esc(G.worte[G.letzt.i])+'“':'',l=G.log[G.log.length-1];
+    if(G.grund==='weg'){t='Verbindung verloren';warum='Es sind zu wenige übrig. Diese Runde zählt nicht.'}
+    else if(G.koop){
+      t=G.sieger===0?'Alles empfangen!':G.grund==='stoer'?'Funkstille':'Sendeschluss';
+      warum=G.sieger===0?'Alle Wörter mit '+G.funks+(G.funks===1?' Funkspruch':' Funksprüchen')+'.':G.grund==='stoer'?stoer+' war ein Störsender.':'Keine Funksprüche mehr. Es fehlten noch '+fkRest(G,0)+'.';
+    }else{
+      t=mit?(G.sieger===mt?'Ihr gewinnt!':'Funkstille für euch'):'Team '+TEAM[G.sieger]+' gewinnt';
+      if(G.grund==='alle')t=mit&&G.sieger===mt?'Ihr gewinnt!':'Team '+TEAM[G.sieger]+' gewinnt';
+      warum=G.grund==='stoer'?'Team '+TEAM[1-G.sieger]+' hat mit '+stoer+' den Störsender erwischt.':'Team '+TEAM[G.sieger]+' hat alle eigenen Wörter.';
+    }
+    var h='';for(var i=0;i<G.worte.length;i++){var f=feld(G,i,true);h+='<div class="'+f.kl+(G.letzt&&G.letzt.i===i&&G.grund!=='weg'?' zuletzt':'')+'" data-i="'+i+'" aria-label="'+f.name+'"><span>'+esc(G.worte[i])+'</span><u></u></div>'}
+    return '<div class="fk fk-ende"><div><h2>'+t+'</h2><p>'+warum+'</p></div><div class="fk-rahmen"><div class="fk-brett">'+h+'</div><div class="stempel" aria-hidden="true"></div></div>'+
+      (G.koop?'':'<div class="fk-tafel"><span class="f0">Gold <b>'+G.tafel[0]+'</b></span><span class="f1"><b>'+G.tafel[1]+'</b> Türkis</span></div>')+
+      '<div class="fuss"><button class="fk-prot">Protokoll</button>'+(isHost?'<button id="vor">Einstellungen</button>':'')+'<button class="go" id="nochmal">Nächste Runde</button></div></div>';
+  },
+  nach:function(G,v,spaet){
+    var s=$('.szene:not(.geht)'),p=G.phase;
+    on('nochmal',function(b){b.disabled=true;setTimeout(function(){b.disabled=false},2500);tu({t:'nochmal'})});on('vor',function(){tu({t:'vorraum'})});
+    var pr=s.querySelector('.fk-prot');if(pr)pr.onclick=protokoll;
+    if(p==='funk'||p==='raten'){
+      Ton.spiel('gib');
+      s.querySelectorAll('button.fk-k').forEach(function(b){b.onclick=function(){var G=view.G;var i=+b.dataset.i;if(fkRaet(G,me)&&!G.offen[i])waehle({t:'marke',i:i,an:G.marke[me]!==i})}});
+    }
+    if(p==='ende'){
+      var mit=dabei(G),gut=G.koop?G.sieger===0:G.sieger===meinT(G);
+      if(G.grund==='stoer')later(350,function(){var st=s.querySelector('.stempel');stempel(st,'Störsender','#ff5a6c');later(1900,function(){spring(st,[{opacity:1},{opacity:0}],400)})});
+      if(G.grund!=='weg'){
+        if(mit){if(gut)later(250,feiern);Ton.spiel(gut?'sieg':'schade',{nach:.2});werten('funk'+room+G.runde+'-'+G.n,gut?100:0,gut)}
+        else Ton.spiel('sieg',{laut:.5});
+      }
+    }
+  },
+  stand:function(G,v){
+    var s=$('.szene:not(.geht)');if(!s)return;
+    if(G.z!==merkZ){merkZ=G.z;frist=v.rest?Date.now()+v.rest:0}
+    if(G.phase==='teams')this.wahl(G,v,s);else if(G.phase!=='ende')this.brett(G,v,s);
+  },
+  /* ---- Seiten wählen ---- */
+  wahl:function(G,v,s){
+    var sig=JSON.stringify([G.dabei,G.team,G.funker,G.koop,v.namen,v.weg]),box=s.querySelector('.fk-seiten');
+    if(box.dataset.sig===sig)return;box.dataset.sig=sig;
+    var mt=meinT(G),mit=dabei(G),fehlt=fkFehlt(G);
+    text(s.querySelector('.fk-info'),G.koop?'Ihr spielt gemeinsam. Der Funker sieht den Plan, die anderen decken auf.':'Wählt eure Teams. Die Funker sehen den Plan, die anderen decken auf.');
+    box.className='fk-seiten'+(G.koop?' eine':'');
+    box.innerHTML=(G.koop?[0]:[0,1]).map(function(t){
+      var l=fkLeute(G,t);
+      return '<div class="fk-seite f'+t+(mit&&mt===t?' meine':'')+'"><h3><span class="fk-z f'+t+'"></span>'+teamName(G,t)+'</h3><div class="koepfe">'+l.map(function(i){var f=G.funker[t]===i;return kopf(i,{kl:v.weg[i]?'weg':'',extra:f?'<div class="fk-antenne">'+ANTENNE+'</div>':'',unter:f?'funkt':''})}).join('')+'</div>'+
+        (G.koop||!mit?'':mt===t?'<small class="fk-hier">Dein Team</small>':'<button data-seite="'+t+'">Zu '+TEAM[t]+'</button>')+'</div>';
+    }).join('');
+    var u=s.querySelector('.fk-unten');
+    u.innerHTML=(fehlt?'<p>'+fehlt+'.</p>':'')+'<div class="fuss">'+(mit&&G.funker[mt]!==me?'<button class="fk-ich">Ich funke</button>':'')+(isHost&&!G.koop?'<button class="fk-mix">Mischen</button>':'')+(isHost?'<button class="go fk-los"'+(fehlt?' disabled':'')+'>Los</button>':'')+'</div>'+(isHost?'':'<p>'+nameVon(v.spieler[0])+' startet.</p>');
+    box.querySelectorAll('[data-seite]').forEach(function(b){b.onclick=function(){waehle({t:'seite',s:+b.dataset.seite})}});
+    var x=u.querySelector('.fk-ich');if(x)x.onclick=function(){waehle({t:'funker'})};
+    x=u.querySelector('.fk-mix');if(x)x.onclick=function(){tu({t:'mischen'})};
+    x=u.querySelector('.fk-los');if(x)x.onclick=function(){x.disabled=true;tu({t:'los'})};
+  },
+  /* ---- Brett, Funkgerät, Fußzeile ---- */
+  brett:function(G,v,s){
+    var mit=dabei(G),mt=meinT(G),sicht=funke(G),dran=G.dran,brett=s.querySelector('.fk-brett');
+    /* Stand oben */
+    var st=s.querySelector('.fk-stand'),sh;
+    if(G.koop){
+      var offen=G.max-G.funks,p='';for(var q=0;q<G.max;q++)p+='<i class="'+(q<offen?'voll':'')+'"></i>';
+      sh='<span class="fk-team f0 an">Noch <b>'+fkRest(G,0)+'</b> '+(fkRest(G,0)===1?'Wort':'Wörter')+'</span><span class="fk-funks" aria-label="'+offen+' Funksprüche übrig"><small>Funksprüche</small>'+p+'</span>';
+    }else sh=[0,1].map(function(t){return '<span class="fk-team f'+t+(dran===t?' an':'')+'"><span class="fk-z f'+t+'"></span>'+(t?'':TEAM[t]+' ')+'<b>'+fkRest(G,t)+'</b>'+(t?' '+TEAM[t]:'')+(mit&&mt===t?'<small>ihr</small>':'')+'</span>'}).join('<button class="fk-prot">Protokoll</button>');
+    if(G.koop)sh+='<button class="fk-prot">Protokoll</button>';
+    if(st.dataset.sig!==sh){st.dataset.sig=sh;st.innerHTML=sh;st.querySelector('.fk-prot').onclick=protokoll}
+    /* Skala: welches Team gerade sendet */
+    var radio=s.querySelector('.fk-radio');radio.style.setProperty('--t',TF[dran]);
+    radio.querySelector('.fk-skala i').style.left=(G.koop?6+88*Math.min(G.funks,G.max)/G.max:dran?88:12)+'%';
+    this.anzeige(G,v,s);
+    /* Felder */
+    var alt=brett._offen,marken={};
+    Object.keys(G.marke).forEach(function(i){(marken[G.marke[i]]=marken[G.marke[i]]||[]).push(i)});
+    brett.querySelectorAll('.fk-k').forEach(function(e){
+      var i=+e.dataset.i,f=feld(G,i,sicht),m=marken[i]||[];
+      var kl=f.kl+(m.length?' markiert':'')+(mit&&G.marke[me]===i?' mein':'');
+      if(e.className.replace(/ ?druck/,'')!==kl)e.className=kl;
+      text(e.firstChild,G.worte[i]);e.setAttribute('aria-label',f.name);
+      var h=m.slice(0,4).map(function(j){return '<i data-g="'+j+'" style="--t:'+farbe(j)+'">'+gesicht(j)+'</i>'}).join('');
+      if(e.lastChild.dataset.h!==m.join()){e.lastChild.dataset.h=m.join();e.lastChild.innerHTML=h}
+      if(alt&&G.offen[i]&&!alt[i]){
+        var wer=G.log[G.log.length-1],ok=wer&&G.farbe[i]===wer.t;
+        spring(e,[{transform:'perspective(500px) rotateY(90deg) scale(1.08)'},{transform:'none'}],560,{f:'none'});
+        later(250,function(){var c=mitte(e);if(ok){Ton.spiel(mit&&wer.t===mt?'gut':'gib');T.S.ring(c.x,c.y,20,110,TF[wer.t],{lw:5});T.S.sparks(c.x,c.y,26,TF[wer.t],460)}else{Ton.spiel('stempel',{laut:.45});kick(5)}});
+      }
+    });
+    brett.classList.toggle('tippen',fkRaet(G,me));
+    brett._offen=G.offen.slice();
+    this.fuss(G,v,s);
+  },
+  anzeige:function(G,v,s){
+    var a=s.querySelector('.fk-anz'),p=G.phase,dran=G.dran,chef=G.funker[dran],mit=dabei(G),mein=mit&&meinT(G)===dran;
+    var sig=JSON.stringify([G.z,p,chef,mit,mein,G.clue,v.namen[chef]]);
+    if(a.dataset.sig===sig)return;
+    var neu=a.dataset.z!==String(G.z);a.dataset.sig=sig;a.dataset.z=G.z;
+    if(p==='funk'&&chef===me&&mit){
+      var max=fkRest(G,dran);if(tipp.z!==G.z)tipp={w:'',zahl:Math.min(2,max),z:G.z};
+      a.innerHTML='<form class="fk-form" autocomplete="off" novalidate><input class="fk-wort" maxlength="24" placeholder="Dein Funkwort" aria-label="Dein Funkwort" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="send"><div class="fk-zeile"><div class="fk-zahl"><button type="button" data-d="-1" aria-label="Weniger">−</button><output aria-label="Anzahl Wörter">'+tipp.zahl+'</output><button type="button" data-d="1" aria-label="Mehr">+</button></div><button class="go" type="submit">Senden</button></div><p class="fk-fehler" role="alert"></p></form>';
+      var f=a.querySelector('form'),inp=a.querySelector('input'),fehler=a.querySelector('.fk-fehler');inp.value=tipp.w;
+      inp.oninput=function(){tipp.w=inp.value;fehler.textContent=''};
+      a.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){tipp.zahl=Math.max(1,Math.min(max,tipp.zahl+ +b.dataset.d));a.querySelector('output').textContent=tipp.zahl}});
+      f.onsubmit=function(e){
+        e.preventDefault();var w=inp.value.trim(),err=fkPruefWort(w,view.G);
+        if(err){fehler.textContent=err;return}
+        inp.blur();tu({t:'funk',w:w,zahl:tipp.zahl,z:view.G.z});
+      };
+      if(neu&&!sicherStill())Ton.spiel('ruf',{laut:.6});
+      return;
+    }
+    if(p==='funk'){
+      var l=G.letzt&&G.log.length?'Zuletzt: '+esc(G.worte[G.letzt.i])+' ('+FELD[G.farbe[G.letzt.i]]+')':'';
+      a.innerHTML='<div class="fk-welle"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="fk-gross">'+nameVon(chef)+' funkt …</div><div class="fk-klein">'+(l||(G.koop?'Gleich seid ihr dran':mein?'Gleich seid ihr dran':'Team '+TEAM[dran]+' ist am Zug'))+'</div>';
+      return;
+    }
+    var bal='';for(var i=0;i<G.clue.zahl;i++)bal+='<i style="height:'+(6+i*(12/Math.max(1,G.clue.zahl-1||1)))+'px"></i>';
+    a.innerHTML='<div class="fk-klein">'+nameVon(chef)+(chef===me?' funkst':' funkt')+(G.koop?'':' für Team '+TEAM[dran])+'</div><div class="fk-spruch'+(G.clue.w.length>13?' lang':'')+'">'+esc(G.clue.w)+'</div><div class="fk-klein"><span class="fk-balken">'+bal+'</span>'+G.clue.zahl+(G.clue.zahl===1?' Wort':' Wörter')+' · noch '+G.frei+(G.frei===1?' Versuch':' Versuche')+'</div>';
+    if(neu&&!G.getippt){
+      spring(a.querySelector('.fk-spruch'),[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],700,{f:'backwards'});
+      if(mein&&chef!==me)Ton.spiel('ruf');
+    }
+  },
+  fuss:function(G,v,s){
+    var u=s.querySelector('.fk-fuss'),mit=dabei(G),mt=meinT(G),dran=G.dran,chef=G.funker[dran],p=G.phase;
+    var rater=fkLeute(G,dran).filter(function(i){return i!==chef}),chefWeg=!!v.weg[chef],alleWeg=rater.every(function(i){return v.weg[i]});
+    var meine=mit&&G.marke[me]!==undefined?G.marke[me]:null,hilfe='',knopf='';
+    if(!mit){
+      if(G.kannte[me])hilfe='Ab der nächsten Runde bist du wieder dabei.';
+      else{hilfe='Die Runde läuft schon.';knopf=G.koop?'<button class="go" data-dazu="0">Mitraten</button>':'<button data-dazu="0">Zu Gold</button><button data-dazu="1">Zu Türkis</button>'}
+    }else if(funke(G)){
+      hilfe=mt!==dran?'Du funkst für '+TEAM[mt]+'. Die anderen sind dran.':p==='funk'?'Du funkst. Tipp kein Wort an, das auf dem Brett liegt.':'Dein Team rät. Verzieh keine Miene.';
+    }else if(mt!==dran)hilfe='Team '+TEAM[dran]+' ist dran.';
+    else if(p==='funk')hilfe='Gleich kommt euer Funkspruch.';
+    else{
+      hilfe=meine===null?'Tipp ein Wort an, dann aufdecken.':'';
+      knopf=(G.getippt?'<button class="fk-genug">Genug</button>':'')+'<button class="go fk-auf"'+(meine===null?' disabled':'')+'>'+(meine===null?'Aufdecken':esc(G.worte[meine])+' aufdecken')+'</button>';
+    }
+    var hostKnopf='';
+    if(isHost&&(chefWeg||(p==='raten'&&alleWeg))){
+      var ersatz=rater.filter(function(i){return !v.weg[i]})[0];
+      hostKnopf=(chefWeg&&ersatz?'<button data-ersatz="'+ersatz+'">'+nameVon(ersatz)+(ersatz===me?' funkst':' funkt')+' weiter</button>':'')+'<button class="leise fk-skip">Zug überspringen</button>';
+      hilfe=(chefWeg?nameVon(chef)+' ist nicht verbunden.':'Niemand da zum Raten.');
+    }
+    var h=(hilfe?'<small>'+hilfe+'</small>':'')+(knopf||hostKnopf?'<div class="fuss">'+knopf+hostKnopf+'</div>':'');
+    if(u.dataset.sig===h+G.z)return;u.dataset.sig=h+G.z;u.innerHTML=h;
+    var z=G.z;
+    function knopfAn(sel,f){var b=u.querySelector(sel);if(b)b.onclick=function(){f(b)}}
+    knopfAn('.fk-auf',function(b){if(meine===null)return;b.disabled=true;setTimeout(function(){b.disabled=false},1500);tu({t:'auf',i:meine,z:z})});
+    knopfAn('.fk-genug',function(){tu({t:'genug',z:z})});
+    knopfAn('.fk-skip',function(){tu({t:'skip',z:z})});
+    knopfAn('[data-ersatz]',function(b){tu({t:'ersetzen',w:b.dataset.ersatz,z:z})});
+    u.querySelectorAll('[data-dazu]').forEach(function(x){x.onclick=function(){tu({t:'dazu',s:+x.dataset.dazu})}});
+  }};
+/* beim Öffnen mitten im Spiel nicht gleich klingeln */
+var geladen=Date.now();
+function sicherStill(){return Date.now()-geladen<1500}
+</script><script src="party.js?v=4"></script><script src="team.js?v=17"></script><script>los()</script></body></html>

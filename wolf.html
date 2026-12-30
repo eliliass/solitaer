@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Werwölfe – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=7"><link rel="stylesheet" href="party.css?v=2"><link rel="stylesheet" href="wolf.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="himmel"></div><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="wolf-worte.js?v=1"></script><script src="wolf-regeln.js?v=1"></script>
+<script>
+/* Werwölfe: das Handy ist der Erzähler. Nachts sehen alle Bildschirme gleich aus, die Rolle steht nur auf der Karte. */
+function svg(d,kl){return '<svg class="'+(kl||'ic')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'}
+var ICON={
+  wolf:'M4 3L8.6 8.2C10.8 7.4 13.2 7.4 15.4 8.2L20 3L19.2 12.4L14 19.5Q12 21.6 10 19.5L4.8 12.4ZM8.2 11.6L10.3 12.8M15.8 11.6L13.7 12.8M11 17.6H13',
+  dorf:'M3 11.5L12 4L21 11.5M5.8 10V20H18.2V10M10 20V14.5H14V20',
+  seher:'M2.5 12C5 7.5 8.3 5.5 12 5.5S19 7.5 21.5 12C19 16.5 15.7 18.5 12 18.5S5 16.5 2.5 12ZM12 9A3 3 0 1 1 11.99 9',
+  wache:'M12 3L19.5 6V12C19.5 16.8 16 19.8 12 21C8 19.8 4.500 16.800 4.500 12V6ZM8.500 12L11 14.500L15.500 9.500',
+  jaeger:'M12 5A7 7 0 1 1 11.99 5M12 2V8M12 16V22M2 12H8M16 12H22',
+  gift:'M9 3H15M10 3V9L5.2 17.5Q4 21 7.5 21H16.5Q20 21 18.800 17.500L14 9V3M7.500 14.500H16.500M11 17.500H11.100',
+  narr:'M5 19H19M6 19C6 14 5 11 2.5 9.500C6.500 8.500 9.500 11 10 14C9.500 10 10.500 6 12 3.500C13.500 6 14.500 10 14 14C14.500 11 17.500 8.500 21.500 9.500C19 11 18 14 18 19',
+  mond:'M19 14.500A8 8 0 1 1 9.500 5A6.500 6.500 0 0 0 19 14.500Z',
+  sonne:'M12 8A4 4 0 1 1 11.99 8M12 2V4M12 20V22M2 12H4M20 12H22M4.9 4.900L6.300 6.300M17.700 17.700L19.100 19.100M4.900 19.100L6.300 17.700M17.700 6.300L19.100 4.900'
+};
+/* Beim Wechseln der Wahl darf kein alter Tipp hinterherkommen: nur der neueste jeder Art wird wiederholt.
+   Ersetzt tu() aus party.js, deshalb erst nach dem Laden zugewiesen (ganz unten) */
+var neuest={};
+function wolfTu(a){
+  if(!view||!view.G)return;a.n=view.G.n;a.k=rnd(6)+(++zaehl);if(isHost){hostAct(me,a);return}
+  var mal=0;neuest[a.t]=a.k;
+  (function los(){if(gone||mal++>6||neuest[a.t]!==a.k||(view&&view.ack&&view.ack[me]===a.k)||!view||!view.G||view.G.n!==a.n)return;send('act',{id:me,a:a});setTimeout(los,1300)})();
+}
+function himmel(an){document.getElementById('himmel').classList.toggle('an',!!an)}
+function rolleName(G,id){return ROLLEN[G.rolle[id]].name}
+function dabeiIch(G){return G.dabei.indexOf(me)>=0}
+function ichTot(G){return !!G.tot[me]}
+function liste(l){return l.length<2?l.join(''):l.slice(0,-1).join(', ')+' und '+l[l.length-1]}
+function zahlwort(n){return ['','Ein','Zwei','Drei','Vier','Fünf','Sechs'][n]||n}
+function rollenText(n,narr){
+  var z={},r=[];besetzung(n,narr).forEach(function(k){z[k]=(z[k]||0)+1});
+  Object.keys(ROLLEN).forEach(function(k){if(z[k])r.push((z[k]>1?z[k]+' ':'')+(z[k]>1&&k==='wolf'?'Werwölfe':ROLLEN[k].name))});
+  return r.join(', ');
+}
+function rollenBlatt(){
+  blatt('Die Rollen','<div class="rollenliste">'+Object.keys(ROLLEN).map(function(k){return '<div class="'+(ROLLEN[k].wolf?'wf':'')+'">'+svg(ICON[k])+'<span><b>'+ROLLEN[k].name+'</b><span>'+ROLLEN[k].text+'</span></span></div>'}).join('')+'</div>');
+}
+app.addEventListener('click',function(e){if(e.target.closest('#rollen'))rollenBlatt()});
+
+/* ---------- die eigene Karte ---------- */
+function rudel(G){return G.dabei.filter(function(i){return i!==me&&G.rolle[i]==='wolf'})}
+function rudelText(G){
+  var r=rudel(G);return r.length?'Dein Rudel: '+r.map(function(i){return nameVon(i)+(G.tot[i]?' (tot)':'')}).join(', '):'Du jagst allein.';
+}
+function blicke(G){
+  return Object.keys(G.gesehen).map(function(i){return '<em>'+nameVon(i)+': '+(G.gesehen[i]?'Werwolf!':'kein Wolf')+'</em>'}).join('');
+}
+function nachtText(G){
+  var r=G.rolle[me],t=G.ziel[me],n=t?nameVon(t):'';
+  if(r==='wolf'){
+    var h='<em>'+rudelText(G)+'</em>';
+    h+=!t?'<span>Tipp dein Opfer an.</span>':t===me?'<span>Dich selbst reißt du nicht.</span>':G.rolle[t]==='wolf'?'<span>'+n+' gehört zum Rudel.</span>':'<em>Dein Opfer: '+n+'</em>';
+    rudel(G).forEach(function(i){var z=G.ziel[i];if(!G.tot[i]&&z&&G.rolle[z]!=='wolf')h+='<span>'+nameVon(i)+' will '+nameVon(z)+'.</span>'});
+    return h+(rudel(G).some(function(i){return !G.tot[i]})?'<span>Uneinig? Dann entscheidet das Los.</span>':'');
+  }
+  if(r==='seher')return (!t||t===me?'<span>Tipp an, in wen du schauen willst.</span>':'<em>Heute Nacht: '+n+'</em><span>Die Antwort steht am Morgen hier.</span>')+blicke(G);
+  if(r==='wache')return !t?'<span>Tipp an, wen du bewachst. Auch dich selbst.</span>':t===G.zuletzt?'<em>Nicht schon wieder '+(t===me?'dich':n)+'.</em><span>Nimm jemand anderen, sonst wacht heute niemand.</span>':'<em>Du bewachst '+(t===me?'dich selbst':n)+'.</em>';
+  if(r==='gift')return !G.gift?'<span>Dein Fläschchen ist leer. Tipp irgendwen an.</span>':!t?'<span>Wen du antippst, der stirbt. Tipp dich selbst an, um das Gift aufzuheben.</span>':t===me?'<em>Du hebst das Gift auf.</em>':'<em>Gift für '+n+'!</em><span>Nicht gewollt? Tipp dich selbst an.</span>';
+  return '<span>Du hast nachts nichts zu tun. Tipp irgendwen an, damit niemand merkt, wer du bist.</span>';
+}
+/* Geister sehen alles */
+function geistText(G){
+  return '<div class="vo geist"><span>Geisterblick</span>'+G.dabei.map(function(i){return '<i class="'+(G.rolle[i]==='wolf'?'w':'')+'"><u>'+nameVon(i)+'</u><s>'+rolleName(G,i)+'</s></i>'}).join('')+'</div>';
+}
+function karteText(G){
+  if(ichTot(G))return geistText(G);
+  var r=G.rolle[me],R=ROLLEN[r],h='<div class="vo'+(R.wolf?' boese':'')+'">'+svg(ICON[r])+'<b>'+R.name+'</b>';
+  if(G.phase==='karte')h+='<span>'+R.text+'</span>'+(R.wolf?'<em>'+rudelText(G)+'</em>':'');
+  else if(G.phase==='nacht')h+=nachtText(G);
+  else if(R.wolf)h+='<em>'+rudelText(G)+'</em>';
+  else if(r==='seher')h+=blicke(G)||'<span>Du hast noch in niemanden geschaut.</span>';
+  else if(r==='gift')h+='<span>'+(G.gift?'Dein Fläschchen ist noch voll.':'Dein Fläschchen ist leer.')+'</span>';
+  else h+='<span>'+R.text+'</span>';
+  return h+'</div>';
+}
+function karte(G,gross){return '<div class="geheim wk '+(gross?'gross':'')+'" id="geheim" role="button" tabindex="0" aria-label="Karte halten zum Ansehen"><div><div class="hi"></div>'+karteText(G)+'</div></div>'}
+
+/* ---------- Bausteine der Szenen ---------- */
+function skip(t){return isHost?'<button class="leise" id="skip">'+t+'</button>':''}
+function gitter(ids,o){return '<div class="wgitter n'+ids.length+'">'+koepfe(ids,o)+'</div>'}
+function waehlbar(){return{tag:'button'}}
+function alleKoepfe(G){
+  return gitter(G.dabei,function(i){var t=G.tot[i];return t?{kl:'tot',unter:t.wie==='weg'?'gegangen':G.auf?rolleName(G,i):'tot'}:{}});
+}
+function kopfzeile(klein,gross,text,icon){return '<div class="wsz">'+(icon?svg(ICON[icon],'ic gr'):'')+'<h2 id="kt"><small>'+klein+'</small>'+gross+'</h2>'+(text?'<p>'+text+'</p>':'')+'</div>'}
+function geister(G,klein,gross,text){return kopfzeile(klein,gross,text)+alleKoepfe(G)+karte(G)+'<div class="fuss">'+(isHost&&(G.phase==='nacht'||G.phase==='tag'||G.phase==='wahl')?skip('Ohne den Rest weiter'):'<span></span>')+'</div>'}
+
+var SPIEL={name:'Werwölfe',kanal:'wolf',pre:'wolf_',min:5,cfg:{zeit:240,auf:true,narr:false},ruhig:3000,
+  lobby:function(v,chef){
+    himmel(false);
+    var c=v.cfg,n=Math.max(5,Math.min(8,v.spieler.filter(function(i){return !v.weg[i]}).length)),h='';
+    h+='<p class="erklaer">Das Handy ist der Erzähler. Nachts jagen die Wölfe, am Tag beratet ihr, wen ihr aus dem Dorf jagt.</p>';
+    h+='<label>Bei '+n+' Leuten im Spiel</label><p class="setz"><b>'+rollenText(n,c.narr)+'</b></p><button id="rollen">Rollen ansehen</button>';
+    if(chef)h+='<label>Redezeit am Tag</label><div class="chips">'+opt('zeit',120,'2 Minuten')+opt('zeit',240,'4 Minuten')+opt('zeit',0,'Ohne Uhr')+'</div>'+
+      '<label>Rolle der Toten</label><div class="chips">'+opt('auf',true,'Wird gezeigt')+opt('auf',false,'Bleibt geheim')+'</div>'+
+      '<label>Narr (ab 6 Leuten)</label><div class="chips">'+opt('narr',false,'Ohne')+opt('narr',true,'Mit')+'</div>';
+    else h+='<p class="setz">'+(c.zeit?c.zeit/60+' Minuten Redezeit':'Redezeit ohne Uhr')+' · Rollen der Toten '+(c.auf?'werden gezeigt':'bleiben geheim')+'</p>';
+    return h+'<p class="erklaer" style="font-size:12.5px;opacity:.65">Ihr müsst euch hören können: zusammen in einem Raum oder im Anruf.</p>';
+  },
+  zeigUhr:function(G){return G.phase==='tag'||G.phase==='jaeger'},
+  badge:function(G,r){
+    if(this.zeigUhr(G)&&frist)return Math.floor(r/60)+':'+('0'+r%60).slice(-2);
+    return G.phase==='karte'||G.phase==='ende'?'Runde '+G.runde:(G.phase==='nacht'?'Nacht ':'Tag ')+G.nr;
+  },
+  bau:function(G,v){
+    var p=G.phase,tot=ichTot(G);
+    if(!dabeiIch(G)&&p!=='ende')return kopfzeile(G.dorf,'Runde läuft schon','Bei der nächsten bist du dabei.')+koepfe(G.dabei);
+    if(p==='karte')return kopfzeile('Willkommen in '+G.dorf,'Deine Rolle','Halten zum Ansehen. Pass auf, dass keiner mitliest.')+karte(G,true)+koepfe(G.dabei)+
+      '<div class="fuss"><button class="go" id="bereit" disabled>Hab ich</button>'+skip('Ohne den Rest weiter')+'</div>';
+    if(p==='nacht'){
+      if(tot)return geister(G,'Nacht '+G.nr,'Du bist tot','Schau zu, aber verrate nichts.');
+      return kopfzeile(G.spruch,'Nacht '+G.nr,'Halte deine Karte, dann tipp jemanden an.')+karte(G)+gitter(G.dabei.filter(function(i){return !G.tot[i]}),waehlbar)+
+        '<div class="wsz"><p class="zaehl" id="zz"></p></div><div class="fuss"><button class="go" id="bereit" disabled>Augen zu</button>'+skip('Ohne den Rest weiter')+'</div>';
+    }
+    if(p==='morgen'){
+      var o=G.opfer,ich=o.indexOf(me)>=0,t=!o.length?'Alle haben überlebt':o.length>1?'Zwei hat es erwischt':ich?'Du bist tot':nameVon(o[0])+' ist tot';
+      return kopfzeile('Morgen in '+G.dorf,t,G.spruch,'sonne')+(o.length?'<div class="zwei">'+o.map(function(i){return kopf(i,{kl:'tot gross',unter:G.auf?rolleName(G,i):''})}).join('')+'</div>':'')+'<div class="stempel" id="st" aria-live="polite">&nbsp;</div>';
+    }
+    if(p==='tag'){
+      if(tot)return geister(G,'Tag '+G.nr,'Du bist tot','Zuhören ja, reden nein.');
+      return kopfzeile(G.spruch,'Wer ist ein Wolf?','Redet miteinander. Wollen die meisten abstimmen, geht es los.')+alleKoepfe(G)+karte(G)+
+        '<div class="fuss"><button class="go" id="bereit">Abstimmen</button>'+skip('Sofort abstimmen')+'</div>';
+    }
+    if(p==='wahl'){
+      if(tot)return geister(G,'Tag '+G.nr,'Die Lebenden wählen','Du darfst nur zusehen.');
+      return kopfzeile('Tag '+G.nr,'Wen jagt ihr fort?','Du kannst dich umentscheiden, bis alle gewählt haben.')+gitter(G.dabei.filter(function(i){return !G.tot[i]}),waehlbar)+
+        '<div class="fuss"><button class="neben" id="keinen">Niemanden</button>'+skip('Ohne den Rest weiter')+'</div>';
+    }
+    if(p==='urteil'){
+      var kein=Object.keys(G.stimme).filter(function(i){return G.stimme[i]==='-'});
+      return kopfzeile('Tag '+G.nr,'Eure Stimmen')+'<div class="urteil">'+gitter(G.dabei.filter(function(i){return !G.tot[i]}))+'</div>'+(kein.length?'<p class="zaehl">Für niemanden: '+kein.map(nameVon).join(', ')+'</p>':'')+'<div class="stempel" id="st" aria-live="polite">&nbsp;</div>';
+    }
+    if(p==='jaeger'){
+      if(G.jaeger===me)return kopfzeile('Du warst der Jäger','Ein letzter Schuss','Wen nimmst du mit?','jaeger')+gitter(G.dabei.filter(function(i){return !G.tot[i]}),waehlbar)+
+        '<div class="fuss"><button class="go" id="feuer" disabled>Schießen</button></div>';
+      return kopfzeile('Halt!',nameVon(G.jaeger)+' war Jäger','Ein letzter Schuss ist noch im Lauf.','jaeger')+kopf(G.jaeger,{kl:'gross tot'})+'<div class="fuss">'+skip('Nicht warten')+'</div>';
+    }
+    if(p==='schuss'){
+      var s=G.schuss;
+      return kopfzeile('Der Jäger',!s?'Kein Schuss':s===me?'Es trifft dich':'Es trifft '+nameVon(s),s?'':'Die Büchse bleibt still.','jaeger')+(s?kopf(s,{kl:'gross tot',unter:G.auf?rolleName(G,s):''}):'')+'<div class="stempel" id="st" aria-live="polite">&nbsp;</div>';
+    }
+    /* ende */
+    var knoepfe='<div class="fuss">'+(G.chronik.length?'<button id="verlauf">Verlauf</button>':'')+(isHost?'<button id="vor">Einstellungen</button>':'')+'<button class="go" id="nochmal">Neue Runde</button></div>';
+    if(G.grund==='weg')return kopfzeile(G.dorf,'Runde abgebrochen','Jemand ist vor der ersten Nacht gegangen. Punkte gibt es keine.')+knoepfe;
+    var woelfe=G.dabei.filter(function(i){return G.rolle[i]==='wolf'}),ichW=G.rolle[me]==='wolf',titel,warum;
+    if(G.sieg==='narr'){titel=G.rolle[me]==='narr'?'Du gewinnst!':'Der Narr gewinnt';var nr=G.dabei.filter(function(i){return G.rolle[i]==='narr'})[0];warum=nr===me?'Genau da wolltest du hin.':nameVon(nr)+' wollte genau das. Reingefallen.'}
+    else if(G.sieg==='wolf'){titel=ichW?'Dein Rudel gewinnt!':'Die Wölfe gewinnen';warum='In '+G.dorf+' wird es sehr still.'}
+    else{titel=!dabeiIch(G)||ichW||G.rolle[me]==='narr'?'Das Dorf gewinnt':'Ihr gewinnt!';warum=(woelfe.length>1?'Alle Werwölfe sind':'Der Werwolf ist')+' besiegt. '+G.dorf+' kann wieder schlafen.'}
+    var l=G.dabei.slice().sort(function(a,b){return (G.punkte[b]||0)-(G.punkte[a]||0)});
+    return kopfzeile(G.dorf,titel,warum).replace('class="wsz"','class="wsz ende"')+'<div class="rang wrang">'+l.map(function(i){var pl=G.plus[i];return '<div class="'+(G.punkte[i]===G.punkte[l[0]]&&G.punkte[i]>0?'s1 ':'')+(G.rolle[i]==='wolf'?'wf':'')+'" style="--t:'+farbe(i)+'"><i data-g="'+i+'">'+gesicht(i)+'</i><span>'+nameVon(i)+'</span><small>'+rolleName(G,i)+'</small>'+(pl?'<em>+'+pl+'</em>':'')+'<b>'+(G.punkte[i]||0)+'</b></div>'}).join('')+'</div>'+knoepfe;
+  },
+  nach:function(G,v,spaet){
+    var p=G.phase,s=$('.szene:not(.geht)'),dabei=dabeiIch(G);
+    halten(document.getElementById('geheim'),function(){var b=document.getElementById('bereit');if(b&&view.G.phase==='karte'&&b.disabled&&!view.G.bereit[me]){b.disabled=false;Weich.blende(b,{y:0})}});
+    on('skip',function(){tu({t:'skip'})});on('vor',function(){tu({t:'vorraum'})});
+    on('nochmal',function(b){b.disabled=true;setTimeout(function(){b.disabled=false},2500);tu({t:'nochmal'})});
+    on('bereit',function(){tu({t:'bereit',an:!(p==='tag'&&view.G.bereit[me])})});
+    on('keinen',function(){tu({t:'wahl',w:'-'})});
+    on('verlauf',function(){
+      var b=blatt('Verlauf','<div class="rollenliste">'+G.chronik.map(function(c){
+        var w=c.wer.length?liste(c.wer.map(nameVon)):'';
+        return '<div>'+svg(ICON[c.zeit==='nacht'?'mond':c.zeit==='tag'?'sonne':'jaeger'])+'<span><b>'+(c.zeit==='nacht'?'Nacht '+c.nr:c.zeit==='tag'?'Tag '+c.nr:'Jägerschuss')+'</b><span>'+(c.zeit==='nacht'?(w?'Gestorben: '+w:'Niemand ist gestorben'):c.zeit==='tag'?(w?'Verjagt: '+w:'Niemand wurde verjagt'):'Mitgenommen: '+w)+'</span></span></div>';
+      }).join('')+'</div>');b.dataset.n=G.n;
+    });
+    var ziel=null;
+    s.querySelectorAll('button.kopf').forEach(function(b){b.onclick=function(){
+      var id=b.dataset.id;
+      if(p==='nacht')tu({t:'ziel',w:id});
+      else if(p==='wahl'){if(id!==me)tu({t:'wahl',w:id})}
+      else if(p==='jaeger'){ziel=id;s.querySelectorAll('button.kopf').forEach(function(x){x.classList.toggle('on',x===b)});document.getElementById('feuer').disabled=false}
+    };if(p==='wahl'&&b.dataset.id===me){b.disabled=true;b.classList.add('ich')}});
+    on('feuer',function(b){if(ziel){b.disabled=true;tu({t:'schuss',w:ziel})}});
+    if(p==='karte'&&dabei)Ton.spiel('gib');
+    if(p==='morgen'&&!spaet)Ton.spiel(G.opfer.length?'schade':'start',{nach:.2});
+    if(p==='morgen')later(spaet?0:1100,function(){var st=document.getElementById('st'),o=G.opfer;
+      if(!o.length)stempel(st,'Ruhige Nacht','#7ff0a8');else stempel(st,o.length>1?'Zwei Tote':'Tot','#ff5a6c')});
+    if(p==='jaeger'&&!spaet)Ton.spiel('ruf');
+    if(p==='schuss')later(spaet?0:700,function(){stempel(document.getElementById('st'),G.schuss?'Peng':'Stille',G.schuss?'#ff5a6c':GOLD2)});
+    if(p==='wahl'&&!spaet)Ton.spiel('gut');
+    if(p==='urteil')this.enthuellen(G,s,spaet);
+    if(p==='ende'&&G.sieg&&dabei){
+      var r=G.rolle[me],gut=G.sieg==='wolf'?r==='wolf':G.sieg==='narr'?r==='narr':r!=='wolf'&&r!=='narr';
+      if(gut)later(250,feiern);Ton.spiel(gut?'sieg':'schade',{nach:.2});werten('wolf'+room+G.runde+G.dorf+G.dabei.join(''),gut?(r==='wolf'||r==='narr'?150:80):0,gut);
+    }
+  },
+  /* Stimmen erscheinen, dann bleibt das Licht am Verjagten hängen */
+  enthuellen:function(G,s,spaet){
+    var k={};s.querySelectorAll('.kopf').forEach(function(e){k[e.dataset.id]=e;var d=document.createElement('div');d.className='stimmen';e.appendChild(d)});
+    var l=Object.keys(G.stimme).filter(function(i){return G.stimme[i]!=='-'});
+    l.forEach(function(i,n){later(spaet?0:400+n*230,function(){var z=k[G.stimme[i]];if(!z)return;var e=document.createElement('i');e.style.setProperty('--t',farbe(i));e.innerHTML=gesicht(i);z.lastChild.appendChild(e);spring(e,[{transform:'translateY(-16px) scale(.3)',opacity:0},{transform:'none',opacity:1}],420)})});
+    var t=spaet?0:1100+l.length*230;
+    later(t,function(){
+      var h=document.getElementById('kt'),st=document.getElementById('st'),r=G.raus;
+      if(!r){text(h,'Kein Urteil');stempel(st,'Alle bleiben',GOLD2);return}
+      for(var j in k)k[j].classList.toggle('dunkel',j!==r);if(k[r])k[r].classList.add('gross','licht');
+      text(h,r===me?'Du wirst verjagt':nameVon(r)+' wird verjagt');
+      later(spaet?0:1100,function(){
+        if(!G.auf){stempel(st,'Verjagt',GOLD2);return}
+        stempel(st,rolleName(G,r)+'!',G.rolle[r]==='wolf'?'#ff5a6c':'#7ff0a8');
+      });
+    });
+  },
+  stand:function(G,v){
+    var p=G.phase,b=document.getElementById('bereit'),sz=$('.szene:not(.geht)'),tot=ichTot(G),
+      leben=G.dabei.filter(function(i){return !G.tot[i]}),da=leben.filter(function(i){return !v.weg[i]});
+    himmel(p==='nacht');
+    /* die Karte läuft mit: Rudel, Ziel, Gift */
+    var k=document.getElementById('geheim');
+    if(k){var alt=k.firstChild.lastChild,h=karteText(G);if(k.dataset.h!==h){var d=document.createElement('div');d.innerHTML=h;alt.parentNode.replaceChild(d.firstChild,alt);k.dataset.h=h}}
+    if(p==='karte'){haken(function(i){return G.bereit[i]});if(b&&G.bereit[me]){b.disabled=true;text(b,'Warte auf die anderen')}return}
+    if(p==='ende'){var nm=document.getElementById('nochmal'),zuwenig=v.spieler.filter(function(i){return !v.weg[i]}).length<5;if(nm&&zuwenig){nm.disabled=true;text(nm,'Zu wenige Leute')}else if(nm&&nm.textContent==='Zu wenige Leute'){nm.disabled=false;text(nm,'Neue Runde')}}
+    haken(function(i){return p==='tag'?!tot&&G.bereit[i]:p==='wahl'?G.stimme[i]:false});
+    if(!sz||tot)return;
+    if(p==='nacht'){
+      sz.querySelectorAll('button.kopf').forEach(function(e){e.classList.toggle('on',G.ziel[me]===e.dataset.id)});
+      if(b){b.disabled=!G.ziel[me]||!!G.bereit[me];text(b,G.bereit[me]?'Warte auf die anderen':'Augen zu')}
+      var z=document.getElementById('zz'),n=da.filter(function(i){return G.bereit[i]}).length;text(z,n+' von '+da.length+' haben die Augen zu');
+    }else if(p==='tag'&&b){
+      var noch=Math.floor(da.length/2)+1,ja=da.filter(function(i){return G.bereit[i]}).length;
+      text(b,(G.bereit[me]?'Doch nicht':'Abstimmen')+(ja?' ('+ja+' von '+noch+')':''));b.classList.toggle('go',!G.bereit[me]);
+    }else if(p==='wahl'){
+      sz.querySelectorAll('button.kopf').forEach(function(e){e.classList.toggle('on',G.stimme[me]===e.dataset.id)});
+      var kn=document.getElementById('keinen');if(kn)kn.classList.toggle('on',G.stimme[me]==='-');
+    }
+  }};
+</script><script src="party.js?v=4"></script><script src="team.js?v=17"></script><script>tu=wolfTu;los()</script></body></html>

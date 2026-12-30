@@ -1,0 +1,36 @@
+/* Wer bin ich: der Begriff an der Stirn. Baut auf tisch.css und party.css auf */
+.wb{align-self:stretch;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:10px;min-height:0;width:100%}
+/* an der Stirn: ohne Kopfzeile, so groß wie möglich. Quer halten ist gewollt, der Hinweis von team.js bleibt weg */
+html body.wb-stirn::after{content:none}
+body.wb-stirn #app{max-width:none;padding:6px}body.wb-stirn .top{display:none}body.wb-stirn .szene{padding:0}
+.stirn{position:absolute;inset:0;overflow:hidden}
+.quer{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:8px;padding:10px 14px 14px;border-radius:26px;background:linear-gradient(160deg,#fffefa,#ecdfc7);color:#24070f;box-shadow:0 14px 34px #0006;transition:box-shadow .2s}
+.stirn.dran .quer{box-shadow:inset 0 0 0 7px #e5b02a,0 14px 34px #0006}
+.stirn.gut .quer{animation:wbgut .5s ease-out}.stirn.nein .quer{animation:wbnein .5s ease-out}
+@keyframes wbgut{0%,35%{background:#8ff0b5}}@keyframes wbnein{0%,35%{background:#ffb3bb}}
+.wb-kopf{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;flex:none;min-height:40px}
+.wb-kopf span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}.wb-kopf span small{font-size:14px;font-weight:600;opacity:.6}
+.quer button{color:#24070f;background:#24070f14;box-shadow:none}.wb-kopf button{font-size:13px;padding:9px 12px;flex:none}
+.wb-wort{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.wb-wort b{display:block;width:100%;font-weight:900;line-height:1.04;letter-spacing:-.02em;text-align:center;text-wrap:balance}
+.wb-unten{display:flex;gap:10px;justify-content:center;align-items:center;flex:none;min-height:60px}
+.quer .wb-unten button{flex:1;max-width:280px;height:60px;font-size:21px;font-weight:800;border-radius:18px;color:#fff}
+.quer .wb-unten .wb-nein{background:linear-gradient(#ee5a69,#c42a40)}.quer .wb-unten .wb-ja{background:linear-gradient(#3cc3ae,#178a78)}
+.wb-unten p{margin:0!important;font-size:17px!important;font-weight:700;opacity:.55!important}
+/* verdeckt */
+.wb-decke{display:none}.wb.zu .stirn{visibility:hidden}.wb.zu .wb-decke{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;position:absolute;inset:0;padding:10px 0}
+/* Countdown */
+.wb-zahl{font-size:min(44vw,26vh);font-weight:900;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+/* Listen */
+.wb-liste{display:grid;gap:6px;width:min(400px,100%);overflow-y:auto;min-height:0;flex:0 1 auto;align-content:start}
+.wb-liste>*{display:flex;align-items:center;gap:10px;background:#0003;border-radius:13px;padding:9px 14px;font-size:15px;font-weight:600;text-align:left;min-width:0}
+.wb-liste span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wb-liste em{font-style:normal;font-size:13px;opacity:.7;white-space:nowrap}
+.wb-liste button{color:#fff;width:100%}.wb-liste button.ok{background:#1f8f7c99}.wb-liste button:disabled{opacity:1}
+.wb .frage{flex:none}.wb .frage b{display:block;font-size:34px;line-height:1.1;overflow-wrap:anywhere}
+.wb .rang{flex:0 1 auto;overflow-y:auto;min-height:0;align-content:start}
+.wb-rang span small{display:block;font-size:12px;font-weight:600;opacity:.65;overflow:hidden;text-overflow:ellipsis}
+input#namen{max-width:350px}
+.lobby .erklaer.wb-hinweis{color:var(--gold);opacity:1}
+@media(min-width:700px) and (min-height:700px){.wb-liste{width:520px}.wb-liste>*{font-size:19px}.wb-kopf{font-size:24px}.wb-kopf button{font-size:17px}.quer .wb-unten button{height:84px;font-size:30px;max-width:360px}.wb-unten p{font-size:24px!important}.wb .frage b{font-size:48px}}
+@media(max-height:700px){.wb{gap:6px}.wb-liste>*{padding:6px 12px}.wb .frage b{font-size:28px}}
+.wb-kopf #wbzeit{font-variant-numeric:tabular-nums;font-size:22px}.wb-kopf #wbzeit.eng{color:#d32a40}

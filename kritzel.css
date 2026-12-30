@@ -1,0 +1,64 @@
+/* Kritzel. Baut auf tisch.css und party.css auf */
+.szene.kr-mal,.szene.kr-auf{justify-content:flex-start;gap:7px;padding:5px 0 0}
+/* Leiste mit allen Mitspielern und Punkten */
+.kr-leiste{display:flex;justify-content:center;gap:3px;width:100%;max-width:560px;flex:none}
+.kr-leiste .kopf{width:auto;flex:0 1 56px;min-width:0;font-size:11.5px;line-height:1.2}
+.kr-leiste .kopf .av{width:32px;height:32px;font-size:15px;margin-bottom:2px}
+.kr-leiste .kopf small{font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--gold);opacity:1;font-weight:700}
+.kr-leiste .kopf .ok{right:auto;left:50%;margin-left:5px;top:19px;width:17px;height:17px}.kr-leiste .kopf .ok svg{width:11px;height:11px}
+.kr-leiste .kopf.maler .av{box-shadow:0 0 0 2.5px var(--gold),0 0 14px color-mix(in srgb,var(--gold) 53%,transparent)}
+/* Kopfzeile: Wort oder Lücken */
+.kr-kopf{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:560px;min-height:40px;flex:none}
+.kr-wort{flex:1;min-width:0;line-height:1.15}.kr-wort small{display:block;font-size:12px;opacity:.65}.kr-wort b{display:block;font-size:22px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.kr-luecken{flex:1;min-width:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:3px 14px}
+.kr-luecken span{display:flex;gap:4px;min-width:0;max-width:100%}
+.kr-luecken i,.kr-luecken em{flex:0 1 auto;width:17px;min-width:0;height:27px;font-style:normal;font-weight:800;font-size:19px;line-height:24px;text-align:center}
+.kr-luecken i{border-bottom:3px solid #fff9}.kr-luecken i.da{color:var(--gold);border-color:var(--gold)}
+.kr-luecken small{flex-basis:100%;font-size:11.5px;line-height:13px;opacity:.6}
+.kr-kopf .kr-skip{flex:none;font-size:12px;padding:8px 9px;background:#0003;font-weight:500;opacity:.8}
+/* Blatt Papier: immer quadratisch, so groß wie Platz ist */
+.kr-flaeche{flex:1;min-height:0;width:100%;position:relative}
+.kr-papier{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fffdf6;border-radius:16px;box-shadow:0 12px 30px #0007;overflow:hidden;width:0;height:0}
+.kr-papier canvas{display:block;width:100%;height:100%;-webkit-touch-callout:none}
+.kr-mal .kr-papier.stift,.kr-mal .kr-papier.stift canvas{touch-action:none;cursor:crosshair}
+/* was geraten wird */
+.kr-feed{width:100%;max-width:560px;height:57px;flex:none;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;font-size:14px;line-height:19px}
+.kr-feed div{height:19px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px;opacity:.82}.kr-feed div b{font-weight:700;color:var(--t)}
+.kr-feed div.ja{color:#7ff0a8;font-weight:700;opacity:1}.kr-feed div.nah{color:#ffd566;font-weight:700;opacity:1}
+.kr-feed p{margin:0;opacity:.5;font-size:13px}
+/* Raten */
+.kr-raten{display:flex;gap:8px;width:100%;max-width:560px;flex:none;align-items:center;min-height:50px}
+.kr-raten input{flex:1;min-width:0;margin:0;height:50px;font-size:18px;font-weight:600}
+.kr-raten button{flex:none;height:50px;padding:0 20px;font-size:16px;border-radius:15px}
+.kr-richtig{flex:1;height:50px;border-radius:15px;background:linear-gradient(#3cc3ae,#178a78);display:grid;place-items:center;font-weight:800;font-size:18px}
+/* Werkzeug */
+.kr-werkzeug{width:100%;max-width:520px;flex:none;display:grid;gap:7px}
+.kr-farben{display:flex;gap:4px;justify-content:space-between}
+.kr-farben button{flex:1;min-width:0;aspect-ratio:1;max-width:46px;padding:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.5px #fff5;display:grid;place-items:center}
+.kr-farben button.on{box-shadow:0 0 0 3px var(--gold),inset 0 0 0 2px #24070f}
+.kr-farben svg{width:66%;height:66%;fill:none;stroke:#24070f;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kr-reihe{display:flex;gap:6px}
+.kr-reihe button{flex:1;height:44px;padding:0;display:grid;place-items:center;font-size:14px}
+.kr-reihe button i{display:block;border-radius:50%;background:#fff;width:var(--d);height:var(--d)}
+.kr-reihe button.on{background:#ffffff26}
+.kr-reihe svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.kr-reihe #leeren{flex:1.5}
+/* Wort aussuchen */
+.kr-angebot{display:grid;gap:9px;width:min(340px,100%)}
+.kr-angebot button{padding:13px 12px;border-radius:17px;background:linear-gradient(160deg,#fffefa,#ecdfc7);color:var(--blatt,#24070f);box-shadow:0 10px 24px #0006}
+.kr-angebot b{display:block;font-size:22px;overflow-wrap:anywhere}.kr-angebot small{display:block;font-size:12px;opacity:.6;font-weight:600;margin-top:2px}
+/* Auflösung */
+.szene.kr-auf.leer{justify-content:center;gap:18px}.kr-auf h2{flex:none}.kr-auf .frage{flex:none;padding:10px 16px;font-size:23px}.kr-auf .frage small{margin:0}
+.kr-auf .kr-flaeche{min-height:80px}
+.kr-auf .rang{flex:none;gap:4px}.kr-auf .rang div{padding:3px 12px 3px 6px}.kr-auf .rang i{width:26px;height:26px}
+.kr-auf .rang.kr-zwei{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kr-zwei div{gap:6px;font-size:13px;min-width:0;padding-right:9px!important}.kr-zwei div span{min-width:0}.kr-zwei b{font-size:15px!important;min-width:0!important}.kr-zwei em{font-size:12px!important}
+.kr-auf .fuss button{padding:9px 18px;min-height:42px;font-size:15px}
+/* Beim Tippen: nur Lücken, Blatt und Eingabe, damit man trotz Tastatur etwas sieht */
+html.kr-tippt .top,html.kr-tippt .kr-leiste,html.kr-tippt .kr-kopf .kr-skip{display:none}
+html.kr-tippt #app{padding:4px 10px 6px}
+html.kr-tippt .szene.kr-mal{gap:4px;padding:0}
+html.kr-tippt .kr-kopf{min-height:32px}
+html.kr-tippt .kr-feed{height:38px}
+html.kr-tippt .kr-raten{min-height:44px}html.kr-tippt .kr-raten input,html.kr-tippt .kr-raten button{height:44px}
+@media(max-height:700px){.szene.kr-mal,.szene.kr-auf{gap:5px;padding-top:2px}.kr-feed{height:38px}.kr-reihe button{height:40px}.kr-leiste .kopf .av{width:28px;height:28px;font-size:13px}.kr-leiste .kopf .ok{top:15px}.kr-angebot button{padding:9px 12px}.kr-angebot b{font-size:19px}}
+@media(min-width:700px) and (min-height:700px){.kr-leiste{gap:8px;max-width:760px}.kr-leiste .kopf{flex-basis:80px;font-size:14px}.kr-leiste .kopf .av{width:46px;height:46px;font-size:21px}.kr-leiste .kopf .ok{top:30px;margin-left:8px;width:21px;height:21px}.kr-leiste .kopf small{font-size:14px}.kr-wort b{font-size:30px}.kr-luecken i,.kr-luecken em{width:26px;height:38px;font-size:28px;line-height:34px}.kr-feed{font-size:18px;line-height:25px;height:75px}.kr-feed div{height:25px}.kr-raten input{height:62px;font-size:23px}.kr-raten button{height:62px;font-size:20px}.kr-reihe button{height:56px}.kr-angebot{width:480px}.kr-angebot b{font-size:29px}.kr-auf .rang{width:560px}}

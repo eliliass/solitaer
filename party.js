@@ -48,10 +48,10 @@ function hostAct(id,a){
   if(a.n===G.n)act(G,id,a,chef);publish();
 }
 /* Der Gastgeber bestätigt jede Aktion. Bleibt das aus (Funkloch), wird sie noch einmal geschickt */
-var zaehl=0;
+var zaehl=0,neuest={};
 function tu(a){
   if(!view||!view.G)return;a.n=view.G.n;a.k=rnd(6)+(++zaehl);if(isHost){hostAct(me,a);return}
-  var mal=0;(function los(){if(gone||mal++>6||(view&&view.ack&&view.ack[me]===a.k)||!view||!view.G||view.G.n!==a.n)return;send('act',{id:me,a:a});setTimeout(los,1300)})();
+  neuest[a.t]=a.k;var mal=0;(function los(){if(gone||neuest[a.t]!==a.k||mal++>6||(view&&view.ack&&view.ack[me]===a.k)||!view||!view.G||view.G.n!==a.n)return;send('act',{id:me,a:a});setTimeout(los,1300)})();
 }
 function hello(){
   var p={id:me,n:nick},h=view&&view.hat,k;
@@ -202,4 +202,4 @@ function render(){
 function uhr(){if(!T||!view||!view.G)return;var b=$('.badge');if(b){var r=frist?Math.max(0,Math.ceil((frist-Date.now())/1000)):0;text(b,SPIEL.badge(view.G,r));b.classList.toggle('eng',!!(frist&&SPIEL.zeigUhr&&SPIEL.zeigUhr(view.G)&&r<=10))}}
 setInterval(uhr,250);
 window.addEventListener('resize',function(){if(T)T.S.size()});
-function los(){if(isHost){H.spieler.indexOf(me)<0&&H.spieler.unshift(me);view=snapshot();if(H.G&&H.G.ende)frist=H.G.ende,fristN=H.G.runde+'-'+H.G.n}render();verbinde();if(isHost)plan()}
+function los(){if(isHost){H.spieler.indexOf(me)<0&&H.spieler.unshift(me);view=JSON.parse(JSON.stringify(snapshot()));if(H.G&&H.G.ende)frist=H.G.ende,fristN=H.G.runde+'-'+H.G.n}render();verbinde();if(isHost)plan()}

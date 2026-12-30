@@ -1,0 +1,85 @@
+/* Domino: Steine, Brett und Hand. Baut auf tisch.css auf */
+#app{padding:8px 8px 6px}
+.badge{padding:0 12px!important;white-space:nowrap}
+
+/* ---- Stein: zwei quadratische Hälften, dazwischen Steg und Messingstift ---- */
+.st{position:relative;display:grid;padding:0;border:0;flex:none;border-radius:calc(var(--u)*.17);background:linear-gradient(155deg,#fffdf7,#f1e6cd 70%,#e6d6b4);color:#3a0c18;box-shadow:0 calc(var(--u)*.09) 0 #b39c73,0 calc(var(--u)*.16) calc(var(--u)*.28) #0007,inset 0 1px #fff}
+.st.h{width:var(--u);height:calc(var(--u)*2);grid-template:1fr 1fr/1fr}
+.st.q{width:calc(var(--u)*2);height:var(--u);grid-template:1fr/1fr 1fr}
+.st::before{content:"";position:absolute;background:#3a0c1855;border-radius:2px}
+.st.h::before{left:14%;right:14%;top:50%;height:max(1px,calc(var(--u)*.04));translate:0 -50%}
+.st.q::before{top:14%;bottom:14%;left:50%;width:max(1px,calc(var(--u)*.04));translate:-50% 0}
+.st::after{content:"";position:absolute;left:50%;top:50%;width:calc(var(--u)*.14);height:calc(var(--u)*.14);translate:-50% -50%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#b98a20)}
+.aug{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:12%;min-width:0;min-height:0}
+.aug i{place-self:center;width:78%;aspect-ratio:1;border-radius:50%;background:#3a0c18;box-shadow:inset 0 1px 1px #000a,0 1px #fff9}
+.st.q .aug{rotate:-90deg}
+
+/* ---- Mitspieler ---- */
+.gegner{display:flex;gap:6px;justify-content:center;margin-top:8px;flex:none;position:relative;z-index:5}
+.geg{--t:var(--teal);position:relative;display:flex;align-items:center;gap:8px;flex:0 1 190px;min-width:0;background:#0003;border-radius:15px;padding:7px 8px;font-size:13px}
+.geg .av{margin:0;width:36px;height:36px;font-size:16px;flex:none}.geg .av svg{width:21px;height:21px}
+.geg .txt{min-width:0;line-height:1.25}.geg b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.geg small{display:block;opacity:.72;font-size:11.5px;white-space:nowrap}
+.ruecken{display:flex;gap:2px;margin-top:3px;height:12px;align-items:center}
+.ruecken i{width:6px;height:12px;border-radius:2px;background:linear-gradient(#fffaf0,#d9c59c);flex:none}.ruecken em{font-style:normal;font-size:10.5px;font-weight:700;margin-left:2px}
+.geg .bub{top:calc(100% - 8px);font-size:13px}
+.geg .dots{right:-9px;top:-7px}
+.geg.turn{box-shadow:inset 0 0 0 1.5px var(--t);background:#0005}
+.geg small{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:699px){.gegner.n3 .geg{gap:6px;padding:7px 6px;font-size:12.5px}.gegner.n3 .av{width:31px;height:31px;font-size:14px}.gegner.n3 .geg small{font-size:11px}}
+@media(max-width:350px){.gegner{gap:4px}.gegner.n3 .geg{gap:4px;padding:6px 4px;font-size:12px}.gegner.n3 .av{width:26px;height:26px;font-size:13px}.gegner.n3 .geg small{font-size:10px}.gegner.n3 .ruecken i{width:4px}.tun button.seite{padding:0 9px}.ich:has(.seite) .wer{min-width:0}.ich:has(.seite) .wer>div:last-child{display:none}}
+
+/* ---- Brett ---- */
+.table{margin:8px 0 4px;border-radius:22px;background:radial-gradient(90% 75% at 50% 45%,#ffd9861c,#0000 75%),#0002;box-shadow:inset 0 0 0 1px #ffffff14,inset 0 8px 30px #0003;overflow:hidden;cursor:default}
+.kette{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;transition:transform .55s var(--feder)}
+.kette .st{position:absolute;--u:40px;scale:.95;box-shadow:0 4px 0 #b39c73,0 7px 12px #0007,inset 0 1px #fff}
+.kette .st.zuletzt{box-shadow:0 4px 0 #b39c73,0 0 0 3px var(--gold),0 0 20px color-mix(in srgb,var(--akzent,#f3c545) 67%,transparent)}
+.kette .st.geist{box-shadow:0 0 0 5px var(--f),0 0 30px 6px var(--f);cursor:pointer;z-index:3;animation:geist 1.1s ease-in-out infinite}
+@keyframes geist{50%{opacity:.62}}
+
+/* ---- Lage: wer ist dran, was liegt offen ---- */
+.lage{display:flex;justify-content:center;align-items:center;gap:12px;flex:none;height:26px;font-size:14px;font-weight:600;white-space:nowrap;padding:0 4px}
+.lage>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}.lage .offen,.lage .vorrat{flex:none}
+.lage .offen,.lage .vorrat{opacity:.82;font-weight:500;font-size:13px;display:flex;align-items:center;gap:5px}
+.lage .ich-dran{color:var(--akzent-hell,#ffd566)}
+.feld{display:inline-grid;width:22px;height:22px;border-radius:5px;background:linear-gradient(155deg,#fffdf7,#e9dab8);box-shadow:0 2px 0 #b39c73;vertical-align:middle;flex:none}
+.feld .aug{padding:9%}.feld .aug i{box-shadow:none}
+
+/* ---- Ich ---- */
+.ich{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;height:50px;margin-top:2px;position:relative;z-index:5}
+.ich .wer{--t:var(--gold);display:flex;align-items:center;gap:9px;font-size:13px;line-height:1.25;padding-left:6px;min-width:86px}
+.ich .av{margin:0;width:36px;height:36px;font-size:16px}.ich .av svg{width:21px;height:21px}.ich b,.ich small{display:block;white-space:nowrap}.ich small{opacity:.72;font-size:11.5px}
+.tun{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex:1;position:relative;min-width:0}
+.tun button{height:46px;padding:0 18px;font-size:15px;white-space:nowrap}
+.tun button.seite{display:flex;align-items:center;gap:8px;padding:0 13px;box-shadow:inset 0 0 0 2.5px var(--f);background:#0005}
+.tun button .feld{width:27px;height:27px}
+
+/* ---- Hand ---- */
+.handr{display:flex;align-items:flex-end;justify-content:center;flex:none;padding-bottom:4px;position:relative;z-index:5}
+.hand{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-end;gap:8px 6px}
+.hand .st{cursor:pointer;touch-action:manipulation;transition:translate .35s var(--feder),filter .25s,box-shadow .25s,scale .5s var(--feder)}
+.hand .st.geht2{translate:0 -7px;box-shadow:0 calc(var(--u)*.09) 0 #b39c73,0 0 0 2.5px var(--gold),0 8px 18px color-mix(in srgb,var(--akzent,#f3c545) 33%,transparent)}
+.hand .st.aus2{filter:brightness(.55) saturate(.7)}
+.hand .st.sel{translate:0 -12px;box-shadow:0 calc(var(--u)*.09) 0 #b39c73,0 0 0 3.5px #fff,0 10px 24px #000a}
+
+.wucht{z-index:2}
+@media(max-width:350px){.wucht{font-size:52px}}
+
+/* ---- Rundenende ---- */
+.panel{max-height:calc(100% - 24px);overflow:auto;width:min(340px,90%);background:var(--blatt,#24070f)}
+.erg{display:grid;gap:6px;margin-top:12px;text-align:left}
+.erg>div{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;background:#fff1;border-radius:12px;padding:8px 12px;font-size:14px;box-shadow:inset 3px 0 var(--t)}
+.erg>div.s1{background:color-mix(in srgb,var(--akzent,#f3c545) 19%,transparent);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.erg .wn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.erg em{font-style:normal;color:#7ff0a8;font-weight:700}.erg>div>b{font-size:19px;min-width:30px;text-align:right;font-variant-numeric:tabular-nums}
+.erg .rest{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:5px}
+.erg .rest .st{--u:15px;box-shadow:0 1.5px 0 #b39c73}.erg .rest .aug{padding:9%}.erg .rest .aug i{box-shadow:none;width:88%}
+.erg .rest small{opacity:.7;font-size:12px;font-weight:500;margin-left:4px}
+.panel p.ziel{opacity:.55;font-size:12px;margin-top:8px}
+
+@media(max-height:620px){.gegner{margin-top:5px}.geg{padding:4px 7px}.table{margin:5px 0 2px}.ich{height:44px}.tun button{height:40px}}
+/* iPad: alles eine Nummer größer */
+@media(min-width:700px) and (min-height:700px){
+.geg{flex-basis:240px;font-size:17px;padding:10px 12px;gap:11px}.geg .av{width:52px;height:52px;font-size:22px}.geg .av svg{width:30px;height:30px}.geg small{font-size:14px}.ruecken{height:16px}.ruecken i{width:8px;height:16px}
+.lage{height:36px;font-size:19px}.lage .offen,.lage .vorrat{font-size:17px}.feld{width:30px;height:30px}
+.ich{height:66px}.ich .wer{font-size:17px}.ich .av{width:52px;height:52px;font-size:22px}.ich small{font-size:14px}.tun button{height:58px;font-size:19px;padding:0 28px}
+.panel{width:460px}.erg>div{font-size:18px}.erg .rest .st{--u:20px}
+}

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Drumherum – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=7"><link rel="stylesheet" href="party.css?v=2"><link rel="stylesheet" href="umschreib.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="umschreib-worte.js?v=1"></script><script src="umschreib-regeln.js?v=1"></script>
+<script>
+/* Drumherum: Begriffe erklären, ohne die verbotenen Wörter zu sagen */
+var TEAM=['Gold','Türkis'];
+var sperre=0,logN=0;
+function meinTeam(G){return G.teams[0].indexOf(me)>=0?0:G.teams[1].indexOf(me)>=0?1:-1}
+function rolle(G){var t=meinTeam(G);return t<0?'zu':t===G.dran?(me===G.erkl?'erkl':'rate'):'pruef'}
+function liveStand(G){var p=G.punkte.slice();if(G.phase==='zug'||G.phase==='bilanz'){var z=zugPunkte(G);p[0]+=z[0];p[1]+=z[1]}return p}
+function standLeiste(G){var p=liveStand(G);return '<div class="dstand">'+[0,1].map(function(t){return '<div class="t'+t+(G.phase!=='ende'&&G.dran===t?' dran':'')+'"><span>'+TEAM[t]+'</span><b>'+p[t]+'</b></div>'}).join('')+'</div>'}
+function teamListe(teams,fn){return '<div class="dteams">'+teams.map(function(l,t){return '<div class="t'+t+'"><strong>Team '+TEAM[t]+'</strong>'+l.map(fn).join('')+(l.length?'':'<span class="wer weg">noch keiner</span>')+'</div>'}).join('')+'</div>'}
+function skip(t){return isHost?'<button class="leise" id="skip">'+t+'</button>':''}
+function kartenInnen(k){return k?'<h3>'+k.w+'</h3><ul>'+k.t.map(function(w){return '<li>'+w+'</li>'}).join('')+'</ul>':''}
+var WERT={richtig:'Richtig',tabu:'Verboten',weg:'Zählt nicht'};
+var SPIEL={name:'Drumherum',kanal:'umschreib',pre:'drum_',min:4,cfg:{sek:60,runden:4,kat:''},ruhig:3000,
+  lobby:function(v,chef){
+    var da=v.spieler.filter(function(i){return !v.weg[i]}),t=teamsVon(v.cfg,da);
+    var h='<ul class="regeln"><li>Einer erklärt, sein Team rät. Die <b>fünf Wörter</b> auf der Karte sind verboten, auch Teile davon.</li><li>Auch den Begriff selbst nicht sagen, keine Gesten.</li><li>Das andere Team liest mit und drückt <b>Verboten</b>. Dann geht der Punkt an sie.</li></ul>'+
+      '<label>Teams</label>'+teamListe(t,function(i){var tag=chef?'button':'span';return '<'+tag+' class="wer"'+(chef?' data-tausch="'+i+'"':'')+'>'+nameVon(i)+'</'+tag+'>'})+
+      '<p class="erklaer" style="font-size:12.5px;opacity:.65">'+(chef?'Tipp auf einen Namen, um das Team zu wechseln. ':'')+'Jedes Team braucht zwei Leute, sonst wird beim Start ausgeglichen.</p>';
+    if(chef)h+='<label>Zeit pro Zug</label><div class="chips">'+opt('sek',45,'45 s')+opt('sek',60,'60 s')+opt('sek',90,'90 s')+'</div><label>Züge pro Team</label><div class="chips">'+[2,3,4,5,6].map(function(n){return opt('runden',n,n)}).join('')+'</div><label>Begriffe</label><div class="chips">'+opt('kat','','Gemischt')+Object.keys(KARTEN).map(function(k){return opt('kat',k,k)}).join('')+'</div>';
+    else h+='<p class="erklaer">'+v.cfg.sek+' Sekunden pro Zug, '+v.cfg.runden+' Züge pro Team, Begriffe: '+(v.cfg.kat||'gemischt')+'</p>';
+    return h+'<p class="erklaer" style="font-size:12.5px;opacity:.65">Ihr müsst euch hören können: zusammen in einem Raum oder im Anruf.</p>';
+  },
+  zeigUhr:function(G){return G.phase==='zug'},
+  badge:function(G,r){return G.phase==='ende'?'Fertig':G.phase==='zug'&&frist?Math.floor(r/60)+':'+('0'+r%60).slice(-2):'Zug '+(G.zug+1)+' von '+G.runden*2},
+  bau:function(G,v){
+    var p=G.phase,r=rolle(G),name=nameVon(G.erkl);
+    if(r==='zu'&&p!=='ende')return '<div><h2>Gleich bist du dabei</h2><p>Du kommst ins kleinere Team.</p></div>';
+    if(p==='bereit'){
+      var kopfzeile=r==='erkl'?'Du erklärst':name+' erklärt gleich',txt={erkl:'Dein Team rät. Sag keines der Wörter auf der Karte.',rate:'Du rätst mit. Schau auf kein fremdes Handy.',pruef:'Du prüfst mit. Lass das andere Team nicht auf dein Handy schauen.'}[r];
+      return standLeiste(G)+'<div><h2>'+kopfzeile+'</h2><p>'+txt+'</p></div>'+teamListe(G.teams,function(i){return '<span class="wer'+(i===G.erkl?' ist':'')+'" data-id="'+i+'">'+nameVon(i)+'</span>'})+'<div class="fuss">'+(r==='erkl'?'<button class="go" id="los">Los, Uhr starten</button>':'')+skip('Jemand anderes erklärt')+'</div>';
+    }
+    if(p==='zug'){
+      var h='<div class="uhr"><i></i></div>'+standLeiste(G),blitz='<div class="blitz" id="blitz" aria-live="polite"></div>';
+      if(r==='erkl')return h+'<div class="dkarte" id="dk" lang="de"></div><div class="fuss tipp"><button id="weiter">Weiter</button><button class="go" id="richtig">Richtig!</button></div>'+(isHost?'<div class="fuss">'+skip('Zug abbrechen')+'</div>':'')+blitz;
+      if(r==='pruef')return h+'<p style="margin:0">'+name+' erklärt. Hör genau hin!</p><div class="dkarte" id="dk" lang="de"></div><div class="fuss"><button class="buzz" id="tabu">Verboten!</button>'+skip('Zug abbrechen')+'</div>'+blitz;
+      return h+'<div><h2>Rate mit!</h2><p>'+name+' erklärt für dein Team.</p></div><div class="zaehler t'+G.dran+'"><span id="zz">0</span><small>erraten</small></div><div class="geloest" id="gel"></div><div class="fuss">'+skip('Zug abbrechen')+'</div>'+blitz;
+    }
+    if(p==='bilanz'){
+      var darf=r==='pruef'||isHost;
+      return standLeiste(G)+'<div><h2>Zug vorbei</h2><p>'+(r==='pruef'?'Stimmt alles? Tipp auf eine Karte, um sie zu ändern.':'Team '+TEAM[1-G.dran]+' prüft die Karten.')+'</p></div><div class="liste" id="liste"></div><div class="fuss">'+(darf?'<button class="go" id="fertig">Stimmt so</button>':'')+'</div>';
+    }
+    var s=G.sieger,t=meinTeam(G);
+    if(G.grund==='weg')return '<div><h2>Spiel abgebrochen</h2><p>Für zwei Teams sind es zu wenige.</p></div><div class="gross2"><i>'+G.punkte[0]+'</i> : <u>'+G.punkte[1]+'</u></div>'+this.unten();
+    return '<div><h2>'+(s<0?'Gleichstand!':s===t?'Ihr gewinnt!':'Team '+TEAM[s]+' gewinnt')+'</h2><p>Team Gold gegen Team Türkis</p></div><div class="gross2"><i>'+G.punkte[0]+'</i> : <u>'+G.punkte[1]+'</u></div>'+(s<0?teamListe(G.teams,function(i){return '<span class="wer">'+nameVon(i)+'</span>'}):koepfe(G.teams[s]))+this.unten();
+  },
+  unten:function(){return '<div class="fuss">'+(isHost?'<button id="vor">Einstellungen</button>':'')+'<button class="go" id="nochmal">Nochmal</button></div>'},
+  nach:function(G,v,spaet){
+    var p=G.phase,s=$('.szene:not(.geht)'),r=rolle(G);
+    on('skip',function(b){b.disabled=true;setTimeout(function(){b.disabled=false},800);tu({t:'skip'})});
+    on('nochmal',function(b){b.disabled=true;setTimeout(function(){b.disabled=false},2500);tu({t:'nochmal'})});on('vor',function(){tu({t:'vorraum'})});
+    on('los',function(){tu({t:'los'})});
+    on('fertig',function(b){b.disabled=true;setTimeout(function(){b.disabled=false},2500);tu({t:'fertig'})});
+    ['richtig','weiter','tabu'].forEach(function(t){on(t,function(){
+      var k=s.querySelector('.dkarte');if(!k||performance.now()<sperre)return;sperre=performance.now()+450;tu({t:t,c:+k.dataset.nr});
+    })});
+    if(p==='zug'){
+      logN=G.log.length;sperre=performance.now()+400;
+      var u=s.querySelector('.uhr i'),rest=Math.max(0,frist-Date.now());if(u&&u.animate)u.animate([{transform:'scaleX('+Math.min(1,rest/(G.sek*1000))+')'},{transform:'scaleX(0)',background:'#ff5a6c'}],{duration:Math.max(1,rest),fill:'both'});
+      if(!spaet)Ton.spiel('start',{laut:.7});
+    }
+    if(p==='bilanz'&&!spaet){Ton.spiel('ruf');kick(5)}
+    if(p==='ende'){
+      var t=meinTeam(G),gut=G.sieger>=0&&G.sieger===t;
+      if(gut)later(250,feiern);if(!G.grund&&t>=0){Ton.spiel(gut||G.sieger<0?'sieg':'schade',{nach:.2});werten('drum'+room+G.runde+'-'+G.n,gut?80:G.sieger<0?30:0,gut)}
+    }
+  },
+  stand:function(G,v){
+    var p=G.phase,s=$('.szene:not(.geht)'),r=rolle(G),punkte=liveStand(G);
+    s.querySelectorAll('.dstand b').forEach(function(b,i){text(b,String(punkte[i]))});
+    if(p==='bereit')s.querySelectorAll('.wer[data-id]').forEach(function(e){e.classList.toggle('weg',!!v.weg[e.dataset.id])});
+    if(p==='ende')haken(function(){return false});
+    if(p==='zug'){
+      var k=s.querySelector('.dkarte');
+      if(k&&k.dataset.nr!==String(G.nr)){
+        var neue=k.dataset.nr!==undefined;k.dataset.nr=G.nr;k.innerHTML=kartenInnen(G.karte);
+        if(neue){sperre=performance.now()+350;spring(k,[{transform:'perspective(900px) rotateY(70deg) scale(.95)',opacity:.3},{transform:'none',opacity:1}],420,{f:'backwards'})}
+      }
+      var w=s.querySelector('#weiter');if(w){text(w,'Weiter ('+G.frei+')');w.disabled=!G.frei}
+      if(r==='rate'){
+        var ja=G.log.filter(function(e){return e.r==='richtig'});text(s.querySelector('#zz'),String(ja.length));
+        var g=s.querySelector('#gel'),h=ja.map(function(e){return '<span>'+e.w+'</span>'}).reverse().join('');if(g.dataset.h!==h){g.dataset.h=h;g.innerHTML=h}
+      }
+      if(G.log.length>logN){
+        var letzte=G.log[G.log.length-1].r,bl=s.querySelector('#blitz');logN=G.log.length;
+        bl.textContent=letzte==='richtig'?'Richtig!':letzte==='tabu'?'Verboten!':'Weiter';
+        bl.style.color=letzte==='richtig'?'#7ff0a8':letzte==='tabu'?'#ff5a6c':'#fff';
+        spring(bl,[{opacity:0,scale:2},{opacity:1,scale:1,offset:.2},{opacity:1,scale:1,offset:.75},{opacity:0,scale:.95}],900,{f:'none',hold:700});
+        if(letzte==='tabu'){Ton.spiel('stempel',{laut:.6});kick(6)}else Ton.spiel(letzte==='richtig'?'gut':'gib');
+      }
+    }
+    if(p==='bilanz'){
+      var liste=s.querySelector('#liste'),darf=r==='pruef'||isHost,tag=darf?'button':'div';
+      var html=G.log.map(function(e,i){return '<'+tag+' class="'+e.r+'" data-i="'+i+'"><span>'+e.w+'</span><em>'+WERT[e.r]+(e.r==='richtig'?' +1 '+TEAM[G.dran]:e.r==='tabu'?' +1 '+TEAM[1-G.dran]:'')+'</em></'+tag+'>'}).join('')||'<div class="leer">Keine Karte gespielt</div>';
+      if(liste.dataset.h!==html){
+        var roll=liste.scrollTop;liste.dataset.h=html;liste.innerHTML=html;liste.scrollTop=roll;
+        liste.querySelectorAll('button[data-i]').forEach(function(b){b.onclick=function(){var i=+b.dataset.i,a=view.G.log[i].r;tu({t:'setze',i:i,r:a==='richtig'?'tabu':a==='tabu'?'weg':'richtig'})}});
+      }
+    }
+  }};
+</script><script src="party.js?v=4"></script><script src="team.js?v=17"></script><script>
+/* Der Gastgeber setzt jemanden ins andere Team: alle Zuordnungen festhalten, dann diese eine drehen */
+app.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-tausch]');if(!b||!isHost||!view||view.G)return;
+  var t=teamsVon(H.cfg,view.spieler.filter(function(i){return !view.weg[i]}));
+  t.forEach(function(l,n){l.forEach(function(i){H.cfg['t_'+i]=n})});H.cfg['t_'+b.dataset.tausch]^=1;publish();
+});
+los()</script></body></html>

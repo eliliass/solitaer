@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Arschloch – Spieleabend</title>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=7"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
+.seat small{display:block;white-space:pre-line}.r0 small{line-height:1.2}
+.stand.amt div{display:grid;grid-template-columns:1fr auto 30px;gap:8px;text-align:right;align-items:center}.stand.amt span{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stand.amt i{font-style:normal;font-size:.9em;white-space:nowrap}.stand .kopf.wir{box-shadow:none}
+.akt button{min-width:112px}
+</style><style>html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="arsch-regeln.js?v=1"></script>
+<script>
+/* Arschloch: Stapel in der Mitte, wer zuerst leer ist, wird Präsident */
+var LILA='#a98bff';
+function karten(n){return n+(n===1?' Karte':' Karten')}
+var SPIEL={name:'Arschloch',kanal:'arschloch',pre:'ars_',teams:false,cfg:{gross:false,rev:true},
+  farbe:function(s){return FARBE[s]},
+  lobby:function(v,opt){return '<ul class="regeln"><li>Werde alle Karten los. Höher zählt, das Ass ist oben, die Farbe ist egal.</li><li>Leg eine Karte, ein Paar, drei oder vier Gleiche. Der Nächste braucht genauso viele, aber höhere.</li><li>Wer passt, ist raus, bis der Stapel abgeräumt ist. Wer zuletzt gelegt hat, spielt neu aus.</li><li><b>Revolution:</b> Vier Gleiche drehen die Reihenfolge um, bis zur nächsten Revolution oder Runde.</li><li>Der Erste wird Präsident, dann Vize, Vize-Arschloch und Arschloch.</li><li><b>Tausch:</b> Ab Runde 2 gibt das Arschloch dem Präsidenten seine zwei besten Karten und bekommt zwei beliebige zurück. Die Vizes tauschen eine.</li></ul>'+
+    (isHost?'<label>Blatt</label><div class="row">'+opt('gross',false,'32 Karten')+opt('gross',true,'52 Karten')+'</div><label>Revolution</label><div class="row">'+opt('rev',true,'Ja')+opt('rev',false,'Nein')+'</div>':'')},
+  plan:function(G){
+    if(G.phase==='end')return;
+    function weiter(){act(G,0,{t:'clear'});publish()}
+    /* erst wird ausgeteilt, dann getauscht */
+    if(G.tausch&&G.tausch.stufe==='nimm'){botT=setTimeout(weiter,G.o.gross?5600:4300);return}
+    if(G.phase==='stich'){botT=setTimeout(weiter,1500);return}
+    var t=G.last&&G.last.t;
+    if(botDran(G))botZug(G,!G.last?(G.o.gross?5600:4300):t==='nimm'?2800:t==='gib'?1700:t==='clear'?1400:950+Math.random()*450);
+  },
+  frisch:function(G){return !G.last&&(G.tausch?G.tausch.stufe==='nimm':G.round===1)},
+  karten:function(G,mine){
+    var Z={},h=G.hands[mine],st=G.stapel,dran=G.phase==='play'&&G.turn===mine&&!T.sent,o=oben(G),i;
+    /* die letzten drei Züge liegen gestaffelt, der oberste vorn und hell */
+    for(i=Math.max(0,st.length-3);i<st.length;i++){
+      var tief=st.length-1-i,l=st[i].c,br=T.cw*(l.length>2?.46:.6);
+      l.forEach(function(c,j){var k=key(c),m=j-(l.length-1)/2;Z[k]={x:T.cx+m*br+wob(k)*T.cw*.12,y:T.cy-tief*T.ch*.2+wob(k+'y')*T.ch*.04,r:m*5+wob(k+'r')*(tief?16:8),s:tief?.92:1.1,f:0,z:20+i*5+j,kl:tief?'dim':'',R:.4}});
+    }
+    h.forEach(function(c,i){
+      var z=platzHand(i,h.length),k=key(c);
+      if(dran&&o&&!G.tausch&&geht(G,mine,c)){z.kl+=' ok';z.y-=T.ch*.07}
+      if(G.neu[mine].indexOf(k)>=0)z.kl+=' echt';
+      if(T.wahl[k]){z.y-=T.ch*.18;z.kl+=' sel'}
+      Z[k]=z;
+    });
+    return Z;
+  },
+  her:function(k){
+    var G=view.G,m=view.seats.indexOf(me),o=oben(G),i,p;
+    if(G.neu[m].indexOf(k)>=0)for(i=0;i<4;i++)if(G.ab[i].some(function(a){return a.k===k})){p=T.pos[relZu(i,m)];return{x:p.x,y:p.y,s:.4}}
+    if(o&&o.p!==m&&o.c.some(function(c){return key(c)===k})){p=T.pos[relZu(o.p,m)];return{x:p.x,y:p.y,s:.4,r:-90}}
+    return{x:T.cx,y:T.cy,s:1};
+  },
+  hin:function(k){
+    var G=view.G,m=view.seats.indexOf(me),a=G.ab[m].filter(function(a){return a.k===k})[0];
+    if(a){var p=T.pos[relZu(a.an,m)];return{x:p.x,y:p.y,s:.36,r:90}}
+    /* tiefer im Stapel: verschwindet einfach, abgeräumt: fliegt zur Seite */
+    if(G.stapel.some(function(z){return z.c.some(function(c){return key(c)===k})}))return{x:T.cx,y:T.cy-T.ch*.4,s:.8,f:0,R:.3};
+    return{x:-T.cw*1.5,y:T.cy-T.ch*.4,s:.9,r:-160};
+  },
+  gueltig:function(G,m,k){return G.turn===m&&G.hands[m].some(function(c){return key(c)===k})},
+  tipp:function(k,c){
+    var G=view.G,m=view.seats.indexOf(me);if(G.phase!=='play')return;
+    var x=vonKey(k),h=G.hands[m];if(!h.some(function(y){return key(y)===k}))return;
+    if(G.turn!==m){nein(c);return}
+    var w=T.wahl;
+    if(G.tausch){
+      var max=G.tausch.plan[G.tausch.i].n;
+      if(w[k])delete w[k];else{var a=Object.keys(w);if(a.length>=max)delete w[a[0]];w[k]=1}
+    }else{
+      var o=oben(G),gleich=h.filter(function(y){return y.r===x.r}),sel=Object.keys(w),andere=sel.length&&vonKey(sel[0]).r!==x.r;
+      if(o){
+        /* bedienen: ein Tipp wählt gleich so viele, wie oben liegen */
+        if(!geht(G,m,x)){nein(c);return}
+        var war=w[k];T.wahl=w={};
+        if(!war){w[k]=1;gleich.forEach(function(y){if(Object.keys(w).length<o.c.length)w[key(y)]=1})}
+      }else{
+        /* ausspielen: der erste Tipp nimmt alle Gleichen, weitere nehmen einzelne weg oder dazu */
+        if(andere||!sel.length){T.wahl=w={};gleich.forEach(function(y){w[key(y)]=1})}
+        else if(w[k])delete w[k];else w[k]=1;
+      }
+    }
+    c.v.h=220;ordne(this.karten(G,m));knoepfe(this.knoepfe(G,m));
+  },
+  sitz:function(G,s){
+    var n=G.hands[s].length,i=G.fertig.indexOf(s),a=G.amt[s],t=G.tausch&&G.tausch.plan[G.tausch.i];
+    var text=G.phase==='end'?AMT[a]:i>=0?AMT[i]:(a===null?'':AMT[a]+'\n')+karten(n);
+    return{t:text,knapp:n===1&&G.phase!=='end',marke:G.phase==='end'?(G.rang.indexOf(s)+1)+'.':i>=0?(i+1)+'.':'',
+      dran:G.tausch&&t?'Gib '+karten(t.n)+' ab':!G.stapel.length?'Du spielst aus':'Du bist dran'};
+  },
+  tafelText:function(G){return G.tausch?'<span>Kartentausch</span>':G.rev?'<span style="color:#ffd566">Revolution</span>':'<span>Runde '+G.round+'</span>'},
+  knoepfe:function(G,mine){
+    var w=Object.keys(T.wahl).map(vonKey);
+    function legen(t,ok){return{id:'leg',t:t,kl:'go',aus:!ok,f:function(){var c=Object.keys(T.wahl).map(vonKey);if(c.length)tu({t:view.G.tausch?'gib':'lay',c:c})}}}
+    if(G.tausch){if(G.tausch.stufe!=='wahl')return[];var n=G.tausch.plan[G.tausch.i].n;return[legen(karten(n)+' abgeben',w.length===n)]}
+    var l=[];
+    if(G.stapel.length){
+      var k=kann(G,mine);l.push({id:'pass',t:'Passen',kl:k?'':'go',f:function(){tu({t:'pass'})}});
+      if(!k)return l;
+    }
+    l.push(legen('Legen',passend(G,w)));return l;
+  },
+  nachher:function(G,mine,v){
+    var l=G.last;if(!l)return;
+    function wer(p){return esc(nameOf(v,p,mine))}
+    function wurf(von,an,n){schick(n,T.pos[relZu(von,mine)],T.pos[relZu(an,mine)])}
+    if(l.t==='nimm'){
+      /* wer selbst betroffen ist, liest, welche Werte den Besitzer wechseln */
+      G.tausch.plan.forEach(function(t){
+        var w=G.ab[t.unten].map(function(a){var r=vonKey(a.k).r;return EIN[r]||r}).join(', ');
+        if(t.unten===mine){Ton.spiel('schade',{laut:.6});sage(wer(t.oben)+' bekommt: '+w)}
+        else if(t.oben===mine){Ton.spiel('gib');sage('Von '+wer(t.unten)+': '+w)}
+        else wurf(t.unten,t.oben,t.n);
+      });
+    }else if(l.t==='gib'){
+      if(l.an===mine){Ton.spiel('gib');sage(wer(l.von)+' gibt dir '+karten(l.n))}
+      else if(l.von!==mine)wurf(l.von,l.an,l.n);
+    }else if(l.t==='lay'){
+      var rel=relZu(l.p,mine),n=oben(G).c.length;
+      later(230,function(){
+        if(!rel)Ton.spiel('karte',{laut:.8});T.S.ring(T.cx,T.cy,T.cw*.6,T.cw*(1.2+n*.25),'#fff1cf',{al:.3+n*.12,lw:2+n});
+        if(n>2&&!l.rev){T.S.sparks(T.cx,T.cy,n*8,GOLD,480);kick(n+2)}
+      });
+      if(l.rev){later(250,function(){wucht('Revolution!',LILA)});later(1550,function(){sage(G.rev?'Niedrig schlägt jetzt hoch':'Alles wieder normal')})}
+      if(l.fertig!==undefined){puls(rel,GOLD);if(!l.rev&&G.phase==='play')sage(rel?wer(l.p)+' ist '+AMT[l.fertig]:'Du bist '+AMT[l.fertig])}
+    }
+    if(G.phase==='stich')puls(relZu(G.chef,mine),GOLD);
+  },
+  ende:function(v,G,mine){
+    if(T.zeigt===G.round)return;T.zeigt=G.round;
+    var platz=G.rang.indexOf(mine);
+    later(T.fresh?0:1300,function(){tafel(G,{kl:'amt',titel:'Du bist '+(platz===3?'das ':'')+AMT[platz]+(platz?'':'!'),
+      zeilen:['<div class="kopf"><span>Spieler</span><i>Neues Amt</i><b>Pkt.</b></div>'].concat(G.rang.map(function(p,i){return '<div class="'+(i===0?'s1':p===mine?'wir':'')+'"><span>'+esc(nameOf(v,p,mine))+'</span><i>'+AMT[i]+'</i><b>'+G.punkte[p]+'</b></div>'})),
+      knopf:'Nächste Runde',sieg:platz===0,ton:platz===0?'sieg':platz===3?'schade':'frei',punkte:300,zaehlt:true})});
+  }};
+/* Passt diese Handkarte auf den Stapel? Es müssen genug Gleiche da sein. */
+function geht(G,m,c){
+  var o=oben(G);if(!o)return true;
+  return staerke(G,c.r)>staerke(G,o.c[0].r)&&G.hands[m].filter(function(y){return y.r===c.r}).length>=o.c.length;
+}
+</script><script src="tisch.js?v=12"></script><script src="brett.js?v=6"></script><script src="team.js?v=17"></script></body></html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Baloot – Spieleabend</title>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=7"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
+.badge b{font-variant-numeric:tabular-nums;font-size:17px}.badge .wir{color:var(--gold)}.badge .die{color:#7fdedb;margin-right:4px}.badge .rot{color:#ff6f7d}
+.akt button{padding:0 14px;min-width:0}
+.akt button.schwarz,.akt button.rot{min-width:50px;font-size:25px;line-height:1;background:linear-gradient(#fffefb,#eadfc8);color:#17181d}.akt button.rot{color:#d11a2a}
+.bh{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:600;opacity:.8;text-shadow:0 1px 6px #000a}
+.seat small{font-size:12px}.siege{white-space:nowrap}
+.c.win.gegner .fa{box-shadow:0 0 0 3px #37d0ca,0 0 34px 4px #37d0ca}.c.win .fa{box-shadow:0 0 0 3px var(--gold),0 0 34px 4px var(--gold)}
+.zeigen{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;background:#24070ff5;border-radius:18px;padding:10px 12px;box-shadow:0 18px 44px #000a,inset 0 1px #fff3;font-size:13px;font-weight:600}
+.zeigen div{display:flex;align-items:center;gap:8px;margin:3px 0;white-space:nowrap}.zeigen span{flex:1}
+.zeigen i{font-style:normal;display:inline-block;background:linear-gradient(#fffefb,#eadfc8);color:#17181d;border-radius:5px;padding:2px 3px;margin-left:2px;min-width:25px;text-align:center;font-weight:800}.zeigen i.rot{color:#d11a2a}
+.stand.bal div{display:grid;grid-template-columns:1fr 64px 64px;text-align:right;padding:6px 12px}.stand.bal span{text-align:left}.stand.bal .s1{box-shadow:none}
+@media(min-width:700px) and (min-height:700px){.bh{font-size:17px}.zeigen{font-size:18px;padding:14px 18px}.stand.bal div{grid-template-columns:1fr 90px 90px}.akt button.schwarz,.akt button.rot{font-size:32px;min-width:70px}.badge b{font-size:21px}.seat small{font-size:15px}}
+</style><style>html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="baloot-regeln.js?v=1"></script>
+<script>
+/* Baloot: saudisches Teamspiel zu viert mit 32 Karten, Sun und Hokum, Projekte */
+var KURZ={1:'A',11:'J',12:'Q',13:'K'},ROT=function(s){return s===1||s===2},STUFE=['','','DOBL!','THRI!','FOUR!','GAHWA!'];
+function kauf(G){return G.st==='bid'||G.st==='sun'||G.st==='confirm'}
+function art(G){return G.mode==='sun'?'Sun':'Hokum <span class="'+(ROT(G.trump)?'rot':'')+'">'+BILD[G.trump]+'</span>'}
+/* Hinweis unter der Mitte: worum geht es gerade */
+function hinweis(t){
+  var e=$('.bh');if(!t){if(e)e.remove();return}
+  if(!e){e=document.createElement('div');e.className='bh';$('#ui').appendChild(e)}
+  text(e,t);e.style.top=(T.cy+T.ch*.72)+'px';
+}
+/* Im zweiten Stich legt das Team mit dem höchsten Projekt seine Karten offen */
+function zeigeProjekte(v,G,mine){
+  var alt=$('.zeigen');if(alt)alt.remove();
+  var e=document.createElement('div');e.className='zeigen';
+  e.innerHTML=G.zeig.map(function(p){return G.proj[p].map(function(x){return '<div><span><b>'+esc(nameOf(v,p,mine))+'</b> '+PROJEKT[x.t]+'</span><em>'+
+    x.cards.slice().sort(function(a,b){return REIHE[a.r]-REIHE[b.r]||a.s-b.s}).map(function(c){return '<i class="'+(ROT(c.s)?'rot':'')+'">'+(KURZ[c.r]||c.r)+BILD[c.s]+'</i>'}).join('')+'</em></div>'}).join('')}).join('');
+  e.style.top=(T.oben+6)+'px';$('#ui').appendChild(e);
+  spring(e,[{opacity:0,transform:'translateX(-50%) translateY(-14px) scale(.94)'},{opacity:1,transform:'translateX(-50%)'}],480);
+  later(3600,function(){Weich.fort(e,300)});
+}
+function platz(rel){var dx=T.cw*.74,dy=T.ch*.47;return{x:T.cx+[0,dx,0,-dx][rel],y:T.cy+[dy,0,-dy,0][rel]}}
+var SPIEL={name:'Baloot',kanal:'baloot',pre:'blt_',teams:true,gross:1.25,cfg:{target:152},
+  farbe:function(s){var m=view?view.seats.indexOf(me):0;return (s-m+4)%2?'#37b9b4':'#f3c545'},
+  lobby:function(v,opt){return '<ul class="regeln"><li>Zwei gegen zwei, 32 Karten. Jeder bekommt fünf, eine liegt offen. Wer kauft, bekommt sie, dann hat jeder acht.</li><li><b>Sun:</b> ohne Trumpf. Ass, 10, König, Dame, Bube, 9, 8, 7. <b>Hokum:</b> mit Trumpf, dort Bube, 9, Ass, 10, König, Dame, 8, 7. Sun geht vor Hokum.</li><li><b>Ashkal</b> (nur Dritter und Geber): Sun, aber dein Partner bekommt die offene Karte.</li><li>Bedienen ist Pflicht. Hokum: Liegt Trumpf an, musst du höher. Kannst du nicht bedienen, musst du stechen. Liegt dein Partner vorn, musst du beides nicht, außer du spielst als Dritter auf eine Farbe ohne Ass oder Ikka: dann stich.</li><li><b>Projekte</b> (Hokum/Sun): Sira 2/4, Fünfzig 5/10, Hundert 10/20, vier Asse in Sun 40. Nur das Team mit dem höchsten zählt. Baloot (Trumpfkönig und -dame) gibt immer 2.</li><li>Eine Runde bringt 16 Punkte (Hokum) oder 26 (Sun). Liegt das Käufer-Team nicht vorn, bekommen die anderen alles. Acht Stiche sind ein Kaboot.</li><li><b>Dobl:</b> Die Gegner dürfen verdoppeln, es geht bis Gahwa ums ganze Spiel. Gesperrt heißt: Trumpf nicht anspielen.</li></ul>'+(isHost?'<label>Gewonnen bei</label><div class="row">'+opt('target',76,'76 Punkten')+opt('target',152,'152 Punkten')+'</div>':'')},
+  plan:function(G){
+    if(G.st==='end')return;
+    if(G.st==='trick'){botT=setTimeout(function(){act(G,0,{t:'clear'});publish()},1700);return}
+    if(botDran(G))botZug(G,G.st==='bid'&&!G.nr?3400:G.last&&G.last.t==='buy'?2300:G.last&&G.last.t==='double'?1900:G.zeig.length?3300:G.st==='play'?950:1200);
+  },
+  frisch:function(G){hinweis('');var z=$('.zeigen');if(z)z.remove();if(G.note&&G.st==='bid'&&!G.nr){var t=T,n=G.note;setTimeout(function(){if(T===t&&T)sage(n)},200)}return G.st==='bid'&&!G.nr},
+  karten:function(G,mine){
+    var Z={},h=G.hands[mine],dran=G.st==='play'&&G.turn===mine&&!T.sent,ok=dran?legal(G,mine):[];
+    if(kauf(G)){
+      Z[key(G.up)]={x:T.cx,y:T.cy-T.ch*.08,r:0,s:1.15,f:0,z:30};
+      for(var i=0;i<3;i++)Z['d'+i]={x:T.cx-T.cw*1.35-i*1.2,y:T.cy-T.ch*.08-i*2,r:0,s:1,f:180,z:10+i};
+      var r1=G.bidRound===1,ich=G.turn===mine;
+      hinweis(G.st==='bid'?(r1?(ich?'Kaufst du die Karte?':'Kaufkarte'):(ich?'Wähl eine Farbe oder Sun':'Zweite Runde')):G.st==='sun'?(G.pending.mode==='hokum'?'Sun geht vor Hokum':'Früheres Sun geht vor'):ich?'Hokum behalten oder Sun?':'Kaufkarte');
+    }else hinweis(G.st==='double'?(G.mult>1?'Weiter erhöhen?':'Dobl?'):G.st==='play'&&G.locked&&!G.trick.length?'Gesperrt: kein Trumpf anspielen':'');
+    var b=G.st==='trick'?sieger(G.trick,G.trump):null;
+    G.trick.forEach(function(x,i){
+      var k=key(x.c),q=platz(relZu(x.p,mine)),w=b&&x===b;
+      Z[k]={x:q.x+wob(k)*5,y:q.y,r:wob(k)*10,s:w?1.14:1.04,f:0,z:40+i,kl:w?'win'+(x.p%2!==mine%2?' gegner':''):''};
+    });
+    h.forEach(function(c,i){
+      var z=platzHand(i,h.length,1.25),k=key(c);
+      if(dran){if(ok.some(function(y){return gleich(y,c)})){z.kl+=' ok';if(ok.length<h.length)z.y-=T.ch*.08}else z.kl+=' dim'}
+      Z[k]=z;
+    });
+    return Z;
+  },
+  her:function(k){
+    var G=view.G,m=view.seats.indexOf(me),i;
+    for(i=0;i<G.trick.length;i++)if(key(G.trick[i].c)===k&&G.trick[i].p!==m){var p=T.pos[relZu(G.trick[i].p,m)];return{x:p.x,y:p.y,s:.4,r:-70}}
+    return{x:T.cx,y:T.cy,s:.9};
+  },
+  hin:function(k){
+    var G=view.G,m=view.seats.indexOf(me);
+    if(k[0]==='d')return{x:T.cx,y:T.cy,s:.8,R:.3};
+    if(!kauf(G)&&k===key(G.up)&&G.buyer!==null&&G.ntr===0&&G.buyer!==m&&!G.trick.some(function(x){return key(x.c)===k})){var q=T.pos[relZu(G.buyer,m)];return{x:q.x,y:q.y,s:.34}}
+    if(G.lastWinner===null)return{x:T.cx,y:T.cy,s:.4};
+    var p=T.pos[relZu(G.lastWinner,m)];return{x:p.x,y:p.y,s:.3};
+  },
+  gueltig:function(){return false},
+  tipp:function(k,c){
+    var G=view.G,m=view.seats.indexOf(me),karte=vonKey(k);
+    if(!G.hands[m].some(function(y){return gleich(y,karte)}))return;
+    if(G.st!=='play'||G.turn!==m){nein(c);return}
+    if(!legal(G,m).some(function(y){return gleich(y,karte)})){nein(c);return}
+    tu({t:'card',s:karte.s,r:karte.r});
+  },
+  sitz:function(G,s,mine){
+    var rel=relZu(s,mine),my=mine%2,buy=!kauf(G)&&s===G.buyer,t,n=G.stiche[rel%2?1-my:my];
+    if(kauf(G))t=s===G.dealer?'Geber':rel===2?'dein Partner':rel?'Gegner':'Dein Team';
+    else t=buy?(rel?'Käufer':'Käufer · '+n+(n===1?' Stich':' Stiche')):rel===0||rel===1?n+(n===1?' Stich':' Stiche'):rel===2?'dein Partner':'Gegner';
+    return{t:t,dran:G.st==='double'?'Doppeln?':'Du bist dran',marke:buy?(G.mode==='sun'?'SUN':BILD[G.trump]):''};
+  },
+  tafelText:function(G,mine){
+    var w=mine%2;
+    return '<b class="wir">'+G.total[w]+'</b><b class="die">'+G.total[1-w]+'</b><span>'+(kauf(G)?'Kauf':art(G)+(G.gahwa?' Gahwa':G.mult>1?' ×'+G.mult:''))+'</span>';
+  },
+  knoepfe:function(G,mine){
+    function b(id,t,a,kl){return{id:'a_'+id,t:t,kl:kl||'',f:function(){tu(a)}}}
+    var sp=pos(G,mine),l;
+    if(G.st==='bid'){
+      if(G.bidRound===1){l=[b('bass','Bass',{t:'pass'}),b('hok','Hokum '+BILD[G.up.s],{t:'hokum'},'go'),b('sun','Sun',{t:'sun'},'go')];if(sp>=2)l.push(b('ash','Ashkal',{t:'ashkal'}));return l}
+      l=[b('wala','Wala',{t:'pass'})];
+      FARBFOLGE.forEach(function(s){if(s!==G.up.s)l.push(b('s'+s,BILD[s],{t:'hokum',s:s},ROT(s)?'rot':'schwarz'))});
+      l.push(b('sun','Sun',{t:'sun'},'go'));return l;
+    }
+    if(G.st==='sun'){l=[b('sunweg','Weiter',{t:'pass'}),b('sun','Sun',{t:'sun'},'go')];if(G.bidRound===1&&sp>=2)l.push(b('ash','Ashkal',{t:'ashkal'}));return l}
+    if(G.st==='confirm')return[b('bleib','Hokum behalten',{t:'hokum'},'go'),b('sun','Doch Sun',{t:'sun'})];
+    if(G.st==='double'){
+      l=[b('nein','Weiter',{t:'no'})];
+      if(G.mult===1){if(G.mode==='sun')l.push(b('dbl','Dobl',{t:'double'},'go'));else l.push(b('dbl','Dobl offen',{t:'double'},'go'),b('dblz','Dobl gesperrt',{t:'double',locked:true},'go'))}
+      else if(G.mult===2)l.push(b('thri','Thri (×3)',{t:'raise'},'go'));
+      else if(G.mult===3)l.push(b('four','Four offen',{t:'raise'},'go'),b('fourz','Four gesperrt',{t:'raise',locked:true},'go'));
+      else l.push(b('gahwa','Gahwa: ganzes Spiel',{t:'raise'},'go'));
+      return l;
+    }
+    return[];
+  },
+  nachher:function(G,mine,v){
+    var l=G.last;if(!l)return;var rel=relZu(l.p,mine),S=T.S,wir=l.p%2===mine%2;
+    if(l.t==='bid'){Ton.spiel('ruf',{laut:.45});puls(rel,wir?GOLD:TEAL)}
+    else if(l.t==='buy'){
+      wucht(G.mode==='sun'?'SUN!':'HOKUM '+BILD[G.trump],wir===(G.buyer%2===l.p%2)?GOLD:TEAL);
+      var k=G.buyer;later(1300,function(){sage((k===mine?'Du kaufst':esc(nameOf(v,k,mine))+' kauft')+(G.ashkal?' durch Ashkal':''))});
+      [1,2,3].forEach(function(r){later(250+r*120,function(){schick(3,{x:T.cx,y:T.cy},T.pos[r])})});Ton.spiel('gib',{nach:.3});
+    }
+    else if(l.t==='double'){wucht(STUFE[l.stufe],'#ff4d62');if(G.locked)later(1400,function(){sage('Gesperrt: kein Trumpf anspielen')})}
+    else if(l.t==='card'){
+      if(rel)later(230,function(){Ton.spiel('karte',{laut:.8})});else Ton.spiel('karte',{laut:.6});
+      if(l.ruf){Ton.spiel(l.baloot?'gut':'ruf',{laut:.6,nach:.15});puls(rel,wir?GOLD:TEAL)}
+    }
+    else if(l.t==='trick'){
+      var p=T.pos[rel];if(wir)Ton.spiel('stich',{laut:.6});S.ring(p.x,p.y,18,64,wir?GOLD:TEAL,{lw:5,wait:.35});S.sparks(p.x,p.y,wir?20:12,wir?GOLD:TEAL,340,.35);
+      if(G.zeig.length&&G.st==='play')later(500,function(){zeigeProjekte(view,view.G,mine)});
+    }
+  },
+  ende:function(v,G,mine){
+    if(T.zeigt===G.round)return;T.zeigt=G.round;hinweis('');
+    var r=G.res,w=mine%2,fertig=G.winner!==null,ich=fertig?G.winner===w:r.sieg===w,k=G.buyer;
+    function z(t,a,kl){return '<div class="'+(kl||'')+'"><span>'+t+'</span><b>'+a[w]+'</b><b>'+a[1-w]+'</b></div>'}
+    if(r.kaboot!==null&&!T.fresh)later(500,function(){wucht('KABOOT!',r.kaboot===w?GOLD:TEAL)});
+    later(T.fresh?0:r.kaboot!==null?2100:1100,function(){tafel(G,{kl:'bal',
+      titel:fertig?(ich?'Ihr habt gewonnen!':'Die anderen gewinnen'):r.kaboot!==null?'Kaboot!':r.geschafft?'Kauf geschafft':'Kauf verloren',
+      unter:(k===mine?'Du hast':esc(nameOf(v,k,mine))+' hat')+' '+art(G)+' gekauft'+(G.gahwa?', Gahwa':r.mult>1?', ×'+r.mult:''),
+      zeilen:['<div class="kopf"><span></span><i>Wir</i><i>Die</i></div>',z('Augen',r.roh),z('Projekte',r.proj),z('Baloot',r.bal),z('Diese Runde',r.score),z('Gesamt',G.total,'s1')],
+      knopf:fertig?'Neues Spiel':'Nächste Runde',sieg:fertig&&ich,ton:fertig?(ich?'sieg':'schade'):ich?'frei':'',punkte:400,zaehlt:fertig})});
+  }};
+</script><script src="tisch.js?v=12"></script><script src="brett.js?v=6"></script><script src="team.js?v=17"></script></body></html>

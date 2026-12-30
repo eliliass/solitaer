@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Wer würde eher – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=7"><link rel="stylesheet" href="party.css?v=2"><link rel="stylesheet" href="eher.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="weich.css?v=3"><script src="weich.js?v=5"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=14"></script><script src="fx.js?v=1"></script><script src="eher-worte.js?v=1"></script><script src="eher-regeln.js?v=1"></script>
+<script>
+/* Wer würde eher ...?: geheim abstimmen, dann zusammen aufdecken */
+function wen(i){return i===me?'du':nameVon(i)}
+var SPIEL={name:'Wer würde eher?',kanal:'eher',pre:'eher_',min:3,cfg:{anzahl:15,kat:'',offen:false},
+  lobby:function(v,chef){
+    var h='<ul class="regeln"><li>Eine Frage, alle wählen heimlich: Wer aus der Runde würde das am ehesten tun?</li><li>Du darfst auch dich selbst wählen.</li><li>Tippst du wie die Mehrheit, gibt es <b>1 Punkt</b>.</li></ul>';
+    if(chef)h+='<label>Fragen</label><div class="chips">'+[10,15,20,30].map(function(n){return opt('anzahl',n,n)}).join('')+'</div><label>Thema</label><div class="chips">'+opt('kat','','Gemischt')+Object.keys(EHER).map(function(k){return opt('kat',k,k)}).join('')+'</div><label>Beim Aufdecken zeigen</label><div class="chips">'+opt('offen',false,'Nur die Anzahl')+opt('offen',true,'Wer wen gewählt hat')+'</div>';
+    else h+='<label>Thema</label><b style="font-size:19px">'+(EHER[v.cfg.kat]?v.cfg.kat:'Gemischt')+'</b><p class="erklaer">'+(v.cfg.offen?'Beim Aufdecken sieht man, wer wen gewählt hat.':'Die Wahl bleibt geheim, man sieht nur die Anzahl.')+'</p>';
+    return h+'<p class="erklaer" style="font-size:12.5px;opacity:.65">Am besten zusammen in einem Raum oder im Anruf.</p>';
+  },
+  zeigUhr:function(G){return G.phase==='frage'},
+  badge:function(G){return G.phase==='ende'?'Fertig':G.nr+' von '+G.von},
+  bau:function(G,v){
+    if(G.phase==='ende')return this.schluss(G,v);
+    if(G.dabei.indexOf(me)<0)return '<div><h2>Gleich bist du dabei</h2><p>Ab der nächsten Frage wählst du mit.</p></div>'+koepfe(G.dabei);
+    if(G.phase==='frage')return '<div class="uhr"><i></i></div><div class="frage"><small>Wer würde eher …</small>'+esc(G.f)+'?</div>'+
+      '<div class="abstimmen n'+G.dabei.length+'">'+koepfe(G.dabei,{tag:'button'})+'</div><p class="zaehl" aria-live="polite">&nbsp;</p>'+
+      (isHost?'<div class="fuss"><button class="leise" id="andere">Andere Frage</button><button class="leise" id="skip">Ohne den Rest weiter</button></div>':'');
+    var l=G.dabei.slice().sort(function(a,b){return (G.z[b]||0)-(G.z[a]||0)}),max=Math.max(1,G.z[l[0]]||0),w=G.stimme[me];
+    return '<div><h2 id="rt">Und das Ergebnis ist …</h2><p class="wfrage">Wer würde eher '+esc(G.f)+'?</p></div><div class="balken">'+l.map(function(i){
+        var z=G.z[i]||0;
+        var von=G.offen?'<em class="stimmen">'+G.dabei.filter(function(j){return G.stimme[j]===i}).map(function(j){return '<i data-g="'+j+'" style="--t:'+farbe(j)+'">'+gesicht(j)+'</i>'}).join('')+'</em>':'';
+        return '<div class="bz" data-wer="'+i+'" data-w="'+z/max+'" style="--t:'+farbe(i)+'"><i data-g="'+i+'">'+gesicht(i)+'</i><div><div class="nz"><span>'+nameVon(i)+'</span>'+von+'</div><u><s></s></u></div><b>'+z+'</b></div>';
+      }).join('')+'</div><p class="zaehl">'+(w===undefined?'Du hast nicht gewählt.':'Du hast '+(w===me?'dich selbst':nameVon(w))+' gewählt.'+(G.plus[me]?' <b>+1 Punkt</b>':''))+'</p>'+
+      '<div class="fuss"><button class="go" id="bereit">'+(G.nr<G.von?'Weiter':'Zum Ergebnis')+'</button>'+(isHost?'<button class="leise" id="skip">Ohne den Rest weiter</button>':'')+'</div>';
+  },
+  schluss:function(G,v){
+    var l=v.spieler.filter(function(i){return G.punkte[i]!==undefined}),best=l.reduce(function(m,i){return Math.max(m,G.punkte[i])},0),top=l.filter(function(i){return G.punkte[i]===best}),u=urkunden(G),
+      t=G.grund==='weg'?'Zu wenige Leute':!best?'Jeder sieht es anders':top.length>1?'Gleichstand!':top[0]===me?'Du hast den besten Riecher!':nameVon(top[0])+' hat den besten Riecher',
+      s=G.grund==='weg'?'Für dieses Spiel braucht ihr mindestens drei.':'Punkte gab es für jeden Tipp wie die Mehrheit.',
+      uh=v.spieler.filter(function(i){return u[i]}).map(function(i){return '<div class="urk" style="--t:'+farbe(i)+'"><i data-g="'+i+'">'+gesicht(i)+'</i><div><b>'+nameVon(i)+' · '+u[i].z+' Stimmen</b><span>'+esc(u[i].f)+'?</span></div></div>'}).join('');
+    return '<div><h2>'+t+'</h2><p>'+s+'</p></div><div class="roll">'+rang(G.punkte,null,true)+(uh?'<h3>Wer würde eher …</h3>'+uh:'')+'</div><div class="fuss">'+
+      (G.grund==='weg'?(isHost?'<button class="go" id="vor">Zum Vorraum</button>':''):(isHost?'<button id="vor">Einstellungen</button>':'')+'<button class="go" id="nochmal">Nochmal</button>')+'</div>';
+  },
+  nach:function(G,v,spaet){
+    var p=G.phase,s=$('.szene:not(.geht)'),dabei=G.dabei.indexOf(me)>=0;
+    on('nochmal',function(b){b.disabled=true;setTimeout(function(){b.disabled=false},2500);tu({t:'nochmal'})});on('vor',function(){tu({t:'vorraum'})});
+    on('bereit',function(){tu({t:'bereit'})});on('skip',function(){tu({t:'skip'})});on('andere',function(b){b.disabled=true;tu({t:'andere'})});
+    if(p==='frage'){
+      /* jeder merkt sich, was er schon gesehen hat: startet er später selbst ein Spiel, kommt es nicht wieder */
+      if(!isHost&&G.k)merken(G.k);
+      s.querySelectorAll('button.kopf').forEach(function(b){b.onclick=function(){Ton.spiel('karte',{laut:.5});tu({t:'wahl',w:b.dataset.id})}});
+      var u=s.querySelector('.uhr i'),r=Math.max(0,frist-Date.now());if(u&&u.animate)u.animate([{transform:'scaleX('+Math.min(1,r/(EHER_SEK*1000))+')'},{transform:'scaleX(0)',background:'#ff5a6c'}],{duration:Math.max(1,r),fill:'both'});
+      if(dabei)Ton.spiel('gib');
+    }
+    if(p==='loesung'&&dabei)this.aufdecken(G,s,spaet);
+    if(p==='ende'&&G.grund!=='weg'&&G.punkte[me]!==undefined){
+      var best=v.spieler.reduce(function(m,i){return Math.max(m,G.punkte[i]||0)},0),sieg=best>0&&G.punkte[me]===best;
+      if(sieg)later(250,feiern);Ton.spiel(sieg?'sieg':'schade',{nach:.2});werten('eher'+room+G.runde+'-'+G.n,G.punkte[me]*10,sieg);
+    }
+  },
+  /* Balken wachsen von unten nach oben, zum Schluss leuchtet, wen es getroffen hat */
+  aufdecken:function(G,s,spaet){
+    var z=[].slice.call(s.querySelectorAll('.bz')),sofort=spaet||REDUCE;
+    function zeig(e){e.classList.add('da');e.querySelector('s').style.transform='scaleX('+e.dataset.w+')'}
+    function schluss(){
+      var h=document.getElementById('rt'),w=G.sieger,gesamt=Object.keys(G.z).length,
+        t=!gesamt?'Keiner hat gewählt':!w.length?'Keine Einigkeit':w.length>1?'Gleichstand':G.einig?'Alle sagen: '+wen(w[0]):w[0]===me?'Du bist es!':nameVon(w[0])+' ist es';
+      text(h,t);
+      var erste=null;z.forEach(function(e){if(w.indexOf(e.dataset.wer)>=0){e.classList.add('s1');erste=erste||e}});
+      if(sofort)return;
+      Ton.spiel(G.plus[me]?'gut':'stempel',{laut:.6});
+      if(erste){var m=mitte(erste);T.S.ring(m.x,m.y,30,app.clientWidth*.55,GOLD2,{lw:5,life:.7});T.S.sparks(m.x,m.y,G.einig?60:28,GOLD2,640);if(G.einig){T.S.confetti(0,app.clientHeight*.6,40,['#f3c545','#5fe0da','#ff6f7d','#fff7e6'],1000,true);T.S.confetti(app.clientWidth,app.clientHeight*.6,40,['#f3c545','#a98bff','#ff6f7d','#fff7e6'],1000,true)}else if(w.indexOf(me)>=0)kick(5)}
+    }
+    if(sofort){z.forEach(zeig);schluss();return}
+    z.forEach(function(e,i){later(300+(z.length-1-i)*160,function(){zeig(e)})});
+    later(700+z.length*160,schluss);
+  },
+  stand:function(G,v){
+    var p=G.phase,da=G.dabei.filter(function(i){return !v.weg[i]}),ich=G.stimme[me];
+    if(p==='frage'){
+      haken(function(i){return G.stimme[i]!==undefined});
+      app.querySelectorAll('.szene:not(.geht) button.kopf').forEach(function(e){var a=ich===e.dataset.id;e.classList.toggle('on',a);e.setAttribute('aria-pressed',String(a))});
+      var n=da.filter(function(i){return G.stimme[i]!==undefined}).length;
+      text($('.szene:not(.geht) p.zaehl'),ich===undefined?'Geheime Wahl. '+n+' von '+da.length+' haben gewählt.':n+' von '+da.length+' haben gewählt. Umentscheiden geht noch.');
+    }else if(p==='loesung'){
+      var b=document.getElementById('bereit');
+      if(b&&G.bereit[me]){b.disabled=true;text(b,'Warte auf die anderen ('+da.filter(function(i){return G.bereit[i]}).length+' von '+da.length+')')}
+    }
+  }};
+</script><script src="party.js?v=4"></script><script src="team.js?v=17"></script><script>los()</script></body></html>
