@@ -4,10 +4,13 @@ var _w=typeof require!=='undefined'?require('./impostor-worte.js'):{WORTE:WORTE,
 function misch(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function eins(a){return a[Math.floor(Math.random()*a.length)]}
 /* nimmt etwas, das zuletzt noch nicht dran war */
-function frisch(l,name,war){var f=l.filter(function(x){return war.indexOf(name(x))<0});return eins(f.length?f:l)}
+function frisch(l,name,war){var f=l.filter(function(x){return war.indexOf(name(x))<0});return eins(f.length?f:l.slice().sort(function(a,b){return war.lastIndexOf(name(a))-war.lastIndexOf(name(b))}).slice(0,Math.ceil(l.length/3)))}
+/* was schon dran war, bleibt auf dem Gerät, egal in welchem Raum */
+var _alt=[];
+function gemerkt(){try{var w=JSON.parse(localStorage.getItem('imp_war')||'[]');return Array.isArray(w)?w:[]}catch(e){return _alt}}
 function geh(G,p,sek){G.phase=p;G.n++;G.bereit={};G.ende=sek?Date.now()+sek*1000:0}
 function neu(cfg,ids,alt){
-  alt=alt||{};var war=(alt.war||[]).slice(-90),m=cfg.modus,x,k;
+  alt=alt||{};var war=gemerkt(),m=cfg.modus,x,k;
   var G={n:(alt.n||0)+1,runde:(alt.runde||0)+1,phase:'karte',modus:m,dabei:misch(ids),imp:eins(ids),wort:'',falsch:'',kat:'',tipp:'',wahlen:[],bereit:{},zahl:{},stimme:{},raus:null,geraten:'',sieg:'',grund:'',plus:{},punkte:alt.punkte||{},ende:0};
   if(m==='doppel'){x=frisch(_w.PAARE,function(p){return p[0]},war);war.push(x[0]);if(Math.random()<.5)x=[x[1],x[0]];G.wort=x[0];G.falsch=x[1]}
   else if(m==='zahl'){x=frisch(_w.ZAHLEN,function(p){return p[0]},war);war.push(x[0]);G.wort=x[0];G.falsch=x[1]}
@@ -18,7 +21,8 @@ function neu(cfg,ids,alt){
   }
   /* der Impostor fängt nur selten an, sonst hat er es zu schwer */
   if(G.dabei[0]===G.imp&&Math.random()<.75)G.dabei.push(G.dabei.shift());
-  G.war=war;return G;
+  try{localStorage.setItem('imp_war',JSON.stringify(war.slice(-400)))}catch(e){}
+  return G;
 }
 function nochDa(G,da){return G.dabei.filter(function(i){return da.indexOf(i)>=0})}
 function noetig(G,da){return Math.floor(nochDa(G,da).length/2)+1}
