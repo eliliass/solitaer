@@ -89,7 +89,7 @@ C.fuss=function(oben,unten){
   o.className='coben'+(leiste?' leiste'+(oben==='zu'||pleite?' zu':''):' n'+oben.length);
   if(leiste){
     if(o.dataset.l!=='1'){o.innerHTML=WERTE.map(function(w){return'<button class="cwahl" data-w="'+w+'" aria-label="Chip '+w+'">'+chip(w)+'</button>'}).join('');o.dataset.l='1';
-      o.querySelectorAll('button').forEach(function(b){b.onclick=function(){schreib('chip',+b.dataset.w);marke();Ton.spiel('gib',{hoch:1.6,laut:.7});if(opt.gewaehlt)opt.gewaehlt(+b.dataset.w)}})}
+      o.querySelectorAll('button').forEach(function(b){b.onclick=function(){schreib('chip',+b.dataset.w);marke();Ton.spiel('cwahl');if(opt.gewaehlt)opt.gewaehlt(+b.dataset.w)}})}
     marke();
   }else{o.dataset.l='';o.innerHTML=oben.map(knopf).join('');binde(o,oben)}
   function marke(){var c=C.einsatz();o.querySelectorAll('button').forEach(function(b){var w=+b.dataset.w;b.classList.toggle('an',w===c&&!pleite);b.setAttribute('aria-pressed',w===c);b.disabled=oben==='zu'||pleite||w>g})}
@@ -125,7 +125,7 @@ C.gewinn=function(el,netto,einsatz){
   var stufe=q>=30?3:q>=12?2:q>=4?1:0;
   F.ring(x,y,30,stufe?340:170,Thema.akzent,{al:.7,lw:stufe?7:4});F.sparks(x,y,stufe?60:22,Thema.hell||'#ffe9a8',stufe?800:440);
   C.ruettel(stufe?[60,50,60,50,140]:35);
-  if(!stufe){Ton.spiel('gut');Ton.spiel('muenze',{nach:.18});fliege(el,app.querySelector('.cgeld .chip'),6);return Promise.resolve()}
+  if(!stufe){Ton.spiel('cgewinn');fliege(el,app.querySelector('.cgeld .chip'),6);return Promise.resolve()}
   C.beben(stufe*5);fliege(el,app.querySelector('.cgeld .chip'),8+stufe*4);
   return feier(stufe,netto);
 };
@@ -135,10 +135,10 @@ function feier(stufe,netto){return new Promise(function(ok){
   var regen='',i,N=RM?0:14+stufe*14;
   for(i=0;i<N;i++)regen+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;animation-delay:'+(Math.random()*1.6).toFixed(2)+'s;animation-duration:'+(1.3+Math.random()*1.3).toFixed(2)+'s;width:'+(22+Math.random()*30).toFixed(0)+'px">'+chip(WERTE[i%WERTE.length])+'</i>';
   d.innerHTML='<div class="cstrahlen"></div><div class="cregen">'+regen+'</div><div class="cjubel"><h2>'+TITEL[stufe]+'</h2><b>+0</b><small>Tippen zum Weiterspielen</small></div>';
-  document.body.appendChild(d);Ton.spiel(stufe>1?'jackpot':'sieg');
+  document.body.appendChild(d);Ton.spiel(stufe>1?'cjackpot':'cgross');
   var b=d.querySelector('b'),D=RM?0:900+stufe*600,t0=performance.now(),fertig=false,letzter=0;
   (function f(t){var u=D?Math.min(1,Math.max(0,(t-t0)/D)):1;b.textContent='+'+z(netto*(1-Math.pow(1-u,2.4)));
-    if(u<1&&!fertig){if(t-letzter>95){letzter=t;Ton.spiel('tick',{hoch:.8+u,laut:.6})}requestAnimationFrame(f)}else{b.textContent='+'+z(netto);d.classList.add('voll')}})(t0);
+    if(u<1&&!fertig){if(t-letzter>95){letzter=t;Ton.spiel('czaehl',{hoch:.8+u*.9,laut:.7})}requestAnimationFrame(f)}else{b.textContent='+'+z(netto);d.classList.add('voll')}})(t0);
   function weg(){if(fertig)return;fertig=true;b.textContent='+'+z(netto);d.classList.add('weg');setTimeout(function(){d.remove()},300);ok()}
   var auf=performance.now();d.onclick=function(){if(performance.now()-auf>500)weg()};setTimeout(weg,D+1500+stufe*500);
 })}
@@ -153,7 +153,7 @@ function fliege(von,nach,n){
 }
 C.fliege=fliege;
 /* Verlust beendet die Serie */
-C.pech=function(){C.runde(false)};
+C.pech=function(){C.runde(false);Ton.spiel('cpech',{nach:.15})};
 
 /* ---------- Karten ---------- */
 C.gesicht=function(c){return CARD_FACES[CR.farbe(c)+'_'+CR.rang(c)]};
