@@ -3,17 +3,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Monopoly – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="monopoly.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="monopoly.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
-<script src="ton.js?v=5"></script><script src="konto.js?v=15"></script><script src="kasse.js?v=1"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=1"></script><script src="monopoly-regeln.js?v=3"></script>
+<script src="ton.js?v=5"></script><script src="konto.js?v=15"></script><script src="kasse.js?v=1"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=2"></script><script src="monopoly-regeln.js?v=3"></script><script src="monopoly-bilder.js?v=1"></script>
 <script>
-/* Monopoly: nur die Anzeige. Die Regeln stehen in monopoly-regeln.js */
+/* Monopoly: nur die Anzeige. Die Regeln stehen in monopoly-regeln.js, die Zeichnungen in monopoly-bilder.js */
 var BRETT=(function(){
-  var R=REGELN,F=R.FELDER,M=null;
-  var FORM=['<circle cx="10" cy="10" r="7.6"/>','<rect x="3" y="3" width="14" height="14" rx="2"/>','<path d="M10 1L19 10L10 19L1 10Z"/>','<path d="M10 2L18.5 17H1.5Z"/>'];
-  var AUGEN=[[],[4],[2,6],[2,4,6],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
-  function eur(n){return Math.round(n).toLocaleString('de-DE')+' €'}
-  function marke(s,farbe){return '<svg viewBox="0 0 20 20" fill="'+farbe+'" stroke="#24070f" stroke-width="1.8" stroke-linejoin="round">'+FORM[s]+'</svg>'}
+  var R=REGELN,F=R.FELDER,B=MOBILD,M=null;
+  function eur(n){return Math.round(n).toLocaleString('de-DE')+'\u00a0€'}
   var E=132,Z=(1000-2*E)/9;
   function lage(i){
     var s=Math.floor(i/10),k=i%10,r=1000-E,v=(k-1)*Z;
@@ -21,35 +18,19 @@ var BRETT=(function(){
     return s===0?[r-Z-v,r,Z,E]:s===1?[0,r-Z-v,E,Z]:s===2?[E+v,0,Z,E]:[r,E+v,E,Z];
   }
   /* so stehen die Namen auf den Feldern: ganz, mit Trennung nur wo nötig */
-  var NAMEN={'Brenneckestraße':['Brennecke-','straße'],'Wiener Straße':['Wiener','Straße'],'Albert-Vater-Straße':['Albert-','Vater-Str.'],'Halberstädter Straße':['Halber-','städter Str.'],
-    'Schönebecker Straße':['Schöne-','becker Str.'],'Leipziger Straße':['Leipziger','Straße'],'Lübecker Straße':['Lübecker','Straße'],'Olvenstedter Straße':['Olven-','stedter Str.'],
-    'Große Diesdorfer Straße':['Gr. Dies-','dorfer Str.'],'Sternstraße':['Stern-','straße'],'Goethestraße':['Goethe-','straße'],'Einsteinstraße':['Einstein-','straße'],
-    'Walther-Rathenau-Straße':['Rathenau-','straße'],'Jakobstraße':['Jakob-','straße'],'Julius-Bremer-Straße':['Julius-','Bremer-Str.'],'Otto-von-Guericke-Straße':['Otto-v.-','Guericke-Str.'],
-    'Leiterstraße':['Leiter-','straße'],'Ernst-Reuter-Allee':['Ernst-','Reuter-Allee'],'Schleinufer':['Schlein-','ufer'],'Hegelstraße':['Hegel-','straße'],'Domplatz':['Domplatz'],'Breiter Weg':['Breiter','Weg'],
+  var NAMEN={'Brenneckestraße':['Brennecke-','straße'],'Wiener Straße':['Wiener','Straße'],'Albert-Vater-Straße':['Albert-','Vater-','Straße'],'Halberstädter Straße':['Halber-','städter','Straße'],
+    'Schönebecker Straße':['Schöne-','becker','Straße'],'Leipziger Straße':['Leipziger','Straße'],'Lübecker Straße':['Lübecker','Straße'],'Olvenstedter Straße':['Olvenstedter','Straße'],
+    'Große Diesdorfer Straße':['Große Dies-','dorfer Str.'],'Sternstraße':['Stern-','straße'],'Goethestraße':['Goethe-','straße'],'Einsteinstraße':['Einstein-','straße'],
+    'Walther-Rathenau-Straße':['Walther-','Rathenau-','Straße'],'Jakobstraße':['Jakob-','straße'],'Julius-Bremer-Straße':['Julius-','Bremer-','Straße'],'Otto-von-Guericke-Straße':['Otto-von-','Guericke-','Straße'],
+    'Leiterstraße':['Leiter-','straße'],'Ernst-Reuter-Allee':['Ernst-','Reuter-Allee'],'Schleinufer':['Schleinufer'],'Hegelstraße':['Hegel-','straße'],'Domplatz':['Domplatz'],'Breiter Weg':['Breiter Weg'],
     'Haltestelle Damaschkeplatz':['Damaschke-','platz'],'Haltestelle Hasselbachplatz':['Hasselbach-','platz'],'Haltestelle Alter Markt':['Alter','Markt'],'Haltestelle Hauptbahnhof':['Haupt-','bahnhof'],
-    'Stromwerk':['Strom-','werk'],'Wasserwerk':['Wasser-','werk'],'Stadtkasse':['Stadt-','kasse'],'Elbpost':['Elbpost'],'Steuerbescheid':['Steuer'],'Zweitwohnungssteuer':['Zweit-','wohnung']};
-  var BILD={
-    halt:'<rect x="6" y="5" width="28" height="27" rx="7" fill="#2a1a20"/><rect x="10" y="10" width="20" height="10" rx="2" fill="#bfe6ff"/><circle cx="13" cy="26" r="2.6" fill="#ffd566"/><circle cx="27" cy="26" r="2.6" fill="#ffd566"/><path d="M14 5L20 0L26 5M12 33L8 39M28 33L32 39" stroke="#2a1a20" stroke-width="3" fill="none" stroke-linecap="round"/>',
-    strom:'<path d="M23 1L8 23H18L14 39L32 15H21Z" fill="#f2b21b" stroke="#6b4300" stroke-width="2.5" stroke-linejoin="round"/>',
-    wasser:'<path d="M20 2C26 13 32 19 32 27A12 12 0 0 1 8 27C8 19 14 13 20 2Z" fill="#3d9be0" stroke="#10456e" stroke-width="2.5"/><path d="M14 27a6 6 0 0 0 5 6" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
-    kasse:'<rect x="4" y="16" width="32" height="20" rx="3" fill="#b5722f" stroke="#4a2608" stroke-width="2.5"/><path d="M4 17C4 3 36 3 36 17Z" fill="#d9974a" stroke="#4a2608" stroke-width="2.5"/><rect x="16" y="13" width="8" height="10" rx="2" fill="#ffd566" stroke="#4a2608" stroke-width="2"/>',
-    post:'<rect x="3" y="9" width="34" height="23" rx="3" fill="#fff" stroke="#1b4683" stroke-width="2.5"/><path d="M4 11L20 23L36 11" fill="none" stroke="#1b4683" stroke-width="2.5"/><circle cx="31" cy="27" r="7" fill="#e4485c"/>',
-    steuer:'<circle cx="20" cy="20" r="17" fill="#e4485c" stroke="#6e0f20" stroke-width="2.5"/><text x="20" y="28" text-anchor="middle" font-size="23" font-weight="800" fill="#fff">€</text>'};
-  function bild(n,cls){return '<svg class="'+(cls||'mo-ico')+'" viewBox="0 0 40 40">'+BILD[n]+'</svg>'}
-  var ECKEN=[
-    '<b>START</b><svg viewBox="0 0 80 40"><path d="M76 13H30V3L4 20L30 37V27H76Z" fill="#d6293f" stroke="#5c0a16" stroke-width="3" stroke-linejoin="round"/></svg><small>+200 €</small>',
-    '<svg viewBox="0 0 60 60"><rect x="5" y="5" width="50" height="50" rx="6" fill="#f09a2a" stroke="#5a2e0e" stroke-width="3"/><circle cx="30" cy="27" r="11" fill="#ffd9a0"/><path d="M14 55C14 40 46 40 46 55Z" fill="#33424f"/><path d="M15 5V55M25 5V55M35 5V55M45 5V55" stroke="#2a1a10" stroke-width="3.5"/></svg><b>KNAST</b>',
-    '<svg viewBox="0 0 80 52"><circle cx="58" cy="15" r="11" fill="#ffd23f"/><path d="M2 36q10-8 20 0t20 0t20 0t18 0M2 47q10-8 20 0t20 0t20 0t18 0" fill="none" stroke="#2f7fc4" stroke-width="5" stroke-linecap="round"/><path d="M14 30h26l-5 8H19zM27 30V12L40 27Z" fill="#c0392b"/></svg><b>ELBPAUSE</b>',
-    '<svg viewBox="0 0 60 56"><path d="M8 30C8 8 52 8 52 30L56 36H4Z" fill="#2c4a8a" stroke="#12224a" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="24" r="7" fill="#ffd23f"/><path d="M6 40H54" stroke="#12224a" stroke-width="7" stroke-linecap="round"/></svg><b>AB IN DEN KNAST</b>'];
-  /* Mitte: Magdeburg am Abend */
-  var STADT='<svg class="mo-stadt" viewBox="0 0 736 736" aria-hidden="true"><defs><linearGradient id="moH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141b46"/><stop offset=".55" stop-color="#5b2d63"/><stop offset=".78" stop-color="#e0725a"/></linearGradient><linearGradient id="moF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a78"/><stop offset="1" stop-color="#14204a"/></linearGradient></defs>'+
-    '<rect width="736" height="736" fill="url(#moH)"/><circle cx="560" cy="330" r="58" fill="#ffd27a"/><g fill="#fff" opacity=".8"><circle cx="80" cy="70" r="3"/><circle cx="190" cy="40" r="2"/><circle cx="330" cy="90" r="2.5"/><circle cx="520" cy="52" r="2"/><circle cx="650" cy="120" r="3"/><circle cx="420" cy="30" r="2"/></g>'+
-    '<g fill="#1a1233"><path d="M0 520V440h50v-30h44v55h40v-80h52v95h36V330l22-44 8-74 8 74 22 44v24h34v-24l22-44 8-74 8 74 22 44v130h24v-78l52-34 52 34v70h40v-52h56v40h46v-70h46v60h44v75z"/></g>'+
-    '<g fill="#ffd566"><path d="M258 372h14v30h-14zM352 372h14v30h-14zM297 420a15 15 0 0 1 30 0v40h-30z"/><path d="M110 405h10v14h-10zM130 405h10v14h-10zM482 430h11v15h-11zM508 430h11v15h-11zM612 462h10v14h-10zM676 450h10v14h-10z"/></g>'+
-    '<rect y="520" width="736" height="216" fill="url(#moF)"/><path d="M0 560h736v22H0z" fill="#1a1233"/><g fill="#1a1233"><path d="M80 582h26v62H80zM250 582h26v62h-26zM460 582h26v62h-26zM630 582h26v62h-26z"/></g><g stroke="#ffd566" stroke-width="7" stroke-linecap="round" opacity=".55"><path d="M525 606h70M540 632h44M552 660h24M250 668h60M90 690h50M420 696h64"/></g></svg>';
+    'Stromwerk':['Stromwerk'],'Wasserwerk':['Wasser-','werk'],'Stadtkasse':['Stadtkasse'],'Elbpost':['Elbpost'],'Steuerbescheid':['Steuer-','bescheid'],'Zweitwohnungssteuer':['Zweit-','wohnung']};
+  function symbol(f){return f.a==='halt'?'halt':f.a==='werk'?(/Strom/.test(f.n)?'strom':'wasser'):f.a==='karte'?(f.d?'kasse':'post'):f.a==='steuer'?'steuer':''}
+  function kurzname(f){return f.n.replace('Haltestelle ','').replace(', nur zu Besuch','').replace('Erwischt: ab','Ab')}
   function pz(u){return (u/10).toFixed(3)+'%'}
-  function farbeVon(f){return f.a==='str'?R.GRUPPEN[f.g]:f.a==='halt'?'#3a3036':f.a==='werk'?'#8d8a80':''}
-  function wuerfel(w){return '<span class="mo-w">'+[0,1,2,3,4,5,6,7,8].map(function(i){return '<i'+(AUGEN[w].indexOf(i)>=0?' class="an"':'')+'></i>'}).join('')+'</span>'}
+  function farbeVon(f){return f.a==='str'?B.GRUPPE[f.g]:f.a==='halt'?'#b32a4f':f.a==='werk'?'#5a6ba8':f.a==='karte'?(f.d?'#1f8f6a':'#2f6fd0'):f.a==='steuer'?'#8a3050':'#2c3a78'}
+  function q(s){return M.wurzel.querySelector(s)}
+  function setz(e,h){if(e._h!==h){e._h=h;e.innerHTML=h;return true}}
   var DU={landet:'landest',kauft:'kaufst',zahlt:'zahlst',bekommt:'bekommst',muss:'musst','würfelt':'würfelst',ist:'bist',baut:'baust',verkauft:'verkaufst',beleiht:'beleihst',bietet:'bietest',nimmt:'nimmst',lehnt:'lehnst'};
   function zeile(e,ctx){
     var k=e[0],n=ctx.name(e[1]),a=e[2],b=e[3],f=F[k==='feld'||k==='kauf'||k==='nicht'?a:0];
@@ -67,31 +48,41 @@ var BRETT=(function(){
     return '<b style="color:'+ctx.farben[e[1]]+'">'+n+'</b> '+satz.replace(/(an) Du\b/,'$1 dich').replace('bietet Du ','bietet dir ').replace('bietest Du ','bietest dir ');
   }
   /* ---------- Aufbau ---------- */
+  function wuerfelHtml(){
+    var AUGEN=[[],[4],[2,6],[2,4,6],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+    return '<div class="mo-wurf3"><i class="mo-ws"></i><div class="mo-wk">'+[1,2,3,4,5,6].map(function(n){
+      return '<b class="f k'+n+'">'+[0,1,2,3,4,5,6,7,8].map(function(i){return '<i'+(AUGEN[n].indexOf(i)>=0?' class="an"':'')+'></i>'}).join('')+'<u></u></b>'}).join('')+'</div></div>';
+  }
   function bau(el,S){
-    var h='<div class="mo-sicht"><div class="mo-brett">',i,f,n,inh;
+    var h='<div class="mo-sicht"><div class="mo-brett">',i,f,inh,w=el.parentNode;
     for(i=0;i<40;i++){
       var l=lage(i);f=F[i];
-      if(!(i%10))inh=ECKEN[i/10];
-      else{
-        n=NAMEN[f.n]||[f.n];
-        inh='<span class="mo-n">'+n.join('<br>')+'</span>'+
-          (f.a==='halt'?bild('halt'):f.a==='werk'?bild(/Strom/.test(f.n)?'strom':'wasser'):f.a==='karte'?bild(f.d?'kasse':'post'):f.a==='steuer'?bild('steuer'):'')+
-          (f.p?'<span class="mo-p">'+f.p+' €</span>':'');
-      }
-      h+='<button class="mo-f s'+Math.floor(i/10)+' a-'+f.a+(i%10?'':' ecke')+'" data-f="'+i+'" style="left:'+l[0]+'px;top:'+l[1]+'px;width:'+l[2]+'px;height:'+l[3]+'px" aria-label="'+f.n+'">'+
-        (f.a==='str'?'<i class="band" style="background:'+farbeVon(f)+'"></i>':'')+inh+'<em></em></button>';
+      if(!(i%10))inh=B.ecken[i/10];
+      else inh=(f.a==='str'?'<i class="band"></i>':'')+'<span class="mo-n">'+(NAMEN[f.n]||[f.n]).join('<br>')+'</span><span class="mo-fu">'+
+          (f.a==='str'?B.bau(f.g):B.ico(symbol(f)))+(f.p?'<span class="mo-p">'+f.p+(f.a==='karte'?'':' <s>€</s>')+'</span>':'')+'</span>';
+      h+='<button class="mo-f s'+Math.floor(i/10)+' a-'+f.a+(f.a==='karte'?f.d:'')+(i%10?'':' ecke')+'" data-f="'+i+'" style="--g:'+farbeVon(f)+';left:'+l[0]+'px;top:'+l[1]+'px;width:'+l[2]+'px;height:'+l[3]+'px" aria-label="'+f.n+'">'+inh+'<em></em></button>';
     }
-    h+='<div class="mo-mitte">'+STADT+'<div class="mo-titel">Monopoly<small>MAGDEBURG</small></div></div><button class="mo-urkunde"></button>';
+    h+='<div class="mo-mitte">'+B.stadt+'</div><div class="mo-ring"></div>';
     for(i=0;i<S.n;i++)h+='<div class="mo-fig" data-s="'+i+'"><i></i></div>';
-    h+='</div><button class="mo-lupe" aria-label="Ganzes Brett"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M15 15L21 21"/><path class="plus" d="M7 10h6M10 7v6"/><path class="minus" d="M7 10h6"/></svg></button></div>'+
-      '<div class="mo-unten"><div class="mo-kopfzeile"><div class="mo-wurf"></div><div class="mo-ort"></div></div><div class="mo-karte"></div><div class="mo-log"></div><div class="mo-stand"></div></div><div class="mo-fenster"></div>';
+    h+='</div><div class="mo-tisch"><button class="mo-wuerfel" aria-label="Würfeln">'+wuerfelHtml()+wuerfelHtml()+'</button><div class="mo-zahl"></div><div class="mo-karte"></div></div>'+
+      '<button class="mo-lupe" aria-label="Brett vergrößern"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M15 15L21 21"/><path class="plus" d="M7 10h6M10 7v6"/><path class="minus" d="M7 10h6"/></svg></button></div>';
     el.innerHTML=h;
+    [].forEach.call(w.querySelectorAll('.mo-tafel,.mo-fenster'),function(e){e.remove()});
+    var tafel=document.createElement('div'),fen=document.createElement('div');
+    tafel.className='mo-tafel';tafel.innerHTML='<div class="mo-lage"><span class="mo-tok"></span><div aria-live="polite"><h2></h2><p></p></div></div><button class="mo-urk"></button><div class="mo-gruppen"></div>';
+    fen.className='mo-fenster';w.insertBefore(tafel,w.querySelector('.br-fuss'));w.appendChild(fen);
     var sicht=el.firstChild;
-    M={el:el,sicht:sicht,brett:sicht.firstChild,lupe:sicht.lastChild,fen:el.lastChild,fenster:null,log:[],z:-1,sig:[],pos:[],fsig:'',ctx:null,dran:-1,ganz:Math.min(innerWidth,innerHeight)>=700,feld:0,dx:0,dy:0,zog:false};
-    M.brett.addEventListener('click',function(e){var b=e.target.closest('.mo-f,.mo-urkunde');if(b&&!M.zog){M.fenster={k:'karte',f:+b.dataset.f};M.ctx.neuZeichnen()}});
+    if(M&&M.auge)M.auge.disconnect();
+    M={el:el,wurzel:w,sicht:sicht,brett:sicht.firstChild,lupe:sicht.lastChild,fen:fen,fenster:null,log:[],z:-1,sz:-1,sig:[],ort:[],fsig:'',ctx:null,dran:-1,ganz:true,feld:0,dx:0,dy:0,zog:false,lauf:0,nr:0,geld:null,w:null};
+    M.w3=[].slice.call(sicht.querySelectorAll('.mo-wurf3'));
+    M.brett.addEventListener('click',function(e){var b=e.target.closest('.mo-f');if(b&&!M.zog){M.fenster={k:'karte',f:+b.dataset.f};M.ctx.neuZeichnen()}});
+    q('.mo-urk').addEventListener('click',function(){M.fenster={k:'karte',f:M.feld};M.ctx.neuZeichnen()});
+    q('.mo-gruppen').addEventListener('click',function(e){var b=e.target.closest('button');if(b){M.fenster={k:'karte',f:+b.dataset.f};M.ctx.neuZeichnen()}});
+    q('.mo-wuerfel').addEventListener('click',function(){var c=M.ctx;if(kannWerfen(c))c.zug({t:'wurf'})});
+    q('.br-leute').onclick=function(e){var b=e.target.closest('.br-wer');if(b&&M.ctx){M.fenster={k:'besitz',wer:[].indexOf.call(b.parentNode.children,b)};M.ctx.neuZeichnen()}};
     M.lupe.addEventListener('click',function(){M.ganz=!M.ganz;M.dx=M.dy=0;blick()});
-    M.fen.addEventListener('click',tipp);
-    /* mit dem Finger über das Brett schieben */
+    fen.addEventListener('click',tipp);
+    /* vergrößert: mit dem Finger über das Brett schieben */
     var zug=null;
     sicht.addEventListener('pointerdown',function(e){if(!e.target.closest('.mo-lupe')){zug={x:e.clientX,y:e.clientY,dx:M.dx,dy:M.dy,id:e.pointerId};M.zog=false}});
     sicht.addEventListener('pointermove',function(e){
@@ -101,81 +92,190 @@ var BRETT=(function(){
     });
     function los_(){zug=null;M.brett.classList.remove('fest')}
     sicht.addEventListener('pointerup',los_);sicht.addEventListener('pointercancel',los_);
-    requestAnimationFrame(function(){blick()});
+    if(window.ResizeObserver){M.auge=new ResizeObserver(masse);M.auge.observe(w)}
+    masse();
   }
-  /* Urkunde oder Karte groß neben dem Feld, auf dem gerade jemand steht */
-  function urkunde(ctx){
-    var S=ctx.S,i=S.pos[ctx.dran],f=F[i],o=S.bes[i],u=M.brett.querySelector('.mo-urkunde'),h='';
-    if(f.a==='str')h='<b class="mo-uk" style="background:'+farbeVon(f)+'">'+f.n+'</b>'+f.m.map(function(m,k){return '<span class="'+(o>=0&&S.h[i]===k?'jetzt':'')+'"><i>'+['Miete','1 Haus','2 Häuser','3 Häuser','4 Häuser','Hotel'][k]+'</i><i>'+m+' €</i></span>'}).join('')+'<em>Haus '+f.h+' €</em>';
-    else if(f.a==='halt')h='<b class="mo-uk dunkel">'+f.n.replace('Haltestelle ','')+'</b>'+bild('halt','mo-ub')+[25,50,100,200].map(function(m,k){return '<span><i>'+(k+1)+(k?' Halte':' Halt')+'</i><i>'+m+' €</i></span>'}).join('');
-    else if(f.a==='werk')h='<b class="mo-uk dunkel">'+f.n+'</b>'+bild(/Strom/.test(f.n)?'strom':'wasser','mo-ub')+'<em>Würfel mal 4,<br>mit beiden Werken mal 10</em>';
-    else if(f.a==='karte'&&S.karte)h='<b class="mo-uk dunkel">'+f.n+'</b>'+bild(f.d?'kasse':'post','mo-ub')+'<p>'+R.KARTEN[S.karte.d][S.karte.nr].t+'</p>';
-    if(u.dataset.t!==h){u.dataset.t=h;u.innerHTML=h}
-    u.style.display=h?'':'none';if(!h)return;
-    var l=lage(i),s=Math.floor(i/10),B=250,H=u.offsetHeight||300;
-    function in_(v,max){return Math.max(E+14,Math.min(1000-E-14-max,v))}
-    var x=s===1?E+22:s===3?1000-E-22-B:in_(l[0]+l[2]/2-B/2,B),y=s===0?1000-E-22-H:s===2?E+22:in_(l[1]+l[3]/2-H/2,H);
-    u.style.left=x+'px';u.style.top=y+'px';
+  /* Brettgröße: quer so hoch wie der Platz, hoch so breit wie möglich. Der Rest gehört der Tafel */
+  function masse(){
+    if(!M||!M.wurzel.isConnected)return;
+    var b=M.wurzel.clientWidth,h=M.wurzel.clientHeight,quer=innerWidth>innerHeight,gross=Math.min(innerWidth,innerHeight)>=700;if(!b||!h)return;
+    var s=quer?Math.min(h,b-(gross?300:270)):Math.min(b,h-(gross?60+252:46+138));
+    M.wurzel.style.setProperty('--b',Math.floor(s)+'px');M.brett.classList.add('fest');blick();ruheWuerfel();if(M.ctx&&!M.lauf)passe();
+    requestAnimationFrame(function(){if(M)M.brett.classList.remove('fest')});
   }
-  /* Ausschnitt: nah am Feld dessen, der dran ist, oder das ganze Brett */
+  window.addEventListener('resize',function(){masse()});
+  /* Ausschnitt: das ganze Brett oder nah am Feld dessen, der dran ist */
   function blick(){
-    var b=M.sicht.clientWidth,h=M.sicht.clientHeight;if(!b)return;
-    var ganz=Math.min(b,h)/1000,nah=Math.max(ganz*2.2,b/460),s=M.ganz?ganz:nah,l=lage(M.feld),
-      x=b/2-(l[0]+l[2]/2)*s,y=h/2-(l[1]+l[3]/2)*s;
-    function klemm(v,auss){var g=1000*s;return g<=auss?(auss-g)/2:Math.max(auss-g,Math.min(0,v))}
-    if(M.ganz){x=klemm(0,b);y=klemm(0,h)}
-    else{var x0=klemm(x,b),y0=klemm(y,h);x=klemm(x0+M.dx,b);y=klemm(y0+M.dy,h);M.dx=x-x0;M.dy=y-y0}
+    var b=M.sicht.clientWidth;if(!b)return;
+    var ganz=b/1000,s=M.ganz?ganz:Math.max(ganz*2.1,.78),l=lage(M.feld),x=0,y=0;
+    function klemm(v){return Math.max(b-1000*s,Math.min(0,v))}
+    if(!M.ganz){var x0=klemm(b/2-(l[0]+l[2]/2)*s),y0=klemm(b/2-(l[1]+l[3]/2)*s);x=klemm(x0+M.dx);y=klemm(y0+M.dy);M.dx=x-x0;M.dy=y-y0}
     M.brett.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+s.toFixed(4)+')';
-    M.lupe.classList.toggle('ganz',M.ganz);
+    M.brett.classList.toggle('klein',s<.6);M.sicht.classList.toggle('nah',!M.ganz);M.lupe.classList.toggle('ganz',M.ganz);
   }
-  window.addEventListener('resize',function(){if(M)blick()});
+  /* ---------- Würfel ---------- */
+  /* Drehung (x, z), die die Augenzahl nach oben bringt */
+  var OBEN=[0,[0,0],[90,0],[0,-90],[0,90],[-90,0],[180,0]],NORM=[0,[0,-1,0],[0,0,1],[1,0,0],[-1,0,0],[0,0,-1],[0,1,0]],KAM=-58,GRAD=Math.PI/180;
+  function dreh(v,a,w){var c=Math.cos(w*GRAD),s=Math.sin(w*GRAD),x=v[0],y=v[1],z=v[2];return a==='x'?[x,y*c-z*s,y*s+z*c]:a==='y'?[x*c+z*s,y,z*c-x*s]:[x*c-y*s,x*s+y*c,z]}
+  function stelleWuerfel(e,d,x,hoehe,tiefe,gier,rx,rz){
+    var k=e.lastChild,y=tiefe-hoehe*.86,n,v,l;
+    e.firstChild.style.transform='translate('+(x+hoehe*.12)+'px,'+(tiefe+d*.36)+'px) scale('+(1+hoehe/d*.1)+')';e.firstChild.style.opacity=Math.max(.16,.6-hoehe/d*.2);
+    k.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) rotateX('+KAM+'deg) rotateY('+gier.toFixed(1)+'deg) rotateX('+rx.toFixed(1)+'deg) rotateZ('+rz.toFixed(1)+'deg)';
+    /* Licht von links oben: jede Seite bekommt ihren Schatten */
+    for(n=1;n<7;n++){
+      v=dreh(dreh(dreh(dreh(NORM[n],'z',rz),'x',rx),'y',gier),'x',KAM);l=Math.max(0,-.42*v[0]-.62*v[1]+.66*v[2]);
+      k.children[n-1].lastChild.style.opacity=(.62*(1-Math.min(1,l*1.12))).toFixed(3);
+    }
+  }
+  function kante(){return M.sicht.clientWidth*(M.sicht.clientWidth<500?.112:.1)}
+  var RUHE=[[-.78,-.04,24],[.8,.1,-31]];
+  function ruheWuerfel(){
+    if(!M)return;var d=kante(),w=M.w||[5,3];M.sicht.style.setProperty('--d',d+'px');
+    if(!M.wirft)M.w3.forEach(function(e,i){stelleWuerfel(e,d,RUHE[i][0]*d,0,RUHE[i][1]*d,RUHE[i][2],OBEN[w[i]][0],OBEN[w[i]][1])});
+  }
+  function wirf(w,ms,laut){
+    var d=kante(),t0=performance.now(),nr=M.nr,prall=[.42,.7,.88],seite=Math.random()<.5?-1:1;
+    M.w=w;M.wirft=true;
+    var a=[0,1].map(function(i){return{x:seite*(3.3+i*.9),y:1.2-i*.5,g:seite*(260+Math.random()*220),rx:(3+i)*360*(Math.random()<.5?-1:1),rz:(2+(i^1))*360*seite,v:i*.05}});
+    function bild(){
+      if(!M||M.nr!==nr)return;
+      var t=Math.min(1,(performance.now()-t0)/ms);
+      M.w3.forEach(function(e,i){
+        var q=a[i],u=Math.max(0,Math.min(1,(t-q.v)/(1-.05-(i?0:.05)))),r=1-Math.pow(1-u,2.1),aus=1-r,h=u<.42?2.6*(1-Math.pow(u/.42,2)):u<.7?1.15*bg((u-.42)/.28):u<.88?.38*bg((u-.7)/.18):0,dr=Math.pow(1-u,1.7);
+        stelleWuerfel(e,d,(RUHE[i][0]+q.x*aus)*d,h*d,(RUHE[i][1]+q.y*aus)*d,RUHE[i][2]+q.g*dr,OBEN[w[i]][0]+q.rx*dr,OBEN[w[i]][1]+q.rz*dr);
+      });
+      while(prall.length&&t>=prall[0]){Ton.spiel('gib',{laut:laut*(.35+prall.length*.25),hoch:1.15-prall.length*.14});prall.shift()}
+      if(t<1)requestAnimationFrame(bild);else M.wirft=false;
+    }
+    function bg(x){return 4*x*(1-x)}
+    bild();
+  }
+  /* ---------- Ablauf eines Wurfs: rollen, hüpfen, Karte aufdecken ---------- */
+  function hatWurf(S){return S.ev.some(function(e){return e[0]==='wurf'})}
+  function ablauf(S){
+    var l=[],ort=-1,p=S.am,erst=0;
+    S.ev.forEach(function(e){
+      if(e[0]==='wurf'){p=e[1];erst=e[2]+e[3];l.push({k:'wurf',p:p,w:[e[2],e[3]],ms:REDUCE?350:1150});l.push({k:'zahl',w:[e[2],e[3]],ms:REDUCE?250:380})}
+      else if(e[0]==='feld'){
+        var n=erst||(e[2]-ort+40)%40;if(!erst&&n===37)n=-3;
+        l.push({k:'geh',p:p,nach:e[2],n:n,takt:erst?145:Math.min(110,1500/Math.abs(n)),ms:REDUCE?260:Math.round(Math.abs(n)*(erst?145:Math.min(110,1500/Math.abs(n)))+200)});ort=e[2];erst=0;
+      }else if(e[0]==='karte')l.push({k:'karte',d:e[2],nr:e[3],ms:1900});
+      else if(e[0]==='knast'){l.push({k:'knast',p:p,ms:REDUCE?260:750});ort=10}
+    });
+    if(ort>=0&&S.pos[p]!==ort)l.push({k:'geh',p:p,nach:S.pos[p],n:(S.pos[p]-ort+40)%40,takt:60,ms:REDUCE?260:((S.pos[p]-ort+40)%40)*60+200});
+    return l;
+  }
+  function spiele(ctx){
+    var l=ablauf(ctx.S),nr=++M.nr,ich=ctx.S.am===ctx.ich;M.lauf=nr;
+    (function weiter(){
+      if(!M||M.nr!==nr||!M.wurzel.isConnected)return;
+      var s=l.shift();if(!s){M.lauf=0;M.ctx.neuZeichnen();return}
+      if(s.k==='wurf'){q('.mo-zahl').classList.remove('auf');M.w=s.w;if(REDUCE)ruheWuerfel();else wirf(s.w,s.ms,ich?1:.55);lagebericht('roll')}
+      else if(s.k==='zahl'){zeigZahl(s.w);lagebericht('zahl',s.w)}
+      else if(s.k==='geh')geh(s,nr,ich);
+      else if(s.k==='karte'){zeigKarte(s.d,s.nr,true);lagebericht('karte',s.d)}
+      else if(s.k==='knast'){M.ort[s.p]=10;stelle(s.p,10,true,false);if(ich)Ton.spiel('schade');lagebericht('knast')}
+      setTimeout(weiter,s.ms);
+    })();
+  }
+  function geh(s,nr,ich){
+    var n=Math.abs(s.n),r=s.n<0?-1:1,i=0,g=q('.mo-fig[data-s="'+s.p+'"]');
+    if(REDUCE||document.hidden){M.ort[s.p]=s.nach;stelle(s.p,s.nach);folge(s.nach);zettel();return}
+    g.style.setProperty('--takt',s.takt+'ms');g.classList.add('geht');
+    (function schritt(){
+      if(!M||M.nr!==nr)return;
+      if(i++>=n){g.classList.remove('geht');zettel();return}
+      M.ort[s.p]=(s.nach-r*(n-i)+80)%40;stelle(s.p,M.ort[s.p]);folge(M.ort[s.p]);
+      g.firstChild.animate([{transform:'none'},{transform:'translateY(-26px) scale(1.06)',easing:'ease-in'},{transform:'none'}],{duration:s.takt*.96,easing:'ease-out'});
+      if(ich||i===n)Ton.spiel('gib',{laut:.32,hoch:.86+.02*i});
+      if(M.ort[s.p]===0&&r>0)funke();
+      setTimeout(schritt,s.takt);
+    })();
+  }
+  function zettel(){var e=q('.mo-urk');e.classList.toggle('doppelt',F[M.feld].a==='karte');setz(e,urkunde(M.ctx,M.feld));passe()}
+  /* reicht der Platz nicht, weicht zuerst die Farbübersicht, dann die Mietliste. Abgeschnitten wird nichts */
+  function passe(){
+    var t=q('.mo-tafel'),u=q('.mo-urk');t.classList.remove('eng','enger');
+    function knapp(){return u.scrollHeight>u.clientHeight+2||t.scrollHeight>t.clientHeight+2}
+    if(knapp()){t.classList.add('eng');if(knapp())t.classList.add('enger')}
+  }
+  /* über Start: das Feld leuchtet kurz auf */
+  function funke(){var e=q('.mo-f[data-f="0"]');e.animate([{filter:'brightness(1)'},{filter:'brightness(1.7)'},{filter:'brightness(1)'}],{duration:600})}
+  function folge(f){M.feld=f;ring(f);if(!M.ganz){M.dx=M.dy=0;blick()}}
+  function ring(f){var l=lage(f),e=q('.mo-ring');e.style.transform='translate('+l[0]+'px,'+l[1]+'px)';e.style.width=l[2]+'px';e.style.height=l[3]+'px'}
+  function stelle(i,p,knast,fest){
+    var S=M.ctx.S,g=q('.mo-fig[data-s="'+i+'"]'),l=lage(p),s=Math.floor(p/10),x=l[0]+l[2]/2,y=l[1]+l[3]/2,mit=[],j;
+    for(j=0;j<S.n;j++)if(!S.raus[j]&&(M.ort[j]===p))mit.push(j);
+    var n=mit.length,k=Math.max(0,mit.indexOf(i)),dx=0,dy=0;
+    if(knast===undefined)knast=p===10&&S.knast[i];
+    if(p===10&&knast){x+=16;y-=2;dx=(k-(n-1)/2)*20}
+    else if(p===10){x+=(k-(n-1)/2)*30;y+=46}
+    else if(!(p%10)){if(n>1){dx=(k%2-.5)*52;dy=(Math.floor(k/2)-(n>2?.5:0))*46}y+=8}
+    else if(s%2){x+=s===1?-12:12;dx=(k-(n-1)/2)*30;y+=8}
+    else{y+=12;if(n>1){dx=(k%2-.5)*34;dy=(Math.floor(k/2)-(n>2?.5:0))*44}}
+    g.classList.toggle('fest',!!fest);g.style.zIndex=10+Math.round((y+dy)/20);
+    g.style.transform='translate('+pz(x+dx)+','+pz(y+dy)+')';
+  }
+  function zeigZahl(w){var e=q('.mo-zahl');setz(e,'<b>'+(w[0]+w[1])+'</b>'+(w[0]===w[1]?'<span>Pasch!</span>':''));e.classList.add('auf');if(w[0]===w[1])Ton.spiel('gut',{laut:.5})}
+  function zeigKarte(d,nr,neu){
+    var e=q('.mo-karte'),h=d<0?'':'<div class="mo-kk" style="--g:'+(d?'#1f8f6a':'#2f6fd0')+'">'+B.ico(d?'kasse':'post')+'<b>'+(d?'Stadtkasse':'Elbpost')+'</b></div><p>'+R.KARTEN[d][nr].t+'</p>';
+    if(!setz(e,h)&&!neu)return;e.classList.toggle('auf',!!h);
+    if(!h||!neu)return;Ton.spiel('karte',{laut:.7});
+    if(!REDUCE)e.animate([{transform:'translate(-50%,-50%) translate('+(d?95:-95)+'%,110%) rotateX(60deg) rotate('+(d?-30:30)+'deg) scale(.25)',opacity:.4},{transform:'translate(-50%,-50%) translateY(-6%) scale(1.05)',opacity:1,offset:.75},{transform:'translate(-50%,-50%)',opacity:1}],{duration:560,easing:'cubic-bezier(.2,.8,.3,1)'});
+  }
+  /* ---------- Urkunde ---------- */
+  function besitzer(ctx,i){var o=ctx.S.bes[i];return o<0?'noch frei':ctx.name(o)==='Du'?'gehört dir':'gehört '+ctx.name(o)}
+  function marken(S,i){return (S.h[i]===5?'Hotel':S.h[i]?S.h[i]+(S.h[i]===1?' Haus':' Häuser'):'')+(S.hyp[i]?'beliehen':'')}
+  function urkunde(ctx,i){
+    var S=ctx.S,f=F[i],o=S.bes[i],kauf=f.p&&f.a!=='steuer',t='',m=marken(S,i),
+      kopf='<div class="mo-uk" style="--g:'+farbeVon(f)+'">'+(i%10?f.a==='str'?B.bau(f.g):B.ico(symbol(f)):B.ecken[i/10])+'<b>'+kurzname(f)+(f.a==='halt'?'<small>Haltestelle</small>':'')+'</b></div>';
+    function z(a,b,an){return '<tr'+(an?' class="jetzt"':'')+'><td>'+a+'</td><td>'+b+'</td></tr>'}
+    if(f.a==='str')t=f.m.map(function(x,k){return z(['Miete','1 Haus','2 Häuser','3 Häuser','4 Häuser','Hotel'][k],eur(x),o>=0&&!S.hyp[i]&&S.h[i]===k)}).join('');
+    else if(f.a==='halt'){var n=0;[5,15,25,35].forEach(function(j){if(o>=0&&S.bes[j]===o)n++});t=[25,50,100,200].map(function(x,k){return z((k+1)+(k?' Haltestellen':' Haltestelle'),eur(x),n===k+1)}).join('')}
+    else if(f.a==='werk')t=z('1 Werk','Wurf × 4')+z('2 Werke','Wurf × 10');
+    if(kauf)return kopf+'<table>'+t+'</table><div class="mo-fakt"><b>'+(o<0?eur(f.p):S.hyp[i]?'keine Miete':f.a==='werk'?'Miete nach Wurf':'Miete '+eur(R.miete(S,i,7)))+'</b><span'+(o>=0?' style="--t:'+ctx.farben[o]+'" class="wem"':'')+'>'+besitzer(ctx,i)+(m?' · '+m:'')+'</span></div>';
+    return kopf+'<p>'+(f.a==='steuer'?'Zahle '+eur(f.p)+' an die Stadt.':f.a==='karte'?(S.karte&&S.karte.d===f.d&&!M.lauf?R.KARTEN[f.d][S.karte.nr].t:'Du ziehst eine Karte.'):i===0?'Jedes Mal, wenn du hier vorbeikommst, gibt es 200 €.':i===10?'Wer sitzt, braucht einen Pasch, 50 € oder die Freikarte. Besucher gehen einfach weiter.':i===30?'Du gehst direkt in den Knast.':'Kurz verschnaufen. Hier passiert nichts.')+'</p>';
+  }
   /* ---------- Fenster ---------- */
   function liste(S,p){return R.KAUFBAR.filter(function(i){return S.bes[i]===p})}
-  function marken(S,i){return (S.h[i]===5?'Hotel':S.h[i]?S.h[i]+(S.h[i]===1?' Haus':' Häuser'):'')+(S.hyp[i]?'beliehen':'')}
-  function reihe(S,i,attr,an){var f=F[i];return '<button class="mo-zeile'+(an?' on':'')+'" '+attr+'="'+i+'"><i style="background:'+farbeVon(f)+'"></i><span>'+f.n.replace('Haltestelle ','Halt ')+'</span><small>'+marken(S,i)+'</small></button>'}
+  function reihe(S,i,attr,an){var f=F[i],m=marken(S,i);return '<button class="mo-zeile'+(an?' on':'')+'" '+attr+'="'+i+'" style="--g:'+farbeVon(f)+'">'+(f.a==='str'?B.bau(f.g):B.ico(symbol(f)))+'<span>'+kurzname(f)+(m?'<small>'+m+'</small>':'')+'</span></button>'}
   function karteHtml(ctx,i){
-    var S=ctx.S,f=F[i],o=S.bes[i],p=ctx.dran,h='<div class="mo-kopf" style="border-color:'+(farbeVon(f)||'#e9c77b')+'"><h3>'+f.n+'</h3></div>';
-    if(f.a==='str'){
-      var n=['Grundmiete','Mit 1 Haus','Mit 2 Häusern','Mit 3 Häusern','Mit 4 Häusern','Mit Hotel'];
-      h+='<table>'+f.m.map(function(m,k){return '<tr class="'+(S.h[i]===k&&o>=0?'jetzt':'')+'"><td>'+n[k]+'</td><td>'+eur(m)+'</td></tr>'}).join('')+'</table><p>Ganze Farbe ohne Häuser: doppelte Miete.<br>Preis '+eur(f.p)+' · Haus '+eur(f.h)+' · Hypothek '+eur(f.p/2)+'</p>';
-    }else if(f.a==='halt')h+='<table><tr><td>1 Haltestelle</td><td>25 €</td></tr><tr><td>2 Haltestellen</td><td>50 €</td></tr><tr><td>3 Haltestellen</td><td>100 €</td></tr><tr><td>4 Haltestellen</td><td>200 €</td></tr></table><p>Preis 200 € · Hypothek 100 €</p>';
-    else if(f.a==='werk')h+='<p>Ein Werk: Würfelzahl mal 4. Beide: Würfelzahl mal 10.<br>Preis 150 € · Hypothek 75 €</p>';
-    else h+='<p>'+(f.a==='steuer'?'Zahle '+eur(f.p)+' an die Stadt.':f.a==='karte'?'Zieh eine Karte.':i===0?'Jedes Mal, wenn du vorbeikommst, gibt es 200 €.':i===10?'Wer im Knast sitzt, braucht einen Pasch, 50 € oder die Freikarte.':i===30?'Geh direkt in den Knast.':'Verschnaufen an der Elbe. Hier passiert nichts.')+'</p>';
-    if(f.p&&f.a!=='steuer')h+='<p><b>'+(o<0?'Gehört noch niemandem':ctx.name(o)==='Du'?'Gehört dir':'Gehört '+ctx.name(o))+(marken(S,i)?' · '+marken(S,i):'')+'</b></p>';
-    var k='';
-    if(ctx.darf&&!S.angebot&&o===p){
+    var S=ctx.S,f=F[i],o=S.bes[i],p=ctx.dran,k='',tipp='';
+    if(f.a==='str')tipp='Haus '+eur(f.h)+' · Hypothek '+eur(f.p/2)+'<br>Ganze Farbe ohne Häuser: doppelte Miete';
+    else if(f.p&&f.a!=='steuer')tipp='Preis '+eur(f.p)+' · Hypothek '+eur(f.p/2);
+    if(ctx.darf&&!M.lauf&&!S.angebot&&o===p){
       var ruhig=!S.q.length&&S.akt<60;
       if(f.a==='str'&&ruhig&&R.darfBauen(S,i,p))k+='<button class="go" data-zug="bau" data-i="'+i+'">'+(S.h[i]===4?'Hotel':'Haus')+' bauen, '+eur(f.h)+'</button>';
       if(R.darfVerkaufen(S,i,p))k+='<button data-zug="verkauf" data-i="'+i+'">Haus verkaufen, +'+eur(f.h/2)+'</button>';
       if(R.darfHypothek(S,i,p))k+='<button data-zug="hyp" data-i="'+i+'">Hypothek, +'+eur(f.p/2)+'</button>';
       if(ruhig&&R.darfLoesen(S,i,p))k+='<button data-zug="loesen" data-i="'+i+'">Auslösen, '+eur(R.loesen(i))+'</button>';
     }
-    return h+'<div class="mo-knoepfe">'+k+'<button data-zu="1">Schließen</button></div>';
+    return '<div class="mo-urk gross">'+urkunde(ctx,i)+(tipp?'<em>'+tipp+'</em>':'')+'</div><div class="mo-knoepfe">'+k+'<button data-zu="1">Schließen</button></div>';
   }
   function besitzHtml(ctx,p){
-    var S=ctx.S,l=liste(S,p);
-    return '<h3>'+ctx.name(p)+' · '+eur(S.geld[p])+'</h3><p>Vermögen '+eur(R.vermoegen(S,p))+'</p><div class="mo-liste">'+(l.length?l.map(function(i){return reihe(S,i,'data-karte')}).join(''):'<p>Noch keine Straßen.</p>')+'</div><div class="mo-knoepfe"><button data-zu="1">Schließen</button></div>';
+    var S=ctx.S,l=liste(S,p),du=ctx.name(p)==='Du';
+    return '<h3>'+(du?'Deine Straßen':ctx.name(p))+'</h3><p>'+eur(S.geld[p])+' Bargeld · '+eur(R.vermoegen(S,p))+' Vermögen</p>'+(l.length?'<div class="mo-liste">'+l.map(function(i){return reihe(S,i,'data-karte')}).join('')+'</div>'+(du&&ctx.darf?'<p>Tipp auf eine Straße, um zu bauen oder sie zu beleihen.</p>':''):'<p class="mo-leer">Noch keine Straßen.</p>')+'<div class="mo-knoepfe"><button data-zu="1">Schließen</button></div>';
   }
   function handelHtml(ctx){
     var S=ctx.S,w=M.fenster,p=ctx.dran,andere=[],i;
     for(i=0;i<S.n;i++)if(i!==p&&!S.raus[i])andere.push(i);
     if(andere.indexOf(w.zu)<0){w.zu=andere[0];w.will={};w.wgeld=0}
-    function spalte(wer,wahl,attr){var l=liste(S,wer).filter(function(i){return R.handelbar(S,i)});return '<div class="mo-liste">'+(l.length?l.map(function(i){return reihe(S,i,attr,wahl[i])}).join(''):'<p>nichts</p>')+'</div>'}
+    function spalte(wer,wahl,attr){var l=liste(S,wer).filter(function(i){return R.handelbar(S,i)});return '<div class="mo-liste">'+(l.length?l.map(function(i){return reihe(S,i,attr,wahl[i])}).join(''):'<p class="mo-leer">Keine Straßen</p>')+'</div>'}
     function geld(k,max){w[k]=Math.max(0,Math.min(w[k],max));return '<div class="mo-geld"><button data-geld="'+k+'" data-d="-100">−100</button><button data-geld="'+k+'" data-d="-10">−10</button><b>'+eur(w[k])+'</b><button data-geld="'+k+'" data-d="10">+10</button><button data-geld="'+k+'" data-d="100">+100</button></div>'}
     var leer=!Object.keys(w.gib).length&&!Object.keys(w.will).length;
-    return '<h3>Handel</h3><div class="mo-chips">'+andere.map(function(s){return '<button data-mit="'+s+'" class="'+(s===w.zu?'on':'')+'">'+ctx.name(s)+'</button>'}).join('')+'</div>'+
-      '<label>Du gibst</label>'+spalte(p,w.gib,'data-gib')+geld('geld',S.geld[p])+
-      '<label>Du bekommst</label>'+spalte(w.zu,w.will,'data-will')+geld('wgeld',S.geld[w.zu])+
+    return '<h3>Handel</h3>'+(andere.length>1?'<div class="mo-chips">'+andere.map(function(s){return '<button data-mit="'+s+'" class="'+(s===w.zu?'on':'')+'"><span class="mo-tok">'+B.figur(s,ctx.farben[s])+'</span>'+ctx.name(s)+'</button>'}).join('')+'</div>':'')+
+      '<div class="mo-paar"><section><label>Du gibst</label>'+spalte(p,w.gib,'data-gib')+geld('geld',S.geld[p])+'</section>'+
+      '<section><label>'+ctx.name(w.zu)+' gibt</label>'+spalte(w.zu,w.will,'data-will')+geld('wgeld',S.geld[w.zu])+'</section></div>'+
       '<div class="mo-knoepfe"><button data-zu="1">Abbrechen</button><button class="go" data-biete="1"'+(leer?' disabled':'')+'>Anbieten</button></div>';
   }
   function angebotHtml(ctx){
     var S=ctx.S,a=S.angebot;
-    function was(l,g){var t=l.map(function(i){return reihe(S,i,'data-nix')}).join('');if(g)t+='<p class="mo-summe">'+eur(g)+'</p>';return t||'<p>nichts</p>'}
-    var von=ctx.name(a.von),zu=ctx.name(a.zu);
-    return '<h3>'+(von==='Du'?'Du bietest '+zu+' an':von+' bietet '+(zu==='Du'?'dir':zu)+' an')+'</h3><label>Du bekommst</label><div class="mo-liste">'+was(a.gib,a.geld)+'</div><label>Du gibst</label><div class="mo-liste">'+was(a.will,a.wgeld)+'</div>'+
+    function was(l,g){var t=l.map(function(i){return reihe(S,i,'data-nix')}).join('');if(g)t+='<p class="mo-summe">'+eur(g)+'</p>';return '<div class="mo-liste">'+(t||'<p class="mo-leer">nichts</p>')+'</div>'}
+    return '<h3>'+ctx.name(a.von)+' möchte tauschen</h3><div class="mo-paar"><section><label>Du bekommst</label>'+was(a.gib,a.geld)+'</section><section><label>Du gibst</label>'+was(a.will,a.wgeld)+'</section></div>'+
       '<div class="mo-knoepfe"><button data-zug="nein">Ablehnen</button><button class="go" data-zug="ja">Annehmen</button></div>';
   }
   function tipp(e){
+    if(e.target===M.fen&&M.fenster){M.fenster=null;M.ctx.neuZeichnen();return}
     var b=e.target.closest('button'),ctx=M.ctx,w=M.fenster;if(!b||b.disabled)return;
     var d=b.dataset;
     if(d.zu){M.fenster=null}
@@ -196,89 +296,137 @@ var BRETT=(function(){
     ctx.neuZeichnen();
   }
   function malFenster(ctx){
-    var S=ctx.S,w=M.fenster,h='';
+    var S=ctx.S,w=M.fenster,h='',war=!!M.fsig;
     if(ctx.ende)w=M.fenster=null;
     if(w&&w.k==='handel'&&(!ctx.darf||S.angebot||w.von!==ctx.dran))w=M.fenster=null;
     if(S.angebot&&ctx.darf)h=angebotHtml(ctx);
     else if(w)h=w.k==='karte'?karteHtml(ctx,w.f):w.k==='handel'?handelHtml(ctx):besitzHtml(ctx,w.wer);
     if(h===M.fsig)return;
     var box=M.fen.firstChild,roll=box?[box.scrollTop].concat([].map.call(box.querySelectorAll('.mo-liste'),function(l){return l.scrollTop})):null;
-    M.fsig=h;M.fen.innerHTML=h?'<div class="mo-blatt">'+h+'</div>':'';M.fen.classList.toggle('auf',!!h);
+    M.fsig=h;M.fen.innerHTML=h?'<div class="mo-blatt'+(/mo-paar/.test(h)?' weit':'')+'">'+h+'</div>':'';M.fen.classList.toggle('auf',!!h);
     if(h&&roll){box=M.fen.firstChild;box.scrollTop=roll[0];[].forEach.call(box.querySelectorAll('.mo-liste'),function(l,i){l.scrollTop=roll[i+1]||0})}
+    if(h&&!war)spring(M.fen.firstChild,[{opacity:0,scale:REDUCE?1:.94},{opacity:1,scale:1}],380,{f:'backwards'});
+  }
+  /* ---------- Tafel: wer ist dran, was ist zu tun ---------- */
+  function ichBin(ctx){return ctx.name(ctx.dran)==='Du'}
+  function kannWerfen(ctx){return !!ctx&&ctx.darf&&!ctx.ende&&!M.lauf&&!M.fenster&&!ctx.S.angebot&&!ctx.S.q.length&&ctx.S.ph==='wurf'}
+  function lagebericht(was,x){
+    var ctx=M.ctx,S=ctx.S,d=was?S.am:ctx.dran,n=ctx.name(d),du=n==='Du',h,p='',f=F[S.pos[d]],letzte=M.log.length?zeile(M.log[M.log.length-1],ctx):'';
+    if(was==='roll')h=du?'Du würfelst':n+' würfelt';
+    else if(was==='zahl')h=(x[0]===x[1]?'Pasch! ':'')+(x[0]+x[1])+' Felder';
+    else if(was==='karte')h=x?'Stadtkasse':'Elbpost';
+    else if(was==='knast')h=du?'Du musst in den Knast':n+' muss in den Knast';
+    else if(ctx.ende)h='Partie beendet';
+    else if(!ctx.darf){h=S.angebot?n+' überlegt':n+(du?' bist dran':' ist dran');p=letzte}
+    else if(S.angebot)h='Ein Angebot für '+(du?'dich':n);
+    else if(S.q.length){h=(du?'Du musst ':n+' muss ')+eur(S.q[0].betrag)+' zahlen';p='Es fehlen '+eur(S.q[0].betrag-S.geld[d])+(R.fluessig(S,d)<S.q[0].betrag?'. Das reicht nicht mehr.':'. Verkaufe Häuser oder beleihe Straßen.')}
+    else if(S.ph==='kauf'){var fehlt=f.p-S.geld[d];h=fehlt>0?'Zu teuer: '+eur(f.p):{str:'Straße',halt:'Haltestelle',werk:'Werk'}[f.a]+' kaufen?';p=fehlt>0?'Dir fehlen '+eur(fehlt)+'. Beleihe Straßen oder lass es.':'Danach hast du noch '+eur(S.geld[d]-f.p)+'.'}
+    else if(S.ph==='wurf'&&S.knast[d]){h=du?'Du sitzt im Knast':n+' sitzt im Knast';p='Würfle einen Pasch oder zahl 50\u00a0€.'}
+    else if(S.ph==='wurf'&&S.pasch){h='Pasch! Würfle noch mal';p=letzte}
+    else if(S.ph==='wurf'){h=du?'Du bist dran':n+' ist dran';p='Würfle und zieh los.'}
+    else{h=du?'Dein Zug ist fertig':n+': Zug fertig';p=letzte&&M.log[M.log.length-1][0]!=='feld'&&M.log[M.log.length-1][1]===d?letzte:liste(S,d).length?'Du kannst noch bauen und handeln.':''}
+    var e=q('.mo-lage');e.style.setProperty('--t',ctx.farben[d]);e.classList.toggle('ich',!!ctx.darf||(was&&S.am===ctx.ich));
+    setz(e.firstChild,B.figur(d,ctx.farben[d]));setz(e.querySelector('h2'),h);setz(e.querySelector('p'),p);if(was)passe();
+  }
+  /* Spielerleiste: Figur und kleiner Besitz neben Namen und Geld */
+  function leute(ctx){
+    var S=ctx.S;
+    [].forEach.call(q('.br-leute').children,function(e,s){
+      var t=e.querySelector('.mo-tok'),pi=e.querySelector('.mo-pips');
+      if(!t){t=document.createElement('span');t.className='mo-tok';e.insertBefore(t,e.firstChild);pi=document.createElement('span');pi.className='mo-pips';e.appendChild(pi)}
+      setz(t,B.figur(s,ctx.farben[s]));e.classList.toggle('raus',!!S.raus[s]);e.classList.toggle('sitzt',!!S.knast[s]&&!M.lauf);
+      setz(pi,R.GFELD.map(function(l,g){var m=l.filter(function(i){return S.bes[i]===s});return m.length?'<u class="'+(m.length===l.length?'voll':'')+'">'+m.map(function(){return '<i style="background:'+B.GRUPPE[g]+'"></i>'}).join('')+'</u>':''}).join('')+
+        ['halt','werk'].map(function(a){var n=R.KAUFBAR.filter(function(i){return F[i].a===a&&S.bes[i]===s}).length;return n?'<u>'+new Array(n+1).join('<i class="'+a+'"></i>')+'</u>':''}).join(''));
+    });
+  }
+  /* Übersicht: jede Farbe mit ihren Straßen, gefüllt in der Farbe des Besitzers */
+  function gruppen(ctx){
+    var S=ctx.S,l=R.GFELD.concat([R.KAUFBAR.filter(function(i){return F[i].a==='halt'}),R.KAUFBAR.filter(function(i){return F[i].a==='werk'})]);
+    setz(q('.mo-gruppen'),l.map(function(g){
+      var f=F[g[0]],o=S.bes[g[0]],voll=o>=0&&g.every(function(i){return S.bes[i]===o});
+      return '<div class="'+(voll?'voll':'')+'" style="--g:'+farbeVon(f)+(voll?';--t:'+ctx.farben[o]:'')+'">'+(f.a==='str'?B.bau(f.g):B.ico(symbol(f)))+'<p>'+g.map(function(i){return '<button data-f="'+i+'" aria-label="'+F[i].n+', '+besitzer(ctx,i)+'"'+(S.bes[i]>=0?' class="weg" style="--t:'+ctx.farben[S.bes[i]]+'"':'')+'>'+(S.h[i]?S.h[i]===5?'H':S.h[i]:'')+'</button>'}).join('')+'</p></div>'}).join(''));
+  }
+  function geldflug(ctx){
+    var S=ctx.S,k=q('.br-leute').children;
+    if(M.geld)S.geld.forEach(function(g,s){
+      var d=g-M.geld[s];if(!d||!k[s])return;
+      var e=document.createElement('span');e.className='mo-delta '+(d>0?'plus':'minus');e.textContent=(d>0?'+':'−')+eur(Math.abs(d));k[s].appendChild(e);
+      if(e.animate&&!REDUCE)e.animate([{opacity:0,transform:'translateY(10px) scale(.7)'},{opacity:1,transform:'none',offset:.14},{opacity:1,transform:'none',offset:.75},{opacity:0,transform:'translateY(-14px)'}],{duration:1900,easing:'ease-out',fill:'both'});
+      setTimeout(function(){e.remove()},1900);
+    });
+    M.geld=S.geld.slice();
   }
   /* ---------- Anzeige ---------- */
   function zeig(ctx){
-    var S=ctx.S,i,B=M.brett,neu=ctx.neu||M.z<0;M.ctx=ctx;
+    var S=ctx.S,i,neu=ctx.neu||M.z<0,frisch=M.z!==ctx.z;M.ctx=ctx;
     R.KAUFBAR.forEach(function(i){
-      var o=S.bes[i],sig=o+'.'+S.h[i]+'.'+S.hyp[i];if(M.sig[i]===sig)return;M.sig[i]=sig;
-      var e=B.querySelector('.mo-f[data-f="'+i+'"]');
+      var o=S.bes[i],sig=o+'.'+S.h[i]+'.'+S.hyp[i],alt=M.sig[i];if(alt===sig)return;M.sig[i]=sig;
+      var e=q('.mo-f[data-f="'+i+'"]');
       e.classList.toggle('hat',o>=0);e.classList.toggle('hyp',!!S.hyp[i]);
       if(o>=0)e.style.setProperty('--t',ctx.farben[o]);else e.style.removeProperty('--t');
-      e.querySelector('em').innerHTML=S.h[i]===5?'<u class="hotel"></u>':new Array(S.h[i]+1).join('<u></u>');
+      setz(e.querySelector('em'),S.h[i]===5?B.HOTEL:new Array(S.h[i]+1).join(B.HAUS));
+      if(alt&&!neu&&!REDUCE&&e.animate)e.animate([{filter:'brightness(2)'},{filter:'none'}],{duration:700});
     });
-    for(i=0;i<S.n;i++){
-      var g=B.querySelector('.mo-fig[data-s="'+i+'"]'),p=S.pos[i],l=lage(p),dx=(i%2-.5)*.4,dy=(Math.floor(i/2)-.5)*.4;
-      if(p===10&&S.knast[i]){dx+=.2;dy-=.2}
-      else if(p===10){dx-=.5;dy+=.5}
-      /* Figuren stehen neben dem Namen, nicht darauf */
-      var sx=0,sy=0;if(p%10){var seite=Math.floor(p/10);if(seite===1){sx=44;dx*=.4}else if(seite===3){sx=-44;dx*=.4}else{sy=52;dy*=.3}}
-      var t='translate('+pz(l[0]+l[2]/2+dx*62+sx)+','+pz(l[1]+l[3]/2+dy*62+sy)+')';
-      if(!g.firstChild.innerHTML)g.firstChild.innerHTML=marke(i,ctx.farben[i]);
-      g.classList.toggle('fest',neu);g.classList.toggle('weg',!!S.raus[i]);g.classList.toggle('dran',ctx.dran===i&&!ctx.ende);
-      if(g.style.transform!==t)g.style.transform=t;
-    }
-    var frisch=M.z!==ctx.z;
+    for(i=0;i<S.n;i++){var g=q('.mo-fig[data-s="'+i+'"]');setz(g.firstChild,B.figur(i,ctx.farben[i]));g.classList.toggle('weg',!!S.raus[i]);g.classList.toggle('dran',ctx.dran===i&&!ctx.ende)}
     if(frisch){
-      var l2=S.ev.filter(function(e){return e[0]!=='wurf'&&e[0]!=='karte'&&e[0]!=='feld'});
-      var letztes=S.ev.filter(function(e){return e[0]==='feld'});
-      if(letztes.length&&l2.length===0)l2=[letztes[letztes.length-1]];
+      M.z=ctx.z;M.sz=S.z;
+      var l2=S.ev.filter(function(e){return e[0]!=='wurf'&&e[0]!=='karte'&&e[0]!=='feld'}),letztes=S.ev.filter(function(e){return e[0]==='feld'});
+      if(letztes.length&&!l2.length)l2=[letztes[letztes.length-1]];
       M.log=M.log.concat(l2).slice(-3);
       if(!neu){
         var toene=S.ev.map(function(e){return e[0]});
-        if(toene.indexOf('wurf')>=0){Ton.spiel('gib');var wu=M.el.querySelector('.mo-wurf');if(wu.animate&&!REDUCE)wu.animate([{transform:'rotate(-14deg) scale(1.15)'},{transform:'none'}],{duration:320})}
         if(toene.indexOf('kauf')>=0||toene.indexOf('bau')>=0)Ton.spiel('stempel',{laut:.6});
-        else if(toene.indexOf('karte')>=0)Ton.spiel('karte',{laut:.6});
-        S.ev.forEach(function(e){if(e[0]==='miete'&&e[3]===ctx.ich)Ton.spiel('gut');else if((e[0]==='knast'||e[0]==='pleite')&&e[1]===ctx.ich)Ton.spiel('schade')});
+        S.ev.forEach(function(e){if(e[0]==='pleite'&&e[1]===ctx.ich)Ton.spiel('schade')});
       }
-      M.z=ctx.z;
+      M.nr++;M.lauf=0;M.wirft=false;
+      if(!neu&&hatWurf(S)&&!ctx.ende){zeigKarte(-1);spiele(ctx);leute(ctx);gruppen(ctx);malFenster(ctx);knopfzustand(ctx);return}
+      for(i=0;i<S.n;i++)M.ort[i]=S.pos[i];
+      M.w=S.w;
     }
-    var w=S.w?wuerfel(S.w[0])+wuerfel(S.w[1]):'';
-    var wu2=M.el.querySelector('.mo-wurf');if(wu2.dataset.w!==w){wu2.dataset.w=w;wu2.innerHTML=w}
-    var k=S.karte,kh=k?'<b>'+(k.d?'Stadtkasse':'Elbpost')+'</b>'+R.KARTEN[k.d][k.nr].t:'',ke=M.el.querySelector('.mo-karte');
-    if(ke.dataset.t!==kh){ke.dataset.t=kh;ke.innerHTML=kh}
-    var log=M.log.map(function(e){return '<p>'+zeile(e,ctx)+'</p>'}).join(''),le=M.el.querySelector('.mo-log');
-    if(le.dataset.t!==log){le.dataset.t=log;le.innerHTML=log}
-    /* großes Schild: wo steht, wer dran ist */
-    var feld=S.pos[ctx.dran],ff=F[feld],bes=S.bes[feld],oh='<i style="background:'+(farbeVon(ff)||'#e9c77b')+'"></i><div><b>'+ff.n.replace('Haltestelle ','Halt ')+'</b><span>'+
-      (ff.p&&ff.a!=='steuer'?(bes>=0?(ctx.name(bes)==='Du'?'gehört dir':'gehört '+ctx.name(bes)):eur(ff.p)+', noch frei'):ctx.name(ctx.dran)==='Du'?'hier stehst du':'hier steht '+ctx.name(ctx.dran))+'</span></div>',oe=M.el.querySelector('.mo-ort');
-    if(oe.dataset.t!==oh){oe.dataset.t=oh;oe.innerHTML=oh}
-    if(M.feld!==feld||M.dran!==ctx.dran){M.feld=feld;M.dran=ctx.dran;M.dx=M.dy=0}
-    blick();urkunde(ctx);
-    var st=S.kurz?'Noch '+Math.max(0,Math.ceil((R.KURZZEIT-S.zeit)/60000))+' Min · Runde '+Math.min(S.runde,R.KURZRUNDE)+' von '+R.KURZRUNDE:'Runde '+S.runde,se=M.el.querySelector('.mo-stand');
-    if(se.textContent!==st)se.textContent=st;
-    malFenster(ctx);
+    leute(ctx);gruppen(ctx);malFenster(ctx);knopfzustand(ctx);
+    if(M.lauf)return;
+    /* Ruhe: alles steht auf dem Stand der Regeln */
+    for(i=0;i<S.n;i++)M.ort[i]=S.pos[i];
+    for(i=0;i<S.n;i++)stelle(i,S.pos[i],undefined,neu);
+    if(neu)requestAnimationFrame(function(){if(M)[].forEach.call(M.brett.querySelectorAll('.mo-fig'),function(g){g.classList.remove('fest')})});
+    var feld=S.pos[ctx.dran];
+    if(M.feld!==feld||M.dran!==ctx.dran){M.feld=feld;M.dran=ctx.dran;M.dx=M.dy=0;blick()}
+    ring(feld);ruheWuerfel();
+    if(!S.w||S.ph==='wurf'&&!S.pasch&&!S.ev.length)q('.mo-zahl').classList.remove('auf');
+    if(S.karte)zeigKarte(S.karte.d,S.karte.nr);else zeigKarte(-1);
+    if(!neu)S.ev.forEach(function(e){if(hatWurf(S)&&M.gz!==ctx.z&&e[0]==='miete'&&e[3]===ctx.ich)Ton.spiel('gut')});
+    if(M.gz!==ctx.z){M.gz=ctx.z;geldflug(ctx)}
+    lagebericht();setz(q('.mo-urk'),urkunde(ctx,feld));q('.mo-urk').classList.toggle('doppelt',!!S.karte&&F[feld].a==='karte');passe();
   }
+  function knopfzustand(ctx){M.sicht.classList.toggle('wirfbar',!!kannWerfen(ctx))}
   function oeffne(f){return function(){M.fenster=f;M.ctx.neuZeichnen()}}
   function knoepfe(ctx){
     var S=ctx.S,p=ctx.dran,l=[];
-    if(M.fenster||(S.angebot&&ctx.darf))return[];
-    if(!ctx.darf)return ctx.ich>=0?[{t:'Meine Straßen',tun:oeffne({k:'besitz',wer:ctx.ich})}]:[];
-    var besitz={t:'Straßen',tun:oeffne({k:'besitz',wer:p})},handel={t:'Handel',tun:oeffne({k:'handel',von:p,zu:-1,gib:{},will:{},geld:0,wgeld:0}),aus:S.ang>=3};
+    if(M.fenster||M.lauf||(S.angebot&&ctx.darf))return[];
+    if(!ctx.darf)return ctx.ich>=0&&liste(S,ctx.ich).length?[{t:'Meine Straßen',tun:oeffne({k:'besitz',wer:ctx.ich})}]:[];
+    var besitz={t:'Straßen',tun:oeffne({k:'besitz',wer:p}),aus:!liste(S,p).length},handel={t:'Handel',tun:oeffne({k:'handel',von:p,zu:-1,gib:{},will:{},geld:0,wgeld:0}),aus:S.ang>=3||!R.KAUFBAR.some(function(i){return S.bes[i]>=0})};
     if(S.q.length){
-      besitz.kl='go';besitz.t='Geld beschaffen';l=[besitz];if(p===S.am)l.push(handel);
-      if(R.fluessig(S,p)<S.q[0].betrag)l.push({t:'Pleite anmelden',zug:{t:'pleite'}});
+      var arm=R.fluessig(S,p)<S.q[0].betrag;
+      if(arm)l.push({t:'Pleite anmelden',zug:{t:'pleite'},kl:'go'});
+      besitz.t=arm?'Straßen':'Geld beschaffen';if(!arm)besitz.kl='go';l.push(besitz);if(p===S.am)l.push(handel);
       return l;
     }
-    if(S.ph==='kauf'){var f=F[S.pos[p]];return[{t:'Kaufen, '+eur(f.p),zug:{t:'kauf'},kl:'go',aus:S.geld[p]<f.p},{t:'Nein',zug:{t:'nicht'}},besitz]}
+    if(S.ph==='kauf'){var f=F[S.pos[p]],arm2=S.geld[p]<f.p;if(arm2)return[{t:'Nicht kaufen',zug:{t:'nicht'},kl:'go'},besitz];return[{t:'Kaufen für '+eur(f.p),zug:{t:'kauf'},kl:'go'},{t:'Nicht kaufen',zug:{t:'nicht'}}]}
     if(S.ph==='wurf'){
       l.push({t:S.knast[p]?'Pasch würfeln':'Würfeln',zug:{t:'wurf'},kl:'go'});
-      if(S.knast[p]){l.push({t:'50 € zahlen',zug:{t:'zahlen'},aus:S.geld[p]<50});if(S.fk[0]===p||S.fk[1]===p)l.push({t:'Freikarte',zug:{t:'frei'}})}
+      if(S.knast[p]){l.push({t:'50 € zahlen',zug:{t:'zahlen'},aus:S.geld[p]<50});if(S.fk[0]===p||S.fk[1]===p)l.push({t:'Freikarte',zug:{t:'frei'}});return l}
     }else l.push({t:'Zug beenden',zug:{t:'ende'},kl:'go'});
     l.push(besitz);if(p===S.am)l.push(handel);
     return l;
   }
   return{
-    name:'Monopoly',kanal:'monopoly',pre:'mon_',geheim:false,tempo:650,
+    name:'Monopoly',kanal:'monopoly',pre:'mon_',geheim:false,
+    /* Bots warten, bis Würfel und Figur zur Ruhe gekommen sind */
+    get tempo(){
+      var S=typeof H!=='undefined'&&H&&H.G&&H.G.S;if(!S||document.hidden)return 650;
+      if(hatWurf(S))return ablauf(S).reduce(function(n,s){return n+s.ms},0)+650;
+      var e=S.ev[S.ev.length-1];return !S.z?1100:!e?600:e[0]==='angebot'?1500:e[0]==='bau'?650:950;
+    },
     regeln:['Würfle, zieh und kauf freie Straßen, Haltestellen und Werke. Wer nicht kauft, lässt das Feld frei.',
       'Auf fremdem Besitz zahlst du Miete. Gehört jemandem die ganze Farbe, kostet es ohne Häuser doppelt.',
       'Häuser und Hotels baust du gleichmäßig auf einer ganzen Farbe. Der Vorrat ist begrenzt: 32 Häuser, 12 Hotels.',
@@ -289,14 +437,15 @@ var BRETT=(function(){
       'Kurzes Spiel: nach 20 Minuten oder '+R.KURZRUNDE+' Runden gewinnt das größte Vermögen.'],
     optionen:[{k:'kurz',label:'Dauer',werte:[[false,'Normal'],[true,'20 Minuten']]}],
     bau:bau,zeig:zeig,knoepfe:knoepfe,
-    text:function(ctx){
-      var S=ctx.S;if(ctx.ende)return'';
-      if(S.q.length&&ctx.darf)return 'Du musst '+eur(S.q[0].betrag)+' zahlen, dir fehlen '+eur(S.q[0].betrag-S.geld[ctx.dran]);
-      if(S.angebot)return ctx.darf?'':ctx.name(S.angebot.zu)+' überlegt';
-      return'';
-    },
-    info:function(S,s){return S.raus[s]?'pleite':eur(S.geld[s])+(S.knast[s]?' · Knast':'')}
+    text:function(){return'\u200b'},
+    info:function(S,s){
+      var halt=M&&M.geld&&M.z>=0&&(M.lauf||S.z!==M.sz&&hatWurf(S)),g=halt?M.geld[s]:S.geld[s];
+      return S.raus[s]?'pleite':eur(g);
+    }
   };
 })();
 </script>
-<script src="brett-runde.js?v=3"></script><script src="party.js?v=7"></script><script src="team.js?v=19"></script><script>los()</script></body></html>
+<script src="brett-runde.js?v=3"></script><script src="party.js?v=8"></script><script src="team.js?v=19"></script><script>
+/* oben steht die Runde (im kurzen Spiel die Restzeit) statt der Partienummer */
+SPIEL.badge=function(G){return G.S.kurz?'Noch '+Math.max(0,Math.ceil((REGELN.KURZZEIT-G.S.zeit)/60000))+' Min':'Runde '+G.S.runde};
+los()</script></body></html>

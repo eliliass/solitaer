@@ -211,18 +211,31 @@ function lobbyBauen(){
   if(T){T.timers.forEach(clearTimeout);T.S.clear();T=null}
   var v=view,roll=$('.lobby')?$('.lobby').scrollTop:0,war={},da=v?v.spieler:[],fehlt=Math.max(0,SPIEL.min-da.filter(function(i){return !v.weg[i]}).length),neuer=false;
   app.querySelectorAll('[data-k]').forEach(function(b){war[b.dataset.k+b.dataset.v]=b.classList.contains('on')});
-  var leute='';if(v){leute='<div class="leute">'+da.map(function(i){var n=warDa&&warDa.indexOf(i)<0;if(n)neuer=true;return kopf(i,{kl:(n?'neu ':'')+(v.weg[i]?'weg':'')})}).join('');for(var f=0;f<Math.max(fehlt,da.length<MAX?1:0);f++)leute+='<button class="kopf frei" aria-label="Freund einladen"><div class="av">+</div><b>Einladen</b></button>';leute+='</div>'}
+  var auf=SPIEL.sofort&&isHost&&v,o=auf?{pre:SPIEL.pre,sitze:SPIEL.sitze,fern:fern().length,extra:SPIEL.optionen?SPIEL.optionen(v):''}:null;
+  var leute='';if(auf){leute=Zahl.sitzHtml(aufSitze())+Zahl.blattHtml(o)}else if(v){leute='<div class="leute">'+da.map(function(i){var n=warDa&&warDa.indexOf(i)<0;if(n)neuer=true;return kopf(i,{kl:(n?'neu ':'')+(v.weg[i]?'weg':'')})}).join('');for(var f=0;f<Math.max(fehlt,da.length<MAX?1:0);f++)leute+='<button class="kopf frei" aria-label="Freund einladen"><div class="av">+</div><b>Einladen</b></button>';leute+='</div>'}
   app.className=warDa?'':'fresh';if(v)warDa=da.slice();
   app.innerHTML='<div class="top"><a class="pill" href="index.html">‹ Spiele</a><span class="luft"></span>'+leaveBtn()+'</div><div class="lobby"><h1>'+SPIEL.name+'</h1><div>'+(!online?'':live?(v?'':'Warte auf den Gastgeber …'):'Verbinde …')+'</div>'+
-    '<label>Dein Name</label><input id="nick" maxlength="12" value="'+esc(nick)+'">'+leute+(v?SPIEL.lobby(v,isHost):'')+
+    leute+(v&&!auf?'<div class="zwahl">'+SPIEL.lobby(v,isHost)+'</div>':'')+
     '<div class="row"><button id="inv">Freunde einladen</button>'+(isHost?'<button class="go" id="start"'+(fehlt?' disabled':'')+'>Los geht’s</button>':'')+'</div>'+
-    '<p style="font-size:12px;opacity:.7">'+(fehlt?'Es '+(fehlt===1?'fehlt noch einer':'fehlen noch '+fehlt)+'. ':'')+(isHost?'Lass diese Seite offen, du bist der Gastgeber.':v?nameVon(v.spieler[0])+' startet das Spiel.':'')+'</p></div>';
-  $('.lobby').scrollTop=roll;
+    '<p style="font-size:12px;opacity:.7">'+(fehlt?'Es '+(fehlt===1?'fehlt noch einer':'fehlen noch '+fehlt)+'. ':'')+(isHost?'Du bist Gastgeber, lass die Seite offen.':v?nameVon(v.spieler[0])+' startet das Spiel.':'')+'</p></div>';
+  $('.lobby').scrollTop=roll;Zahl.regelnKnopf($('.lobby'),SPIEL.name);
+  if(auf){Zahl.blattBinde($('.lobby'),o,lobbyBauen);app.querySelectorAll('[data-ein]').forEach(function(b){b.onclick=function(){einladen(document.getElementById('inv'))}})}
   app.querySelectorAll('[data-k]').forEach(function(b){var w=war[b.dataset.k+b.dataset.v],j=b.classList.contains('on');if(w!==undefined&&w!==j){b.classList.toggle('on',w);void b.offsetWidth;b.classList.toggle('on',j)}
-    b.onclick=function(){var x=b.dataset.v;H.cfg[b.dataset.k]=x==='true'?true:x==='false'?false:/^\d+$/.test(x)?+x:x;publish()}});
+    b.onclick=function(){var x=b.dataset.v;x=x==='true'?true:x==='false'?false:/^\d+$/.test(x)?+x:x;
+      if(auf){var w=Zahl.stand(SPIEL.pre,SPIEL.sitze),n={},k;for(k in w.opt)n[k]=w.opt[k];n[b.dataset.k]=x;Zahl.merke(SPIEL.pre,{opt:n,menschen:w.menschen,bots:w.bots});lobbyBauen();return}
+      H.cfg[b.dataset.k]=x;publish()}});
   if(neuer)Ton.spiel('gut');
-  document.getElementById('nick').onchange=function(){nick=clean(this.value)||'Spieler';ls('sol_nick',nick);if(isHost){H.namen[me]=nick;publish()}else hello()};
   on('inv',einladen);app.querySelectorAll('.leute .frei').forEach(function(b){b.onclick=function(){einladen(document.getElementById('inv'))}});on('leave',leave);on('start',function(){document.activeElement&&document.activeElement.blur();start()});
+}
+/* wer gleich am Brett sitzt: Menschen an diesem Handy, Eingeladene, sonst Computer */
+function aufSitze(){
+  var w=Zahl.stand(SPIEL.pre,SPIEL.sitze),andere=fern(),lokal=andere.length?1:w.menschen,m=lokal+andere.length,l=[],i;
+  var bots=Zahl.klemme(w.bots,Math.max(0,SPIEL.sitze.min-m),Math.max(0,SPIEL.sitze.max-m)),n=Math.min(SPIEL.sitze.max,m+bots);
+  var namen=['Karim','Yara','Sami','Nour'];
+  for(i=0;i<lokal;i++)l.push({name:i?'Spieler '+(i+1):lokal>1&&nick==='Spieler'?'Spieler 1':nick==='Spieler'?'Du':nick,bild:i?'':bildOk(BILDER[ICH])?BILDER[ICH]:'',farbe:FARBEN[l.length]});
+  andere.forEach(function(id){l.push({name:view.namen[id]||'Spieler',bild:bildOk(BILDER[id])?BILDER[id]:'',farbe:FARBEN[l.length]})});
+  while(l.length<n)l.push({name:namen[l.length%4],bot:true,farbe:FARBEN[l.length]});
+  return l;
 }
 /* ---------- Spielfläche ---------- */
 function flaeche(){
@@ -239,9 +252,9 @@ function wechsel(html){
 function render(){
   if(gone)return;var v=view,G=v&&v.G;
   if(SPIEL.sofort&&isHost){
-    if(!G){start();return}
+    if(!G){me=ICH}
     /* wer an diesem Handy dran ist, ist "ich" */
-    var d=SPIEL.dran&&SPIEL.dran(G);me=d&&hier(d)?d:ICH;
+    var d=G&&SPIEL.dran&&SPIEL.dran(G);me=d&&hier(d)?d:ICH;
   }
   if(!G){if(document.activeElement&&document.activeElement.id==='nick'&&$('.lobby'))return;if(T)Weich.szene(app,lobbyBauen);else lobbyBauen();return}
   if(v.spieler.indexOf(me)<0){T=null;app.innerHTML='<div class="lobby">'+(live?'Diese Runde ist voll, acht Leute sind schon da.':'Verbinde …')+'<div class="row"><a class="pill" href="index.html">Zu den Spielen</a></div></div>';return}
@@ -256,4 +269,4 @@ setInterval(uhr,250);
 window.addEventListener('resize',function(){if(T)T.S.size()});
 function los(){if(isHost){H.spieler.indexOf(ICH)<0&&H.spieler.unshift(ICH);
   /* eine fertige oder noch unberührte Partie wird frisch aufgestellt, alles andere läuft weiter */
-  if(SPIEL.sofort&&H.G&&(H.G.phase==='ende'||SPIEL.frisch(H.G)&&H.wahl!==JSON.stringify(Zahl.stand(SPIEL.pre,SPIEL.sitze)))){H.alt=H.G;H.G=null}view=JSON.parse(JSON.stringify(snapshot()));if(H.G&&H.G.ende)frist=H.G.ende,fristN=H.G.runde+'-'+H.G.n}render();verbinde();if(isHost){if(H.G&&SPIEL.sofort)publish();else plan()}}
+  if(SPIEL.sofort&&H.G&&(H.G.phase==='ende'||SPIEL.frisch(H.G))){H.alt=H.G;H.G=null}view=JSON.parse(JSON.stringify(snapshot()));if(H.G&&H.G.ende)frist=H.G.ende,fristN=H.G.runde+'-'+H.G.n}render();verbinde();if(isHost){if(H.G&&SPIEL.sofort)publish();else plan()}}
