@@ -185,22 +185,35 @@ function lobbyBauen(v){
   tearDown();
   var roll=$('.lobby')?$('.lobby').scrollTop:0,breit=$('#leave')?$('#leave').offsetWidth:0,war={};app.querySelectorAll('[data-k]').forEach(function(b){war[b.dataset.k+b.dataset.v]=b.classList.contains('on')});
   var mine=v?v.seats.indexOf(me):-1,first=!lobbySeen,old=lobbySeen||{};lobbySeen={};
+  var auf=SPIEL.sofort&&isHost&&v,o=auf?{pre:SPIEL.pre,sitze:SPIEL.sitze,fern:fern().length,extra:SPIEL.optionen(v)}:null;
   var seats=v?'<div class="sitz">'+[0,1,2,3].map(function(s){var n=nameOf(v,s,mine),neu=old[s]&&old[s]!==n;lobbySeen[s]=n;
     return '<div class="'+(neu?'neu':'')+(v.seats[s]?'':' frei" role="button" aria-label="Freund einladen')+'" style="--t:'+SPIEL.farbe(s)+'"><small>'+(SPIEL.teams?'Team '+(s%2?'B':'A'):'Platz '+(s+1))+'</small>'+(bildVon(v,s)?'<img class="lbild" src="'+bildVon(v,s)+'" alt="">':'')+esc(n)+(v.seats[s]?'':'<em>+</em>')+'</div>'}).join('')+'</div>':'';
   function opt(k,val,t){return '<button data-k="'+k+'" data-v="'+val+'" class="'+(String(v.cfg[k])===String(val)?'on':'')+'">'+t+'</button>'}
   app.className=first?'fresh':'';
   app.innerHTML='<div class="top"><a class="pill" href="index.html">‹ Spiele</a><span class="luft"></span>'+leaveBtn()+'</div><div class="lobby"><h1>'+SPIEL.name+'</h1><div>'+(!online?'':live?(v?'':'Warte auf den Gastgeber …'):'Verbinde …')+'</div>'+
-    '<label>Dein Name</label><input id="nick" maxlength="12" value="'+esc(nick)+'">'+seats+
-    (SPIEL.lobby?SPIEL.lobby(v,opt):'')+
+    (!v?'':Zahl.sitzHtml(auf?aufSitze():[0,1,2,3].map(function(s){var frei=!v.seats[s],n=nameOf(v,s,mine);return{name:n==='Du'&&nick!=='Spieler'?nick:n,bild:bildVon(v,s),bot:frei,farbe:SPIEL.farbe(s),unter:SPIEL.teams?'Team '+(s%2?'B':'A'):'',klasse:frei?'':'mensch'}})))+
+    (auf?Zahl.blattHtml(o):SPIEL.lobby?'<div class="zwahl">'+SPIEL.lobby(v,opt)+'</div>':'')+
     '<div class="row"><button id="inv">Freunde einladen</button>'+(isHost?'<button class="go" id="start">Los geht’s</button>':'')+'</div>'+
-    (isHost?'<p style="font-size:12px;opacity:.7">Lass diese Seite offen, du bist der Gastgeber. Freie Plätze übernimmt der Computer.</p>':'')+'</div>';
-  $('.lobby').scrollTop=roll;Weich.breite($('#leave'),breit);
+    (isHost?'<p style="font-size:12px;opacity:.7">Du bist Gastgeber, lass die Seite offen.</p>':'')+'</div>';
+  $('.lobby').scrollTop=roll;Weich.breite($('#leave'),breit);Zahl.regelnKnopf($('.lobby'),SPIEL.name);
+  if(auf)Zahl.blattBinde($('.lobby'),o,function(){lobbyBauen(view)});
+  app.querySelectorAll('[data-ein]').forEach(function(b){b.onclick=function(){einladen(document.getElementById('inv'))}});
   /* gewählte Option blendet um, statt umzuspringen */
   app.querySelectorAll('[data-k]').forEach(function(b){var w=war[b.dataset.k+b.dataset.v],j=b.classList.contains('on');if(w===undefined||w===j)return;b.classList.toggle('on',w);void b.offsetWidth;b.classList.toggle('on',j)});
   if(app.querySelector('.sitz .neu'))Ton.spiel('gut');
-  document.getElementById('nick').onchange=function(){nick=clean(this.value)||'Spieler';ls('sol_nick',nick);if(isHost){H.names[me]=nick;publish()}else hello()};
-  on('inv',einladen);app.querySelectorAll('.sitz .frei').forEach(function(b){b.onclick=function(){einladen(document.getElementById('inv'))}});on('leave',leave);on('start',function(){H.G=newGame(H.cfg);H.G.gid=rnd(8);publish()});
-  app.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var k=b.dataset.k,x=b.dataset.v;H.cfg[k]=k==='target'?+x:x==='true';publish()}});
+  on('inv',einladen);app.querySelectorAll('.sitz .frei').forEach(function(b){b.onclick=function(){einladen(document.getElementById('inv'))}});on('leave',leave);on('start',function(){if(SPIEL.sofort){starte();return}H.G=newGame(H.cfg);H.G.gid=rnd(8);publish()});
+  app.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var k=b.dataset.k,x=b.dataset.v;
+    if(auf){var w=Zahl.stand(SPIEL.pre,SPIEL.sitze),n={},j;for(j in w.opt)n[j]=w.opt[j];n[k]=x==='true'?true:x==='false'?false:/^\d+$/.test(x)?+x:x;Zahl.merke(SPIEL.pre,{opt:n,menschen:w.menschen,bots:w.bots});lobbyBauen(view);return}
+    H.cfg[k]=k==='target'?+x:x==='true';publish()}});
+}
+/* Tische ohne feste vier Plätze (Domino): wer gleich mitspielt */
+function aufSitze(){
+  var w=Zahl.stand(SPIEL.pre,SPIEL.sitze),andere=fern(),lokal=andere.length?1:w.menschen,m=lokal+andere.length,l=[],i;
+  var n=Math.min(SPIEL.sitze.max,Math.max(SPIEL.sitze.min,m+w.bots));
+  for(i=0;i<lokal;i++)l.push({name:i?'Spieler '+(i+1):nick==='Spieler'?(lokal>1?'Spieler 1':'Du'):nick,farbe:SPIEL.farbe(l.length)});
+  andere.forEach(function(id){l.push({name:view.names[id]||'Spieler',farbe:SPIEL.farbe(l.length)})});
+  while(l.length<n)l.push({name:BOTS[l.length%4],bot:true,farbe:SPIEL.farbe(l.length)});
+  return l;
 }
 function isRed(s){return s===1||s===2}
 function $(q){return app.querySelector(q)}
@@ -255,5 +268,5 @@ function passt(){if(T&&!document.hidden&&T.mass!==app.clientWidth+'x'+app.client
 ['visibilitychange','pageshow','focus'].forEach(function(e){window.addEventListener(e,passt,true)});
 document.addEventListener('visibilitychange',passt);setInterval(passt,400);
 function los(){
-  if(isHost&&SPIEL.sofort&&(!H.G||SPIEL.frisch(H.G)&&H.wahl!==JSON.stringify(Zahl.stand(SPIEL.pre,SPIEL.sitze))||H.G.phase==='end'&&H.G.winner!==null)){render();verbinde();starte();return}
+  if(isHost&&SPIEL.sofort&&H.G&&(SPIEL.frisch(H.G)||H.G.phase==='end'&&H.G.winner!==null))H.G=null;
   if(isHost)view=snapshot();render();verbinde();if(isHost){if(SPIEL.sofort&&H.G)publish();else schedule()}}
