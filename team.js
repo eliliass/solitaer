@@ -240,8 +240,10 @@ if(start){
   leiste.onclick=function(e){if(e.target.closest('button'))blatt()};
   /* Spielkachel: Ziel auf den Team-Tisch umbiegen, bevor die Startseite hinspringt */
   document.querySelectorAll('#app a,#mehr a').forEach(function(a){
-    var g=a.getAttribute('href'),s=SPIELE[g];
+    /* die drei Startkacheln können wechseln, ihr Spiel steht in data-spiel */
+    var fest=a.getAttribute('href');
     a.addEventListener('click',function(){
+      var g=a.dataset.spiel||fest,s=SPIELE[g];
       a.setAttribute('href',g);if(!team||!s||s.solo)return;if(verwaist())uebernehmen();var c=chef();
       if(team.lead){
         if(!s.pre&&liste().length<2)return;

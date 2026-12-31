@@ -123,4 +123,4 @@ mass();
 try{G=JSON.parse(ls('gip_state')||'null')}catch(e){}
 if(G&&G.feld&&G.feld.length===19&&G.phase!=='ende'){T.zahl=G.punkte;if(G.phase==='geschafft'){naechstes(G);merken()}legen(false);T.busy=false;zeige();if(fest(G)){G.phase='ende';T.busy=true;aus()}}
 else{neuesSpiel();if(!ls('gip_regeln'))later(1500,regeln)}
-</script><script src="team.js?v=21"></script></body></html>
+</script><script src="team.js?v=22"></script></body></html>
