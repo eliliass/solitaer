@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Entenmarsch – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=5"><link rel="stylesheet" href="casino-schnell.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=6"><link rel="stylesheet" href="casino-schnell.css?v=4"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
-<script src="ton.js?v=6"></script><script src="fx.js?v=2"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=3"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=6"></script><script src="casino-schnell.js?v=1"></script>
+<script src="ton.js?v=6"></script><script src="fx.js?v=2"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=4"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=7"></script><script src="casino-schnell.js?v=1"></script>
 <script>
 (function(){
 var C=Casino,EN=CS.EN,S=null,busy=false,art=C.lies('en_w','normal'),W=0,H=0,LH=90,cx=0;if(!EN.WAHL[art])art='normal';
@@ -82,9 +82,9 @@ function setz(){
   var x=cx+E.sx,y=yv(E.k)+LH*.86+E.sy;ente.style.transform='translate3d('+(x-LH*.46).toFixed(1)+'px,'+(y-LH*.9-E.h).toFixed(1)+'px,0) rotate('+(E.r||0).toFixed(1)+'deg) scale('+(E.qx||1).toFixed(3)+','+(E.qy||1).toFixed(3)+')';
   schatten.style.transform='translate3d('+(x-LH*.32).toFixed(1)+'px,'+(y-LH*.1).toFixed(1)+'px,0) scale('+Math.max(.4,1-E.h/LH*.5).toFixed(2)+')';schatten.style.opacity=E.weg?0:.38;
 }
-var letzt=0,sprung=null;
+var letzt=0,sprung=null,halb=0; /* wartet die Ente nur, reicht das halbe Tempo */
 function bild(t){
-  requestAnimationFrame(bild);if(document.hidden)return;var dt=Math.min(.04,(t-letzt)/1000);letzt=t;
+  requestAnimationFrame(bild);if(document.hidden||(!sprung&&(!S||S.ende)&&(halb^=1)))return;var dt=Math.min(.04,(t-letzt)/1000);letzt=t;
   if(!C.RM)for(var i=Math.max(1,Math.floor(E.k)-3);i<=Math.min(EN.N,Math.floor(E.k)+6);i++)fahr(SP[i],dt);
   if(sprung){sprung.t+=dt;var s=sprung,u=Math.min(1,s.t/s.d);if(u>=0)s.f(Math.max(0,u));if(u>=1){sprung=null;s.ok()}}else if(!E.weg&&!C.RM){var a=Math.sin(t/420);E.qy=1+a*.018;E.qx=1-a*.014}
   kamZ=kamera(Math.min(E.zk===undefined?E.k:E.zk,EN.N));kam+=(kamZ-kam)*(C.RM?1:Math.min(1,dt*6.5));setz();

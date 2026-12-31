@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Roulette – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=5"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=6"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
-<script src="ton.js?v=6"></script><script src="fx.js?v=2"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=3"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=6"></script>
+<script src="ton.js?v=6"></script><script src="fx.js?v=2"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=4"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=7"></script>
 <script>
 (function(){
 var C=Casino,RO=CR.RO,E={},busy=false,W,H,M={},nr=null,ALT=C.lies('ro_alt',[]);if(!Array.isArray(ALT))ALT=[];
@@ -50,12 +50,12 @@ felder+='<div class="aussen" style="grid-area:4/1/6/2"></div><div class="aussen"
 C.feld.innerHTML='<div class="ro"><div class="ro-letzte" aria-label="Letzte Zahlen"></div><div class="kessel">'+kessel()+'</div><div class="tuch">'+felder+'</div><div class="quoten"></div></div>';
 var q=function(s){return C.feld.querySelector(s)},T=q('.tuch'),rotor=q('.rotor'),ball=q('.ball'),kug=q('.kug'),wa=0;
 function mass(){
-  W=C.feld.clientWidth;H=C.feld.clientHeight;var gr=W>=700,quer=W>=860&&W>H,k,tw,s=C.feld.style;
-  if(quer){k=Math.min(H,W*.43);tw=W-k-34-16}else tw=W-16;
-  var zb=Math.floor((tw-20)/(12+1.900)*2)/2,zh=quer?Math.min(zb*1.85,H*.13):gr?Math.min(72,H*.074):Math.min(46,H*.077),zu=quer?Math.min(70,H*.105):gr?56:Math.min(38,H*.063);
+  W=C.feld.clientWidth;H=C.feld.clientHeight;var gr=W>=700,quer=W>=860&&W>H,flach=!quer&&H<430&&W>H*1.2,k,tw,s=C.feld.style;
+  if(quer){k=Math.min(H,W*.43);tw=W-k-34-16}else if(flach){k=Math.min(H-6,W*.33);tw=W-k-12-16}else tw=W-16;
+  var zb=Math.floor((tw-20)/(12+1.900)*2)/2,zh=quer?Math.min(zb*1.85,H*.13):flach?Math.min(46,H*.15):gr?Math.min(72,H*.074):Math.min(46,H*.077),zu=quer?Math.min(70,H*.105):flach?Math.min(36,H*.11):gr?56:Math.min(38,H*.063);
   s.setProperty('--zb',zb+'px');s.setProperty('--z0',zb*.95+'px');s.setProperty('--zh',zh+'px');s.setProperty('--zu',zu+'px');M.fein=zb>=40;
   q('.quoten').innerHTML=(M.fein?[['1 Zahl','35:1'],['2 Zahlen','17:1'],['3 Zahlen','11:1'],['4 Zahlen','8:1'],['6 Zahlen','5:1'],['Dutzend, Reihe','2:1'],['Rest','1:1']]:[['Zahl','35:1'],['Dutzend, Reihe','2:1'],['Rest','1:1']]).map(function(x){return'<span>'+x[0]+'<b>'+x[1]+'</b></span>'}).join('');
-  if(!quer)k=Math.min(W,H-(gr?38+48+10:28+30+2)-T.offsetHeight-q('.quoten').offsetHeight-16+(gr?0:6));
+  C.feld.querySelector('.ro').classList.toggle('flach',flach);if(!quer&&!flach)k=Math.min(W,H-(gr?38+48+10:28+30+2)-T.offsetHeight-q('.quoten').offsetHeight-16+(gr?0:6));
   s.setProperty('--k',Math.floor(k)+'px');wetten();
 }
 /* Kästchen einer Zahl innerhalb des Tisches */

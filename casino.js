@@ -79,7 +79,7 @@ var SYM='<svg class="fz" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.20
 C.los=function(o){
   opt=o;app=document.getElementById('app');app.className='cas cas-'+o.id;
   app.innerHTML=CARD_DEFS+DEFS+'<div class="top"><a class="pill" href="index.html" aria-label="Alle Spiele">‹</a><h1 class="ctitel">'+o.name+'</h1><span class="luft"></span><div class="pill cgeld" role="status" aria-label="Deine Chips">'+chip(100)+'<b></b></div><button class="pill cfrage" aria-label="Regeln und Gewinne">'+SYM+'</button></div>'+
-    '<div class="clicht" aria-hidden="true"></div><div class="cfeld"></div><div class="cstat" role="status" aria-live="polite"></div><div class="cfuss"><div class="coben"></div><div class="cunten"></div></div><canvas id="fx"></canvas>';
+    '<div class="cfeld"></div><div class="cstat" role="status" aria-live="polite"></div><div class="cfuss"><div class="coben"></div><div class="cunten"></div></div><canvas id="fx"></canvas>';
   /* der Pfeil zahlt einen offenen Topf aus, bevor es zurückgeht */
   app.querySelector('.top a').onclick=function(){auto=null;var n=opt.raus?opt.raus():0;if(n>0){C.dazu(n);Kasse.zettel([[opt.name+' ausgezahlt',n]])}};
   C.feld=app.querySelector('.cfeld');anzeige(geld(),true);titel();addEventListener('resize',titel);

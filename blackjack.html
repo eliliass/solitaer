@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Blackjack – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=5"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=6"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
-<script src="ton.js?v=6"></script><script src="fx.js?v=2"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=3"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=6"></script>
+<script src="ton.js?v=6"></script><script src="fx.js?v=2"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=4"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=7"></script>
 <script>
 (function(){
 var C=Casino,BJ=CR.BJ,S=null,Z={dn:0,auf:false,fertig:true},busy=false,D=[],H=[[]],W,Ho,M={},gez=0;
@@ -28,7 +28,8 @@ function mass(){
   function bogen(id,dy,e){return'<path id="'+id+'" d="M'+(x0+e)+' '+(y+dy)+'Q'+W/2+' '+(y+dy+h*2)+' '+(W-x0-e)+' '+(y+dy)+'" fill="none"/>'}
   q('#druck').style.cssText='left:0;top:0;width:'+W+'px;height:'+Ho+'px';
   q('#druck').innerHTML=bogen('b1',f*.35,0)+bogen('b2',f*1.42,b*.1)+'<g fill="none" stroke="#e9bf5e" stroke-opacity=".55"><use href="#b1" y="'+(-f*1.25)+'" stroke-width="1.500"/><use href="#b1" y="'+(-f*1.25-4)+'" stroke-width=".7"/><use href="#b1" y="'+f*1.75+'" stroke-width="1.500"/></g>'+
-    '<g text-anchor="middle" font-family="Georgia,serif" font-weight="700" fill="#f0cd78"><text font-size="'+f+'" letter-spacing="'+f*.03+'"><textPath href="#b1" startOffset="50%">BLACKJACK ZAHLT 3 ZU 2</textPath></text><text font-size="'+f*.6+'" fill="#fff" opacity=".72" letter-spacing="'+f*.02+'"><textPath href="#b2" startOffset="50%">Dealer nimmt bis 16 und steht ab 17</textPath></text></g>';
+    '<g text-anchor="middle" font-family="-apple-system,system-ui,sans-serif" font-weight="800" fill="#f0cd78"><text font-size="'+f+'" letter-spacing="'+f*.03+'"><textPath href="#b1" startOffset="50%">BLACKJACK ZAHLT 3 ZU 2</textPath></text><text font-size="'+f*.6+'" fill="#fff" opacity=".72" letter-spacing="'+f*.02+'"><textPath href="#b2" startOffset="50%">Dealer nimmt bis 16 und steht ab 17</textPath></text></g>';
+  if(f<9)q('#druck').innerHTML=''; /* quer am Handy wäre der Aufdruck unlesbar */
   /* Kartenplätze */
   function platz(x,y){return'<rect x="'+(x-cw/2)+'" y="'+(y-ch/2)+'" width="'+cw+'" height="'+ch+'" rx="'+cw*.1+'" fill="#0002" stroke="#e9bf5e" stroke-opacity=".5" stroke-width="'+(gr?2:1.500)+'"/>'}
   var dx=W/2-(W<700?cw*.12:0),v=cw*(quer?.43:.28);q('#druck').innerHTML+='<g class="leer">'+platz(dx-v,M.dy)+platz(dx+v,M.dy)+platz(W/2-v,M.py)+platz(W/2+v,M.py)+'</g>';

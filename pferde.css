@@ -1,7 +1,7 @@
 /* Pferderennen: Bahn oben, Wettzettel darunter */
 .cas-pf .ctitel{letter-spacing:-.03em}
 .pf{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px}
-.pf-bahn{position:relative;flex:1;min-height:0;border-radius:22px;overflow:hidden;background:linear-gradient(#3f7fc4,#9fd0ee 30%,#f4e3bd 42%);box-shadow:0 12px 26px #0008,0 0 0 2px var(--messing);isolation:isolate}
+.pf-bahn{position:relative;flex:1;min-height:0;border-radius:14px;margin:7px;overflow:hidden;background:linear-gradient(#3f7fc4,#9fd0ee 30%,#f4e3bd 42%);box-shadow:0 0 0 1.5px #e4b872,0 0 0 6.5px #6b3b1f,0 0 0 7.5px #2a1308,0 14px 26px #0006;isolation:isolate}
 .pf-bahn::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 30px #0006,inset 0 0 0 1px #0006;pointer-events:none;z-index:40}
 .pf-welt,.pf-vorn,.pf-pferde,.pf-staub{position:absolute;inset:0;overflow:hidden}.pf-vorn{z-index:20;pointer-events:none}
 .pf-eb{position:absolute;left:0;background-repeat:repeat-x;will-change:transform}
@@ -43,7 +43,7 @@
 .cas .pf-zeile button.an{background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a));color:var(--akzent-text,#2a1a00)}.pf-zeile button.an b{color:inherit}
 .pf-zeile button em{position:absolute;right:-4px;top:-6px;min-width:24px;font-style:normal;font-size:11px;font-weight:900;line-height:19px;padding:0 5px;border-radius:11px;background:#c92238;color:#fff;box-shadow:0 0 0 1.5px #fff,0 3px 5px #0007;z-index:2}
 /* Siegerehrung */
-.pf-ehrung{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border-radius:22px;padding:8px;overflow:hidden;background:radial-gradient(80% 60% at 50% 45%,#6d2436,#2a0a14 75%,#17060c);box-shadow:inset 0 0 0 2px var(--messing),0 12px 26px #0008}
+.pf-ehrung{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border-radius:22px;padding:8px;overflow:hidden;background:radial-gradient(80% 60% at 50% 45%,#6d2436,#2a0a14 75%,#17060c);box-shadow:inset 0 0 0 1.5px #e4b872}
 .pf-ehrung h2{margin:0;font-size:22px;letter-spacing:-.02em;line-height:1.1;color:#ffe59a}.pf-ehrung h2 small{display:block;font-size:14px;color:#fff;opacity:.85;font-weight:650;margin-top:2px}
 .pf-mitte{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0}
 .pf-foto{position:relative;flex:none;overflow:hidden;border:5px solid #f4ead2;border-bottom-width:7px;border-radius:5px;box-sizing:content-box;box-shadow:0 10px 22px #000a;transform:rotate(-1.5deg);background:repeating-linear-gradient(90deg,#8a6b43 0 3px,#937348 3px 6px)}
