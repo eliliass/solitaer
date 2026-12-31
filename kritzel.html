@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Montagsmaler – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="kritzel.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
-<script src="ton.js?v=3"></script><script src="konto.js?v=15"></script><script src="fx.js?v=1"></script><script src="kritzel-worte.js?v=1"></script><script src="kritzel-regeln.js?v=1"></script>
+<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="party.css?v=4"><link rel="stylesheet" href="kritzel.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
+<script src="ton.js?v=4"></script><script src="konto.js?v=15"></script><script src="fx.js?v=1"></script><script src="kritzel-worte.js?v=1"></script><script src="kritzel-regeln.js?v=1"></script>
 <script>
 /* Kritzel: zeichnen und raten */
 var FARBEN_STIFT=[['#24070f','Schwarz'],['#d62f45','Rot'],['#f07a1a','Orange'],['#f0c22b','Gelb'],['#2f9e57','Grün'],['#2479d1','Blau'],['#8a4fd0','Lila'],['#8a5a36','Braun'],['#f48fb1','Rosa']];
@@ -81,7 +81,7 @@ function abgeben(){
   if(!raus.length)return false;BILD.v++;send('stift',{k:BILD.zid,id:me,v:BILD.v,o:raus});raus=[];puls=Date.now();return true;
 }
 setInterval(function(){
-  var G=view&&view.G;if(!G||G.maler!==me||BILD.zid!==G.zid||(G.phase!=='malen'&&G.phase!=='auf'))return;
+  var G=typeof view!=='undefined'&&view&&view.G;if(!G||G.maler!==me||BILD.zid!==G.zid||(G.phase!=='malen'&&G.phase!=='auf'))return;
   if(!abgeben()&&Date.now()-puls>1500){puls=Date.now();send('stift',{k:BILD.zid,id:me,v:BILD.v,h:1})}
 },100);
 function nachfragen(){var n=Date.now();if(n-gefragt<1200)return;gefragt=n;send('stiftfrage',{k:BILD.zid,id:me})}
@@ -164,7 +164,7 @@ function zweimal(id,t,f){
 /* ---------- Raten: ein Tipp nach dem anderen, jeder wird vom Gastgeber bestätigt ---------- */
 var schlange=[],unterwegs=null,hatte=false;
 function abschicken(){
-  var G=view&&view.G;if(!G||G.phase!=='malen'){schlange=[];unterwegs=null;return}
+  var G=typeof view!=='undefined'&&view&&view.G;if(!G||G.phase!=='malen'){schlange=[];unterwegs=null;return}
   if(unterwegs){if((view.ack&&view.ack[me]===unterwegs.k)||unterwegs.n!==G.n||Date.now()-unterwegs.ab>9000)unterwegs=null;else return}
   if(!schlange.length||G.richtig[me])return;
   var a={t:'tipp',w:schlange.shift(),ab:Date.now()};unterwegs=a;tu(a);if(isHost)unterwegs=null;
@@ -176,7 +176,7 @@ function raten(){
 }
 /* Lücken mit den Buchstaben, die mit der Zeit dazukommen */
 function luecken(){
-  var G=view&&view.G,el=document.getElementById('luecken');if(!el||!G||G.phase!=='malen'||!G.wort)return;
+  var G=typeof view!=='undefined'&&view&&view.G,el=document.getElementById('luecken');if(!el||!G||G.phase!=='malen'||!G.wort)return;
   var rest=frist?Math.max(0,(frist-Date.now())/(G.sek*1000)):1,auf=G.hilfe.slice(0,offen(rest)),ganz=!!G.richtig[me],k=G.zid+'-'+auf.length+ganz;
   if(el.dataset.k===k)return;var alt=el.dataset.k;el.dataset.k=k;
   var i=0,n=0,h=G.wort.split(' ').map(function(w){
@@ -299,7 +299,7 @@ var SPIEL={name:'Montagsmaler',kanal:'kritzel',pre:'kri_',min:2,cfg:{durch:2,zei
     });
     while(box.children.length>3)box.firstChild.remove();
   }};
-</script><script src="zahl.js?v=3"></script><script src="party.js?v=8"></script><script src="team.js?v=20"></script>
+</script><script src="zahl.js?v=4"></script><script src="party.js?v=8"></script><script src="team.js?v=21"></script>
 <script>
 /* auf demselben Kanal auch die Striche empfangen */
 var verbindeOhneStift=verbinde,stiftKanal=null;

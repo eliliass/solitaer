@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Lügner</title>
-<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=9"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=10"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>
 .seat small.knapp{color:#ff97a3;opacity:1;font-weight:700}
 .bub{font-size:15px}.bub.wut{background:#e0263c;color:#fff;font-size:19px}
 .akt{position:absolute;left:8px;right:8px;display:flex;gap:8px;justify-content:center;height:46px;z-index:9;pointer-events:none}
@@ -19,8 +19,8 @@
 @media(min-width:700px) and (min-height:700px){.akt{height:58px}.akt button{font-size:18px;padding:0 24px}.akt #lay{flex-basis:300px}.akt #lug{font-size:21px;padding:0 28px}.bub{font-size:19px}.bub.wut{font-size:24px}.stapel{font-size:16px}.frage{font-size:19px}.raenge button{font-size:23px;padding:15px 0}.stempel{font-size:56px}.stempel small{font-size:22px}}
 @media(max-width:350px){.akt{gap:5px}.akt button{padding:0 11px;font-size:14px}.akt #lay{flex-basis:150px}.akt #lug{padding:0 13px;font-size:15px}}
 </style><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
-<script src="ton.js?v=3"></script><script src="konto.js?v=15"></script><script src="fx.js?v=1"></script><script src="luegner-regeln.js?v=4"></script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
+<script src="ton.js?v=4"></script><script src="konto.js?v=15"></script><script src="fx.js?v=1"></script><script src="luegner-regeln.js?v=4"></script>
 <script>
 var FARBE=['#f3c545','#37b9b4','#ff7a8a','#a98bff'];
 var SPIEL={name:'Lügner',kanal:'luegner',pre:'lue_',teams:false,
@@ -36,7 +36,7 @@ var SPIEL={name:'Lügner',kanal:'luegner',pre:'lue_',teams:false,
     botT=setTimeout(function(){var p=G.turn;
       act(G,p,botDoubts(G,p)?{t:'doubt',id:G.last.id}:G.phase==='final'?{t:'accept'}:botAct(G,p));publish()},G.phase==='final'?2600:!G.last?(G.moved?1900:3400):1500);
   }};
-</script><script src="zahl.js?v=3"></script><script src="tisch.js?v=17"></script><script>
+</script><script src="zahl.js?v=4"></script><script src="tisch.js?v=17"></script><script>
 /* ---------- Spieltisch: wird einmal aufgebaut und danach nur noch bewegt ---------- */
 function werte(k){return VIELE[k]||k+'er'}
 function kurz(k){return {1:'A',11:'J',12:'Q',13:'K'}[k]||k}
@@ -74,7 +74,7 @@ function slot(i,n){
 function tap(e){
   if(!T||T.busy)return;var el=e.target.closest('.c'),c=el&&find(el);if(!c)return;e.preventDefault();
   if(T.sel[c.key]){delete T.sel[c.key];}
-  else if(Object.keys(T.sel).length>=4){T.S.to(c,{},{R:.3,z:.35,v:{r:170}});return}
+  else if(Object.keys(T.sel).length>=4){T.S.to(c,{},{R:.3,z:.35,v:{r:170}});sage('Höchstens vier Karten');return}
   else{T.sel[c.key]=1;c.v.h=260}
   if(T.pan&&T.panel.indexOf('wahl')===0)closePanel();
   layHand(view.G);knoepfe();
@@ -213,4 +213,4 @@ function render(){
 window.addEventListener('resize',function(){if(!T)return;measure();if(T.busy||!view.G)return;var i=0;
   if(view.G.phase!=='reveal')for(var k in T.pile){var q=platz(k,i++);T.S.to(T.pile[k],{x:q.x,y:q.y})}if(T.pan)T.pan.style.top=T.cy+'px';layHand(view.G)});
 los();
-</script><script src="team.js?v=20"></script></body></html>
+</script><script src="team.js?v=21"></script></body></html>

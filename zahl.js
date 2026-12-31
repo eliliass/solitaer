@@ -10,7 +10,7 @@ var SPIELE={
   'umschreib.html':[4,8],'funk.html':[2,8],'schaetz.html':[1,8],'werbin.html':[1,8],
   'tawla.html':[1,2],'rauswurf.html':[1,4],'domino.html':[1,4],
   'monopoly.html':[1,4],'schach.html':[1,2],'dame.html':[1,2],'muehle.html':[1,2],'leitern.html':[1,4],'halma.html':[1,4],
-  'kniffel.html':[1,4],'vier.html':[1,2],'schiffe.html':[1,2],'reversi.html':[1,2],'flickenland.html':[1,4],'paare.html':[1,4],'wortwerk.html':[1,4],'bombe.html':[2,8]
+  'kniffel.html':[1,4],'vier.html':[1,2],'schiffe.html':[1,2],'reversi.html':[1,2],'kiezkampf.html':[1,4],'skat.html':[1,3],'flickenland.html':[1,4],'paare.html':[1,4],'wortwerk.html':[1,4],'bombe.html':[2,8]
 };
 var STUFEN=['Leicht','Mittel','Schwer'];
 function lies(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
@@ -95,7 +95,7 @@ if(typeof document!=='undefined'&&document.head)document.head.insertAdjacentHTML
 '.lobby .zblatt .zreihe,.lobby .zblatt .chips,.lobby .zblatt .row,.lobby .zwahl .chips,.lobby .zwahl .row{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:0}'+
 '.lobby .zblatt button,.lobby .zwahl button{flex:1;width:auto!important;margin:0;padding:10px 8px!important;font-size:14px}'+
 '.lobby .zwahl .chips button{flex:0 1 auto;min-width:64px;padding:9px 13px!important}'+
-'.lobby .row #start{flex:1 1 100%;order:-1;padding:16px;font-size:19px}'+
+'.lobby .row #start,.lobby .row [data-war=start]{flex:1 1 100%;order:-1;padding:16px;font-size:19px}'+
 '.zfenster{position:fixed;inset:0;z-index:90;display:grid;place-items:end center;background:#0009;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom));box-sizing:border-box}'+
 '.zfenster>div{width:min(460px,100%);max-height:80dvh;overflow:auto;box-sizing:border-box;padding:22px 20px 18px;border-radius:26px;background:var(--blatt-hoch,#2a0a12);color:#fff;box-shadow:0 20px 60px #000a}'+
 '.zfenster h3{margin:0 0 14px;font-size:22px}.zfenster ol{list-style:none;margin:0;padding:0;counter-reset:r}'+

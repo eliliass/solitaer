@@ -3,11 +3,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Basra – Spieleabend</title>
-<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=9"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=10"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>
 .stand.vier div{grid-template-columns:1fr 62px 62px}.seat.we{--t:var(--gold)}
 </style><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
-<script src="ton.js?v=3"></script><script src="konto.js?v=15"></script><script src="fx.js?v=1"></script><script src="basra-regeln.js?v=1"></script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
+<script src="ton.js?v=4"></script><script src="konto.js?v=15"></script><script src="fx.js?v=1"></script><script src="basra-regeln.js?v=1"></script>
 <script>
 /* Basra: Karten vom Tisch fangen, 2 gegen 2 */
 var SPIEL={name:'Basra',kanal:'basra',pre:'bas_',teams:true,gross:1.18,cfg:{target:101},
@@ -69,7 +69,7 @@ var SPIEL={name:'Basra',kanal:'basra',pre:'bas_',teams:true,gross:1.18,cfg:{targ
     if(T.zeigt===G.round)return;T.zeigt=G.round;var w=mine%2,a=G.res[w],b=G.res[1-w],fertig=G.winner!==null,ich=fertig?G.winner===w:a.plus>b.plus;
     function z(t,x,y){return '<div><span>'+t+'</span><b>'+x+'</b><b>'+y+'</b></div>'}
     later(T.fresh?0:900,function(){tafel(G,{kl:'vier',titel:fertig?(ich?'Ihr habt gewonnen!':'Die anderen gewinnen'):ich?'Runde für euch!':a.plus===b.plus?'Unentschieden':'Runde verloren',
-      zeilen:['<div class="kopf"><span></span><i>Wir</i><i>Die</i></div>',z('Gefangene Karten',a.karten,b.karten),z('Mehrheit',a.mehr,b.mehr),z('Basra',a.basra*10,b.basra*10),z('Punktkarten',a.bild,b.bild),'<div class="s1"><span>Gesamt</span><b>'+G.punkte[w]+'</b><b>'+G.punkte[1-w]+'</b></div>'],
+      zeilen:['<div class="kopf"><span></span><i>Wir</i><i>Die</i></div>',z('Mehr Karten <small style="opacity:.65;font-weight:600">'+a.karten+' zu '+b.karten+'</small>',a.mehr,b.mehr),z('Basra',a.basra*10,b.basra*10),z('Punktkarten',a.bild,b.bild),'<div class="s1"><span>Gesamt</span><b>'+G.punkte[w]+'</b><b>'+G.punkte[1-w]+'</b></div>'],
       knopf:fertig?'Neues Spiel':'Nächste Runde',sieg:fertig&&ich,ton:fertig?(ich?'sieg':'schade'):ich?'frei':'',punkte:400,zaehlt:fertig})});
   }};
-</script><script src="zahl.js?v=3"></script><script src="tisch.js?v=17"></script><script src="brett.js?v=6"></script><script src="team.js?v=20"></script></body></html>
+</script><script src="zahl.js?v=4"></script><script src="tisch.js?v=17"></script><script src="brett.js?v=6"></script><script src="team.js?v=21"></script></body></html>

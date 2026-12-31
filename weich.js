@@ -240,7 +240,7 @@ function umbau(box,f){
 function szene(app,f){
   var voll=app.children.length&&app.animate,g;
   if(voll){
-    var r=app.getBoundingClientRect(),v=[].map.call(app.querySelectorAll('input'),function(i){return i.value});g=app.cloneNode(true);g.removeAttribute('id');g.querySelectorAll('[id]').forEach(function(x){x.removeAttribute('id')});g.querySelectorAll('input').forEach(function(x,i){x.value=v[i]});
+    var r=app.getBoundingClientRect(),v=[].map.call(app.querySelectorAll('input'),function(i){return i.value});g=app.cloneNode(true);g.removeAttribute('id');g.querySelectorAll('[id]').forEach(function(x){x.dataset.war=x.id;x.removeAttribute('id')});g.querySelectorAll('input').forEach(function(x,i){x.value=v[i]});
     g.className='wgeist geht';g.setAttribute('aria-hidden','true');g.style.cssText='position:fixed;z-index:40;display:flex;flex-direction:column;padding:8px;margin:0;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';
   }
   f();if(!voll)return;

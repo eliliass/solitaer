@@ -16,3 +16,5 @@
 .br-decke{inset:-3px;background:var(--tisch,#581a28);border-radius:18px;padding:20px}
 .zahl span,#zahl span{font-variant-numeric:tabular-nums}
 .br-ende .br-knopf button{white-space:nowrap;padding-left:12px;padding-right:12px}
+
+@media(orientation:portrait){.br-ende{justify-content:flex-end;padding-bottom:6px}}

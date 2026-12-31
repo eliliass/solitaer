@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Mensch ärgere dich nicht – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="rauswurf.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
-<script src="ton.js?v=3"></script><script src="konto.js?v=15"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=3"></script><script src="rauswurf-regeln.js?v=2"></script>
+<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="party.css?v=4"><link rel="stylesheet" href="rauswurf.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
+<script src="ton.js?v=4"></script><script src="konto.js?v=15"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=4"></script><script src="rauswurf-regeln.js?v=2"></script>
 <script>
 /* Rauswurf: Würfelrennen um einen geschwungenen Rundweg */
 var SITZ=['#f3c545','#ff7a8a','#37b9b4','#a98bff'],NAMEN=['Karim','Yara','Sami','Nour'];
@@ -91,6 +91,7 @@ function tipp(e){
   l.forEach(function(z){[ort(G.turn,z.f,z.von),ort(G.turn,z.f,z.nach)].forEach(function(p,n){var a=Math.hypot(p.x-x,p.y-y)+n*.5;if(a<d){d=a;best=z}})});
   if(best)waehle(best.f);
 }
+function vonSelbst(){var G=view.G,l=verschiedene(meineZuege(G)),n=G.schritt;if(l.length!==1||B.selbst===n)return;B.selbst=n;later(850,function(){var g=view&&view.G;if(g&&g.schritt===n&&meineZuege(g).length)waehle(l[0].f)})}
 function waehle(i){var G=view.G;if(!meineZuege(G).some(function(z){return z.f===i}))return;B.gesendet=G.schritt;markiere();tu({t:'zug',f:i,s:G.schritt})}
 /* was man antippen kann */
 function markiere(){
@@ -110,7 +111,7 @@ function setzeAugen(w){
 function rolle(w){
   var b=B.el.querySelector('.rw-w'),bb=B,n=0;B.rollt=true;Ton.spiel('gib');
   if(b.animate&&!REDUCE)b.animate([{rotate:'0deg',scale:1},{rotate:'200deg',scale:1.16,offset:.55},{rotate:'360deg',scale:1}],{duration:480,easing:'cubic-bezier(.3,.7,.4,1)'});
-  (function weiter(){if(B!==bb)return;if(++n>6){B.rollt=false;setzeAugen(view.G.wurf.w);Ton.spiel('karte',{laut:.45});texte(view.G);markiere();return}setzeAugen(1+Math.floor(Math.random()*6));later(68,weiter)})();
+  (function weiter(){if(B!==bb)return;if(++n>6){B.rollt=false;setzeAugen(view.G.wurf.w);Ton.spiel('karte',{laut:.45});texte(view.G);markiere();vonSelbst();return}setzeAugen(1+Math.floor(Math.random()*6));later(68,weiter)})();
 }
 /* Figur hüpft Feld für Feld, Rausgeworfene fliegen heim */
 function huepfe(G){
@@ -222,10 +223,12 @@ var SPIEL={name:'Mensch ärgere dich nicht',kanal:'rauswurf',pre:'raus_',min:1,c
     if(G.sitz[G.turn]===me&&B.dran!==G.turn&&!B.frisch&&G.dabei.length>1&&G.phase==='wurf')Ton.spiel('frei');
     B.dran=G.turn;
     texte(G);markiere();
+    /* nur ein Zug möglich: die Figur läuft nach kurzer Pause von selbst */
+    vonSelbst();
     if(G.phase==='ende'&&!B.ende){B.ende=true;var spaet=B.frisch;later(spaet?0:G.warte+500,function(){schluss(view.G,spaet)})}
     B.frisch=false;
   }};
-</script><script src="party.js?v=8"></script><script src="team.js?v=20"></script><script>
+</script><script src="party.js?v=8"></script><script src="team.js?v=21"></script><script>
 /* am Brett ist Platz für vier */
 MAX=4;
 var zeigen=render;

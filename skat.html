@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Skat – Spieleabend</title>
-<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="skat.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
-<script src="ton.js?v=3"></script><script src="konto.js?v=15"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=3"></script><script src="skat-regeln.js?v=1"></script>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="party.css?v=4"><link rel="stylesheet" href="brett-runde.css?v=2"><link rel="stylesheet" href="skat.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
+<script src="ton.js?v=4"></script><script src="konto.js?v=15"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=4"></script><script src="skat-regeln.js?v=1"></script>
 <script>
 /* Skat: nur die Anzeige. Die Regeln stehen in skat-regeln.js.
    Die Karten hängen an der Bühne aus fx.js: jede Karte hat einen Namen und fliegt zu ihrem neuen Platz. */
@@ -47,7 +47,7 @@ var BRETT=(function(){
     var S=M.ctx.S,offen=!!(S.spiel&&S.spiel.o&&S.phase==='spiel'&&S.solo!==M.ctx.ich),offenY=fanY+ch*.58;
     if(offen)cy=Math.min(ichY-ch*.92,cy+ch*.3);
     var m={offen:offen,offenY:offenY,W:W,H:H,cw:cw,ch:ch,cx:W/2,cy:cy,fanY:fanY,handU:handU,handO:handO,ichY:ichY,sh:sh,sw:Math.min(W*.46,230)};
-    M.root.querySelector('.skt-ich').style.top=(ichY+2)+'px';
+    var si=M.root.querySelector('.skt-ich');si.style.top=(ichY+2)+'px';si.style.left=Math.max(4,W/2-cw*2.7)+'px';
     M.root.querySelector('.skt-ansage').style.top=(offen?offenY+ch*.34+4:Math.max(fanY+ch*.26,cy-ch*1.12-13))+'px';
     var f=M.root.querySelector('.skt-filz'),d=Math.min(W*.96,(ichY-sh)*1.15);f.style.top=cy+'px';f.style.width=f.style.height=d+'px';
     return m;
@@ -64,8 +64,10 @@ var BRETT=(function(){
   }
 
   /* ---------- Karten: wo liegt welche? ---------- */
+  /* wer gerade das Handy hat, sitzt unten */
+  function unten(ctx){return ctx.ich>=0?ctx.ich:ctx.sicht}
   function ziele(ctx,m){
-    var S=ctx.S,Z={},me=ctx.sicht,ich=ctx.ich,ph=S.phase;
+    var S=ctx.S,Z={},me=unten(ctx),ich=ctx.ich,ph=S.phase;
     function leg(k,o){o.r=o.r||0;o.s=o.s||1;o.f=o.f||0;Z[k]=o}
     if(ph==='abr'||ph==='aus')return Z;
     if(ph==='reizen'||ph==='skat')for(var i=0;i<2;i++)leg('sk'+i,{x:m.cx+(i?1:-1)*m.cw*.44,y:m.cy-m.ch*.12,s:.78,f:180,r:i?5:-5,z:8+i});
@@ -134,7 +136,7 @@ var BRETT=(function(){
   }
   function stichFertig(ctx,m){
     feger();
-    var S=ctx.S,st=S.hist[S.hist.length-1],me=ctx.sicht,sieger=st[R.beste(S.spiel.g,st)].p,karten=[];
+    var S=ctx.S,st=S.hist[S.hist.length-1],me=unten(ctx),sieger=st[R.beste(S.spiel.g,st)].p,karten=[];
     st.forEach(function(x,i){
       var rel=(x.p-me+3)%3,t=stichPlatz(m,rel),k='c'+x.c;
       if(!M.c[k])umbenennen('b'+x.p+'_'+S.haende[x.p].length,k);
@@ -259,7 +261,7 @@ var BRETT=(function(){
     var S=ctx.S,e=S.erg,ich=ctx.ich,titel,unter='',h;
     if(e.solo<0){titel='Eingepasst';unter='Keiner wollte spielen. Es wird neu gegeben.';h=''}
     else{
-      var binIch=e.solo===ich;
+      var binIch=ctx.name(e.solo)==='Du';
       titel=e.gewonnen?(binIch?'Gewonnen!':ctx.name(e.solo)+' gewinnt'):(binIch?'Verloren':ctx.name(e.solo)+' verliert');
       unter=(e.g==='g'||e.g==='n'?'':glyph(e.g))+spielName(e.g,e.hand,e.a,e.o)+(e.ueber?' · überreizt ('+e.reiz+')':'');
       h='';
@@ -267,8 +269,8 @@ var BRETT=(function(){
       h+='<div class="skt-rechnung">'+(e.g==='n'?'<span>Spielwert <b>'+e.wert+'</b></span>':e.teile.map(function(t){return '<i>'+t+'</i>'}).join('')+'<span>'+e.mult+' × '+e.grund+(e.ueber?' reicht nicht, zählt ':' = ')+'<b>'+e.wert+'</b></span>')+(e.gewonnen?'':'<span class="rot">Verloren zählt doppelt'+(S.abr==='seeger'?', dazu −50':'')+'</span>')+'</div>';
     }
     var tab='<div class="skt-tab">'+[0,1,2].map(function(p){return '<div style="--t:'+FARBEN[p]+'" class="'+(p===e.solo?'solo':'')+'"><span>'+ctx.name(p)+'</span><em class="'+(e.delta[p]<0?'rot':e.delta[p]>0?'gut':'')+'">'+(e.delta[p]?zahl(e.delta[p]):'')+'</em><b data-von="'+(S.punkte[p]-e.delta[p])+'" data-n="'+S.punkte[p]+'">'+(S.punkte[p]-e.delta[p])+'</b></div>'}).join('')+'</div>';
-    var ich2=ctx.darf&&ctx.dran===ich;
-    var knopf=ich2?'<button class="go skt-breit" data-w>'+(S.nr>=S.spiele?'Zur Endwertung':'Weiter')+'</button>':'<p class="warte">'+ctx.name(ctx.dran)+' schaut noch …</p>';
+    var ich2=ctx.darf,wer=ctx.name(ctx.dran);
+    var knopf=ich2?'<button class="go skt-breit" data-w>'+(S.nr>=S.spiele?'Zur Endwertung':'Weiter')+(wer==='Du'?'':' ('+wer+')')+'</button>':'<p class="warte">'+wer+' schaut noch …</p>';
     var el=fenster('erg'+ctx.z+ich2,'erg','<small class="nr">Spiel '+S.nr+' von '+S.spiele+'</small><h2>'+titel+'</h2><p>'+unter+'</p>'+h+tab+knopf,m.H/2);
     if(!el)return;
     var neu=M.zeigErg!==S.nr;M.zeigErg=S.nr;
@@ -312,7 +314,7 @@ var BRETT=(function(){
       zu();
     }
     if(M.z!==ctx.z){M.z=ctx.z;if(S.phase!=='ansage'){M.wahlSpiel=null;M.vorschau=null}if(S.phase!=='druck')M.wahl=[];if(M.panel.indexOf('letzt')===0)zu()}
-    var me=ctx.sicht,vorher=M.phase;M.phase=S.phase;
+    var me=unten(ctx),vorher=M.phase;M.phase=S.phase;
     var fertig=S.hist.length>M.hist&&!ctx.neu;M.hist=S.hist.length;
     /* Skat aufnehmen und drücken: dieselben Karten behalten ihre Gestalt und fliegen um */
     if(vorher==='skat'&&S.phase==='druck'){
@@ -362,7 +364,7 @@ var BRETT=(function(){
     if(ph==='skat')return mein?'Du bist dran: Skat nehmen oder Hand?':n+' schaut auf den Skat';
     if(ph==='druck')return mein?'Tippe zwei Karten, die du weglegst ('+M.wahl.length+' von 2)':n+' drückt zwei Karten';
     if(ph==='ansage')return mein?'Wähle dein Spiel':n+' sagt an';
-    if(ph==='abr')return mein?'Tippe auf Weiter':'';
+    if(ph==='abr')return ctx.darf?'Tippe auf Weiter':'';
     if(!mein)return n+' ist dran';
     if(!S.stich.length)return'Du spielst aus';
     var g=S.spiel.g,c=S.stich[0].c,trumpf=g!=='n'&&(R.rang(c)===11||R.farbe(c)===g),h=S.haende[S.turn],l=R.zuege(S);
@@ -407,4 +409,4 @@ var BRETT=(function(){
   };
 })();
 </script>
-<script src="brett-runde.js?v=1"></script><script src="party.js?v=7"></script><script src="team.js?v=20"></script><script>los()</script></body></html>
+<script src="brett-runde.js?v=1"></script><script src="party.js?v=7"></script><script src="team.js?v=21"></script><script>los()</script></body></html>

@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Monopoly – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="monopoly.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
-<script src="ton.js?v=3"></script><script src="konto.js?v=15"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=3"></script><script src="monopoly-regeln.js?v=3"></script><script src="monopoly-bilder.js?v=1"></script>
+<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="party.css?v=4"><link rel="stylesheet" href="brett-runde.css?v=2"><link rel="stylesheet" href="monopoly.css?v=4"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
+<script src="ton.js?v=4"></script><script src="konto.js?v=15"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=4"></script><script src="monopoly-regeln.js?v=3"></script><script src="monopoly-bilder.js?v=1"></script>
 <script>
 /* Monopoly: nur die Anzeige. Die Regeln stehen in monopoly-regeln.js, die Zeichnungen in monopoly-bilder.js */
 var BRETT=(function(){
@@ -234,7 +234,7 @@ var BRETT=(function(){
     else if(f.a==='halt'){var n=0;[5,15,25,35].forEach(function(j){if(o>=0&&S.bes[j]===o)n++});t=[25,50,100,200].map(function(x,k){return z((k+1)+(k?' Haltestellen':' Haltestelle'),eur(x),n===k+1)}).join('')}
     else if(f.a==='werk')t=z('1 Werk','Wurf × 4')+z('2 Werke','Wurf × 10');
     if(kauf)return kopf+'<table>'+t+'</table><div class="mo-fakt"><b>'+(o<0?eur(f.p):S.hyp[i]?'keine Miete':f.a==='werk'?'Miete nach Wurf':'Miete '+eur(R.miete(S,i,7)))+'</b><span'+(o>=0?' style="--t:'+ctx.farben[o]+'" class="wem"':'')+'>'+besitzer(ctx,i)+(m?' · '+m:'')+'</span></div>';
-    return kopf+'<p>'+(f.a==='steuer'?'Zahle '+eur(f.p)+' an die Stadt.':f.a==='karte'?(S.karte&&S.karte.d===f.d&&!M.lauf?R.KARTEN[f.d][S.karte.nr].t:'Du ziehst eine Karte.'):i===0?'Jedes Mal, wenn du hier vorbeikommst, gibt es 200 €.':i===10?'Wer sitzt, braucht einen Pasch, 50 € oder die Freikarte. Besucher gehen einfach weiter.':i===30?'Du gehst direkt in den Knast.':'Kurz verschnaufen. Hier passiert nichts.')+'</p>';
+    return kopf+'<p>'+(f.a==='steuer'?'Zahle '+eur(f.p)+' an die Stadt.':f.a==='karte'?(S.karte&&S.karte.d===f.d&&!M.lauf?R.KARTEN[f.d][S.karte.nr].t:'Du ziehst eine Karte.'):i===0?'Kommst du hier vorbei, gibt es 200 €.':i===10?'Wer sitzt, braucht einen Pasch, 50 € oder die Freikarte. Besucher gehen einfach weiter.':i===30?'Du gehst direkt in den Knast.':'Kurz verschnaufen. Hier passiert nichts.')+'</p>';
   }
   /* ---------- Fenster ---------- */
   function liste(S,p){return R.KAUFBAR.filter(function(i){return S.bes[i]===p})}
@@ -403,6 +403,7 @@ var BRETT=(function(){
   function knoepfe(ctx){
     var S=ctx.S,p=ctx.dran,l=[];
     if(M.fenster||M.lauf||(S.angebot&&ctx.darf))return[];
+    if(!ctx.ende&&typeof isHost!=='undefined'&&isHost&&view.G.sitz.some(function(i){return i&&i!=='bot'})&&view.G.sitz.every(function(i,s){return !i||i==='bot'||S.raus[s]}))return[{t:'Neue Partie',kl:'go',tun:function(){H.alt=H.G;H.G=null;start()}}];
     if(!ctx.darf)return ctx.ich>=0&&liste(S,ctx.ich).length?[{t:'Meine Straßen',tun:oeffne({k:'besitz',wer:ctx.ich})}]:[];
     var besitz={t:'Straßen',tun:oeffne({k:'besitz',wer:p}),aus:!liste(S,p).length},handel={t:'Handel',tun:oeffne({k:'handel',von:p,zu:-1,gib:{},will:{},geld:0,wgeld:0}),aus:S.ang>=3||!R.KAUFBAR.some(function(i){return S.bes[i]>=0})};
     if(S.q.length){
@@ -445,7 +446,7 @@ var BRETT=(function(){
   };
 })();
 </script>
-<script src="brett-runde.js?v=2"></script><script src="party.js?v=8"></script><script src="team.js?v=20"></script><script>
+<script src="brett-runde.js?v=2"></script><script src="party.js?v=8"></script><script src="team.js?v=21"></script><script>
 /* oben steht die Runde (im kurzen Spiel die Restzeit) statt der Partienummer */
 SPIEL.badge=function(G){return G.S.kurz?'Noch '+Math.max(0,Math.ceil((REGELN.KURZZEIT-G.S.zeit)/60000))+' Min':'Runde '+G.S.runde};
 los()</script></body></html>

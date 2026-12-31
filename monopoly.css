@@ -175,3 +175,5 @@ button.mo-zeile{display:flex;align-items:center;gap:7px;text-align:left;padding:
   button.mo-zeile{font-size:17px;min-height:56px}.mo-zeile svg{width:42px;height:36px}.mo-zeile small{font-size:14px}.mo-knoepfe button{min-height:58px;font-size:18px}.mo-knoepfe button.go{font-size:21px}.mo-chips button{font-size:18px}.mo-chips .mo-tok{width:40px;height:40px}.mo-geld button{font-size:16px;min-height:50px;padding:8px 10px}.mo-geld b{font-size:22px}
 }
 @media(prefers-reduced-motion:reduce){.mo-fig,.mo-brett,.mo-zahl{transition:none!important}}
+
+@media(orientation:portrait) and (max-width:699px) and (max-height:700px){.mo-tafel .mo-urk p{margin:0;padding:4px 10px 5px;font-size:12.5px;line-height:1.2}.mo-tafel .mo-uk{padding-block:3px}}

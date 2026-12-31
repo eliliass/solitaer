@@ -105,8 +105,10 @@ function regeln(){
 
 /* ---------- Gewinn ---------- */
 /* el: von wo die Chips zur Kasse fliegen. netto: Gewinn über dem Einsatz, einsatz bestimmt, wie groß gefeiert wird */
+var ALT=/cas-(bj|ro|au|vp|ba|ht)\b/;
 C.gewinn=function(el,netto,einsatz){
   C.zeige();if(!(netto>0))return;
+  if(ALT.test(app.className)&&netto>=einsatz*15)setTimeout(function(){C.gross(netto+einsatz,einsatz)},900);
   var F=funken(),a=el.getBoundingClientRect(),r=app.getBoundingClientRect(),x=a.left+a.width/2-r.left,y=a.top+a.height/2-r.top,gross=netto>=einsatz*8;
   Ton.spiel(gross?'sieg':'gut');
   F.ring(x,y,30,gross?320:170,Thema.akzent,{al:.7,lw:gross?7:4});F.sparks(x,y,gross?50:20,Thema.hell||'#ffe9a8',gross?760:440);
