@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Höher oder tiefer – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
-<script src="ton.js?v=3"></script><script src="fx.js?v=1"></script><script src="casino-regeln.js?v=1"></script><script src="casino.js?v=1"></script>
+<script src="ton.js?v=4"></script><script src="fx.js?v=1"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=1"></script><script src="casino.js?v=2"></script>
 <script>
 (function(){
 var C=Casino,HT=CR.HT,S=null,busy=false,L=[],W,H,M={},POS=[];
@@ -65,7 +65,7 @@ async function tippe(hoch){
   C.schreib('ht',S.ende?null:S);C.fuss([],[{t:hoch?'Höher …':'Tiefer …',kl:'go',aus:true}]);C.text('');karte(S.k[S.k.length-1]);await C.warte(720);
   var k=L[L.length-1];
   if(ok){k.el.classList.add('hell');Ton.spiel('ziel'+Math.min(9,S.k.length));topf();var p=q('.topf b');if(p.animate&&!C.RM)p.animate([{transform:'scale(1.4)'},{transform:'none'}],{duration:450,easing:'ease-out'});C.text('Richtig!','gut');await C.warte(650);k.el.classList.remove('hell');busy=false;dran()}
-  else{k.el.classList.add('blass');Ton.spiel('schade',{laut:.6});C.text(HT.hoehe(S.k[S.k.length-1])===HT.hoehe(S.k[S.k.length-2])?'Gleicher Rang, verloren':'Leider falsch','aus');await C.warte(700);busy=false;topf();bereit()}
+  else{C.pech();k.el.classList.add('blass');Ton.spiel('schade',{laut:.6});C.text(HT.hoehe(S.k[S.k.length-1])===HT.hoehe(S.k[S.k.length-2])?'Gleicher Rang, verloren':'Leider falsch','aus');await C.warte(700);busy=false;topf();bereit()}
 }
 async function zahle(){
   if(busy)return;busy=true;S.ende=true;C.schreib('ht',null);C.dazu(S.topf);var n=S.topf-S.e;

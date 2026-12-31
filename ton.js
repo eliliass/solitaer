@@ -48,6 +48,12 @@ function karte(t,s,l){return s.papier(t,l,.011,5200,700).papier(t+.002,l*1.5,.02
 /* ---------- Klänge ---------- */
 BAU={
   karte:function(){return karte(0,new Spur(.26),1).ende(.42)},
+  /* Casino: Kugel und Walzen, Herzschlag, Trommeln bis zur Entscheidung, Münzen, Jackpot */
+  tick:function(){return new Spur(.07).papier(0,.8,.003,6000,1800).stab(0,1760,.4,.008).ende(.2)},
+  muenze:function(){return new Spur(.6).stab(0,1975.5,.5,.05).stab(.05,2637,.6,.12).ende(.2)},
+  herz:function(){return new Spur(.55).schlag(0,1,95,46,.055).schlag(.17,.65,82,42,.05).ende(.6)},
+  spannung:function(){var s=new Spur(3),t=0,i=0;while(t<2.8){s.stab(t,220*Math.pow(2,i/18),.2+t*.22,.05).papier(t,.15+t*.12,.012,3000,500);t+=Math.max(.045,.17-i*.005);i++}return s.raum(.2).ende(.34)},
+  jackpot:function(){var s=new Spur(3.6),n=[523.25,659.25,783.99,1046.5],i;for(i=0;i<16;i++)s.stab(i*.085,n[i%4]*(i>7?1.5:1),.45,.14);[523.25,659.25,783.99,1046.5,1318.5].forEach(function(f){s.stab(1.42,f,.45,.7)});for(i=0;i<22;i++)s.stab(1.5+i*.075,2093+Math.random()*900,.16,.05);return s.schlag(0,.7,130,60,.12).schlag(1.42,.9,130,55,.16).raum(.5).ende(.45)},
   gib:function(){return new Spur(.1).papier(0,1,.008,5600,900).papier(.001,.8,.012,1000,200).ende(.2)},
   gut:function(){return new Spur(1.1).stab(0,523.25,.6,.14).stab(.06,659.25,.6,.16).stab(.12,783.99,.8,.24).raum(.35).ende(.3)},
   stich:function(){return new Spur(1.2).stab(0,392,.6,.16).stab(.055,587.33,.6,.18).stab(.11,783.99,.8,.28).raum(.4).ende(.3)},

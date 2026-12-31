@@ -2,7 +2,7 @@
    Die Chips liegen nur auf diesem Gerät, haben nichts mit den Punkten im Konto zu tun und kosten nie Geld.
    Ein Spiel ruft Casino.los({...}) auf und zeichnet dann in Casino.feld. */
 var Casino=(function(){
-var START=2000,WERTE=[20,100,200,500,1000],RM=REDUCE,app,opt,gezeigt=0,lauf=0,C={RM:RM,WERTE:WERTE,START:START};
+var WERTE=[20,100,200,500,1000],RM=REDUCE,app,opt,gezeigt=0,lauf=0,C={RM:RM,WERTE:WERTE};
 function lies(k,s){try{var v=JSON.parse(localStorage.getItem('casino_'+k));return v===null?s:v}catch(e){return s}}
 function schreib(k,v){try{if(v===null)localStorage.removeItem('casino_'+k);else localStorage.setItem('casino_'+k,JSON.stringify(v))}catch(e){}}
 C.lies=lies;C.schreib=schreib;
@@ -35,7 +35,7 @@ C.stapel=function(n,ohne){
 };
 
 /* ---------- Kasse ---------- */
-function geld(){var g=lies('chips',START);return typeof g==='number'&&g>=0&&isFinite(g)?Math.floor(g):START}
+function geld(){return Kasse.geld()}
 C.geld=geld;
 function anzeige(n,sofort){
   var e=app&&app.querySelector('.cgeld b');if(!e)return;var a=gezeigt,t0=performance.now(),id=++lauf;gezeigt=n;
@@ -43,8 +43,8 @@ function anzeige(n,sofort){
   (function f(t){if(id!==lauf)return;var u=Math.min(1,Math.max(0,(t-t0)/650));u=1-Math.pow(1-u,3);e.textContent=z(a+(n-a)*u);if(u<1)requestAnimationFrame(f)})(t0);
 }
 /* Einsatz weg. Der Gewinn wird sofort gutgeschrieben, aber erst gezeigt, wenn der Tisch so weit ist (zeige). */
-C.ab=function(n){if(n>geld())return false;schreib('chips',geld()-n);anzeige(geld());return true};
-C.dazu=function(n){if(n)schreib('chips',geld()+n)};
+C.ab=function(n){if(!Kasse.ab(n))return false;anzeige(geld());return true};
+C.dazu=function(n){Kasse.dazu(n)};
 C.zeige=function(){anzeige(geld())};
 C.einsatz=function(){var c=lies('chip',100),g=geld();if(WERTE.indexOf(c)<0)c=100;while(c>g&&c>WERTE[0])c=WERTE[WERTE.indexOf(c)-1];return c};
 
@@ -53,9 +53,11 @@ var SYM='<svg class="fz" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.20
 C.los=function(o){
   opt=o;app=document.getElementById('app');app.className='cas cas-'+o.id;
   app.innerHTML=CARD_DEFS+DEFS+'<div class="top"><a class="pill" href="index.html" aria-label="Alle Spiele">‹</a><h1 class="ctitel">'+o.name+'</h1><span class="luft"></span><div class="pill cgeld" role="status" aria-label="Deine Chips">'+chip(100)+'<b></b></div><button class="pill cfrage" aria-label="Regeln und Gewinne">'+SYM+'</button></div>'+
-    '<div class="cfeld"></div><div class="cstat" role="status" aria-live="polite"></div><div class="cfuss"><div class="coben"></div><div class="cunten"></div></div><canvas id="fx"></canvas>';
+    '<div class="clicht" aria-hidden="true"></div><div class="cfeld"></div><div class="cstat" role="status" aria-live="polite"></div><div class="cfuss"><div class="coben"></div><div class="cunten"></div></div><canvas id="fx"></canvas>';
   C.feld=app.querySelector('.cfeld');anzeige(geld(),true);
   app.querySelector('.cfrage').onclick=regeln;
+  app.querySelector('.cgeld').onclick=function(){Kasse.blatt()};
+  window.addEventListener('pageshow',function(){C.zeige()});
 };
 /* Kartenbühne im Feld, dieselbe Physik wie in den Kartenspielen */
 C.buehne=function(){
@@ -82,7 +84,7 @@ C.fuss=function(oben,unten){
   function binde(el,l){el.querySelectorAll('button').forEach(function(b){b.onclick=function(){var k=l[+b.dataset.i];if(k&&!k.aus)k.f()}})}
   var leiste=oben==='chips'||oben==='zu',pleite=oben==='chips'&&g<WERTE[0]&&!(opt.liegt&&opt.liegt());
   if(pleite){
-    unten=[{t:z(START)+' neue Chips',kl:'go',f:function(){schreib('chips',START);C.zeige();Ton.spiel('frei');opt.neu()}}];C.text('Chips alle? Hol dir kostenlos neue.');
+    unten=[{t:'Chips verdienen',kl:'go',f:function(){Kasse.blatt()}}];C.text('Keine Chips. Spiel dir welche!');
   }
   o.className='coben'+(leiste?' leiste'+(oben==='zu'||pleite?' zu':''):' n'+oben.length);
   if(leiste){
@@ -104,15 +106,42 @@ function regeln(){
 }
 
 /* ---------- Gewinn ---------- */
-/* el: von wo die Chips zur Kasse fliegen. netto: Gewinn über dem Einsatz, einsatz bestimmt, wie groß gefeiert wird */
-C.gewinn=function(el,netto,einsatz){
-  C.zeige();if(!(netto>0))return;
-  var F=funken(),a=el.getBoundingClientRect(),r=app.getBoundingClientRect(),x=a.left+a.width/2-r.left,y=a.top+a.height/2-r.top,gross=netto>=einsatz*8;
-  Ton.spiel(gross?'sieg':'gut');
-  F.ring(x,y,30,gross?320:170,Thema.akzent,{al:.7,lw:gross?7:4});F.sparks(x,y,gross?50:20,Thema.hell||'#ffe9a8',gross?760:440);
-  if(gross)F.confetti(x,y,90,['#f3c545','#ff8a70','#7fe3a6','#7cc4ff','#fff6da'],760,true);
-  fliege(el,app.querySelector('.cgeld .chip'),gross?9:5);
+/* el: von wo die Chips zur Kasse fliegen. netto: Gewinn über dem Einsatz, einsatz bestimmt, wie groß gefeiert wird.
+   Gibt ein Versprechen zurück, das bei großen Gewinnen erst nach der Feier eingelöst wird. */
+var serie=0;
+C.ruettel=function(m){if(!RM&&navigator.vibrate)try{navigator.vibrate(m)}catch(e){}};
+C.beben=function(px){
+  if(RM||!app.animate)return;var k=[],i;for(i=0;i<9;i++){var s=px*(1-i/9);k.push({transform:'translate('+(i%2?s:-s)+'px,'+(i%3?-s:s)*.6+'px)'})}k.push({transform:'none'});app.animate(k,{duration:520});
 };
+/* jede Runde meldet sich: Serie zählt Gewinne hintereinander */
+C.runde=function(gewonnen){
+  serie=gewonnen?serie+1:0;var e=app.querySelector('.cserie');
+  if(!e){e=document.createElement('div');e.className='cserie';C.feld.parentNode.insertBefore(e,C.feld)}
+  e.textContent=serie>1?'🔥 '+serie+'er-Serie':'';e.classList.toggle('an',serie>1);
+};
+C.gewinn=function(el,netto,einsatz){
+  C.zeige();if(!(netto>0))return Promise.resolve();C.runde(true);
+  var F=funken(),a=el.getBoundingClientRect(),r=app.getBoundingClientRect(),x=a.left+a.width/2-r.left,y=a.top+a.height/2-r.top,q=netto/einsatz;
+  var stufe=q>=30?3:q>=12?2:q>=4?1:0;
+  F.ring(x,y,30,stufe?340:170,Thema.akzent,{al:.7,lw:stufe?7:4});F.sparks(x,y,stufe?60:22,Thema.hell||'#ffe9a8',stufe?800:440);
+  C.ruettel(stufe?[60,50,60,50,140]:35);
+  if(!stufe){Ton.spiel('gut');Ton.spiel('muenze',{nach:.18});fliege(el,app.querySelector('.cgeld .chip'),6);return Promise.resolve()}
+  C.beben(stufe*5);fliege(el,app.querySelector('.cgeld .chip'),8+stufe*4);
+  return feier(stufe,netto);
+};
+var TITEL=['','Großer Gewinn','Mega-Gewinn','JACKPOT'];
+function feier(stufe,netto){return new Promise(function(ok){
+  var d=document.createElement('div');d.className='cfeier s'+stufe;d.setAttribute('role','status');
+  var regen='',i,N=RM?0:14+stufe*14;
+  for(i=0;i<N;i++)regen+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;animation-delay:'+(Math.random()*1.6).toFixed(2)+'s;animation-duration:'+(1.3+Math.random()*1.3).toFixed(2)+'s;width:'+(22+Math.random()*30).toFixed(0)+'px">'+chip(WERTE[i%WERTE.length])+'</i>';
+  d.innerHTML='<div class="cstrahlen"></div><div class="cregen">'+regen+'</div><div class="cjubel"><h2>'+TITEL[stufe]+'</h2><b>+0</b><small>Tippen zum Weiterspielen</small></div>';
+  document.body.appendChild(d);Ton.spiel(stufe>1?'jackpot':'sieg');
+  var b=d.querySelector('b'),D=RM?0:900+stufe*600,t0=performance.now(),fertig=false,letzter=0;
+  (function f(t){var u=D?Math.min(1,Math.max(0,(t-t0)/D)):1;b.textContent='+'+z(netto*(1-Math.pow(1-u,2.4)));
+    if(u<1&&!fertig){if(t-letzter>95){letzter=t;Ton.spiel('tick',{hoch:.8+u,laut:.6})}requestAnimationFrame(f)}else{b.textContent='+'+z(netto);d.classList.add('voll')}})(t0);
+  function weg(){if(fertig)return;fertig=true;b.textContent='+'+z(netto);d.classList.add('weg');setTimeout(function(){d.remove()},300);ok()}
+  var auf=performance.now();d.onclick=function(){if(performance.now()-auf>500)weg()};setTimeout(weg,D+1500+stufe*500);
+})}
 function fliege(von,nach,n){
   if(RM||!von.animate)return;var a=von.getBoundingClientRect(),b=nach.getBoundingClientRect(),i;
   for(i=0;i<n;i++)(function(i){
@@ -123,6 +152,8 @@ function fliege(von,nach,n){
   })(i);
 }
 C.fliege=fliege;
+/* Verlust beendet die Serie */
+C.pech=function(){C.runde(false)};
 
 /* ---------- Karten ---------- */
 C.gesicht=function(c){return CARD_FACES[CR.farbe(c)+'_'+CR.rang(c)]};

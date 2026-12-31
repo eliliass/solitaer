@@ -13,7 +13,28 @@
 .cflug{position:fixed;left:-17px;top:-18px;width:34px;z-index:60;pointer-events:none}
 .cstat{flex:none;height:44px;display:grid;place-items:center;text-align:center;font-size:16px;font-weight:600;white-space:nowrap}
 .cstat span{opacity:.85}.cstat.gut span{opacity:1;font-size:21px;font-weight:800;letter-spacing:-.02em;color:var(--akzent-text,#2a1a00);background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a));padding:5px 18px 6px;border-radius:20px;box-shadow:0 6px 22px #0006,inset 0 1px #fff8}
+.cstat.heiss span{opacity:1;font-size:19px;font-weight:800;color:#ffe08a;text-shadow:0 0 14px #ffb020;animation:kpuls .45s ease-in-out infinite alternate;display:inline-block}
 .cstat.aus span{opacity:1;font-size:18px;font-weight:700;background:#0006;padding:6px 16px;border-radius:18px}
+/* ---------- Saalstimmung ---------- */
+.cas .top,.cstat,.cfuss{position:relative;z-index:2}
+.clicht{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;background:radial-gradient(70% 34% at 50% 0,#ffd56630,transparent 70%),radial-gradient(120% 80% at 50% 45%,transparent 55%,#000a)}
+.clicht::before,.clicht::after{content:"";position:absolute;top:-30%;left:50%;width:46%;height:130%;margin-left:-23%;transform-origin:50% 0;background:linear-gradient(#ffe2a816,transparent 75%);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);animation:kegel 9s ease-in-out infinite alternate}
+.clicht::after{animation-duration:13s;animation-direction:alternate-reverse}@keyframes kegel{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
+.cfeld{z-index:1}
+.ctitel{font-family:Georgia,"Times New Roman",serif;background:linear-gradient(100deg,#c98f2e 20%,#fff6d5 40%,#e9bf5e 55%,#fff6d5 70%,#c98f2e 85%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px #e9bf5e66) drop-shadow(0 2px 1px #000a);animation:glanz 5s linear infinite}@keyframes glanz{from{background-position:100% 0}to{background-position:-150% 0}}
+.cas .top>.cgeld{color:var(--messing-hell);box-shadow:inset 0 0 0 1.500px #e9bf5e99,0 0 16px #e9bf5e33;cursor:pointer}.cgeld em{font-style:normal;font-weight:800;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:var(--messing);color:#2a1a00;font-size:15px;line-height:1}
+.cfuss button.go{position:relative;overflow:hidden}.cfuss button.go:not(:disabled)::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#fffc,transparent);transform:skewX(-20deg);animation:blitz 2.800s ease-in-out infinite}@keyframes blitz{0%,55%{left:-60%}90%,100%{left:140%}}
+.cfuss button.go:not(:disabled){animation:puls 1.700s ease-in-out infinite}@keyframes puls{50%{filter:brightness(1.12);box-shadow:0 6px 34px var(--akzent,#f3c545),inset 0 1px #fff9}}
+.cserie{position:absolute;right:14px;top:58px;z-index:8;pointer-events:none;font-size:13px;font-weight:800;padding:4px 10px;border-radius:14px;background:linear-gradient(#ff8a3d,#c2301a);box-shadow:0 0 18px #ff6a2a88;opacity:0;transform:scale(.6);transition:opacity .3s,transform .4s var(--schwung,ease-out)}.cserie.an{opacity:1;transform:none}
+/* ---------- Gewinnfeier ---------- */
+.cfeier{position:fixed;inset:0;z-index:75;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle,#3a2504e6,#0a0502f2 75%);animation:auf .25s ease-out;transition:opacity .3s;cursor:pointer;color:#fff}.cfeier.weg{opacity:0}@keyframes auf{from{opacity:0}}
+.cstrahlen{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax;background:repeating-conic-gradient(#ffd56626 0 7deg,transparent 7deg 18deg);animation:strahl 16s linear infinite;-webkit-mask:radial-gradient(#000 10%,transparent 45%);mask:radial-gradient(#000 10%,transparent 45%)}@keyframes strahl{to{transform:rotate(1turn)}}
+.cregen{position:absolute;inset:0}.cregen i{position:absolute;top:-70px;animation:regen 2s linear infinite}.cregen .chip{width:100%;height:auto}@keyframes regen{to{transform:translateY(calc(100vh + 140px)) rotate(540deg) rotateY(720deg)}}
+.cjubel{position:relative;text-align:center;padding:0 14px;animation:knall .7s cubic-bezier(.2,1.7,.4,1) both}@keyframes knall{from{transform:scale(.2);opacity:0}}
+.cjubel h2{margin:0;font:800 clamp(34px,11vw,84px)/1 Georgia,serif;letter-spacing:-.02em;background:linear-gradient(#fff9e0,#ffd566 45%,#b9741a 80%,#ffe9a3);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px #ffb020aa) drop-shadow(0 4px 2px #000)}
+.cfeier.s3 .cjubel h2{font-size:clamp(52px,18vw,130px);animation:pochen .6s ease-in-out .7s infinite alternate}@keyframes pochen{to{transform:scale(1.08)}}
+.cjubel b{display:block;margin-top:8px;font-size:clamp(46px,15vw,104px);font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums;text-shadow:0 0 30px #ffd566,0 5px 0 #7a4a12,0 10px 24px #000}.cfeier.voll b{animation:knall .5s cubic-bezier(.2,1.9,.4,1)}
+.cjubel small{display:block;margin-top:22px;font-size:14px;opacity:.6}
 /* ---------- Fuß ---------- */
 .cfuss{flex:none;display:grid;gap:10px;width:100%;margin:0 auto}
 .coben{height:60px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:9px}
@@ -72,6 +93,10 @@
 .tuch .wette .stapel b{font-size:10.500px;padding:2px 5px;top:auto;bottom:calc(var(--sw)*-.18);transform:translate(-50%,0)}.tuch .wette::after{display:none}
 .lupe{position:fixed;z-index:50;transform:translate(-50%,-100%);pointer-events:none;background:#fffaf0;color:#24070f;border-radius:15px;padding:7px 14px;font-weight:800;font-size:19px;text-align:center;white-space:nowrap;box-shadow:0 10px 26px #0009;line-height:1.1}.lupe small{display:block;font-size:12.500px;opacity:.65}
 .quoten{grid-area:quoten;display:flex;flex-wrap:wrap;justify-content:center;gap:5px 16px;font-size:13.500px;opacity:.9}.quoten span{opacity:.8}.quoten b{margin-left:5px;color:var(--messing-hell)}
+.ro .kessel{transition:scale .9s cubic-bezier(.3,.8,.3,1),filter .6s;z-index:1}.ro .tuch,.ro .quoten,.ro .ro-letzte{transition:opacity .6s,filter .6s}
+.ro.spannung .kessel{scale:1.2;z-index:6;filter:drop-shadow(0 0 34px #ffd56699)}.ro.spannung .tuch,.ro.spannung .quoten,.ro.spannung .ro-letzte{opacity:.22;filter:saturate(.3)}
+.kerg span.live{transition:none}.ro.spannung .kerg span{animation:kpuls .55s ease-in-out infinite alternate}@keyframes kpuls{to{scale:1.12}}
+.kerg span.treffer{animation:kknall 1s cubic-bezier(.2,1.6,.4,1)}@keyframes kknall{0%{scale:.6}35%{scale:1.5;box-shadow:0 0 0 calc(var(--k)*.02) #fff,0 0 80px #ffd566}100%{scale:1}}
 /* ---------- Spielautomat ---------- */
 .au{position:absolute;inset:0;display:grid;justify-items:center;align-content:center;gap:12px;grid-template-columns:minmax(0,1fr)}
 .kasten{position:relative;width:var(--aw,360px);border-radius:calc(var(--aw)*.09) calc(var(--aw)*.09) calc(var(--aw)*.05) calc(var(--aw)*.05);padding:calc(var(--aw)*.028);background:linear-gradient(100deg,#7a4a12,#ffe9a3 12%,#c98f2e 28%,#8a5a1c 50%,#e9bf5e 72%,#fff3c4 86%,#7a4a12);box-shadow:0 18px 36px #0009,inset 0 1.500px #fff9}
@@ -90,6 +115,11 @@
 .gt>div{display:flex;align-items:center;gap:1px;height:var(--gh,34px);padding:0 10px 0 6px;border-radius:12px;background:#0004;font-size:calc(var(--gh,34px)*.47);font-weight:750;transition:background .3s,color .3s}.gt svg{width:calc(var(--gh,34px)*.72);height:calc(var(--gh,34px)*.72);flex:none}.gt b{margin-left:auto;font-variant-numeric:tabular-nums}.gt .an{background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a));color:var(--akzent-text,#2a1a00)}
 .gt .lin{gap:9px;background:none;box-shadow:inset 0 0 0 1.500px #ffffff24}.gt .lin svg{width:calc(var(--gh,34px)*.8);height:calc(var(--gh,34px)*.66)}
 .hebel{display:none}
+.kasten{transition:box-shadow .4s}.kasten.heiss{animation:heiss .5s ease-in-out infinite alternate}@keyframes heiss{from{box-shadow:0 0 14px #ff9a2a,0 18px 36px #0009}to{box-shadow:0 0 54px #ffcf3a,0 0 14px #ff4d2a,0 18px 36px #0009}}
+.walze{transition:filter .4s,box-shadow .3s}.walzen.warten .walze:not(.spaet){filter:brightness(.6)}.walze.spaet{box-shadow:0 0 0 3px #ffd566,0 0 26px #ffb020;z-index:2}
+.walzen.warten .walze>i.paar>svg{animation:austreffer .28s ease-in-out infinite alternate}.walzen.warten .walze:has(.paar){filter:none}
+.walze.rast{animation:einrasten .28s ease-out}@keyframes einrasten{40%{translate:0 5px}}
+.kasten.jubelt .birnen circle{animation-duration:.18s}.kasten.jubelt .birnen circle:nth-of-type(2n){animation-delay:-.09s}
 /* ---------- Video-Poker ---------- */
 .vp{position:absolute;inset:0;display:grid;grid-template:"tab" auto "blatt" minmax(0,1fr)/minmax(0,1fr);gap:10px}
 .vp-tab{grid-area:tab;border-radius:20px;padding:4px;background:linear-gradient(160deg,#fff0bd,#b9791c 30%,#7a4a12 60%,#e9bf5e);box-shadow:0 12px 26px #0006;align-self:start}

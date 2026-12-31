@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Roulette – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
-<script src="ton.js?v=3"></script><script src="fx.js?v=1"></script><script src="casino-regeln.js?v=1"></script><script src="casino.js?v=1"></script>
+<script src="ton.js?v=4"></script><script src="fx.js?v=1"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=1"></script><script src="casino.js?v=2"></script>
 <script>
 (function(){
 var C=Casino,RO=CR.RO,E={},busy=false,W,H,M={},nr=null,ALT=C.lies('ro_alt',[]);if(!Array.isArray(ALT))ALT=[];
@@ -114,32 +114,62 @@ function bereit(){
   C.fuss('chips',[{t:'Leeren',kl:'schmal',aus:!s,f:function(){klar();E={};wetten();bereit()}},{t:'Drehen',kl:'go',aus:!s,f:drehe}]);
 }
 function setzeKugel(g,r){ball.style.transform='rotate('+g+'deg)';kug.setAttribute('transform','translate(0 '+-r+')')}
-/* Die Zahl steht fest, bevor sich etwas dreht. Die Kugel läuft gegen den Kessel und fällt genau in dieses Fach. */
+/* Die Zahl steht fest, bevor sich etwas dreht. Erst läuft die Kugel schnell gegen den Kessel, dann hüpft sie
+   die letzten Fächer einzeln, immer langsamer, und bleibt genau im gezogenen Fach liegen. */
+var HOPS=[.26,.32,.41,.54,.72,1.05],LAUF=5.6,FARBNAME={rot:'Rot',schwarz:'Schwarz',gruen:'Null'};
 function lauf(n){return new Promise(function(ok){
   var ziel=RO.KESSEL.indexOf(n)*G,w0=wa;if(C.RM){setzeKugel(wa+ziel,103);return setTimeout(ok,250)}
-  var T0=performance.now(),D=6600,uL=.84,u1=.6,alt=0,tick=0;
+  var K=HOPS.length,H=HOPS.reduce(function(a,b){return a+b},0),GES=LAUF+H,T0=performance.now(),v1=G/.22,CC=(360*6-v1*LAUF)/(LAUF*LAUF),alt=null,phase=0,live=q('.kerg'),ro=q('.ro'),span=null,tickZeit=0;
+  live.innerHTML='<span class="live"></span>';span=live.firstChild;
   requestAnimationFrame(function f(t){
-    var u=Math.min(1,Math.max(0,(t-T0)/D)),v=1-u;wa=w0+430*(1-v*v*(1+.4*u));
-    var x=Math.min(1,u/uL),d=360*7*Math.pow(1-x,1.900),s=Math.max(0,Math.min(1,(u-u1)/(uL-u1))),b;
-    /* fallen, aufspringen, noch einmal kleiner, liegen bleiben */
-    if(s<.46)b=Math.pow(s/.46,2);else if(s<.76){b=(s-.61)/.15;b=1-.34*(1-b*b)}else if(s<.92){b=(s-.84)/.08;b=1-.13*(1-b*b)}else b=1;
-    rotor.style.transform='rotate('+wa+'deg)';setzeKugel(wa+ziel+d,161-58*b);
-    var takt=s>0?Math.floor(d/G):Math.floor((wa+d)/45);if(takt!==alt&&x<1&&t-tick>42){alt=takt;tick=t;Ton.spiel('gib',{hoch:s>0?2.1:2.7,laut:s>0?.55:.14})}
-    if(u<1)requestAnimationFrame(f);else ok();
+    var s=Math.min(GES,Math.max(0,(t-T0)/1000)),u=s/GES,d,r,i,x;
+    wa=w0+560*(1-Math.pow(1-u,2.2));
+    if(s<LAUF){
+      var rest=LAUF-s;d=K*G+v1*rest+CC*rest*rest;
+      /* aus der Bahn fallen und zweimal aufspringen */
+      x=Math.max(0,Math.min(1,(s-(LAUF-1.7))/1.7));
+      var b=x<.5?Math.pow(x/.5,2):x<.8?1-.3*(1-Math.pow((x-.65)/.15,2)):1-.12*(1-Math.pow((x-.9)/.1,2));
+      r=161-57*b;
+    }else{
+      if(!phase){phase=1;ro.classList.add('spannung');C.text('Gleich fällt sie …','heiss')}
+      var h=s-LAUF;for(i=0;i<K-1&&h>HOPS[i];i++)h-=HOPS[i];x=Math.min(1,h/HOPS[i]);
+      var e=x*x*(3-2*x);
+      /* ganz am Ende schaut die Kugel noch ins Nachbarfach und rollt zurück */
+      if(i===K-1)e+=.34*Math.sin(Math.PI*x)*x;
+      d=(K-i-e)*G;r=103+7*Math.sin(Math.PI*Math.min(1,x*1.15))*(1-i/(K+1));
+      if(s>=GES){d=0;r=103}
+    }
+    rotor.style.transform='rotate('+wa+'deg)';setzeKugel(wa+ziel+d,r);
+    var fach=((Math.round((ziel+d)/G)%37)+37)%37;
+    if(fach!==alt){alt=fach;var z=RO.KESSEL[fach];span.textContent=z;span.className='live '+RO.farbe(z);
+      if(t-tickZeit>40){tickZeit=t;if(phase){Ton.spiel('tick',{hoch:.75});Ton.spiel('herz',{laut:.45+.55*u*u});C.ruettel(14)}else Ton.spiel('tick',{hoch:1.3-u*.4,laut:.25+u*.5})}}
+    if(s<GES)requestAnimationFrame(f);else ok();
   });
 })}
+/* verlorene Chips wandern zur Bank, gewonnene hüpfen */
+function raeume(n){
+  var k=q('.kessel').getBoundingClientRect();
+  T.querySelectorAll('.wette').forEach(function(e){
+    var gut=RO.zahlen(e.dataset.f).indexOf(n)>=0;if(C.RM||!e.animate){if(!gut)e.style.opacity=.3;return}
+    var r=e.getBoundingClientRect();
+    if(gut)e.animate([{translate:'0 0',scale:1},{translate:'0 -14px',scale:1.35},{translate:'0 0',scale:1}],{duration:520,iterations:3,easing:'ease-in-out'});
+    else e.animate([{translate:'0 0',opacity:1},{translate:(k.left+k.width/2-r.left-r.width/2)+'px '+(k.top+k.height/2-r.top-r.height/2)+'px',opacity:0,scale:.4}],{duration:620,delay:250,easing:'cubic-bezier(.5,0,.8,.6)',fill:'forwards'});
+  });
+}
 async function drehe(){
   if(busy)return;var s=summe();if(!s||!C.ab(s))return;busy=true;klar();
   var n=RO.dreh(),z=RO.auszahlung(E,n);C.dazu(z);ALT.push(n);ALT=ALT.slice(-40);C.schreib('ro_alt',ALT);
-  C.fuss('zu',[{t:'Leeren',kl:'schmal',aus:true},{t:'Nichts geht mehr',kl:'go',aus:true}]);C.text('');
+  C.fuss('zu',[{t:'Leeren',kl:'schmal',aus:true},{t:'Nichts geht mehr',kl:'go',aus:true}]);C.text('Nichts geht mehr');Ton.spiel('start',{laut:.6});
   await lauf(n);nr=n;
-  var f=RO.farbe(n),k=q('.kerg');k.innerHTML='<span class="'+f+'">'+n+'</span>';if(k.firstChild.animate&&!C.RM)k.firstChild.animate([{transform:'scale(.3)',opacity:0},{transform:'none',opacity:1}],{duration:480,easing:Weich.kurve('--schwung')});
+  var f=RO.farbe(n),k=q('.kerg');k.innerHTML='<span class="'+f+' treffer">'+n+'</span>';Ton.spiel('stempel',{laut:.7});C.ruettel(60);
   letzte(true);T.querySelector('[data-w="'+n+'"]').classList.add('sieg');for(var w in NAME)if(RO.zahlen(w).indexOf(n)>=0&&E[w])T.querySelector('[data-w="'+w+'"]').classList.add('sieg');
-  T.querySelectorAll('.wette').forEach(function(e){if(RO.zahlen(e.dataset.f).indexOf(n)<0)e.style.opacity=.3});
-  var g=z-s,name=n+' '+{rot:'Rot',schwarz:'Schwarz',gruen:'Null'}[f];if(!n)name='Null';
-  if(g>0){C.text(name+' +'+C.zahl(g),'gut');C.gewinn(T.querySelector('[data-w="'+n+'"]'),g,s)}
-  else{C.zeige();C.text(name+(g===0?', Einsatz zurück':', −'+C.zahl(-g)),'aus');Ton.spiel('karte',{laut:.5})}
-  await C.warte(g>0?900:400);busy=false;if(s>C.geld()){E={};wetten()}bereit();
+  var g=z-s,name=n?n+' '+FARBNAME[f]:'Null';
+  C.text(name,g>0?'gut':'aus');
+  /* kurz die Zahl wirken lassen, dann zurück an den Tisch */
+  await C.warte(1100);q('.ro').classList.remove('spannung');await C.warte(350);raeume(n);
+  if(g>0){C.text(name+' +'+C.zahl(g),'gut');await C.gewinn(T.querySelector('[data-w="'+n+'"]'),g,s)}
+  else{C.zeige();C.pech();C.text(name+(g===0?', Einsatz zurück':', −'+C.zahl(-g)),'aus');if(!g)Ton.spiel('muenze');else Ton.spiel('schade',{laut:.5})}
+  await C.warte(1100);busy=false;if(s>C.geld())E={};wetten();bereit();
 }
 C.beiGroesse(mass);mass();letzte();
 if(ALT.length){setzeKugel(RO.KESSEL.indexOf(ALT[ALT.length-1])*G,103)}else setzeKugel(0,103);
