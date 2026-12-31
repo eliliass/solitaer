@@ -14,16 +14,16 @@
 /* Funkgerät */
 .fk-radio{--t:#f3c545;flex:none;background:linear-gradient(#1d070d,#2b0b13);border-radius:20px;padding:8px 12px 10px;box-shadow:inset 0 0 0 1px #ffffff1c,inset 0 -18px 34px -20px var(--t),0 10px 24px #0006}
 .fk-skala{position:relative;height:12px;margin:0 2px;background:repeating-linear-gradient(90deg,#ffffff55 0 1.5px,transparent 1.5px 9px) 0 100%/100% 5px no-repeat,repeating-linear-gradient(90deg,#ffffff88 0 1.5px,transparent 1.5px 45px) 0 100%/100% 11px no-repeat}
-.fk-skala i{position:absolute;top:-3px;bottom:-2px;width:3px;margin-left:-1.5px;border-radius:2px;background:#ff5468;box-shadow:0 0 10px #ff5468;transition:left .9s var(--feder)}
+.fk-skala i{position:absolute;inset:-3px 0 -2px;transition:transform .9s var(--feder)}.fk-skala i::before{content:"";position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;border-radius:2px;background:#ff5468;box-shadow:0 0 10px #ff5468}
 .fk-anz{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding-top:4px}
 .fk-gross{font-size:21px;font-weight:700}
 .fk-klein{font-size:12.5px;opacity:.75;line-height:1.3}
 .fk-spruch{font:800 clamp(24px,8.4vw,36px)/1.15 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--t);text-transform:uppercase;letter-spacing:.03em;text-shadow:0 0 18px var(--t);max-width:100%;overflow-wrap:anywhere}
 .fk-spruch.lang{font-size:clamp(17px,5.6vw,26px)}
 .fk-balken{display:inline-flex;align-items:flex-end;gap:2px;margin-right:6px;vertical-align:-1px}.fk-balken i{width:4px;border-radius:1px;background:var(--t)}
-.fk-welle{display:flex;align-items:center;gap:4px;height:26px}.fk-welle i{width:4px;height:22px;border-radius:2px;background:var(--t);animation:welle 1s ease-in-out infinite;scale:1 .25}
-.fk-welle i:nth-child(2n){animation-delay:-.3s}.fk-welle i:nth-child(3n){animation-delay:-.65s}.fk-welle i:nth-child(5){animation-delay:-.15s}
-@keyframes welle{50%{scale:1 1}}
+.fk-welle{display:flex;align-items:center;gap:4px;height:26px}.fk-welle i{width:4px;height:22px;border-radius:2px;background:var(--t);animation:welle 1s ease-in-out .7s infinite backwards;transform:scaleY(.25)}
+.fk-welle i:nth-child(2n){animation-delay:.85s}.fk-welle i:nth-child(3n){animation-delay:1.05s}.fk-welle i:nth-child(5){animation-delay:.95s}
+@keyframes welle{50%{transform:none}}
 /* Eingabe des Funkers */
 .fk-form{width:100%;max-width:340px;margin:0}
 .fk-form input{margin:0;padding:9px 11px;font-size:19px;font-weight:700;background:#0008;box-shadow:inset 0 0 0 1.5px var(--t);text-align:center}

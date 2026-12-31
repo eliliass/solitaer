@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Codenames – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="party.css?v=4"><link rel="stylesheet" href="funk.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="party.css?v=4"><link rel="stylesheet" href="funk.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
-<script src="ton.js?v=6"></script><script src="konto.js?v=15"></script><script src="kasse.js?v=2"></script><script src="fx.js?v=1"></script><script src="funk-worte.js?v=1"></script><script src="funk-regeln.js?v=1"></script>
+<script src="ton.js?v=6"></script><script src="konto.js?v=15"></script><script src="kasse.js?v=3"></script><script src="fx.js?v=2"></script><script src="funk-worte.js?v=1"></script><script src="funk-regeln.js?v=1"></script>
 <script>
 /* Funkspruch: ein Funkwort, mehrere Treffer. Die Logik steht in funk-regeln.js */
 var TEAM=['Gold','Türkis'],TF=['#f3c545','#37d0ca'],FELD=['Gold','Türkis','Rauschen','Störsender'];
@@ -49,7 +49,8 @@ var SPIEL={name:'Codenames',kanal:'funk',pre:'funk_',min:2,cfg:{modus:'duell',uh
   bau:function(G,v){
     if(G.phase==='teams')return '<div class="fk fk-wahl"><div><h2>Wer funkt?</h2><p class="fk-info"></p></div><div class="fk-seiten"></div><div class="fk-unten"></div></div>';
     if(G.phase!=='ende'){
-      var h='';for(var i=0;i<G.worte.length;i++)h+='<button class="fk-k" data-i="'+i+'"><span></span><u></u><em></em></button>';
+      var h='';/* gleich fertig bauen, sonst wird jede Karte beim Hereinkommen zweimal gezeichnet */
+      for(var i=0,si=funke(G);i<G.worte.length;i++)h+='<button class="'+feld(G,i,si).kl+'" data-i="'+i+'"><span>'+esc(G.worte[i])+'</span><u></u><em></em></button>';
       return '<div class="fk fk-spiel"><div class="fk-stand"></div><div class="fk-radio"><div class="fk-skala"><i></i></div><div class="fk-anz" aria-live="polite"></div></div><div class="fk-brett">'+h+'</div><div class="fk-fuss"></div></div>';
     }
     return this.ende(G,v);
@@ -124,7 +125,7 @@ var SPIEL={name:'Codenames',kanal:'funk',pre:'funk_',min:2,cfg:{modus:'duell',uh
     if(st.dataset.sig!==sh){st.dataset.sig=sh;st.innerHTML=sh;st.querySelector('.fk-prot').onclick=protokoll}
     /* Skala: welches Team gerade sendet */
     var radio=s.querySelector('.fk-radio');radio.style.setProperty('--t',TF[dran]);
-    radio.querySelector('.fk-skala i').style.left=(G.koop?6+88*Math.min(G.funks,G.max)/G.max:dran?88:12)+'%';
+    radio.querySelector('.fk-skala i').style.transform='translateX('+(G.koop?6+88*Math.min(G.funks,G.max)/G.max:dran?88:12)+'%)';
     this.anzeige(G,v,s);
     /* Felder */
     var alt=brett._offen,marken={};
@@ -211,4 +212,4 @@ var SPIEL={name:'Codenames',kanal:'funk',pre:'funk_',min:2,cfg:{modus:'duell',uh
 /* beim Öffnen mitten im Spiel nicht gleich klingeln */
 var geladen=Date.now();
 function sicherStill(){return Date.now()-geladen<1500}
-</script><script src="zahl.js?v=4"></script><script src="party.js?v=8"></script><script src="team.js?v=21"></script><script>los()</script></body></html>
+</script><script src="zahl.js?v=4"></script><script src="party.js?v=9"></script><script src="team.js?v=21"></script><script>los()</script></body></html>

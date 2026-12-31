@@ -58,10 +58,17 @@ function Stage(layer,canvas){
     draw(c);return moving||c.drag;
   }
   function tick(now){
-    var dt=Math.min(.034,Math.max(.001,(now-last)/1000)),busy=false,roh=now-last;last=now;
+    /* im Schnellgang des Casinos kleine Schritte hintereinander, damit die Federn trotzdem richtig ankommen */
+    var ganz=now-last,mal=window.Casino&&Casino.gang>1?Math.min(14,Math.ceil(ganz/30)):1,m;last=now;
+    for(m=1;m<mal;m++)schritt(ganz/mal,true);
+    schritt(ganz/mal,false);
+  }
+  function schritt(roh,still){
+    var dt=Math.min(.034,Math.max(.001,roh/1000)),busy=false;
     /* Kommt das Handy nicht mit, werden es weniger Funken. Die Bewegungen bleiben gleich. */
     slow=slow*.93+(roh<200?roh:16)*.07;if(slow>24&&S.q>.4){S.q=Math.max(.4,S.q-.2);slow=16}
     S.cards.slice().forEach(function(c){if(c.awake||c.drag){c.awake=step(c,dt);if(c.awake)busy=true}});
+    if(still){S.parts.forEach(function(q){q.a+=dt});return}
     if(S.parts.length||dirty){
       ctx.clearRect(0,0,S.w,S.h);dirty=S.parts.length>0;
       S.parts=S.parts.filter(function(q){return paint(q,dt)});if(S.parts.length)busy=true;else if(dirty)busy=true;

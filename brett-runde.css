@@ -18,3 +18,20 @@
 .br-ende .br-knopf button{white-space:nowrap;padding-left:12px;padding-right:12px}
 
 @media(orientation:portrait){.br-ende{justify-content:flex-end;padding-bottom:6px}}
+
+/* Schlag: fliegt über allem, damit nichts am Brettrand abgeschnitten wird */
+.br-schlag{position:fixed;z-index:60;width:0;height:0;pointer-events:none}.br-schlag>*{position:absolute;display:block}
+.br-opfer{overflow:visible;will-change:transform;filter:drop-shadow(0 8px 6px #0008)}
+.br-knall{border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#ffe9a8 34%,#ffb02a88 52%,transparent 70%)}
+.br-splitter{clip-path:polygon(18% 0,100% 28%,70% 100%,0 66%)}
+
+/* ---------- Handy quer: Brett links über die ganze Höhe, alles andere rechts daneben ---------- */
+@media(orientation:landscape) and (max-height:480px) and (min-width:560px){
+  body.brettseite::after{display:none!important}
+  .brettseite #app{max-width:none;padding:6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left))}
+  .brettseite #app:has(.br-spiel)>.top{position:absolute;right:max(12px,env(safe-area-inset-right));top:6px;width:var(--spalte,256px);z-index:7}.brettseite #app:has(.br-spiel) .top{gap:5px}.brettseite #app:has(.br-spiel) .top .pill{padding:8px;font-size:12.5px;min-height:36px;height:36px;display:inline-flex;align-items:center}.brettseite #app:has(.br-spiel) .top a.pill{min-width:36px}
+  .brettseite .szene:has(>.br-spiel){padding:0}
+  .szene>.br-spiel{display:grid;grid-template-columns:minmax(0,1fr) var(--spalte,256px);grid-template-rows:44px auto minmax(0,1fr) auto;grid-template-areas:"feld ." "feld leute" "feld info" "feld fuss";column-gap:14px;row-gap:8px;align-items:center;height:100%}
+  .br-spiel>.br-feld{grid-area:feld;height:100%;align-self:stretch}.br-spiel>.br-leute{grid-area:leute;flex-wrap:wrap}.br-spiel>.br-leute .br-wer{flex:1 1 40%}
+  .szene .br-spiel>.br-info{grid-area:info;align-self:center;font-size:16px;text-wrap:balance}.br-spiel>.br-fuss{grid-area:fuss;flex-wrap:wrap}.br-spiel>.br-fuss button{flex:1 1 40%;padding:11px 8px;font-size:16px;min-width:0}
+}

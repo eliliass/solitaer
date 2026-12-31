@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Video-Poker – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=4"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=5"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
-<script src="ton.js?v=6"></script><script src="fx.js?v=1"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=2"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=5"></script>
+<script src="ton.js?v=6"></script><script src="fx.js?v=2"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=3"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=6"></script>
 <script>
 (function(){
 var C=Casino,VP=CR.VP,S=null,busy=false,L=[],W,H,M={};
@@ -50,12 +50,25 @@ function dran(){stelle();tafel();C.text('Welche Karten behältst du?');C.fuss('z
 async function tausche(){
   if(busy)return;busy=true;VP.tausche(S);var h=VP.hand(S.k),z=h<0?0:VP.MAL[h]*S.e;C.dazu(z);C.schreib('vp',null);
   C.fuss('zu',[{t:'Tauschen',kl:'go',aus:true}]);C.text('');HA.forEach(function(e){e.classList.add('weg')});
-  var n=0;S.k.forEach(function(c,i){if(!S.halt[i]){weg(L[i],n*.04);neu(i,c,.2+n*.15);n++}});stelle2();
+  var n=0,letzte=S.halt.lastIndexOf(false),luft=C.RM?null:fehltEine(letzte);
+  S.k.forEach(function(c,i){if(!S.halt[i]){weg(L[i],n*.04);neu(i,c,.2+n*.15);n++;if(luft&&i===letzte)B.to(L[i],{x:M.p[i][0],y:M.p[i][1],r:0,s:1,f:180},{R:.5,z:.84,wait:.2+(n-1)*.15,zi:20})}});stelle2();
   await C.warte(n?700+n*150:200);
+  if(luft){
+    /* Die Karte liegt schon fest. Sie wird nur langsamer umgedreht */
+    var k5=L[letzte];C.text(luft+' liegt in der Luft …','heiss');FE.forEach(function(e,i){e.classList.toggle('warten',i===letzte)});
+    for(var hs=0;hs<3;hs++){Ton.spiel('herz',{laut:.7+hs*.15});C.ruettel(14);B.to(k5,{s:1.06+hs*.05,r:hs%2?2:-2},{R:.3,z:.6,zi:30});await C.warte(520)}
+    Ton.spiel('cspannung',{laut:.7});B.to(k5,{f:0,s:1.16,r:0},{R:1.15,z:.95,zi:30});await C.warte(950);B.to(k5,{s:1},{R:.3,z:.6,zi:14});FE[letzte].classList.remove('warten');await C.warte(220);
+  }
   var t=VP.teile(S.k);L.forEach(function(c,i){c.el.classList.toggle('hell',t.indexOf(i)>=0);c.el.classList.toggle('blass',t.length>0&&t.indexOf(i)<0)});tafel();
   if(z>S.e){C.text(VP.NAMEN[h]+' +'+C.zahl(z-S.e),'gut');C.gewinn(feld.querySelector('.vp-tab tr.an'),z-S.e,S.e)}
   else{C.zeige();if(z<S.e)C.pech();C.text(z?'Paar, Einsatz zurück':'Kein Treffer','aus')}
   await C.warte(z>S.e?900:350);busy=false;bereit();
+}
+/* Fehlt nach vier Karten nur noch eine zu Straße, Flush, Full House, Vierling oder besser? Gibt den wahrscheinlichsten Namen zurück */
+function fehltEine(i){
+  if(i<0)return null;var vier=S.k.filter(function(c,j){return j!==i}),z={},b=null,c;
+  for(c=0;c<52;c++){if(vier.indexOf(c)>=0)continue;var h=VP.hand(vier.concat([c]));if(h>=0&&h<6)z[h]=(z[h]||0)+1}
+  Object.keys(z).forEach(function(h){if(b===null||z[h]>z[b])b=h});return b===null?null:VP.NAMEN[b];
 }
 function stelle2(){S.k.forEach(function(c,i){if(S.halt[i])B.to(L[i],{y:M.p[i][1]})})}
 C.beiGroesse(mass);mass();

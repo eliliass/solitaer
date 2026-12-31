@@ -3,13 +3,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Kugelfall – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=4"><link rel="stylesheet" href="casino-schnell.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=5"><link rel="stylesheet" href="casino-schnell.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
-<script src="ton.js?v=6"></script><script src="fx.js?v=1"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=2"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=5"></script><script src="casino-schnell.js?v=1"></script>
+<script src="ton.js?v=6"></script><script src="fx.js?v=2"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=3"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=6"></script><script src="casino-schnell.js?v=1"></script>
 <script>
 (function(){
 var C=Casino,KU=CS.KU,art=C.lies('ku_art','normal'),W=0,H=0,D=1,R=KU.R,K=[],N=[],treffer=[],serie=0,alt=[];if(!KU.FACH[art])art='normal';
-C.los({id:'ku',name:'Kugelfall',neu:bereit,gewaehlt:bereit,liegt:function(){return K.length>0},
+C.los({auto:true,autoLos:function(){werfen();setTimeout(werfen,260);setTimeout(werfen,520)},id:'ku',name:'Kugelfall',neu:bereit,gewaehlt:bereit,liegt:function(){return K.length>0},
   regeln:['Lass eine Kugel fallen. Sie springt durch die Nägel und landet in einem Fach.','Die Zahl im Fach ist dein Gewinn: Einsatz mal Zahl.','Du kannst beliebig viele Kugeln hintereinander werfen, auch während andere noch fallen. Halt den Knopf gedrückt für Dauerregen.','Außen liegen die großen Gewinne, dorthin kommen aber nur wenige Kugeln.'],
   gewinne:[['Ruhig, ganz außen','×9'],['Normal, ganz außen','×29'],['Wild, ganz außen','×160']],
   ehrlich:'An jedem Nagel geht es genau halb links, halb rechts weiter. Ganz außen landet eine von 2.048 Kugeln. Im Schnitt kommen 97 bis 99 % zurück.'});
@@ -80,11 +80,11 @@ function ruhe(){if(!K.length&&!an){offen=0;bereit(true)}}
 var halt=null;
 function bereit(still){
   if(!still)C.text('Einsatz wählen und loslassen');C.fuss('chips',[{t:'Fallen lassen',kl:'go',f:function(){}}]);
-  var b=document.querySelector('.cunten .go');if(C.geld()<20)return;
+  var b=document.querySelector('.cunten .go');if(!b||C.geld()<20)return;
   b.onclick=function(e){if(!e.detail)wurf()};
   b.onpointerdown=function(e){if(e.button)return;werfen();clearInterval(halt);var z=0;halt=setInterval(function(){if(++z>2&&!werfen())clearInterval(halt)},150)};
 }
-function werfen(){if(document.querySelector('.cgross'))return false;var ok=wurf();if(!ok&&C.geld()<C.einsatz()&&K.length)return false;return ok}
+function werfen(){if(document.querySelector('.cfeier'))return false;var ok=wurf();if(!ok&&C.geld()<C.einsatz()&&K.length)return false;return ok}
 ['pointerup','pointercancel','blur'].forEach(function(n){window.addEventListener(n,function(){clearInterval(halt)})});
 faecher();C.beiGroesse(mass);mass();bereit();
 })();

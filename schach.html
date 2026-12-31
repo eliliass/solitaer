@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Schach – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="party.css?v=4"><link rel="stylesheet" href="brett-runde.css?v=2"><link rel="stylesheet" href="schach.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="party.css?v=4"><link rel="stylesheet" href="brett-runde.css?v=3"><link rel="stylesheet" href="schach.css?v=4"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
-<script src="ton.js?v=6"></script><script src="konto.js?v=15"></script><script src="kasse.js?v=2"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=4"></script><script src="schach-regeln.js?v=1"></script>
+<script src="ton.js?v=6"></script><script src="konto.js?v=15"></script><script src="kasse.js?v=3"></script><script src="fx.js?v=2"></script><script src="zahl.js?v=4"></script><script src="schach-regeln.js?v=1"></script>
 <script>
 var BRETT=(function(){
 /* eigene Figuren, gezeichnet auf 100 x 100 */
@@ -36,15 +36,24 @@ function neueFigur(c,s){
   var e=document.createElement('div');e.className='sa-fig';e.dataset.c=c;e.innerHTML=svg(c);e.style.transform=ort(s);U.figuren.appendChild(e);return e;
 }
 function setze(e,c,s){if(e.dataset.c!==c){e.dataset.c=c;e.innerHTML=svg(c)}var t=ort(s);if(e.style.transform!==t)e.style.transform=t}
-function geschlagen(e){if(U.still){e.remove();return}e.classList.add('weg');setTimeout(function(){e.remove()},260)}
+function geschlagen(e,von){
+  if(U.still){e.remove();return}
+  var s=farbe(e.dataset.c),t=e.dataset.c.toLowerCase(),tab=U.beute[(s===1)===!U.dreh?1:0];
+  U.fang={tab:tab,c:e.dataset.c};
+  brSchlag(e,{nach:von?190:0,von:von,farben:s?['#3b2219','#6b4433','#1d100b']:['#fff6dd','#e3cfa0','#c9ad74'],brett:U.brett,gross:t==='q'||t==='r',ziel:tab,an:gefangen(tab)});
+}
+/* in der Ablage erscheint die Figur erst, wenn sie dort gelandet ist */
+function gefangen(tab){return function(){var e=tab.querySelector('.kommt');if(!e)return;e.classList.remove('kommt');if(!REDUCE)e.animate([{scale:1.9},{scale:.9,offset:.6},{scale:1}],{duration:340,easing:'ease-out'})}}
 /* Figuren auf den neuen Stand bringen: erst den letzten Zug nachspielen, damit die richtige Figur gleitet */
 function stelle(S,letzt){
   var f=U.da,z=letzt&&letzt.zug,i,e,c;
+  U.fang=null;
   if(z&&f[z.von]){
-    e=f[z.von];
+    e=f[z.von];var her=U.still?null:brMitte(e);
     /* en passant: Bauer zieht schräg auf ein leeres Feld */
-    if(e.dataset.c.toLowerCase()==='p'&&(z.von&7)!==(z.nach&7)&&!f[z.nach]){var w=(z.von&56)|(z.nach&7);if(f[w]){geschlagen(f[w]);f[w]=null}}
-    if(f[z.nach])geschlagen(f[z.nach]);
+    if(e.dataset.c.toLowerCase()==='p'&&(z.von&7)!==(z.nach&7)&&!f[z.nach]){var w=(z.von&56)|(z.nach&7);if(f[w]){geschlagen(f[w],her);f[w]=null}}
+    if(f[z.nach])geschlagen(f[z.nach],her);
+    if(U.fang)brAnlauf(e.firstChild,240);
     f[z.nach]=e;f[z.von]=null;
     e.style.zIndex=2;if(U.oben&&U.oben!==e)U.oben.style.zIndex='';U.oben=e;
     if(e.dataset.c.toLowerCase()==='k'&&Math.abs(z.nach-z.von)===2){
@@ -61,7 +70,7 @@ function stelle(S,letzt){
 function beute(S){
   var da=[{},{}],raus=['',''],punkte=[0,0],i,c,s,t;
   for(i=0;i<64;i++){c=S.b.charAt(i);if(c==='.')continue;s=farbe(c);t=c.toLowerCase();da[s][t]=(da[s][t]||0)+1;punkte[s]+=WERT[t]}
-  for(s=0;s<2;s++)['q','r','b','n','p'].forEach(function(t){for(i=da[s][t]||0;i<ANFANG[t];i++)raus[s]+=svg(s?t:t.toUpperCase())});
+  for(s=0;s<2;s++)['q','r','b','n','p'].forEach(function(t){for(i=da[s][t]||0;i<ANFANG[t];i++)raus[s]+='<span data-t="'+(s?t:t.toUpperCase())+'">'+svg(s?t:t.toUpperCase())+'</span>'});
   return{raus:raus,vor:punkte[0]-punkte[1]};
 }
 function meine(S,feld){var c=S.b.charAt(feld);return c!=='.'&&farbe(c)===S.w}
@@ -142,11 +151,12 @@ return{
       U.still=sprung||REDUCE;U.brett.classList.toggle('still',U.still);
       stelle(S,neuerZug&&!sprung?ctx.letzt:null);
       var be=beute(S);U.beute[0].innerHTML=be.raus[dreh?1:0];U.beute[1].innerHTML=be.raus[dreh?0:1];
+      if(U.fang){var neuDa=U.fang.tab.querySelectorAll('[data-t="'+U.fang.c+'"]');if(neuDa.length)neuDa[neuDa.length-1].classList.add('kommt')}
       U.schach=REGELN.schach(S);
       if(U.still){void U.brett.offsetWidth;U.brett.classList.toggle('still',REDUCE)}
       if(!sprung&&ctx.letzt){
         var weniger=U.figurenZahl>64-(S.b.split('.').length-1);
-        Ton.spiel(weniger?'stempel':'karte',{laut:weniger?.6:.5});if(U.schach>=0&&!ctx.ende)Ton.spiel('gut',{laut:.5,nach:.15});
+        if(!weniger||REDUCE)Ton.spiel('karte',{laut:.5});if(U.schach>=0&&!ctx.ende)Ton.spiel('gut',{laut:.5,nach:.15});
       }
       U.figurenZahl=64-(S.b.split('.').length-1);
     }
@@ -165,4 +175,4 @@ return{
 };
 })();
 </script>
-<script src="brett-runde.js?v=4"></script><script src="party.js?v=8"></script><script src="team.js?v=21"></script><script>los()</script></body></html>
+<script src="brett-runde.js?v=5"></script><script src="party.js?v=9"></script><script src="team.js?v=21"></script><script>los()</script></body></html>

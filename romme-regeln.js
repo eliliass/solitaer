@@ -368,7 +368,7 @@ var REGELN=(function(){
     var weg=stufe>2?gesehen(S,p):null,nach=(p+1)%S.n;
     kann.forEach(function(c){
       var w;
-      w=naehe(h,c)+(drin[kid(c)]?10:0)+(offen?-kosten(c)*(stufe>2?T.offk:.25):kosten(c)*.1)+Math.random()*.5;
+      w=naehe(h,c)+(drin[kid(c)]?10:0)+(offen?-kosten(c)*(stufe>2?T.offk:.25):kosten(c)*.1)+Math.random()*(stufe===2?3.5:.5)/* mittel wirft auch mal nach Gefühl */;
       if(S.melds.some(function(m){return anlegen(m,[c])}))w+=1.5;
       if(stufe>2){
         /* zusätzlich: zählen, wie viele passende Karten noch im Spiel sein können */
@@ -412,7 +412,8 @@ var REGELN=(function(){
       }
       return{t:'zieh'};
     }
-    var mag=stufe>1||S.pflicht!==null||Math.random()<.45;
+    /* mittel übersieht ab und zu, dass etwas auf den Tisch kann */
+    var mag=stufe>2||S.pflicht!==null||Math.random()<(stufe===1?.45:.72);
     if(!offen){
       b=mag&&raus(h,S.erst,S.pflicht);if(b)return{t:'leg',g:b.g};
       return S.pflicht!==null?{t:'zurueck'}:werfen(S,p,stufe);
@@ -431,9 +432,7 @@ var REGELN=(function(){
     }
     return werfen(S,p,stufe);
   }
-  function bot(S,stufe,ms){
-    var z=botZug(S,stufe||2);return z;
-  }
+  function bot(S,stufe){return botZug(S,stufe||2)}
 
   return{min:2,max:4,standard:2,start:start,dran:dran,zuege:zuege,tue:tue,ende:ende,bot:bot,
     /* für die Anzeige und die Prüfung */

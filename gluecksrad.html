@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Glücksrad – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=4"><link rel="stylesheet" href="casino-schnell.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=5"><link rel="stylesheet" href="casino-schnell.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
-<script src="ton.js?v=6"></script><script src="fx.js?v=1"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=2"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=5"></script><script src="casino-schnell.js?v=1"></script>
+<script src="ton.js?v=6"></script><script src="fx.js?v=2"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=3"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=6"></script><script src="casino-schnell.js?v=1"></script>
 <script>
 (function(){
 var C=Casino,RA=CS.RA,busy=false,N=20,G=360/N,w0=C.lies('ra_w',0),W0=0;
@@ -13,7 +13,7 @@ function heute(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-
 /* der Gratisdreh ist verdient: erst nach einer fertigen Partie am selben Tag */
 function offen(){return C.lies('ra_tag','')!==heute()}
 function frei(){return offen()&&Kasse.heute()>0}
-C.los({id:'ra',name:'Glücksrad',neu:bereit,
+C.los({auto:true,id:'ra',name:'Glücksrad',neu:bereit,
   regeln:['Hast du heute schon eine Partie gespielt, drehst du einmal gratis. Auf dem goldenen Rad gewinnt jedes Feld.','Danach drehst du mit einem Chip als Einsatz.','Das Feld oben am Zeiger zählt: Einsatz mal Zahl. Bei der Niete ist der Einsatz weg.','Tipp aufs Rad, wenn es dir zu lange dauert.'],
   gewinne:[['×5','1 von 20 Feldern'],['×2','3 von 20 Feldern'],['×1,5','3 von 20 Feldern'],['×1,2','2 von 20 Feldern'],['×1 oder ×0,5','2 von 20 Feldern']],
   ehrlich:'Jedes der 20 Felder kommt gleich oft. Im Schnitt kommen 97 % zurück. Beim Gratisrad gewinnst du im Schnitt gut 1.000 Chips.'});

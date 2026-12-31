@@ -97,3 +97,13 @@
 .zsitze.n5,.zsitze.n6{gap:4px}.lobby .zsitze.n6 .zs{padding:10px 1px 8px}.zsitze.n6 .zs i{width:42px;height:42px;font-size:18px}.zsitze.n6 .zs b{font-size:11.5px}.zsitze.n6 .zs em{width:18px;height:18px;font-size:14px}
 /* Das Topfschild behält seine eigene Breite und bleibt so in der Mitte */
 .pk-raum>.pk-topf>*{position:relative;left:auto;top:auto;flex:none}.pk-topf small{white-space:normal;max-width:min(46vw,260px);margin:1px auto 0;line-height:1.25}
+
+/* Handy quer: Tisch links über die ganze Höhe, Bedienung als Spalte rechts */
+@media(orientation:landscape) and (max-height:480px) and (min-width:560px){
+  .szene>.br-poker{grid-template-rows:44px minmax(0,1fr);grid-template-areas:"feld feld" "feld feld"}
+  .szene .br-poker>.br-info{display:none}
+  .pk{flex-direction:row;gap:14px}.pk-leiste{width:256px;height:auto;margin:0;padding-top:44px;justify-content:flex-end;gap:6px}
+  .pk-blatt{height:auto;min-height:20px;line-height:1.25;white-space:normal;font-size:14px;margin:auto 0}.pk-regler{height:38px}.pk-regler input{height:38px}
+  .pk-schnell{grid-template-columns:1fr 1fr}.pk-schnell button{height:38px;font-size:13px}.pk-tasten{gap:6px;grid-auto-columns:auto;grid-template-columns:.85fr 1fr 1.15fr}.pk-tasten button{height:56px;font-size:14px;padding:0 2px;border-radius:16px}.pk-tasten small{font-size:13px}
+  .pk-warte{height:138px}.pk-s{gap:5px}.pk-schild b{font-size:12.5px}.pk-schild span{font-size:15px}.pk-e{--sw:20px}.pk-e b{font-size:13px}.pk-topf{--sw:20px;font-size:13px}.pk-topf b{font-size:16px}.pk-hinweis{font-size:12px}.pk-sp i{font-size:12px;padding:2px 9px 3px}
+}

@@ -34,3 +34,7 @@
 .sa-fig .sa-svg{transform:scale(1.04) translateY(-2%);filter:drop-shadow(1.5px 3px 1.5px #1a0a0299)}
 .sa-glanz{fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:2}
 .sa-beute{background:#0003;border-radius:11px;height:26px}.sa-beute:empty{background:none}
+
+.sa-beute{align-items:center;height:32px;width:auto;max-width:100%;padding:0 12px;box-sizing:border-box;border-radius:12px}.sa-beute:not(:empty){background:linear-gradient(#e9d2a6,#c99f68);box-shadow:inset 0 1px 0 #fff8,inset 0 0 0 1px #7a4a2c66,0 2px 6px #0006}
+.sa-beute span{display:block;width:32px;height:32px;margin:0 -5px;flex:0 1 32px}.sa-beute span svg{width:100%;height:100%;margin:0;filter:drop-shadow(0 1.5px 1px #2a120599)}.sa-beute .kommt{opacity:0}
+.sa-brett{--b:min(calc(var(--w,340px) - 8px),calc(var(--h,400px) - 74px))}

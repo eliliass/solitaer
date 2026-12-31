@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex"><title>Domino – Spieleabend</title>
 <link rel="stylesheet" href="tisch.css?v=10"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><link rel="stylesheet" href="domino.css?v=1"><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
-<script src="ton.js?v=6"></script><script src="konto.js?v=15"></script><script src="kasse.js?v=2"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=4"></script><script src="domino-regeln.js?v=2"></script>
+<script src="ton.js?v=6"></script><script src="konto.js?v=15"></script><script src="kasse.js?v=3"></script><script src="fx.js?v=2"></script><script src="zahl.js?v=4"></script><script src="domino-regeln.js?v=2"></script>
 <script>
 /* Domino: die Kette liegt in Schlangenlinien und wird immer so verkleinert, dass sie ganz zu sehen ist. */
 /* wer mitspielt, hängt davon ab, wer gerade am Tisch sitzt */
@@ -34,7 +34,7 @@ var SPIEL={name:'Domino',kanal:'domino',pre:'dom_',teams:false,cfg:{n:2,zieh:tru
     if(G.phase!=='play')return;var id=H.seats[G.turn];if(id&&present(id))return;
     botT=setTimeout(function(){act(G,G.turn,botAct(G,G.turn));publish()},G.last&&G.last.t==='zieh'?650:G.kette.length?1250:1900);
   }};
-</script><script src="tisch.js?v=17"></script>
+</script><script src="tisch.js?v=18"></script>
 <script>
 var U=40;/* Kantenlänge eines halben Steins auf dem Brett, bevor verkleinert wird */
 var PUNKTE=[[],[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
@@ -230,7 +230,7 @@ function tafel(v,G,m){
   var zeilen=l.map(function(p){return '<div class="'+(p===r.sieger?'s1':'')+'" style="--t:'+FARBE[p]+'"><span class="wn">'+esc(nameOf(v,p,m))+'</span>'+(p===r.sieger&&r.plus?'<em>+'+r.plus+'</em>':'')+'<b>'+G.punkte[p]+'</b><div class="rest">'+(G.hands[p].length?G.hands[p].map(mini).join('')+'<small>'+r.werte[p]+(r.werte[p]===1?' Auge':' Augen')+'</small>':'<small>keine Steine</small>')+'</div></div>'}).join('');
   if(!openPanel('end'+G.id,'<h2>'+titel+'</h2><p>'+warum+'</p><div class="erg">'+zeilen+'</div><p class="ziel">Ziel: '+G.o.target+' Punkte</p><div class="row"><button class="go" id="next">'+(match?'Neues Spiel':'Nächste Runde')+'</button></div>'))return;
   Ton.spiel(ich?'sieg':r.sieger===null?'frei':'schade',{nach:.1});
-  if(match&&G.aktiv.indexOf(m)>=0)werten(G.gid&&G.gid+'-'+G.id,ich?300:0,ich);
+  if(G.aktiv.indexOf(m)>=0){if(match)werten(G.gid&&G.gid+'-'+G.id,ich?300:0,ich);else rundeZaehlt(G.gid&&G.gid+'r'+G.id)}
   on('next',function(b){b.disabled=true;setTimeout(function(){b.disabled=false},2500);doAct({t:'next'})});if(ich)feiern();
 }
 /* ---------- Anzeige ---------- */

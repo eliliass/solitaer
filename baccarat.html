@@ -3,14 +3,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Baccarat – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=4"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=5"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
-<script src="ton.js?v=6"></script><script src="fx.js?v=1"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=2"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=5"></script>
+<script src="ton.js?v=6"></script><script src="fx.js?v=2"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=3"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=6"></script>
 <script>
 (function(){
 var C=Casino,BA=CR.BA,E={},busy=false,L=[],W,H,M={},R=null,ALT=C.lies('ba_alt',[]);if(!Array.isArray(ALT))ALT=[];
 var ART=['spieler','gleich','bank'],TITEL={spieler:'Spieler',gleich:'Gleich',bank:'Bank'},ZU={spieler:'1 : 1',gleich:'8 : 1',bank:'0,95 : 1'};
-C.los({id:'ba',name:'Baccarat',neu:bereit,
+C.los({auto:true,id:'ba',name:'Baccarat',neu:bereit,
   regeln:['Setze darauf, wer näher an 9 kommt: Spieler oder Bank. Oder auf Gleichstand.','Bilder und Zehnen zählen 0, das Ass 1. Von der Summe gilt nur die letzte Ziffer: 7 und 8 sind 5.','Beide bekommen zwei Karten. Bei 8 oder 9 ist sofort Schluss.','Sonst nimmt der Spieler bis 5 eine dritte Karte. Die Bank zieht nach einer festen Tabelle. Du musst nichts entscheiden.','Bei Gleichstand bekommst du Einsätze auf Spieler und Bank zurück.'],
   gewinne:[['Spieler','1 zu 1'],['Bank','0,95 zu 1'],['Gleichstand','8 zu 1']],
   ehrlich:'Acht Decks, vor jeder Runde neu gemischt. Vorteil der Bank: 1,06 % auf Bank, 1,24 % auf Spieler, 14,4 % auf Gleichstand.'});
@@ -66,10 +66,16 @@ async function geben(){
   if(busy)return;var s=summe();if(!s||!C.ab(s))return;busy=true;var alt=!!R;if(R)raeume();
   R=BA.spiel();var z=BA.auszahlung(E,R.sieger);C.dazu(z);ALT.push(R.sieger[0]);ALT=ALT.slice(-240);C.schreib('ba_alt',ALT);
   ART.forEach(function(a){Q(a).disabled=true});C.fuss('zu',[{t:'Leeren',kl:'schmal',aus:true},{t:'Geben',kl:'go',aus:true}]);C.text('');if(alt)await C.warte(260);
-  function karte(seite,nr,w){var c=(seite?R.b:R.p)[nr],k=B.add(C.gesicht(c),{x:M.sx,y:M.sy,r:-30,f:180,s:.5});k.seite=seite;k.nr=nr;L.push(k);var t=ziel(k);t.f=0;B.to(k,t,{R:.5,z:.85,wait:w,zi:10+nr});Ton.spiel('gib',{nach:w+.05,links:seite?.3:-.3})}
+  function karte(seite,nr,w,zu){var c=(seite?R.b:R.p)[nr],k=B.add(C.gesicht(c),{x:M.sx,y:M.sy,r:-30,f:180,s:.5});k.seite=seite;k.nr=nr;L.push(k);var t=ziel(k);t.f=zu?180:0;B.to(k,t,{R:.5,z:.85,wait:w,zi:10+nr});Ton.spiel('gib',{nach:w+.05,links:seite?.3:-.3});return k}
+  /* die dritte Karte entscheidet: erst verdeckt hinlegen, dann langsam aufdecken */
+  async function dritte(seite,text){
+    C.text(text,'heiss');var k=karte(seite,2,.05,!C.RM);if(C.RM){await C.warte(720);return}
+    await C.warte(620);Ton.spiel('herz');C.ruettel(14);B.to(k,{s:1.1},{R:.3,z:.6});await C.warte(480);Ton.spiel('herz',{laut:1});await C.warte(330);
+    var t=ziel(k);t.f=0;t.s=t.s||1;B.to(k,t,{R:.85,z:.95});Ton.spiel('karte',{laut:.7});await C.warte(720);
+  }
   karte(0,0,.02);karte(1,0,.36);karte(0,1,.7);karte(1,1,1.04);await C.warte(1560);stand(BA.punkte(R.p.slice(0,2)),BA.punkte(R.b.slice(0,2)));await C.warte(500);
-  if(R.p[2]!==undefined){C.text('Spieler zieht');karte(0,2,.05);await C.warte(720);stand(BA.punkte(R.p),BA.punkte(R.b.slice(0,2)));await C.warte(350)}
-  if(R.b[2]!==undefined){C.text('Bank zieht');karte(1,2,.05);await C.warte(720);stand(BA.punkte(R.p),BA.punkte(R.b));await C.warte(350)}
+  if(R.p[2]!==undefined){await dritte(0,'Spieler zieht …');stand(BA.punkte(R.p),BA.punkte(R.b.slice(0,2)));await C.warte(350)}
+  if(R.b[2]!==undefined){await dritte(1,'Bank zieht …');stand(BA.punkte(R.p),BA.punkte(R.b));await C.warte(350)}
   Q(R.sieger).classList.add('sieg');perlen(true);
   if(R.sieger!=='gleich')L.forEach(function(k){k.el.classList.toggle('blass',k.seite===(R.sieger==='bank'?0:1))});
   ART.forEach(function(a){if(a!==R.sieger&&!(R.sieger==='gleich'))Q(a).querySelector('.ein').innerHTML=''});

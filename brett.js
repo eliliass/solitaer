@@ -108,9 +108,11 @@ function feiern(){
 /* Tafel am Rundenende. o: titel, zeilen (HTML), knopf, sieg, ton, punkte, zaehlt */
 function tafel(G,o){
   if(!openPanel('end'+G.round,'<h2>'+o.titel+'</h2>'+(o.unter?'<p>'+o.unter+'</p>':'')+'<div class="stand '+(o.kl||'')+'">'+o.zeilen.join('')+'</div><div class="row"><button class="go" id="next">'+o.knopf+'</button></div>'))return;
-  if(o.ton)Ton.spiel(o.ton,{nach:.2});if(o.zaehlt)werten(G.gid&&G.gid+G.round,o.sieg?o.punkte:0,o.sieg);
-  on('next',function(){doAct({t:'next'})});if(o.sieg)feiern();
+  if(o.ton)Ton.spiel(o.ton,{nach:.2});if(o.zaehlt)werten(G.gid&&G.gid+G.round,o.sieg?o.punkte:0,o.sieg);else rundeZaehlt(G.gid&&G.gid+'r'+G.round);
+  on('next',function(){doAct({t:'next'})});if(o.sieg)feiern();else if(o.ton==='frei')rundensieg();
 }
+/* gewonnene Runde: ein kurzer Schauer, das große Feuerwerk bleibt dem Spielsieg */
+function rundensieg(){[.5,.24,.76].forEach(function(f,i){later(180+i*190,function(){var x=T.W*f,y=T.cy*(i?.62:.46);T.S.ring(x,y,8,80,GOLD,{lw:4});T.S.sparks(x,y,24,GOLD,480);T.S.confetti(x,y,14,BUNT,360)})})}
 function render(){
   if(gone)return;
   var v=view;

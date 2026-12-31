@@ -173,3 +173,22 @@
 .vp{gap:8px}.vp-tab{padding:3px;border-radius:16px}.vp-tab table{border-radius:13px}.vp-tab tbody{display:grid;grid-template:repeat(3,var(--vz)) / repeat(3,1fr);grid-auto-flow:column}.vp-tab tr{display:flex;align-items:center;gap:6px;padding:0 10px;border-left:1px solid #ffffff14}.vp-tab table tr td{height:auto;padding:0;background:none!important;font-size:12px;white-space:nowrap}.vp-tab table tr td:nth-child(2){display:none}.vp-tab td:first-child{flex:1}.vp-tab tr:nth-child(odd){background:#ffffff0b}.vp-tab tr.an{background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a))}.au{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:16px}.gt{width:var(--gw,200px);grid-template-columns:1fr}.hebel{display:none}}
 
 .cserie svg{width:12px;height:14px;vertical-align:-2px;margin-right:5px}
+
+/* ---------- Jackpot, Schnellmodus, Überspringen ---------- */
+.cjack{position:relative;z-index:2;flex:none;align-self:center;display:flex;align-items:center;gap:9px;height:30px;margin:6px 0 0;padding:0 12px 0 14px;border:0;border-radius:15px;color:#ffe6b0;cursor:pointer;font:800 11px/1 -apple-system,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;
+  background:linear-gradient(#3a0a08,#160202);box-shadow:inset 0 0 0 1.5px #e9bf5e,inset 0 0 0 3.5px #160202,inset 0 0 16px #ff3a2044,0 0 16px #ff5a2a40,0 3px 8px #0007}
+.cjack::before,.cjack::after{content:"";width:6px;height:6px;border-radius:50%;background:#ffd566;box-shadow:0 0 8px #ffb020;animation:birne 1s steps(2,jump-none) infinite}.cjack::after{animation-delay:-.5s;order:3}@keyframes birne{from{opacity:1}to{opacity:.25}}
+.cjack b{display:flex;gap:1.5px;font:800 17px/22px ui-monospace,Menlo,Consolas,monospace;letter-spacing:0;color:#ff8a55;text-shadow:0 0 8px #ff4a20}
+.cjack i{display:block;width:14px;height:22px;overflow:hidden;font-style:normal;text-align:center;border-radius:3px;background:linear-gradient(#000,#2a0d08 50%,#000)}.cjack i u{display:block;text-decoration:none;transition:transform .7s cubic-bezier(.3,.9,.3,1)}.cjack s{text-decoration:none;width:6px;text-align:center}
+.platzt .cjack{animation:platzt .16s linear infinite}@keyframes platzt{0%{transform:scale(1.25) rotate(-2.5deg)}50%{transform:scale(1.32) rotate(2.5deg)}100%{transform:scale(1.25) rotate(-2.5deg)}}
+.cfeier.jp{background:radial-gradient(circle,#6a1206f2,#1a0301fa 75%)}.cfeier.jp .cstrahlen{background:repeating-conic-gradient(#ff7a3a3a 0 7deg,transparent 7deg 18deg);animation-duration:7s}
+.cserie{top:98px}
+.cauto{background:none!important;padding:0!important;border:0;width:52px;height:60px;display:grid;place-content:center;justify-items:center;gap:1px;cursor:pointer;color:#fff}.cfuss .cauto svg{width:31px;height:31px}.cauto .r{fill:#0005;stroke:#e9bf5e;stroke-width:1.8}.cauto .p{fill:#ffe08a}.cauto small{font-size:10.5px!important;font-weight:700;opacity:.8;line-height:1;margin:0!important}
+.cas .cauto:disabled{opacity:.35}.cauto.an .r{fill:#f3c545;stroke:#fff6d5}.cauto.an .p{fill:#2a1a00}.cauto.an svg{filter:drop-shadow(0 0 9px #ffb020)}.coben.zu:has(.cauto.an){opacity:1}.coben.zu:has(.cauto.an) .cwahl{opacity:.45}
+.coben.leiste:has(.cauto){grid-auto-columns:minmax(0,1fr)}.coben.leiste:has(.cauto) .cwahl{width:100%}
+.cfuss button:disabled{pointer-events:none}.cfuss .cunten button.stopp{background:linear-gradient(#e0475a,#97202f);box-shadow:inset 0 1px #fff6,0 6px 20px #0005}
+@media(max-width:374px){.cauto{width:44px}.cwahl{width:50px}}
+@media(max-height:700px) and (orientation:portrait){.cjack{height:26px;margin-top:3px}.cjack b{font-size:15px;line-height:19px}.cjack i{height:19px;width:12px}.cserie{top:88px}}
+@media(min-width:700px) and (min-height:700px){.cjack{height:42px;border-radius:21px;font-size:14px;padding:0 20px;gap:13px}.cjack b{font-size:25px;line-height:32px}.cjack i{height:32px;width:20px}.cserie{top:122px;font-size:17px}.cauto{width:66px}.cfuss .cauto svg{width:38px;height:38px}.cauto small{font-size:13px!important}}
+@media(max-height:500px) and (orientation:landscape){#app.cas>.cjack{position:absolute;left:50%;top:max(6px,env(safe-area-inset-top));margin:5px 0 0;transform:translateX(-50%);z-index:3}.platzt .cjack{animation:none}.cserie{top:52px}#app.cas .cauto{width:42px;height:54px}#app.cas .cfuss .cauto svg{width:26px;height:26px}}
+.platzt .cfuss,.platzt .cfeld{pointer-events:none}

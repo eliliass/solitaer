@@ -116,3 +116,11 @@ button.elb-bauz:disabled{opacity:.42}
 }
 
 @media(max-height:700px) and (orientation:portrait){.elb-wuerfel{--d:22px;gap:6px;right:2px}.elb-summe{right:6px;bottom:36px;min-width:28px;height:28px;font-size:15px}}
+
+/* Handy quer: Kopfzeile, Leute, Hand und Knöpfe rechts untereinander */
+@media(orientation:landscape) and (max-height:480px) and (min-width:560px){
+  .szene>.br-elbland{grid-template-columns:minmax(0,1fr) 256px;grid-template-rows:38px auto auto minmax(0,1fr) auto;grid-template-areas:"feld ." "feld leute" "feld hand" "feld info" "feld fuss";row-gap:6px;align-items:center}
+  .br-elbland .br-feld{grid-area:feld;align-self:stretch;height:100%}.br-elbland .br-leute{grid-area:leute}.elb-hand{grid-area:hand}.br-elbland .br-info{grid-area:info}.br-elbland .br-fuss{grid-area:fuss}
+  .br-elbland .br-leute{flex-wrap:nowrap}.br-elbland .br-leute .br-wer{flex:1 1 0;padding:4px 3px}.br-elbland .br-info{align-self:center}
+  .elb-ansage{right:270px}
+}

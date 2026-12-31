@@ -10,3 +10,6 @@ button.lt-w:disabled{opacity:1}
 .lt-w i{width:11px;height:11px;border-radius:50%;background:#24070f;place-self:center;opacity:0}
 .lt-w i.an{opacity:1}
 .lt-w.leer i:nth-child(odd){opacity:.16}
+
+/* Handy quer: Würfel neben dem Brett, so darf das Brett größer sein */
+@media(orientation:landscape) and (max-height:480px) and (min-width:560px){.br-leitern .br-feld{flex-direction:row;gap:16px}.lt-brett{width:min(var(--w) - 90px,(var(--h) - 8px)*1044/1122)}}

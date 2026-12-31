@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Schiffe versenken – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="party.css?v=4"><link rel="stylesheet" href="brett-runde.css?v=2"><link rel="stylesheet" href="schiffe.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="party.css?v=4"><link rel="stylesheet" href="brett-runde.css?v=3"><link rel="stylesheet" href="schiffe.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
-<script src="ton.js?v=6"></script><script src="konto.js?v=15"></script><script src="kasse.js?v=2"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=4"></script><script src="schiffe-regeln.js?v=1"></script>
+<script src="ton.js?v=6"></script><script src="konto.js?v=15"></script><script src="kasse.js?v=3"></script><script src="fx.js?v=2"></script><script src="zahl.js?v=4"></script><script src="schiffe-regeln.js?v=1"></script>
 <script>
 /* Schiffe versenken: Anzeige. ctx.ich = -1 zeigt nie eine Flotte, solange gespielt wird */
 var BRETT=(function(){
@@ -45,6 +45,32 @@ var BRETT=(function(){
       var kl=(s[i]==='1'?'wasser':s[i]==='2'?'treffer':s[i]==='3'?'treffer tot':'')+(i===letzter?' zuletzt'+(neu?' frisch':''):'');
       if(z[i].className!==kl)z[i].className=kl;
     }
+  }
+  /* Einschlag: die Granate fällt, dann Fontäne im Wasser oder Feuerball mit Splittern und Rauch. Bei "versenkt" brennt das ganze Schiff */
+  function einschlag(brett,i,e,mein,j){
+    var f=brett.querySelector('.sv-felder').children[i];
+    if(REDUCE||document.hidden||!f.animate){Ton.spiel(e===1?'gib':e===3?'knall':'stempel',{laut:.5});return}
+    var r=f.getBoundingClientRect(),g=r.width,d=document.createElement('div'),n,w,s,T0=230;d.className='sv-schlag';d.style.cssText='left:'+(r.left+g/2)+'px;top:'+(r.top+g/2)+'px';
+    function teil(kl,b,kf,ms,wart,ease){var x=document.createElement('i');x.className=kl;x.style.cssText='width:'+b+'px;height:'+b+'px;margin:'+-b/2+'px';d.appendChild(x);x.animate(kf,{duration:ms,delay:wart,easing:ease||'cubic-bezier(.15,.7,.3,1)',fill:'forwards'});return x}
+    brett.classList.add('fliegt');var tot=e===3&&brett.classList.contains('sv-gross')&&brett.querySelector('.sv-schiff[data-s="'+j+'"]');if(tot)tot.style.visibility='hidden';
+    teil('sv-granate',g*.42,[{transform:'translate('+-g*2.4+'px,'+-g*6+'px) scale(2.6)',opacity:0},{opacity:1,offset:.25},{transform:'none',opacity:1}],T0,0,'cubic-bezier(.5,0,.9,.6)').animate([{visibility:'visible'},{visibility:'hidden'}],{delay:T0,duration:1,fill:'forwards'});
+    if(e===1){
+      for(n=0;n<2;n++)teil('sv-ring',g*2.2,[{transform:'scale(.1)',opacity:.9},{transform:'scale(1)',opacity:0}],620+n*160,T0+n*110);
+      var gis=teil('sv-gischt',g*.9,[{transform:'scale(.5,.05)',opacity:1},{transform:'scale(1,1)',opacity:1,offset:.38,easing:'cubic-bezier(.5,0,.9,.6)'},{transform:'scale(1.25,.1)',opacity:0}],640,T0);gis.style.height=g*2.5+'px';gis.style.marginTop=-g*2.4+'px';
+      for(n=0;n<18;n++){w=(Math.random()-.5)*1.5;s=g*(2.7-Math.abs(w)*1.6)*(.55+Math.random()*.55);teil('sv-tropfen',g*(.16+Math.random()*.2),[{transform:'none',opacity:1,easing:'cubic-bezier(.1,.7,.4,1)'},{transform:'translate('+Math.sin(w)*s*.7+'px,'+-s+'px)',opacity:1,offset:.45,easing:'cubic-bezier(.6,0,.9,.5)'},{transform:'translate('+Math.sin(w)*s*1.3+'px,'+g*.3+'px) scale(.5)',opacity:0}],600+Math.random()*260,T0)}
+    }else{
+      teil('sv-feuer',g*(e===3?4.4:3),[{transform:'scale(.1)',opacity:1},{transform:'scale(1)',opacity:1,offset:.4},{transform:'scale(1.15)',opacity:0}],520,T0);
+      teil('sv-ring heiss',g*(e===3?6:3.8),[{transform:'scale(.1)',opacity:1},{transform:'scale(1)',opacity:0}],560,T0);
+      for(n=0;n<(e===3?16:9);n++){w=Math.random()*6.283;s=g*(1+Math.random()*(e===3?2.4:1.4));teil('sv-splitter',g*(.12+Math.random()*.16),[{transform:'none',opacity:1},{transform:'translate('+Math.cos(w)*s+'px,'+(Math.sin(w)*s+g*.4)+'px) rotate('+(Math.random()*700-350)+'deg)',opacity:0}],520+Math.random()*260,T0)}
+      for(n=0;n<4;n++)teil('sv-rauch',g*(1+n*.25),[{transform:'scale(.3)',opacity:0},{opacity:.7,offset:.25},{transform:'translate('+(n%2?1:-1)*g*.35+'px,'+-g*(1.1+n*.45)+'px) scale(1.25)',opacity:0}],1000+n*140,T0+140+n*90,'ease-out');
+    }
+    document.body.appendChild(d);setTimeout(function(){d.remove()},1900);
+    setTimeout(function(){
+      brett.classList.remove('fliegt');if(tot)tot.style.visibility='';
+      Ton.spiel(e===1?'zisch':e===3?'knall':'stempel',{laut:e===3?.9:e===1?.5:.8});if(e===2)Ton.spiel(mein?'gut':'schade',{laut:.35,nach:.12});
+      if(e>1){var k=e===3?7:4;brett.animate([{transform:'none'},{transform:'translate('+k+'px,'+-k+'px)'},{transform:'translate('+-k+'px,'+k*.6+'px)'},{transform:'translate('+k*.4+'px,0)'},{transform:'none'}],{duration:e===3?420:280});if(navigator.vibrate)navigator.vibrate(e===3?[40,30,80]:30)}
+      if(e===3)[].forEach.call(brett.querySelectorAll('.sv-felder>.tot'),function(x,j){x.animate([{filter:'brightness(1)'},{filter:'brightness(2.4)',transform:'scale(1.25)'},{filter:'none',transform:'none'}],{duration:460,delay:j*22})});
+    },T0);
   }
   function flotteBild(S,p,titel){ /* welche Schiffe von p schwimmen noch: das wird angesagt, ist also offen */
     return '<div class="sv-liste"><b>'+titel+'</b>'+L.map(function(l,j){var weg=S.ph==='schuss'&&REGELN.versenkt(S,1-p,j);
@@ -119,9 +145,7 @@ var BRETT=(function(){
       gross.classList.toggle('scharf',!auf&&c.darf);
       wurzel.classList.toggle('verdeckt',ich<0&&!c.ende);
       if(neu&&c.letzt&&c.letzt.zug.t==='schuss'&&l){
-        if(l.e===1)Ton.spiel('gib',{laut:.5});
-        else if(l.e===3)Ton.spiel('stempel',{laut:.7});
-        else Ton.spiel(l.p===ich||ich<0?'gut':'schade',{laut:.6});
+        einschlag(l.p===wer?gross:klein,l.i,l.e,l.p===ich||ich<0,l.j);
       }
       el.dataset.z=String(c.z);
     },
@@ -151,4 +175,4 @@ var BRETT=(function(){
   };
 })();
 </script>
-<script src="brett-runde.js?v=4"></script><script src="party.js?v=8"></script><script src="team.js?v=21"></script><script>los()</script></body></html>
+<script src="brett-runde.js?v=5"></script><script src="party.js?v=9"></script><script src="team.js?v=21"></script><script>los()</script></body></html>

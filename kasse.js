@@ -1,7 +1,7 @@
 /* Chip-Kasse: Casino-Chips werden in den anderen Spielen verdient, geschenkt wird nichts.
    Nach konto.js laden. Jedes Spiel, das Konto.buchen aufruft, zahlt von selbst; die Brettspiele rufen Kasse.partie in brett-runde.js. */
 var Kasse=(function(){
-var SCHLUESSEL='casino_kasse',PARTIE=150,SIEG=250,PAUSE=45000;
+var SCHLUESSEL='casino_kasse',PARTIE=150,SIEG=250,RUNDE=75,PAUSE=45000;
 var AUFTRAEGE=[
   {id:'p',t:'Spiel 3 Partien zu Ende',ziel:3,lohn:600},
   {id:'s',t:'Gewinne eine Partie',ziel:1,lohn:500},
@@ -22,7 +22,16 @@ function melde(){try{window.dispatchEvent(new Event('kasse'))}catch(e){}}
 function zahl(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,'.')}
 
 function geld(){return Math.floor(lies().chips)}
-function ab(n){var k=lies();if(n>k.chips)return false;k.chips-=n;k.gesetzt=(k.gesetzt||0)+n;schreib(k);return true}
+function ab(n){var k=lies();if(n>k.chips)return false;k.chips-=n;k.gesetzt=(k.gesetzt||0)+n;topfen(k,n);schreib(k);return true}
+/* Gemeinsamer Jackpot: aus jedem Casino-Einsatz wandert 1 % in den Topf, die ersten 2.000 legt das Haus hinein.
+   Wer viel setzt, trifft ihn öfter: Chance = Einsatz / 150.000. Ausgezahlt wird sofort, gezeigt nach der Runde (geplatzt). */
+var TOPF=2000,TEILER=150000;
+function topfen(k,n){
+  k.topf=(k.topf>=TOPF?k.topf:TOPF)+n*.01;
+  if(Math.random()<n/TEILER){var g=Math.floor(k.topf);k.chips+=g;k.platzt=(k.platzt||0)+g;k.topf=TOPF}
+}
+function topf(){var t=lies().topf;return Math.floor(t>=TOPF?t:TOPF)}
+function geplatzt(weg){var k=lies(),g=k.platzt||0;if(weg&&g){k.platzt=0;schreib(k)}return g}
 function dazu(n){if(!n)return;var k=lies();k.chips+=n;schreib(k)}
 function rang(){
   var g=lies().gesetzt||0,i=0;while(i<RAENGE.length-1&&g>=RAENGE[i+1][0])i++;
@@ -34,6 +43,19 @@ function auftraege(){var k=lies();return AUFTRAEGE.map(function(a){return{t:a.t,
 function pruefe(k,zeilen){
   AUFTRAEGE.forEach(function(a){if(!k.fertig[a.id]&&stand(a,k)>=a.ziel){k.fertig[a.id]=1;k.chips+=a.lohn;k.verdient=(k.verdient||0)+a.lohn;zeilen.push(['Auftrag: '+a.t,a.lohn])}});
 }
+/* Eine Runde (Level, Hand) mitten in einer längeren Partie ist fertig: sie wird gemerkt und am Ende der Partie ausgezahlt
+   oder sobald man das Spiel verlässt. Bezahlt wird beim Öffnen der nächsten Seite, so geht auch nichts verloren, wenn die App einfach zugeht. */
+function runde(schluessel,lohn){
+  var k=lies(),r=k.runden||[],o=k.offen||{n:0,summe:0,spiel:''};if(!schluessel||r.indexOf(schluessel)>=0)return;
+  r.push(schluessel);k.runden=r.slice(-60);o.n++;o.summe+=lohn||RUNDE;o.spiel=document.title.split(' – ')[0];k.offen=o;schreib(k);
+}
+function offenes(k,zeilen){var o=k.offen;if(!o||!o.n)return;zeilen.push([(o.n===1?'1 Runde ':o.n+' Runden ')+o.spiel,o.summe]);k.chips+=o.summe;k.verdient=(k.verdient||0)+o.summe;k.offen=null}
+/* Zettel für die nächste Seite, das Geld ist dann schon gebucht */
+function zettel(zeilen){var k=lies();k.zettel=(k.zettel||[]).concat(zeilen);schreib(k)}
+function auszahlen(){
+  var k=lies(),z=(k.zettel||[]).slice(-4);if(!z.length&&!(k.offen&&k.offen.n))return;
+  k.zettel=[];offenes(k,z);schreib(k);hinweis(z);
+}
 /* Eine Partie ist zu Ende. Zwischen zwei bezahlten Partien muss etwas Zeit liegen, sonst ließe sich Aufgeben melken. */
 function partie(sieg,schluessel){
   var k=lies(),jetzt=Date.now();k.bezahlt=k.bezahlt||[];
@@ -44,7 +66,7 @@ function partie(sieg,schluessel){
   k.chips+=n;k.verdient=(k.verdient||0)+n;k.p++;k.letzte=jetzt;k.siegOffen=!sieg;
   if(k.spiele.indexOf(spiel)<0)k.spiele.push(spiel);
   if(schluessel){k.bezahlt.push(schluessel);k.bezahlt=k.bezahlt.slice(-30)}
-  pruefe(k,zeilen);schreib(k);hinweis(zeilen);return n;
+  offenes(k,zeilen);pruefe(k,zeilen);schreib(k);hinweis(zeilen);return n;
 }
 /* der Sieg steht erst später fest (Solitär-Duell) */
 function sieg(){
@@ -63,6 +85,7 @@ var CSS='#kzettel{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10
 '#kblatt .krg{text-align:center;font-size:13px;opacity:.8;margin-bottom:14px}#kblatt .kbalken{height:7px;border-radius:4px;background:#ffffff17;overflow:hidden;margin-top:6px}#kblatt .kbalken i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#b97c1e,#ffe08a)}'+
 '#kblatt h3{margin:14px 0 8px;font-size:16px}#kblatt .ka{background:#ffffff0e;border-radius:16px;padding:11px 14px;margin-bottom:8px}#kblatt .ka div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:14.500px;font-weight:650}#kblatt .ka b{color:#ffd566;white-space:nowrap}#kblatt .ka.ok{opacity:.55}'+
 '#kblatt p{font-size:13.500px;line-height:1.45;opacity:.75;margin:10px 2px}#kblatt .kkn{display:grid;grid-template-columns:1fr 1fr;gap:9px}#kblatt a,#kblatt button{display:block;text-align:center;border:0;border-radius:16px;padding:14px;font:750 16px -apple-system,system-ui,sans-serif;color:#2a1a00;background:linear-gradient(#ffe08a,#e5a92a);text-decoration:none}#kblatt button{color:#fff;background:#ffffff1a}'+
+'#kbanner>div:nth-of-type(1){flex:1;min-width:0}#kbanner .kjack{text-align:center;padding:5px 11px 6px;border-radius:12px;background:#120202;box-shadow:inset 0 0 0 1.500px #ff5a3c,0 0 14px #ff3a2055}#kbanner .kjack b{font-size:18px;color:#ff7a4a;text-shadow:0 0 9px #ff4a20}#kbanner .kjack span{color:#ffd9a0}'+
 '#kbanner{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:20px;background:linear-gradient(100deg,#4a3209,#241604 55%,#4a3209);box-shadow:inset 0 0 0 1.500px #e9bf5eaa;cursor:pointer;color:#fff}#kbanner svg{width:38px;height:38px;flex:none}#kbanner b{display:block;font-size:22px;color:#ffd566;font-variant-numeric:tabular-nums}#kbanner span{display:block;font-size:12.500px;opacity:.8}';
 function stil(){if(document.getElementById('kstil'))return;var s=document.createElement('style');s.id='kstil';s.textContent=CSS;document.head.appendChild(s)}
 function hinweis(zeilen){
@@ -76,7 +99,7 @@ function blatt(){
   var r=rang(),d=document.createElement('div');d.id='kblatt';
   d.innerHTML='<div class="kbl"><h2>Deine Chips</h2><div class="kgr">'+CHIP+zahl(geld())+'</div><div class="krg">Rang <b>'+r.name+'</b>'+(r.naechster?' · noch '+zahl(r.fehlt)+' Einsatz bis '+r.naechster:'')+'<div class="kbalken"><i style="width:'+Math.round(r.anteil*100)+'%"></i></div></div>'+
     '<h3>Heutige Aufträge</h3>'+auftraege().map(function(a){return'<div class="ka'+(a.fertig?' ok':'')+'"><div><span>'+a.t+'</span><b>'+(a.fertig?'✓ erledigt':'+'+zahl(a.lohn))+'</b></div><div class="kbalken"><i style="width:'+Math.round(a.ist/a.ziel*100)+'%"></i></div></div>'}).join('')+
-    '<p>Chips gibt es nur fürs Spielen: <b>+'+PARTIE+'</b> für jede fertige Partie in einem der anderen Spiele, <b>+'+SIEG+'</b> extra für einen Sieg. Höchstens eine Auszahlung alle '+PAUSE/1000+' Sekunden. Nie mit echtem Geld.</p>'+
+    '<p>Chips gibt es nur fürs Spielen: <b>+'+PARTIE+'</b> für jede fertige Partie in einem der anderen Spiele, <b>+'+SIEG+'</b> extra für einen Sieg. Fertige Runden und Level bekommst du auch, wenn du früher gehst. Höchstens eine Auszahlung alle '+PAUSE/1000+' Sekunden. Nie mit echtem Geld.</p>'+
     '<div class="kkn"><a href="solitaer.html">Solitär spielen</a><a href="index.html">Alle Spiele</a></div><button style="width:100%;margin-top:9px">Schließen</button></div>';
   document.body.appendChild(d);
   function weg(){if(window.Weich)Weich.weg(d);else d.remove()}
@@ -87,7 +110,7 @@ function blatt(){
 function banner(){
   var g=document.querySelector('#mehr .gi[data-s="3"]');if(!g)return;stil();
   var b=document.createElement('div');b.id='kbanner';b.setAttribute('data-druck','');b.setAttribute('role','button');b.tabIndex=0;
-  function f(){b.innerHTML=CHIP+'<div><b>'+zahl(geld())+'</b><span>Chips · Aufträge und Verdienen ansehen</span></div>'}
+  function f(){b.innerHTML=CHIP+'<div><b>'+zahl(geld())+'</b><span>Chips · Aufträge ansehen</span></div><div class="kjack"><span>Jackpot</span><b>'+zahl(topf())+'</b></div>'}
   f();b.onclick=blatt;g.insertBefore(b,g.firstChild);window.addEventListener('kasse',f);window.addEventListener('pageshow',f);
 }
 /* an Konto.buchen anhängen: so zählt jedes Spiel, auch ohne angemeldetes Profil */
@@ -96,6 +119,6 @@ if(window.Konto&&Konto.buchen){
   Konto.buchen=function(punkte,spiele,siege){buchen(punkte,spiele,siege);try{if(spiele)partie(siege>0);else if(siege)sieg()}catch(e){}};
 }
 window.addEventListener('storage',function(e){if(e.key===SCHLUESSEL)melde()});
-banner();
-return{heute:function(){return lies().p||0},geld:geld,ab:ab,dazu:dazu,partie:partie,sieg:sieg,rang:rang,auftraege:auftraege,blatt:blatt,PARTIE:PARTIE,SIEG:SIEG};
+banner();auszahlen();window.addEventListener('pageshow',function(e){if(e.persisted)auszahlen()});
+return{runde:runde,zettel:zettel,topf:topf,geplatzt:geplatzt,heute:function(){return lies().p||0},geld:geld,ab:ab,dazu:dazu,partie:partie,sieg:sieg,rang:rang,auftraege:auftraege,blatt:blatt,PARTIE:PARTIE,SIEG:SIEG};
 })();

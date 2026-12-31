@@ -260,6 +260,8 @@ function deal(G,mine,fertig){
   later(960+37*36+430,function(){var los=function(){T.busy=false;if(view&&view.G)render()};if(fertig)fertig(los);else los()});
 }
 /* Sieg und Punkte zählen im Profil, aber jede Runde nur einmal (auch nach Neuladen) */
+/* fertige Runde einer längeren Partie, wird beim Verlassen ausgezahlt (kasse.js) */
+function rundeZaehlt(key){if(isHost&&lokale(H.seats))return;if(key&&window.Kasse)Kasse.runde(key)}
 function werten(key,punkte,sieg){if(isHost&&lokale(H.seats))return;if(!key||ls('gebucht')===key)return;ls('gebucht',key);if(window.Konto)Konto.buchen(punkte,1,sieg?1:0)}
 function find(el){for(var k in T.hand)if(T.hand[k].el===el)return T.hand[k]}
 /* Das iPad meldet nach dem Wiederöffnen manchmal erst eine falsche Größe und sagt dann nicht Bescheid:

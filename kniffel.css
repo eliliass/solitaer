@@ -52,3 +52,12 @@
 .kn-w.halt rect.flaeche{fill:#ffd765;stroke:#fff6d8;stroke-width:2.5}.kn-w.halt rect.kante{fill:#a86f10}.kn-w.halt circle.mulde{fill:#e0a92c}
 .kn-name .kante,.kn-name .glanz,.kn-name .mulde{display:none}.kn-name rect{fill:#3a0e19;stroke:none}
 .kn-karte{background:linear-gradient(#fdf6e3,#efe0bd);box-shadow:0 10px 22px #0007,inset 0 0 0 2px #c9a86a}
+
+/* Tablet hoch: Block so groß, dass man ihn vom Tisch aus lesen kann */
+@media(min-width:700px) and (min-height:900px){
+  .kn-wuerfel{width:min(760px,100%);gap:18px;padding:24px 12px 18px}.szene .kn-w{width:min(92px,calc((var(--w) - 120px)/5))}
+  .kn-block{width:min(760px,100%);max-height:760px;gap:12px}.kn-summe{width:min(760px,100%);padding:10px 14px}
+  .kn-zeile>.kn-name,.n3 .kn-zeile>.kn-name,.n4 .kn-zeile>.kn-name{font-size:19px;gap:10px;padding-left:12px}.kn-name svg,.n3 .kn-name svg,.n4 .kn-name svg{width:32px;height:32px}.kn-name small{font-size:13px}
+  .kn-kopf{flex-basis:34px}.kn-kopf>span[data-kopf]{font-size:16px}.kn-zeile>span{font-size:22px}.kn-zeile>span.blass{font-size:18px}
+  .kn-summe span{font-size:19px}.kn-summe b{font-size:26px}
+}

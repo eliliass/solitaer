@@ -1,8 +1,9 @@
 /* Gemeinsamer Aufbau der Brettspiele. Vor party.js laden.
    NAME-regeln.js meldet REGELN (nur Logik), NAME.html meldet BRETT (nur Anzeige). Alles andere steht hier:
    Plätze, Reihenfolge, Bots, Spielstand, Weitergeben an einem Handy, Ende. Beschreibung: BRETT.md */
-var BR_FARBEN=['#f3c545','#ff7a8a','#37b9b4','#a98bff'],BR_BOTS=['Karim','Yara','Sami','Nour'],BR=null;
+var BR_FARBEN=['#f3c545','#ff7a8a','#37b9b4','#a98bff'],BR_BOTS=['Karim','Yara','Sami','Nour','Lina','Omar'],BR=null;
 var BR_ROBOTER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="16" height="11" rx="3.5"/><path d="M12 8V4.5M9 13v1M15 13v1"/><circle cx="12" cy="3.6" r="1" fill="currentColor"/></svg>';
+document.body.classList.add("brettseite");
 function brMensch(id){return !!id&&id!=='bot'}
 /* ---------- Schnittstelle für party.js ---------- */
 function neu(cfg,ids,alt){
@@ -95,6 +96,46 @@ function brSchluss(G){
   d.querySelector('.br-nochmal').onclick=function(){var b=this;b.disabled=true;setTimeout(function(){b.disabled=false},2500);tu({t:'nochmal'})};
   if(!BR.spaet){Ton.spiel(ich?'sieg':'schade',{nach:.2});if(ich)feiern()}
 }
+/* Schlag: der Angreifer kommt an, es kracht, die Figur wird weggeschleudert und landet beim Schläger.
+   e: geschlagene Figur (HTML oder SVG). o: nach (ms bis zum Treffer), von (Element des Angreifers vor dem Zug), farben (Splitter),
+   ziel (Element, wo sie landet), brett (wackelt), gross (wertvolle Figur), an (wenn sie gelandet ist) */
+function brSchlag(e,o){
+  if(REDUCE||!e.animate||document.hidden){e.remove();if(o.an)o.an();return}
+  var r=e.getBoundingClientRect(),v=o.von||{x:r.left+r.width/2,y:r.top+r.height},x=r.left+r.width/2,y=r.top+r.height/2,l=Math.hypot(x-v.x,y-v.y)||1,dx=(x-v.x)/l,dy=(y-v.y)/l,k=o.gross?1.35:1;
+  setTimeout(function(){
+    if(!e.isConnected){if(o.an)o.an();return}
+    var d=document.createElement('div'),inn,i,g=r.width*(o.mass||1);d.className='br-schlag';d.style.cssText='left:'+x+'px;top:'+y+'px';
+    if(e.ownerSVGElement){
+      var b=e.getBBox(),t=e.cloneNode(true);t.removeAttribute('style');inn=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      inn.setAttribute('viewBox',b.x+' '+b.y+' '+b.width+' '+b.height);inn.appendChild(t);
+    }else{inn=document.createElement('div');var c=e.cloneNode(true);c.style.cssText='position:absolute;inset:0;width:100%;height:100%;transform:none;transition:none';inn.appendChild(c)}
+    inn.setAttribute('class','br-opfer');inn.style.cssText='width:'+r.width+'px;height:'+r.height+'px;left:'+-r.width/2+'px;top:'+-r.height/2+'px';
+    e.remove();
+    var ring=document.createElement('i');ring.className='br-knall';ring.style.cssText='width:'+g*1.1+'px;height:'+g*1.1+'px;margin:'+-g*.55+'px';d.appendChild(ring);
+    ring.animate([{transform:'scale(.3)',opacity:1},{transform:'scale('+1.9*k+')',opacity:0}],{duration:430,easing:'cubic-bezier(.1,.7,.3,1)',fill:'both'});
+    for(i=0;i<(o.gross?16:11);i++){
+      var s=document.createElement('i'),w=Math.atan2(dy,dx)+(Math.random()-.5)*2.6,m=g*(.7+Math.random()*1.3)*k,q=g*(.07+Math.random()*.13);
+      s.className='br-splitter';s.style.cssText='width:'+q+'px;height:'+q*1.3+'px;background:'+o.farben[i%o.farben.length];d.appendChild(s);
+      s.animate([{transform:'translate(-50%,-50%) rotate(0)',opacity:1},{transform:'translate('+Math.cos(w)*m+'px,'+Math.sin(w)*m+'px) rotate('+(Math.random()*500-250)+'deg)',opacity:1,offset:.55,easing:'ease-in'},{transform:'translate('+Math.cos(w)*m*1.15+'px,'+(Math.sin(w)*m*1.15+g*.7)+'px) rotate('+(Math.random()*900-450)+'deg) scale(.4)',opacity:0}],{duration:520+Math.random()*260,easing:'cubic-bezier(.1,.7,.4,1)',fill:'both'});
+    }
+    d.appendChild(inn);document.body.appendChild(d);
+    var z=o.ziel&&o.ziel.isConnected&&o.ziel.getBoundingClientRect(),zx=z?z.left+z.width/2-x:dx*g*4,zy=z?z.top+z.height/2-y:dy*g*4,dr=(dx||.5)>0?1:-1,kl=z?Math.min(.55,22/r.height):.3;
+    inn.animate([
+      {transform:'none'},
+      {transform:'translate('+dx*g*.12+'px,'+dy*g*.12+'px) scale('+(1.18)+','+(.8)+')',offset:.07,easing:'cubic-bezier(.2,.6,.6,1)'},
+      {transform:'translate('+dx*g*.95+'px,'+(dy*g*.55-g*.5)+'px) rotate('+dr*150+'deg) scale('+1.3*k+')',offset:.4,easing:'cubic-bezier(.45,0,.8,.6)'},
+      {transform:'translate('+zx+'px,'+zy+'px) rotate('+dr*360+'deg) scale('+kl+')',opacity:z?1:0}],{duration:820,fill:'both'}).onfinish=function(){
+        d.remove();if(o.an)o.an();
+        if(z&&!o.an)o.ziel.animate([{scale:1},{scale:1.09},{scale:1}],{duration:260,easing:'ease-out'});
+      };
+    if(o.brett)o.brett.animate([{translate:'0 0'},{translate:dx*5*k+'px '+dy*5*k+'px'},{translate:-dx*3*k+'px '+-dy*3*k+'px'},{translate:dx*k+'px '+dy*k+'px'},{translate:'0 0'}],{duration:300,easing:'ease-out'});
+    Ton.spiel('stempel',{laut:o.gross?.95:.75,hoch:o.gross?.85:1.05});
+    if(navigator.vibrate)try{navigator.vibrate(o.gross?35:18)}catch(f){}
+  },o.nach||0);
+}
+/* Angreifer hebt kurz ab, bevor er zuschlägt. innen: Kind der Figur, damit die Lage unberührt bleibt */
+function brAnlauf(innen,ms){if(!REDUCE&&innen&&innen.animate)innen.animate([{scale:1},{scale:1.32,offset:.5,easing:'ease-in'},{scale:.94,offset:.86},{scale:1}],{duration:ms*1.35,easing:'ease-out'})}
+function brMitte(e){var r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
 /* Größe des Spielfelds als CSS-Variablen, damit Bretter ohne Nachmessen passen */
 function brMasse(){
   if(!BR||!BR.feld.isConnected)return;
@@ -146,6 +187,8 @@ var SPIEL={name:BRETT.name,kanal:BRETT.kanal,pre:BRETT.pre,min:1,ruhig:0,sofort:
       name:function(s){return brName(G,s)},
       zug:function(zug){var g=view.G;if(!darf||BR.sent===g.z)return;var b=BR,z=g.z;b.sent=z;tu({t:'zug',zug:zug,z:z});setTimeout(function(){if(b.sent===z&&view&&view.G&&view.G.z===z){b.sent=-1;SPIEL.stand(view.G,view)}},1500)},
       neuZeichnen:function(){if(view&&view.G)SPIEL.stand(view.G,view)}};
+    /* Monopoly-Runden und Poker-Hände: was fertig ist, wird beim Verlassen ausgezahlt */
+    if(BRETT.runden&&window.Kasse&&lok.length&&G.phase!=='ende'){var fr=BRETT.runden(G.S);if(fr>0)Kasse.runde(G.gid+'r'+fr,25)}
     brLeute(G);BRETT.zeig(ctx);brSage(G,ctx);brKnoepfe(ctx);brDecke(G,wem);
     BR.neu=false;
     if(G.phase==='ende'&&!BR.fertig){BR.fertig=true;later(BR.spaet?0:(BRETT.endeNach||900),function(){brSchluss(view.G)})}

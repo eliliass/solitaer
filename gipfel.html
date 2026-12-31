@@ -15,7 +15,7 @@
 @media(min-width:700px) and (min-height:700px){.zahlen{gap:50px}.zahlen div{font-size:16px;min-width:90px}.zahlen b{font-size:30px}.zahlen .p b{font-size:60px}.serie,.rest{font-size:18px}.serie i{width:13px;height:13px;margin:0 5px}#joker{font-size:18px}}
 </style><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
-<script src="ton.js?v=6"></script><script src="konto.js?v=15"></script><script src="kasse.js?v=2"></script><script src="fx.js?v=1"></script><script src="gipfel-regeln.js?v=1"></script><script>
+<script src="ton.js?v=6"></script><script src="konto.js?v=15"></script><script src="kasse.js?v=3"></script><script src="fx.js?v=2"></script><script src="gipfel-regeln.js?v=1"></script><script>
 /* Gipfel: Anzeige. Jede Karte wird einmal gebaut und danach nur bewegt. */
 document.body.insertAdjacentHTML('beforeend',CARD_DEFS);
 var app=document.getElementById('app'),GOLD=window.Thema?Thema.hell:'#ffd566',TEAL='#5fe0da',BUNT=[GOLD,TEAL,'#ff6f7d','#fff7e6','#a98bff'],G=null,T=null,armed=0,tipT=null;
@@ -97,20 +97,20 @@ function ziehen(){
 }
 function fertig(r){
   merken();zeige();
-  if(r.fertig){T.busy=true;ls('gip_rekord',String(Math.max(rekord(),G.punkte)));later(420,function(){wucht('LEVEL '+G.level,GOLD)});later(700,function(){Ton.spiel('sieg');S.confetti(0,T.H*.75,70,BUNT,1150,true);S.confetti(T.W,T.H*.75,70,BUNT,1150,true)});
-    later(1750,function(){tafel('Level '+G.level+' geschafft!','Bonus: '+tausend(r.bonus)+' Punkte',[['Punkte',tausend(G.punkte)],['Längste Serie',G.beste],['Nächster Stapel',stapelGroesse(G.level+1)+' Karten']],'Weiter',function(){naechstes(G);merken();legen(true)})})}
+  if(r.fertig){T.busy=true;if(window.Kasse)Kasse.runde('gip'+G.level+'-'+G.punkte,150);ls('gip_rekord',String(Math.max(rekord(),G.punkte)));later(420,function(){wucht('LEVEL '+G.level,GOLD)});later(700,function(){Ton.spiel('sieg');S.confetti(0,T.H*.75,70,BUNT,1150,true);S.confetti(T.W,T.H*.75,70,BUNT,1150,true)});
+    later(1750,function(){tafel('Level '+G.level+' geschafft!','Bonus: '+tausend(r.bonus)+' Punkte',[['Punkte',tausend(G.punkte)],['Längste Serie',G.beste],['Nächster Stapel',stapelGroesse(G.level+1)+' Karten'],['Chips','+150']],'Weiter',function(){naechstes(G);merken();legen(true)},null,true)})}
   if(r.aus){T.busy=true;later(900,aus)}
 }
 function aus(){
   var alt=+ls('gip_gebucht')||0,neu=rekord()>0&&G.punkte>rekord()||G.punkte===rekord()&&G.punkte>0&&G.level>1;ls('gip_rekord',String(Math.max(rekord(),G.punkte)));
   if(ls('gip_aus')!==String(G.id)+'/'+G.punkte){ls('gip_aus',String(G.id)+'/'+G.punkte);if(window.Konto)Konto.buchen(Math.round(G.punkte/2),1,G.level>1?1:0)}
   Ton.spiel(neu?'frei':'schade');if(neu)S.confetti(T.cx,T.fy+T.ch,60,BUNT,620);
-  tafel(neu?'Neuer Rekord!':'Kein Zug mehr','',[['Punkte',tausend(G.punkte)],['Level',G.level],['Längste Serie',G.beste],['Rekord',tausend(rekord())]],'Nochmal',neuesSpiel);
+  tafel(neu?'Neuer Rekord!':'Kein Zug mehr','',[['Punkte',tausend(G.punkte)],['Level',G.level],['Längste Serie',G.beste],['Rekord',tausend(rekord())]],'Nochmal',neuesSpiel,null,true);
 }
 function neuesSpiel(){G=newGame();T.zahl=0;merken();legen(true)}
 function zu(){var p=T.pan;if(!p)return;T.pan=null;p.style.pointerEvents='none';var a=spring(p,[{opacity:1,transform:'translate(-50%,-50%)'},{opacity:0,transform:'translate(-50%,-50%) translateY(10px) scale(.92)'}],300,{f:'both'});if(a)a.onfinish=function(){p.remove()};else p.remove()}
-function tafel(titel,unter,zeilen,knopf,f,html){
-  zu();var p=document.createElement('div');p.className='panel';p.style.top=(T.H*.47)+'px';p.innerHTML='<h2>'+titel+'</h2>'+(unter?'<p>'+unter+'</p>':'')+(html||'<div class="stand">'+zeilen.map(function(z){return '<div><span>'+z[0]+'</span><b>'+z[1]+'</b></div>'}).join('')+'</div>')+'<div class="row"><button class="go">'+knopf+'</button></div>';
+function tafel(titel,unter,zeilen,knopf,f,html,raus){
+  zu();var p=document.createElement('div');p.className='panel';p.style.top=(T.H*.47)+'px';p.innerHTML='<h2>'+titel+'</h2>'+(unter?'<p>'+unter+'</p>':'')+(html||'<div class="stand">'+zeilen.map(function(z){return '<div><span>'+z[0]+'</span><b>'+z[1]+'</b></div>'}).join('')+'</div>')+'<div class="row">'+(raus?'<button class="raus">Aufhören</button>':'')+'<button class="go">'+knopf+'</button></div>';if(raus)p.querySelector('.raus').onclick=function(){Weich.gehe('index.html')};
   $('#ui').appendChild(p);T.pan=p;spring(p,[{opacity:0,transform:'translate(-50%,-50%) translateY(26px) scale(.9)'},{opacity:1,transform:'translate(-50%,-50%)'}],600,{f:'both'});p.querySelector('.go').onclick=function(){zu();f()};
 }
 function regeln(){tafel('So geht Gipfel','',[],'Alles klar',function(){ls('gip_regeln','1')},'<ul class="regeln"><li>Tippe Karten an, die <b>eins höher oder eins tiefer</b> sind als die offene Karte unten. Auf den König passt auch das Ass.</li><li>Geht nichts mehr, zieh eine neue Karte vom Stapel.</li><li>Je länger deine Serie, desto mehr Punkte. Jede fünfte Karte schenkt dir eine Karte für den Stapel.</li><li>Der Joker nimmt jede freie Karte.</li></ul>')}

@@ -192,6 +192,8 @@ function rang(punkte,plus,sieger){
   var l=view.spieler.filter(function(i){return punkte[i]!==undefined}).sort(function(a,b){return punkte[b]-punkte[a]});
   return '<div class="rang">'+l.map(function(i){var p=plus&&plus[i];return '<div class="'+(sieger&&punkte[i]===punkte[l[0]]&&punkte[i]>0?'s1':'')+'" style="--t:'+farbe(i)+'"><i data-g="'+i+'">'+gesicht(i)+'</i><span>'+nameVon(i)+'</span>'+(p?'<em class="'+(p<0?'minus':'')+'">'+(p>0?'+':'−')+Math.abs(p)+'</em>':'')+'<b>'+punkte[i]+'</b></div>'}).join('')+'</div>';
 }
+/* fertige Runde einer längeren Partie, wird beim Verlassen ausgezahlt (kasse.js) */
+function rundeZaehlt(key){if(isHost&&H.spieler.some(function(i){return i.indexOf(ICH+'~')===0}))return;if(key&&window.Kasse)Kasse.runde(key)}
 function werten(key,punkte,sieg){/* mehrere an einem Handy: nichts buchen */if(isHost&&H.spieler.some(function(i){return i.indexOf(ICH+'~')===0}))return;if(!key||ls('gebucht')===key)return;ls('gebucht',key);if(window.Konto)Konto.buchen(punkte,1,sieg?1:0)}
 /* Fenster von unten */
 function blatt(titel,html){
@@ -231,10 +233,10 @@ function lobbyBauen(){
 function aufSitze(){
   var w=Zahl.stand(SPIEL.pre,SPIEL.sitze),andere=fern(),lokal=andere.length?1:w.menschen,m=lokal+andere.length,l=[],i;
   var bots=Zahl.klemme(w.bots,Math.max(0,SPIEL.sitze.min-m),Math.max(0,SPIEL.sitze.max-m)),n=Math.min(SPIEL.sitze.max,m+bots);
-  var namen=['Karim','Yara','Sami','Nour'];
+  var namen=['Karim','Yara','Sami','Nour','Lina','Omar'];
   for(i=0;i<lokal;i++)l.push({name:i?'Spieler '+(i+1):lokal>1&&nick==='Spieler'?'Spieler 1':nick==='Spieler'?'Du':nick,bild:i?'':bildOk(BILDER[ICH])?BILDER[ICH]:'',farbe:FARBEN[l.length]});
   andere.forEach(function(id){l.push({name:view.namen[id]||'Spieler',bild:bildOk(BILDER[id])?BILDER[id]:'',farbe:FARBEN[l.length]})});
-  while(l.length<n)l.push({name:namen[l.length%4],bot:true,farbe:FARBEN[l.length]});
+  while(l.length<n)l.push({name:namen[l.length%6],bot:true,farbe:FARBEN[l.length]});
   return l;
 }
 /* ---------- Spielfläche ---------- */

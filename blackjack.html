@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Blackjack – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=4"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=5"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
-<script src="ton.js?v=6"></script><script src="fx.js?v=1"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=2"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=5"></script>
+<script src="ton.js?v=6"></script><script src="fx.js?v=2"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=3"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=6"></script>
 <script>
 (function(){
 var C=Casino,BJ=CR.BJ,S=null,Z={dn:0,auf:false,fertig:true},busy=false,D=[],H=[[]],W,Ho,M={},gez=0;
@@ -96,7 +96,9 @@ async function schluss(){
   busy=true;C.fuss('zu',[{t:'Dealer …',kl:'go',aus:true}]);C.text('');
   var lebt=S.h.some(function(h){return BJ.wert(h.k).n<=21});
   await C.warte(lebt?260:420);Z.auf=true;stelle();Ton.spiel('karte',{laut:.7});await C.warte(520);wert();
-  while(Z.dn<S.d.length){await C.warte(420);Z.dn++;stelle();await C.warte(480);wert()}
+  while(Z.dn<S.d.length){
+    var dw=BJ.wert(S.d.slice(0,Z.dn)).n;if(dw>=12&&!C.RM){C.text('Dealer hat '+dw+' und muss ziehen …','heiss');Ton.spiel('herz');C.ruettel(14);await C.warte(620)}
+    await C.warte(420);Z.dn++;stelle();await C.warte(480);wert()}
   await C.warte(260);Z.fertig=true;wert();
   var a=BJ.abrechnung(S),z=summe(),n=z-setzt();
   if(n>0){C.text((a.length<2&&a[0].art==='blackjack'?'Blackjack! ':'Gewonnen ')+'+'+C.zahl(n),'gut');C.gewinn(q('#p0'),n,setzt())}
