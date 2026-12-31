@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Wortwerk – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="wortwerk.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=15"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=3"></script><script src="wortwerk-regeln.js?v=1"></script>
+<script>
+var BRETT=(function(){
+  var N=REGELN.N,M=N*N,WERT=REGELN.WERT,ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ';
+  var D=null;
+  var STERN='<svg viewBox="-10 -10 20 20"><path d="M0-8.5L2.4-2.6L8.7-2.4L3.8 1.6L5.4 7.6L0 4.2L-5.4 7.6L-3.8 1.6L-8.7-2.4L-2.4-2.6Z"/></svg>';
+  var ZAHNRAD='<svg viewBox="-12 -12 24 24"><path d="M-2-11h4l.7 3 2.6 1.1 2.7-1.7 2.8 2.8-1.7 2.7L10.200-.5 11 2 11-2v4l-3 .7-1.100 2.600 1.700 2.700-2.800 2.800-2.700-1.700L.5 10.200-2 11h0l-.7-3-2.6-1.100-2.700 1.700-2.800-2.800 1.700-2.700L-10.200.5-11-2 -11 2v-4l3-.7 1.100-2.600-1.700-2.700 2.800-2.800 2.700 1.700 2.600-1.100zM0-4a4 4 0 1 0 .01 0z" fill-rule="evenodd"/></svg>';
+  var MARKE=['','<b>2×</b><i>Buchst.</i>','<b>3×</b><i>Buchst.</i>','<b>2×</b><i>Wort</i>','<b>+6</b><i>Prämie</i>',STERN];
+  function zName(z){return z==='?'?'Joker':z}
+  /* Ein Stein: Buchenholz mit Buchstabe und Wert; Joker mit Zahnrad */
+  function steinHtml(z,joker){
+    if(z==='?')return '<span class="wo-st joker">'+ZAHNRAD+'</span>';
+    return '<span class="wo-st'+(joker?' joker gewaehlt':'')+'"><b>'+z+'</b><small>'+(joker?'':WERT[z])+'</small></span>';
+  }
+  function $q(s){return D.el.querySelector(s)}
+  function zelle(f){return D.felder[f]}
+  function app_(){return document.getElementById('app')}
+  function ort(e){var a=app_().getBoundingClientRect(),r=e.getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2,w:r.width,h:r.height}}
+  /* ein Stein fliegt über die Oberfläche */
+  function flug(html,von,nach,o){
+    o=o||{};if(REDUCE){o.fertig&&o.fertig();return}
+    var e=document.createElement('div');e.className='wo-flug br-wortwerk';e.innerHTML=html;
+    e.style.width=nach.w+'px';e.style.height=nach.w+'px';
+    app_().appendChild(e);
+    var x=function(p,s){return 'translate('+(p.x-nach.w/2)+'px,'+(p.y-nach.w/2)+'px) scale('+s+')'},s0=von.w/nach.w||1;
+    var a=e.animate([{transform:x(von,s0),opacity:o.klar?0:1},{transform:x({x:(von.x+nach.x)/2,y:Math.min(von.y,nach.y)-(o.bogen||30)},Math.max(1,s0)*1.25),opacity:1,offset:.5},{transform:x(nach,1),opacity:1}],
+      {duration:o.ms||380,delay:o.warte||0,easing:'cubic-bezier(.35,.7,.3,1)',fill:'both'});
+    a.onfinish=a.oncancel=function(){e.remove();o.fertig&&o.fertig()};
+  }
+  /* ---------- Bank ---------- */
+  function abgleich(bankNeu){
+    var rest=bankNeu.split(''),alt=D.bank,l=[];
+    alt.forEach(function(z){var i=rest.indexOf(z);if(i>=0){rest.splice(i,1);l.push(z)}});
+    var neu=rest.length;D.bank=l.concat(rest);return neu;
+  }
+  function frei(i){return !D.tent.some(function(t){return t.i===i})}
+  function malBank(){
+    var h='',i,z,c=D.ctx;
+    for(i=0;i<REGELN.BANK;i++){
+      z=D.bank[i];
+      if(c.ich<0){h+='<button class="wo-platz verdeckt" disabled aria-label="Verdeckt"><span class="wo-st ruecken">'+(i<(c.S.r[c.dran]||'').length?ZAHNRAD:'')+'</span></button>';continue}
+      if(!z||!frei(i)){h+='<button class="wo-platz leer" data-i="'+i+'" aria-label="Leerer Platz"></button>';continue}
+      h+='<button class="wo-platz'+(D.sel===i?' wahl':'')+(D.weg[i]?' weg':'')+(D.komm[i]?' komm':'')+'" data-i="'+i+'" aria-label="Stein '+zName(z)+'">'+steinHtml(z)+'</button>';
+    }
+    var b=$q('.wo-bank');if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}
+  }
+  function prf(){
+    if(!D.tent.length)return null;
+    return REGELN.pruefe(D.ctx.S,D.tent.map(function(t){return[t.f,t.z,t.joker?1:0]}));
+  }
+  function malBrett(){
+    var c=D.ctx,S=c.S,i,p=prf(),gut={},schlecht={},tent={};
+    D.tent.forEach(function(t){tent[t.f]=t});
+    if(p)p.woerter.forEach(function(w){var bad=!p.ok&&(!p.falsch||p.falsch.indexOf(w.w)>=0);w.felder.forEach(function(f){if(bad)schlecht[f]=1;else gut[f]=1})});
+    if(p&&!p.ok&&!p.woerter.length)D.tent.forEach(function(t){schlecht[t.f]=1});
+    var letzt={};if(S.letzt&&S.letzt.art==='leg')S.letzt.felder.forEach(function(f){letzt[f]=1});
+    for(i=0;i<M;i++){
+      var e=zelle(i),t=tent[i],v=S.b[i],h=t?steinHtml(t.z,t.joker):v?steinHtml(v.toUpperCase(),v!==v.toUpperCase()):'';
+      var sig=h+(t?'t':'');
+      if(e.dataset.s!==sig){e.dataset.s=sig;var st=e.lastElementChild;if(st&&st.classList.contains('wo-st'))st.remove();if(h)e.insertAdjacentHTML('beforeend',h)}
+      var cl='wo-f b'+REGELN.BONUS[i]+(h?' voll':'')+(t?' lose':'')+(gut[i]?' gut':'')+(schlecht[i]?' falsch':'')+(letzt[i]&&!D.tent.length?' letzt':'')+(D.kommF[i]?' kommt':'');
+      if(e.className!==cl)e.className=cl;
+      var at=(N>0?'Feld '+(i%N+1)+' '+((i/N|0)+1):'')+(h?', '+(t?t.z:v.toUpperCase()):'');
+      if(e.getAttribute('aria-label')!==at)e.setAttribute('aria-label',at);
+    }
+    var m=$q('.wo-marke');
+    if(p&&p.woerter.length){
+      var last=D.tent[D.tent.length-1].f;
+      var w=p.woerter[0];w.felder.forEach(function(f){if(tent[f])last=f});
+      var r=last/N|0,k=last%N;
+      m.textContent=p.ok?'+'+p.punkte:'✕';m.className='wo-marke an'+(p.ok?' ok':'');
+      m.style.left=((k+1)/N*100)+'%';m.style.top=(r/N*100)+'%';
+    }else m.className='wo-marke';
+    zoomen();
+  }
+  /* ---------- Lupe ---------- */
+  var Z=1.8;
+  function zoomen(){
+    var g=$q('.wo-gitter'),f=$q('.wo-fenster'),w=f.clientWidth;
+    if(!D.lupe){g.style.transform='';f.classList.remove('gross');return}
+    var min=w-w*Z;D.px=Math.max(min,Math.min(0,D.px));D.py=Math.max(min,Math.min(0,D.py));
+    f.classList.add('gross');g.style.transform='translate('+D.px+'px,'+D.py+'px) scale('+Z+')';
+  }
+  function lupe(an){
+    var f=$q('.wo-fenster'),w=f.clientWidth;D.lupe=an;
+    if(an){
+      var z=D.tent.length?D.tent[D.tent.length-1].f:D.ctx.S.letzt&&D.ctx.S.letzt.felder.length?D.ctx.S.letzt.felder[0]:REGELN.MITTE;
+      D.px=w/2-((z%N+.5)/N*w)*Z;D.py=w/2-(((z/N|0)+.5)/N*w)*Z;
+    }
+    zoomen();
+  }
+  /* ---------- Legen ---------- */
+  function darfLegen(){return D.ctx.darf&&!D.ctx.ende&&D.ctx.ich===D.ctx.dran&&!D.tausch}
+  function neuMalen(){D.ctx.neuZeichnen()}
+  function lege(i,f,von){
+    if(!darfLegen()||D.ctx.S.b[f]||D.tent.some(function(t){return t.f===f}))return false;
+    var z=D.bank[i];if(z===undefined||!frei(i))return false;
+    if(z==='?'){waehleBuchstabe(function(b){D.tent.push({i:i,f:f,z:b,joker:true});D.sel=-1;fertig()});return true}
+    D.tent.push({i:i,f:f,z:z,joker:false});D.sel=-1;fertig();return true;
+    function fertig(){
+      Ton.spiel('gib');neuMalen();
+      var s=zelle(f).querySelector('.wo-st');
+      if(s&&s.animate&&!REDUCE){
+        if(von){var a=ort(zelle(f));s.animate([{transform:'translate('+(von.x-a.x)/(D.lupe?Z:1)+'px,'+(von.y-a.y)/(D.lupe?Z:1)+'px) scale('+von.w/a.w+')'},{transform:'translate(0,-6px) scale(1.12)',offset:.75},{transform:'none'}],{duration:260,easing:'cubic-bezier(.3,.7,.4,1)'})}
+        else s.animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:180});
+      }
+    }
+  }
+  function zurueck(f){
+    var k=D.tent.map(function(t){return t.f}).indexOf(f);if(k<0)return;
+    var t=D.tent[k],von=ort(zelle(f));D.tent.splice(k,1);Ton.spiel('karte',{laut:.4});neuMalen();
+    var p=D.el.querySelector('.wo-platz[data-i="'+t.i+'"] .wo-st');
+    if(p){var ziel=ort(p);p.style.visibility='hidden';flug(steinHtml(t.joker?'?':t.z),von,ziel,{ms:240,bogen:10,fertig:function(){p.style.visibility=''}})}
+  }
+  function alleZurueck(){D.tent.map(function(t){return t.f}).forEach(zurueck)}
+  function waehleBuchstabe(auf){
+    var d=document.createElement('div');d.className='wo-wahl';
+    d.innerHTML='<div><p>Welcher Buchstabe soll der Joker sein?</p><div class="wo-abc">'+ABC.split('').map(function(b){return '<button data-b="'+b+'">'+b+'</button>'}).join('')+'</div><button class="wo-ab">Abbrechen</button></div>';
+    D.el.parentNode.appendChild(d);var dd=D;
+    /* der Tipp, der das Fenster geöffnet hat, darf nicht gleich einen Buchstaben treffen */
+    var gedrueckt=false;d.addEventListener('pointerdown',function(){gedrueckt=true});
+    d.onclick=function(e){if(!gedrueckt&&e.detail!==0)return;var b=e.target.closest('button');if(!b&&e.target!==d)return;d.remove();if(b&&b.dataset.b&&D===dd&&darfLegen())auf(b.dataset.b)};
+    spring(d.firstChild,[{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],260);
+  }
+  function mischen(){
+    var alt={},k;
+    D.el.querySelectorAll('.wo-platz .wo-st').forEach(function(s){var i=+s.parentNode.dataset.i;(alt[D.bank[i]]=alt[D.bank[i]]||[]).push(ort(s))});
+    if(D.tent.length)alleZurueck();
+    var b=D.bank;for(k=b.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=b[k];b[k]=b[j];b[j]=t}
+    D.sel=-1;D.marke={};Ton.spiel('karte');neuMalen();
+    D.el.querySelectorAll('.wo-platz .wo-st').forEach(function(s,n){
+      var i=+s.parentNode.dataset.i,a=alt[D.bank[i]]&&alt[D.bank[i]].shift();if(!a||REDUCE)return;
+      var z=ort(s);s.animate([{transform:'translate('+(a.x-z.x)+'px,0)'},{transform:'translate('+(a.x-z.x)/2+'px,'+(n%2?-18:14)+'px)'},{transform:'none'}],{duration:320,easing:'ease-in-out'});
+    });
+  }
+  /* ---------- Tippen und Ziehen ---------- */
+  function feldBei(x,y){
+    var f=$q('.wo-fenster').getBoundingClientRect();if(x<f.left||x>=f.right||y<f.top||y>=f.bottom)return -1;
+    var g=$q('.wo-gitter').getBoundingClientRect(),c=Math.floor((x-g.left)/g.width*N),r=Math.floor((y-g.top)/g.height*N);
+    return c<0||r<0||c>=N||r>=N?-1:r*N+c;
+  }
+  function griff(e){
+    if(!D||D.zieh||e.button)return;
+    var p=e.target.closest('.wo-platz'),f=e.target.closest('.wo-fenster'),z=null;
+    if(p&&p.dataset.i!==undefined&&!p.classList.contains('leer'))z={art:'bank',i:+p.dataset.i};
+    else if(f){
+      var k=feldBei(e.clientX,e.clientY),t=D.tent.filter(function(t){return t.f===k})[0];
+      z=t?{art:'lose',f:k,i:t.i}:{art:'brett',f:k,px:D.px,py:D.py};
+    }else return;
+    z.x=e.clientX;z.y=e.clientY;z.id=e.pointerId;D.zieh=z;
+    try{D.el.setPointerCapture(e.pointerId)}catch(x){}
+  }
+  function zug_(e){
+    var z=D&&D.zieh;if(!z||e.pointerId!==z.id)return;
+    var dx=e.clientX-z.x,dy=e.clientY-z.y;
+    if(!z.weit){
+      if(Math.hypot(dx,dy)<8)return;z.weit=true;
+      if(z.art!=='brett'){
+        if(D.ctx.ich<0){D.zieh=null;return}
+        var s=z.art==='bank'?D.el.querySelector('.wo-platz[data-i="'+z.i+'"] .wo-st'):zelle(z.f).querySelector('.wo-st');
+        if(!s){D.zieh=null;return}
+        var g=document.createElement('div');g.className='wo-flug br-wortwerk zieh';g.innerHTML=s.outerHTML;app_().appendChild(g);z.geist=g;z.quelle=s;s.style.opacity=.25;
+      }
+    }
+    if(z.art==='brett'){if(D.lupe){D.px=z.px+dx;D.py=z.py+dy;zoomen()}return}
+    var a=app_().getBoundingClientRect(),gr=Math.max(46,z.quelle.offsetWidth);
+    z.geist.style.width=z.geist.style.height=gr+'px';
+    z.geist.style.transform='translate('+(e.clientX-a.left-gr/2)+'px,'+(e.clientY-a.top-gr*1.25)+'px)';
+    var k=darfLegen()?feldBei(e.clientX,e.clientY-gr*.75):-1;
+    if(z.ueber!==undefined&&z.ueber>=0)zelle(z.ueber).classList.remove('ziel');
+    z.ueber=k>=0&&!D.ctx.S.b[k]&&!D.tent.some(function(t){return t.f===k&&t.f!==z.f})?k:-1;
+    if(z.ueber>=0)zelle(z.ueber).classList.add('ziel');
+  }
+  function los_(e){
+    var z=D&&D.zieh;if(!z||e.pointerId!==z.id)return;D.zieh=null;
+    if(z.geist){
+      var g=ort(z.geist);z.geist.remove();z.quelle.style.opacity='';
+      if(z.ueber>=0)zelle(z.ueber).classList.remove('ziel');
+      if(e.type==='pointercancel')return;
+      var bank=$q('.wo-bank').getBoundingClientRect(),inBank=e.clientY>bank.top-12;
+      if(z.art==='bank'){
+        if(z.ueber>=0)lege(z.i,z.ueber,g);
+        else if(inBank){ /* umsortieren */
+          var ziel=Math.max(0,Math.min(D.bank.length-1,Math.floor((e.clientX-bank.left)/bank.width*REGELN.BANK)));
+          if(!D.tent.length&&ziel!==z.i){var s=D.bank.splice(z.i,1)[0];D.bank.splice(ziel,0,s);D.sel=-1;D.marke={};neuMalen()}
+        }
+      }else{
+        if(z.ueber>=0&&z.ueber!==z.f){var t=D.tent.filter(function(t){return t.f===z.f})[0];if(t){t.f=z.ueber;Ton.spiel('gib');neuMalen()}}
+        else if(inBank)zurueck(z.f);
+      }
+      return;
+    }
+    if(z.weit||e.type==='pointercancel')return;
+    tippe(z);
+  }
+  function tippe(z){
+    var c=D.ctx;
+    if(z.art==='bank'){
+      if(c.ich<0||c.ende)return;
+      if(D.tausch){if(D.marke[z.i])delete D.marke[z.i];else D.marke[z.i]=1;Ton.spiel('gib');neuMalen();return}
+      D.sel=D.sel===z.i?-1:z.i;Ton.spiel('gib');neuMalen();return;
+    }
+    if(z.art==='lose'){zurueck(z.f);return}
+    if(z.f<0||!darfLegen()||c.S.b[z.f])return;
+    if(D.sel>=0)lege(D.sel,z.f,ort(D.el.querySelector('.wo-platz[data-i="'+D.sel+'"]')));
+    else{D.hinweis=true;neuMalen();var b=$q('.wo-bank');if(!REDUCE)b.animate([{transform:'none'},{transform:'translateY(-6px)'},{transform:'none'}],{duration:260})}
+  }
+  /* ---------- neuer Zug am Tisch ---------- */
+  function zaehlen(e,ziel){var t0=null;(function f(t){if(!t0)t0=t;var u=Math.min(1,(t-t0)/450);e.textContent='+'+Math.round(ziel*u);if(u<1)requestAnimationFrame(f)})(performance.now())}
+  function gelegt(ctx,eigene){
+    var l=ctx.S.letzt,wer=D.el.parentNode.parentNode.querySelectorAll('.br-wer')[l.s],d=D;
+    var von=wer?ort(wer.querySelector('.br-av').offsetParent?wer.querySelector('.br-av'):wer):{x:0,y:0,w:30},n=0;
+    if(l.art!=='leg'){Ton.spiel('karte',{laut:.5});return}
+    if(!eigene&&!REDUCE){
+      var teile=[];
+      l.felder.forEach(function(f){d.kommF[f]=1});malBrett();
+      l.felder.forEach(function(f,i){
+        var v=ctx.S.b[f];
+        flug(steinHtml(v.toUpperCase(),v!==v.toUpperCase()),von,ort(zelle(f)),{warte:i*130,ms:420,klar:false,fertig:function(){delete d.kommF[f];if(D===d){zelle(f).classList.remove('kommt');Ton.spiel('gib')}}});
+      });
+      n=l.felder.length*130+420;
+    }else{
+      l.felder.forEach(function(f,i){var s=zelle(f).querySelector('.wo-st');if(s&&!REDUCE)s.animate([{transform:'none'},{transform:'translateY(-9px) scale(1.14)'},{transform:'none'}],{duration:340,delay:i*60,easing:'ease-in-out'})});
+      n=l.felder.length*60+200;
+    }
+    /* Punkte zählen am Wort hoch und fliegen zum Spieler */
+    var f=l.felder[l.felder.length>>1],m=document.createElement('div');m.className='wo-punkte br-wortwerk';m.innerHTML='<b>+0</b>'+(l.alle?'<small>Alles verbaut!</small>':'');
+    var setT=setTimeout(function(){
+      if(D!==d||!m.isConnected&&!d.el.isConnected)return;
+      var a=ort(zelle(f));app_().appendChild(m);
+      var x=Math.max(56,Math.min(app_().clientWidth-56,a.x)),p=function(px,py,s){return 'translate('+px+'px,'+py+'px) translate(-50%,-50%) scale('+s+')'};
+      Ton.spiel(l.punkte>=25?'gut':'stempel',{laut:.6});zaehlen(m.firstChild,l.punkte);
+      if(REDUCE){m.style.transform=p(x,a.y,1);setTimeout(function(){m.remove()},1200);return}
+      m.animate([{transform:p(x,a.y,.4),opacity:0},{transform:p(x,a.y-26,1.25),opacity:1,offset:.2},{transform:p(x,a.y-32,1),opacity:1,offset:.68},{transform:p(von.x,von.y,.45),opacity:0}],{duration:1400,fill:'both'}).onfinish=function(){
+        m.remove();if(wer&&wer.isConnected)spring(wer,[{scale:1.1},{scale:1}],360,{f:'none'})};
+    },n);
+  }
+  function beutelText(t){return innerWidth<=420&&!D.ctx.ende?t+' · Beutel '+D.ctx.S.beutel.length:t}
+  return{
+    name:'Wortwerk',kanal:'wortwerk',pre:'wrt_',
+    regeln:['Baue aus deinen Steinen Wörter wie im Kreuzworträtsel. Das erste Wort geht über den Stern in der Mitte, jedes weitere hängt an einem Wort, das schon liegt.',
+      'Alle neuen Steine liegen in einer Reihe oder Spalte, und jedes Wort, das dabei entsteht, muss in der Wortliste stehen. Umlaute sind eigene Steine, statt scharfem s nimm zwei S.',
+      'Jeder Stein zählt seinen Wert. Sonderfelder gelten nur, wenn du sie neu belegst: 2× oder 3× Buchstabe, 2× Wort, +6 Prämie (auch der Stern). Alle 8 Steine auf einmal bringen 30 extra.',
+      'Der Zahnradstein ist ein Joker und zählt 0. Statt zu legen kannst du Steine tauschen oder passen.',
+      'Ist der Beutel leer und jemand hat alle Steine verbaut, ist Schluss: Übrige Steine werden abgezogen und dem Fertigen gutgeschrieben.'],
+    optionen:[],geheim:true,tempo:1500,endeNach:2200,
+    bau:function(el,S){
+      var h='<div class="wo-rahmen"><div class="wo-fenster"><div class="wo-gitter" role="group" aria-label="Spielbrett">',i;
+      for(i=0;i<M;i++)h+='<div class="wo-f b'+REGELN.BONUS[i]+'">'+MARKE[REGELN.BONUS[i]]+'</div>';
+      h+='<div class="wo-marke"></div></div></div><i class="wo-niete a"></i><i class="wo-niete b"></i><i class="wo-niete c"></i><i class="wo-niete d"></i>'+
+        '</div>'+
+        '<div class="wo-unten"><div class="wo-bank"></div><div class="wo-beutel" aria-label="Beutel"><svg viewBox="0 0 40 44"><path d="M12 12Q1 26 5 35Q9 43 20 43T35 35Q39 26 28 12Z" fill="#a8743f"/><path d="M12 12Q1 26 5 35Q7 39 11 41Q6 30 16 13Z" fill="#c99458"/><path d="M11 3Q16 8 20 4Q25 8 30 3L28 12H12Z" fill="#b98650"/><path d="M11.500 12h17" stroke="#f3c545" stroke-width="3" stroke-linecap="round"/></svg><b></b></div></div>';
+      h+='<div class="wo-zettel"></div>';
+      el.innerHTML=h;
+      D={el:el,felder:[].slice.call(el.querySelectorAll('.wo-f')),bank:[],tent:[],sel:-1,marke:{},weg:{},komm:{},kommF:{},lupe:false,px:0,py:0,tausch:false,ich:null,z:null,ctx:null,zieh:null};
+      el.addEventListener('pointerdown',griff);
+      if(!el.woBindet){el.woBindet=true;el.addEventListener('pointermove',zug_);el.addEventListener('pointerup',los_);el.addEventListener('pointercancel',los_)}
+      /* Tastatur: Stein und Feld mit Enter wählen */
+      el.addEventListener('keydown',function(e){var p=e.target.closest('.wo-platz');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tippe({art:'bank',i:+p.dataset.i})}});
+    },
+    zeig:function(ctx){
+      var S=ctx.S,alt=D.ctx,neuZug=!ctx.neu&&D.z!==null&&ctx.z!==D.z,neuIch=ctx.ich!==D.ich;D.ctx=ctx;
+      var eigene=neuZug&&S.letzt&&S.letzt.art==='leg'&&D.tent.length&&D.tent.every(function(t){return S.letzt.felder.indexOf(t.f)>=0});
+      if(neuZug||neuIch){D.tent=[];D.sel=-1;D.tausch=false;D.marke={};D.hinweis=false;var w=D.el.parentNode.querySelector('.wo-wahl');if(w)w.remove()}
+      if(!ctx.darf&&D.tent.length&&ctx.ich!==ctx.dran)D.tent=[];
+      var vorher=D.bank.length,neu=0;
+      if(ctx.ich<0)D.bank=[];
+      else{if(neuIch)D.bank=[];neu=abgleich(S.r[ctx.ich])}
+      var kommen=neuZug&&!neuIch&&neu>0&&!REDUCE?neu:0;
+      if(kommen){D.komm={};for(var i=D.bank.length-neu;i<D.bank.length;i++)D.komm[i]=1}
+      D.z=ctx.z;D.ich=ctx.ich;
+      malBank();malBrett();
+      if(neuZug&&S.letzt)gelegt(ctx,eigene);
+      if(kommen){
+        var d=D,von=ort($q('.wo-beutel'));
+        Object.keys(d.komm).forEach(function(i,n){
+          var p=d.el.querySelector('.wo-platz[data-i="'+i+'"] .wo-st');if(!p){delete d.komm[i];return}
+          var z=ort(p);
+          flug(steinHtml(d.bank[i]),von,z,{warte:500+n*90,ms:360,klar:true,fertig:function(){delete d.komm[i];if(D===d){var x=d.el.querySelector('.wo-platz[data-i="'+i+'"]');if(x)x.classList.remove('komm');$q('.wo-bank').dataset.h=''}}});
+        });
+      }
+      var zl=(S.log||[]).slice(-4).reverse().map(function(x){return '<div style="--t:'+ctx.farben[x.s]+'"><span>'+ctx.name(x.s)+'</span><em>'+x.w+'</em><b>+'+x.p+'</b></div>'}).join(''),ze=$q('.wo-zettel');
+      zl='<h3>Werkzettel</h3>'+(zl||'<p>Noch kein Wort gebaut.</p>');if(ze.dataset.h!==zl){ze.dataset.h=zl;ze.innerHTML=zl}
+      var b=$q('.wo-beutel b');text(b,String(S.beutel.length));
+      $q('.wo-rahmen').classList.toggle('dran',darfLegen());
+      if(ctx.ende&&S.n===1){
+        var best=+ls('wrt_best')||0;
+        if(S.p[0]>best){ls('wrt_best',String(S.p[0]));D.best=ctx.neu?'':'Neuer Bestwert!'}
+      }
+    },
+    text:function(ctx){
+      var S=ctx.S,p=prf(),l=S.letzt;
+      if(ctx.ende)return D.best||'';
+      if(D.tausch)return S.beutel.length?'Tipp die Steine an, die du tauschen willst':'Der Beutel ist leer';
+      if(p)return p.ok?p.woerter.map(function(w){return w.w}).join(', ')+': '+p.punkte+' Punkte':p.grund;
+      if(D.sel>=0&&darfLegen())return 'Jetzt ein Feld antippen';
+      var was='';
+      if(l){var n=ctx.name(l.s),du=n==='Du';
+        was=l.art==='leg'?n+(du?' legst ':' legt ')+l.woerter.map(function(w){return w.w}).slice(0,2).join(', ')+' +'+l.punkte:
+          l.art==='tausch'?n+(du?' tauschst ':' tauscht ')+l.anz+(l.anz===1?' Stein':' Steine'):n+(du?' passt':' passt')}
+      if(darfLegen()&&ctx.ich===ctx.dran){
+        if(D.hinweis)return 'Tipp zuerst einen Stein an';
+        var me_=ctx.name(ctx.dran);
+        var du2=me_==='Du';
+        return beutelText(was&&!du2?was+' · '+me_+' ist dran':was&&l.s!==ctx.dran?was+' · du bist dran':S.b.join('')?'Leg ein Wort an':'Leg ein Wort über den Stern');
+      }
+      var d=ctx.name(ctx.dran),sag=d==='Du'?'du bist dran':d+' überlegt';
+      return beutelText(was?was+' · '+sag:sag.charAt(0).toUpperCase()+sag.slice(1));
+    },
+    info:function(S,platz){return S.p[platz]+' Punkte'},
+    meldung:function(S){var l=S.letzt;return l&&l.art==='leg'?'Zuletzt gelegt: '+l.woerter.map(function(w){return w.w}).join(', ')+' (+'+l.punkte+')':''},
+    knoepfe:function(ctx){
+      var S=ctx.S;
+      if(ctx.ich<0||ctx.ende)return [];
+      var misch={t:'Mischen',tun:mischen},glas={t:'Lupe',kl:'wo-lk'+(D.lupe?' an':''),tun:function(){lupe(!D.lupe);neuMalen()}};
+      if(D.tausch){
+        var n=Object.keys(D.marke).length;
+        return [glas,{t:'Abbrechen',tun:function(){D.tausch=false;D.marke={};neuMalen()}},
+          {t:n?n+' tauschen':'Tauschen',kl:'go',aus:!n||n>S.beutel.length,tun:function(){var c=D.ctx,w=Object.keys(D.marke).map(function(i){return D.bank[i]}).join('');if(w)c.zug({t:'tausch',b:w})}}];
+      }
+      if(!darfLegen())return [glas,misch];
+      if(D.tent.length){
+        var p=prf();
+        return [glas,{t:'Zurück',tun:alleZurueck},misch,{t:p&&p.ok?'Legen +'+p.punkte:'Legen',kl:'go',aus:!(p&&p.ok),tun:function(){var c=D.ctx,q=prf();if(q&&q.ok)c.zug({t:'leg',s:D.tent.map(function(t){return[t.f,t.z,t.joker?1:0]})})}}];
+      }
+      var sicher=D.passen===ctx.z;
+      return [glas,{t:'Tauschen',aus:!S.beutel.length,tun:function(){D.tausch=true;D.sel=-1;D.marke={};neuMalen()}},
+        {t:sicher?'Wirklich passen?':'Passen',tun:function(){var c=D.ctx;if(D.passen===c.z)c.zug({t:'passen'});else{D.passen=c.z;neuMalen();var d=D;setTimeout(function(){if(D===d&&d.passen===c.z){d.passen=-1;neuMalen()}},2500)}}},
+        misch];
+    },
+    markiert:function(){return D?D.marke:{}}
+  };
+})();
+/* die ausgewählten Tauschsteine heben sich ab */
+(function(){
+  var z=BRETT.zeig;BRETT.zeig=function(ctx){z(ctx);var m=BRETT.markiert();ctx.el.querySelectorAll('.wo-platz').forEach(function(p){p.classList.toggle('tausch',!!m[p.dataset.i])})};
+})();
+</script>
+<script src="brett-runde.js?v=2"></script><script src="party.js?v=8"></script><script src="team.js?v=20"></script><script>
+/* Die Wortliste ist groß: erst die Seite zeigen, dann die Wörter holen, dann geht es los */
+(function(){
+  var a=document.getElementById('app');
+  a.innerHTML='<div class="wo-laden"><span></span><span></span><span></span><p>Das Wörterbuch wird aufgeschlagen …</p></div>';
+  (function hol(){
+    var s=document.createElement('script');s.src='wortwerk-worte.js?v=1';
+    s.onload=function(){setTimeout(function(){REGELN.waerme();a.innerHTML='';los()},30)};
+    s.onerror=function(){s.remove();a.querySelector('p').textContent='Das Wörterbuch kam nicht an. Ich versuche es gleich noch einmal.';setTimeout(hol,2500)};
+    document.body.appendChild(s);
+  })();
+})();
+</script></body></html>

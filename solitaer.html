@@ -861,7 +861,7 @@ function mkGame(root,opts){
   function addP(p){if(RM||!alive)return;P.push(p);if(P.length>520)P.shift();if(!fxOn){fxOn=true;fxLast=performance.now();requestAnimationFrame(fxLoop)}}
   function fxLoop(t){
     if(!alive)return;
-    var dt=Math.min((t-fxLast)/16.667,3);fxLast=t;
+    var dt=Math.max(0,Math.min((t-fxLast)/16.667,3));fxLast=t;
     if(!fc)fc=fx.getContext('2d');
     fc.setTransform(DPR,0,0,DPR,0,0);fc.clearRect(0,0,W,H);
     for(var i=P.length-1;i>=0;i--){
@@ -928,7 +928,7 @@ function mkGame(root,opts){
   }
   function wfLoop(t){
     if(!alive)return;
-    var dt=Math.min((t-wfLast)/16.667,3);wfLast=t;wfAcc+=dt*16.667;
+    var dt=Math.max(0,Math.min((t-wfLast)/16.667,3));wfLast=t;wfAcc+=dt*16.667;
     var c=wf.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);
     while(wfQ.length&&wfAcc>=110){
       wfAcc-=110;var k=wfQ.shift(),pos=slotCenter(k.s);
@@ -2170,5 +2170,5 @@ document.addEventListener('visibilitychange',function(){if(split.on||!solo)retur
 window.__dbg={solve:klSolve,solo:function(){return solo},split:function(){return split},face:function(c,th){return faceSvg(c,th)},themes:THEMES};
 })();
 </script>
-<script src="team.js?v=19"></script></body>
+<script src="team.js?v=20"></script></body>
 </html>

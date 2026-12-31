@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Paare – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="paare.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=15"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=3"></script><script src="paare-regeln.js?v=1"></script><script src="paare-motive.js?v=1"></script>
+<script>
+var BRETT=(function(){
+  var D=null,AUFZEIT=1300;
+  document.body.insertAdjacentHTML('beforeend',MOTIVE.DEFS);
+  function app_(){return document.getElementById('app')}
+  function ort(e){var a=app_().getBoundingClientRect(),r=e.getBoundingClientRect();return{x:r.left-a.left,y:r.top-a.top,w:r.width,h:r.height}}
+  /* Spalten so wählen, dass die Karten möglichst groß werden */
+  function masse(){
+    if(!D||!D.el.isConnected)return;
+    var W=D.el.clientWidth,H=D.el.clientHeight,n=D.karten.length,best=null,c,f=1.18,l=W>600?9:5;
+    if(!W||!H)return;
+    for(c=3;c<=15;c++){
+      var z=Math.ceil(n/c),w=Math.min((W-8-(c-1)*l)/c,(H-8-(z-1)*l)/z/f),rest=c*z-n,g=w*(1-rest*.025); /* volle Reihen sind schöner */
+      if(!best||g>best.g)best={g:g,w:w,c:c};
+    }
+    var w=Math.floor(Math.min(best.w,150)),gi=D.el.firstChild;
+    gi.style.setProperty('--kw',w+'px');gi.style.gap=l+'px';gi.style.width=(best.c*w+(best.c-1)*l)+'px';
+  }
+  window.addEventListener('resize',function(){setTimeout(masse,60)});
+  function dreh(i,auf){D.karten[i].classList.toggle('auf',auf)}
+  function beschrifte(i,S){
+    var k=D.karten[i],t='Karte '+(i+1)+(S.w[i]>=0?', gefunden':k.classList.contains('auf')?', '+MOTIVE.M[S.k[i]].n:', verdeckt');
+    if(k.getAttribute('aria-label')!==t)k.setAttribute('aria-label',t);
+  }
+  function funke(x,y,farbe,viel){
+    if(REDUCE)return;
+    var i,n=viel?18:9;
+    for(i=0;i<n;i++){
+      var p=document.createElement('i');p.className='pa-funke';p.style.background=i%3?farbe:'#fff';app_().appendChild(p);
+      var a=i/n*6.283+Math.random()*.4,r=(viel?70:38)*(.6+Math.random()*.6);
+      p.animate([{transform:'translate('+x+'px,'+y+'px) scale(1.3)',opacity:1},{transform:'translate('+(x+Math.cos(a)*r)+'px,'+(y+Math.sin(a)*r+14)+'px) scale(.2)',opacity:0}],{duration:520+Math.random()*260,easing:'cubic-bezier(.2,.7,.4,1)',fill:'both'}).onfinish=(function(e){return function(){e.remove()}})(p);
+    }
+  }
+  function ruf(t){
+    var alt=D.el.querySelector('.pa-ruf');if(alt)alt.remove();
+    var e=document.createElement('div');e.className='pa-ruf';e.textContent=t;D.el.appendChild(e);
+    if(REDUCE){setTimeout(function(){e.remove()},1100);return}
+    e.animate([{transform:'translate(-50%,-50%) scale(.3) rotate(-10deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1.15) rotate(3deg)',opacity:1,offset:.18},{transform:'translate(-50%,-50%) scale(1) rotate(-2deg)',opacity:1,offset:.75},{transform:'translate(-50%,-90%) scale(.9)',opacity:0}],{duration:1300,fill:'both'}).onfinish=function(){e.remove()};
+  }
+  /* gefundenes Paar fliegt zum Spieler */
+  function einsammeln(ctx,l){
+    var wer=D.el.parentNode.querySelectorAll('.br-wer')[l.s],d=D;
+    var farbe=ctx.farben[l.s];
+    l.karten.forEach(function(i,n){
+      var k=D.karten[i];
+      k.classList.add('auf','treffer');
+      setTimeout(function(){
+        if(D!==d||!k.isConnected)return;
+        var a=ort(k),z=wer?ort(wer):a;
+        funke(a.x+a.w/2,a.y+a.h/2,farbe,l.serie>1);
+        k.classList.add('weg');
+        if(REDUCE)return;
+        var f=document.createElement('div');f.className='pa-flug';f.innerHTML=k.querySelector('.pa-vorn').outerHTML;
+        f.style.width=a.w+'px';f.style.height=a.h+'px';f.style.setProperty('--kw',a.w+'px');f.style.setProperty('--t',farbe);app_().appendChild(f);
+        var zx=z.x+22-a.w/2,zy=z.y+z.h/2-a.h/2,s=22/a.w;
+        f.animate([{transform:'translate('+a.x+'px,'+a.y+'px) scale(1)',opacity:1},{transform:'translate('+((a.x+zx)/2+(n?26:-26))+'px,'+(Math.min(a.y,zy)+(Math.abs(a.y-zy))*.35)+'px) scale(1.18) rotate('+(n?10:-10)+'deg)',opacity:1,offset:.45},{transform:'translate('+zx+'px,'+zy+'px) scale('+s+') rotate('+(n?-20:20)+'deg)',opacity:.6}],
+          {duration:620,easing:'cubic-bezier(.45,.05,.35,1)',fill:'both'}).onfinish=function(){f.remove();if(wer&&wer.isConnected)spring(wer,[{scale:1.1},{scale:1}],300,{f:'none'})};
+      },520+n*90);
+    });
+    Ton.spiel('gut',{nach:.25,laut:.8});
+    if(l.serie>1)setTimeout(function(){if(D===d)ruf(l.serie>=4?l.serie+' in Folge, unglaublich!':l.serie+' in Folge!')},450);
+  }
+  return{
+    name:'Paare',kanal:'paare',pre:'paa_',
+    regeln:['Deck zwei Karten auf. Zeigen beide dasselbe Bild, gehört das Paar dir und du bist gleich nochmal dran.',
+      'Passen sie nicht, drehen sie sich wieder um und der Nächste ist an der Reihe. Merk dir, was wo lag.',
+      'Wer am Ende die meisten Paare hat, gewinnt. Allein zählen deine Züge: je weniger, desto besser.'],
+    optionen:[{k:'paare',label:'Wie viele Paare',werte:[[20,'20'],[12,'12'],[30,'30']]},{k:'thema',label:'Bilder',werte:[['abend','Spieleabend'],['stadt','Magdeburg'],['beide','Gemischt']]}],
+    tempo:1150,endeNach:1700,
+    bau:function(el,S){
+      var h='<div class="pa-feld'+(S.thema==='stadt'?' stadt':'')+'" role="group" aria-label="Kartenfeld">',i;
+      for(i=0;i<S.k.length;i++)h+='<button class="pa-k" data-i="'+i+'"><span class="pa-dreh"><span class="pa-rueck"></span><span class="pa-vorn">'+MOTIVE.bild(S.k[i])+'</span></span></button>';
+      el.innerHTML=h+'</div>';
+      D={el:el,karten:[].slice.call(el.querySelectorAll('.pa-k')),ctx:null,z:null,uhr:null,zu:-1,best:''};
+      el.firstChild.addEventListener('click',function(e){
+        var k=e.target.closest('.pa-k'),c=D.ctx;if(!k||!c||!c.darf||c.ende)return;
+        var i=+k.dataset.i;if(c.S.w[i]>=0||i===c.S.offen)return;
+        c.zug({t:'auf',i:i});
+      });
+      masse();
+      if(window.ResizeObserver)new ResizeObserver(masse).observe(el);
+      /* Karten werden ausgeteilt */
+      if(!S.zz&&S.offen<0&&!REDUCE){
+        var m=el.getBoundingClientRect(),d=D;
+        D.karten.forEach(function(k,i){var r=k.getBoundingClientRect();k.animate([{transform:'translate('+(m.left+m.width/2-r.left-r.width/2)+'px,'+(m.top+m.height/2-r.top-r.height/2)+'px) rotate('+((i%7)-3)*6+'deg) scale(.7)',opacity:0},{transform:'none',opacity:1}],{duration:330,delay:i*(520/S.k.length),easing:'cubic-bezier(.25,.8,.35,1)',fill:'backwards'})});
+        Ton.spiel('karte');
+      }
+    },
+    zeig:function(ctx){
+      var S=ctx.S,i,l=S.letzt,neuZug=!ctx.neu&&D.z!==null&&ctx.z!==D.z,d=D;D.ctx=ctx;
+      if(neuZug){clearTimeout(D.uhr);D.uhr=null}
+      if(ctx.neu)D.zu=ctx.z;
+      var sichtbar={};
+      if(S.offen>=0)sichtbar[S.offen]=1;
+      if(S.zeig.length&&D.zu!==ctx.z){
+        S.zeig.forEach(function(x){sichtbar[x]=1});
+        if(neuZug){
+          D.uhr=setTimeout(function(){if(D!==d)return;d.zu=d.ctx.z;d.uhr=null;S.zeig.forEach(function(x){if(d.karten[x].classList.contains('auf')){dreh(x,false);d.karten[x].classList.remove('nein')}});Ton.spiel('karte',{laut:.35})},AUFZEIT);
+        }
+      }
+      for(i=0;i<S.k.length;i++){
+        var k=D.karten[i],gef=S.w[i]>=0,frisch=neuZug&&l&&l.art==='paar'&&l.karten.indexOf(i)>=0;
+        if(gef)k.style.setProperty('--w',ctx.farben[S.w[i]]);
+        if(gef){if(!frisch&&!k.classList.contains('treffer'))k.classList.add('weg','auf','treffer')}
+        else{
+          if(k.classList.contains('auf')!==!!sichtbar[i])dreh(i,!!sichtbar[i]);
+          var nein=!!sichtbar[i]&&S.zeig.indexOf(i)>=0;
+          if(nein&&!k.classList.contains('nein'))k.classList.add('nein');else if(!nein)k.classList.remove('nein');
+          k.style.setProperty('--t',ctx.farben[S.d]);
+        }
+        beschrifte(i,S);
+      }
+      D.el.firstChild.classList.toggle('kann',!!ctx.darf&&!ctx.ende);
+      if(neuZug&&l){
+        Ton.spiel('karte',{laut:.7});
+        if(l.art==='paar')einsammeln(ctx,l);
+      }
+      D.z=ctx.z;
+      if(ctx.ende&&S.n===1){
+        var key='paa_best_'+S.paare+'_'+S.thema,best=+ls(key)||0;
+        if(!best||S.zuege[0]<best){ls(key,String(S.zuege[0]));D.best=ctx.neu?'':best?'Neuer Bestwert! Vorher '+best:'Dein erster Bestwert'}
+        else D.best='Bestwert: '+best+' Züge';
+      }
+    },
+    text:function(ctx){
+      var S=ctx.S,l=S.letzt;
+      if(ctx.ende)return D.best;
+      var n=ctx.name(ctx.dran),du=n==='Du',allein=S.p.length===1;
+      if(S.offen>=0)return du?'Such die zweite Karte':n+' sucht die zweite Karte';
+      if(l&&l.art==='paar')return (du?'Ein Paar! Du darfst nochmal':n+' hat ein Paar und ist nochmal dran');
+      if(l&&l.art==='nein'&&!allein){var v=ctx.name(l.s);return (v==='Du'?'Leider nicht. ':'')+(du?'Du bist dran':n+' ist dran')}
+      var best=+ls('paa_best_'+S.paare+'_'+S.thema)||0;
+      if(allein&&!S.zz&&best)return 'Dein Bestwert: '+best+' Züge';
+      return du?'Deck eine Karte auf':n+' ist dran';
+    },
+    info:function(S,platz){var p=S.p[platz];return S.p.length===1?p+' von '+S.paare+' · '+S.zuege[0]+' Züge':p+(p===1?' Paar':' Paare')},
+    knoepfe:function(){return []}
+  };
+})();
+</script>
+<script src="brett-runde.js?v=2"></script><script src="party.js?v=8"></script><script src="team.js?v=20"></script><script>los()</script></body></html>

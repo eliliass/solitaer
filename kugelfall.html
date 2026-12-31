@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Kugelfall – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=2"><link rel="stylesheet" href="casino-schnell.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
+<script src="ton.js?v=4"></script><script src="fx.js?v=1"></script><script src="casino-regeln.js?v=1"></script><script src="casino.js?v=2"></script><script src="casino-schnell.js?v=1"></script>
+<script>
+(function(){
+var C=Casino,KU=CS.KU,art=C.lies('ku_art','normal'),W=0,H=0,D=1,R=KU.R,K=[],N=[],treffer=[],serie=0,alt=[];if(!KU.FACH[art])art='normal';
+C.los({id:'ku',name:'Kugelfall',neu:bereit,gewaehlt:bereit,liegt:function(){return K.length>0},
+  regeln:['Lass eine Kugel fallen. Sie springt durch die Nägel und landet in einem Fach.','Die Zahl im Fach ist dein Gewinn: Einsatz mal Zahl.','Du kannst beliebig viele Kugeln hintereinander werfen, auch während andere noch fallen. Halt den Knopf gedrückt für Dauerregen.','Außen liegen die großen Gewinne, dorthin kommen aber nur wenige Kugeln.'],
+  gewinne:[['Ruhig, ganz außen','×9'],['Normal, ganz außen','×29'],['Wild, ganz außen','×160']],
+  ehrlich:'An jedem Nagel geht es genau halb links, halb rechts weiter. Ganz außen landet eine von 2.048 Kugeln. Im Schnitt kommen 97 bis 99 % zurück.'});
+C.feld.innerHTML='<div class="ku-wahl"></div><div class="verlauf"></div><div class="ku-brett"><canvas></canvas><canvas></canvas><div class="ku-f"></div></div>';
+var q=function(s){return C.feld.querySelector(s)},cv=C.feld.querySelectorAll('canvas'),bg=cv[0].getContext('2d'),g=cv[1].getContext('2d'),B=q('.ku-brett'),FE=q('.ku-f'),M={};
+C.wahl(q('.ku-wahl'),[['ruhig','Ruhig'],['normal','Normal'],['wild','Wild']],art,function(v){art=v;C.schreib('ku_art',v);faecher()});
+function farbe(q){return q>=20?['#ff5b8a','#9d0f42']:q>=5?['#ff7d4d','#a62d0c']:q>=1.5?['#ffb93d','#a8620a']:q>=1?['#ffe07a','#a47a14']:['#8f7fd6','#3e2f86']}
+function faecher(){FE.innerHTML=KU.FACH[art].map(function(x){var f=farbe(x);return'<i style="--a:'+f[0]+';--b:'+f[1]+'">'+String(x).replace('.',',')+'</i>'}).join('')}
+function mass(){
+  W=C.feld.clientWidth;H=C.feld.clientHeight;var gr=W>=700,wh=gr?60:48,p=gr?14:9;var o=q('.ku-wahl').style,quer=W>H*1.15&&H<460;o.position='absolute';o.top=0;o.left=(gr&&!quer?(W-560)/2:0)+'px';o.width=(quer?W-Math.min(H-4,W-200)-14:gr?560:W)+'px';q('.verlauf').style.cssText='position:absolute;left:4px;right:0;top:'+(wh+p)+'px'+(quer?';width:'+(W-Math.min(H-4,W-200)-18)+'px;height:auto;flex-wrap:wrap;max-height:'+(H-wh-p-4)+'px;-webkit-mask:none;mask:none':'');q('.ku-wahl').classList.toggle('eng',quer);
+  var h=quer?H-4:H-wh-p*2-28,w=quer?Math.min(H-4,W-200):Math.min(W,h*1.02);B.style.cssText='left:'+(quer?W-w:(W-w)/2)+'px;width:'+w+'px;top:'+(quer?2:wh+p*2+28)+'px;height:'+h+'px';
+  D=Math.min(2,window.devicePixelRatio||1);cv.forEach(function(c){c.width=w*D;c.height=h*D;c.style.width=w+'px';c.style.height=h+'px'});
+  var fh=Math.max(34,Math.min(58,h*.085)),dx=(w-26)/(R+1),o=h*.115,dy=(h-fh-26-o-h*.03)/R;M={w:w,h:h,fh:fh,dx:dx,dy:dy,o:o,r:Math.max(3,dx*.115),k:Math.max(6,dx*.27),mx:w/2};
+  FE.style.cssText='left:13px;right:13px;bottom:13px;height:'+fh+'px;--ff:'+Math.min(19,dx*.42)+'px';brett();
+}
+function nagel(r,i){return[M.mx+(i-(r+2)/2)*M.dx,M.o+r*M.dy]} /* Reihe r hat r+3 Nägel */
+function brett(){
+  bg.setTransform(D,0,0,D,0,0);bg.clearRect(0,0,M.w,M.h);var l=bg.createRadialGradient(M.mx,M.h*.1,10,M.mx,M.h*.4,M.h*.75);l.addColorStop(0,'#5a45c9');l.addColorStop(.5,'#2a1b78');l.addColorStop(1,'#120a3a');bg.fillStyle=l;bg.fillRect(0,0,M.w,M.h);
+  /* Lichtstrahlen und Dreieck */
+  bg.save();bg.globalAlpha=.07;bg.fillStyle='#fff';for(var a=0;a<7;a++){bg.beginPath();bg.moveTo(M.mx,-20);bg.lineTo(M.mx+(a-3.4)*M.w*.3,M.h);bg.lineTo(M.mx+(a-2.9)*M.w*.3,M.h);bg.fill()}bg.restore();
+  var e=nagel(R-1,0),f=nagel(R-1,R+1),s=nagel(0,0),t=nagel(0,2);bg.beginPath();bg.moveTo(s[0]-M.dx*.3,s[1]-M.dy*.9);bg.lineTo(e[0]-M.dx*.55,M.h-M.fh-16);bg.lineTo(f[0]+M.dx*.55,M.h-M.fh-16);bg.lineTo(t[0]+M.dx*.3,t[1]-M.dy*.9);bg.closePath();bg.fillStyle='#0003';bg.fill();bg.strokeStyle='#e9bf5e88';bg.lineWidth=2;bg.stroke();
+  /* Trichter */
+  var tr=M.dx*.95,ty=M.o-M.dy*1.05;l=bg.createLinearGradient(M.mx-tr,0,M.mx+tr,0);l.addColorStop(0,'#7a4a12');l.addColorStop(.3,'#fff0bd');l.addColorStop(.6,'#e9bf5e');l.addColorStop(1,'#7a4a12');bg.fillStyle=l;bg.beginPath();bg.moveTo(M.mx-tr*1.25,8);bg.lineTo(M.mx+tr*1.25,8);bg.lineTo(M.mx+M.k*1.5,ty);bg.lineTo(M.mx-M.k*1.5,ty);bg.closePath();bg.shadowColor='#000a';bg.shadowBlur=12;bg.shadowOffsetY=5;bg.fill();bg.shadowColor='transparent';bg.fillStyle='#160a2e';bg.beginPath();bg.ellipse(M.mx,8,tr*1.12,5,0,0,7);bg.fill();
+  for(var r=0;r<R;r++)for(var i=0;i<r+3;i++){var n=nagel(r,i);bg.fillStyle='#0007';bg.beginPath();bg.arc(n[0]+M.r*.7,n[1]+M.r*1.1,M.r*1.05,0,7);bg.fill();l=bg.createRadialGradient(n[0]-M.r*.4,n[1]-M.r*.5,.5,n[0],n[1],M.r);l.addColorStop(0,'#fff');l.addColorStop(.45,'#ffe6a6');l.addColorStop(1,'#a86a1e');bg.fillStyle=l;bg.beginPath();bg.arc(n[0],n[1],M.r,0,7);bg.fill()}
+}
+/* ---------- Kugeln ---------- Weg steht beim Loslassen fest, hier wird er nur gezeigt */
+var KF=[['#ffd9df','#ef3f5c','#7c0a20'],['#fff6d0','#f7c23c','#93600c'],['#d6fff0','#2fcf95','#07543a'],['#dcecff','#4d93f5','#103b83']];
+function wurf(){
+  var e=C.einsatz(),g0=C.geld();if(g0<20&&!K.length){bereit();return false}if(!C.ab(e)){return false}
+  var w=KU.neu(),f=KU.fach(w),x=KU.FACH[art][f],n=Math.floor(e*x);C.dazu(n);C.zeigeOffen=true;offen+=n;anzeigen();
+  K.push({w:w,f:f,x:x,n:n,e:e,t:0,r:-1,c:KF[Math.floor(Math.random()*4)],j:(Math.random()-.5)*.24,art:art});Ton.spiel('plopp',{hoch:1.3,laut:.5});wecke();return true;
+}
+/* der Gewinn ist schon sicher in der Kasse, gezeigt wird er erst bei der Landung */
+var offen=0;function anzeigen(){var b=document.querySelector('.cgeld b');b.textContent=C.zahl(C.geld()-offen)}
+var Z0=.2,ZR=.118; /* Sekunden bis zur ersten Reihe, je Reihe */
+function ort(k){
+  var t=k.t;if(t<Z0){var u=t/Z0,n0=nagel(0,1);return[M.mx,14+(n0[1]-M.r-M.k-14)*u*u]}
+  var r=Math.min(R,Math.floor((t-Z0)/ZR)),u2=(t-Z0)/ZR-r,rechts=0;for(var i=0;i<Math.min(r,R);i++)rechts+=k.w[i];
+  function auf(r,re){return r<R?[M.mx+(re-r/2)*M.dx+k.j*M.dx*(r?1:0),nagel(r,0)[1]-M.r-M.k]:[M.mx+(re-r/2)*M.dx,M.h-13-M.fh*.55]}
+  if(r>=R)return auf(R,rechts).concat(1);
+  var a=auf(r,rechts),b=auf(r+1,rechts+k.w[r]),h=M.dy*(.34+.1*((k.f*7+r*3)%4)/4);
+  return[a[0]+(b[0]-a[0])*u2,a[1]+(b[1]-a[1])*u2*u2*1-(4*h*u2*(1-u2)*(1-u2*.35)),0,r];
+}
+var an=false,letzt=0;function wecke(){if(!an){an=true;letzt=performance.now();requestAnimationFrame(bild)}}
+function bild(t){
+  var dt=Math.min(.034,(t-letzt)/1000);letzt=t;g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,M.w,M.h);
+  treffer=treffer.filter(function(h){h.a+=dt*3.4;if(h.a>=1)return false;g.globalAlpha=(1-h.a)*.8;g.fillStyle=h.c;g.beginPath();g.arc(h.x,h.y,M.r*(1.2+h.a*2.6),0,7);g.fill();return true});g.globalAlpha=1;
+  K=K.filter(function(k){
+    k.t+=dt;var o=ort(k);if(o[3]!==undefined&&o[3]!==k.r){k.r=o[3];var re=0;for(var i=0;i<k.r;i++)re+=k.w[i];var n=nagel(k.r,re+1);treffer.push({x:n[0],y:n[1],a:0,c:k.c[1]});if(K.length<6||k.r%3===0)Ton.spiel('tick',{hoch:.8+k.r*.07,laut:K.length>8?.3:.6})}
+    k.s=k.s||[];k.s.push([o[0],o[1]]);if(k.s.length>7)k.s.shift();k.s.forEach(function(p,i){g.globalAlpha=.05+i*.035;g.fillStyle=k.c[1];g.beginPath();g.arc(p[0],p[1],M.k*(.5+i*.06),0,7);g.fill()});g.globalAlpha=1;
+    if(o[2]){lande(k);return false}
+    var l=g.createRadialGradient(o[0]-M.k*.38,o[1]-M.k*.42,M.k*.08,o[0],o[1],M.k);l.addColorStop(0,'#fff');l.addColorStop(.18,k.c[0]);l.addColorStop(.55,k.c[1]);l.addColorStop(1,k.c[2]);g.fillStyle='#0006';g.beginPath();g.arc(o[0]+M.k*.25,o[1]+M.k*.4,M.k,0,7);g.fill();g.fillStyle=l;g.beginPath();g.arc(o[0],o[1],M.k,0,7);g.fill();return true;
+  });
+  if(K.length||treffer.length)requestAnimationFrame(bild);else{an=false;ruhe()}
+}
+function lande(k){
+  offen-=k.n;var b=FE.children[k.f],r=b.getBoundingClientRect(),gew=k.n-k.e;
+  if(b.animate&&!C.RM)b.animate([{transform:'none'},{transform:'translateY(9px) scale(1.08)'},{transform:'translateY(-3px)'},{transform:'none'}],{duration:360,easing:'ease-out'});b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');
+  var z=document.createElement('b');z.className='ku-z'+(gew>0?' gut':'');z.textContent=gew>0?'+'+C.zahl(gew):C.zahl(k.n);z.style.left=(k.f+.5)/13*100+'%';FE.appendChild(z);setTimeout(function(){z.remove()},950);
+  alt.unshift([k.x]);alt=alt.slice(0,16);q('.verlauf').innerHTML=alt.map(function(a){return'<i class="'+(a[0]>=5?'h':a[0]>=1.5?'m':'')+'">×'+String(a[0]).replace('.',',')+'</i>'}).join('');
+  serie=k.x>1?serie+1:0;anzeigen();
+  if(k.x>=20){C.gewinn(b,gew,k.e);C.brumm([40,30,80]);C.gross(k.n,k.e).then(ruhe)}
+  else if(k.x>=2){C.gewinn(b,gew,k.e);anzeigen()}else Ton.spiel(k.x>=1?'muenze':'plopp',{laut:k.x>=1?.6:.4,hoch:k.x>=1?1:.6});
+  if(k.x>=2)C.text('Treffer +'+C.zahl(gew),'gut');else if(serie>=3)C.text(serie+' Gewinne in Folge','gut');
+  if(C.geld()-offen>=C.WERTE[0]&&!K.length)bereit(true);
+}
+function ruhe(){if(!K.length&&!an){offen=0;bereit(true)}}
+var halt=null;
+function bereit(still){
+  if(!still)C.text('Einsatz wählen und loslassen');C.fuss('chips',[{t:'Fallen lassen',kl:'go',f:function(){}}]);
+  var b=document.querySelector('.cunten .go');if(C.geld()<20)return;
+  b.onclick=function(e){if(!e.detail)wurf()};
+  b.onpointerdown=function(e){if(e.button)return;werfen();clearInterval(halt);var z=0;halt=setInterval(function(){if(++z>2&&!werfen())clearInterval(halt)},150)};
+}
+function werfen(){if(document.querySelector('.cgross'))return false;var ok=wurf();if(!ok&&C.geld()<C.einsatz()&&K.length)return false;return ok}
+['pointerup','pointercancel','blur'].forEach(function(n){window.addEventListener(n,function(){clearInterval(halt)})});
+faecher();C.beiGroesse(mass);mass();bereit();
+})();
+</script></body></html>

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Skat – Spieleabend</title>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="skat.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=15"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=3"></script><script src="skat-regeln.js?v=1"></script>
+<script>
+/* Skat: nur die Anzeige. Die Regeln stehen in skat-regeln.js.
+   Die Karten hängen an der Bühne aus fx.js: jede Karte hat einen Namen und fliegt zu ihrem neuen Platz. */
+var BRETT=(function(){
+  var R=REGELN,M=null,FARBEN=['#f3c545','#37b9b4','#ff7a8a'];
+  document.body.insertAdjacentHTML('beforeend',CARD_DEFS);
+  function glyph(s){return '<svg class="su'+(s===1||s===2?' rot':'')+'" viewBox="0 0 100 100"><use href="#s'+s+'"/></svg>'}
+  function face(c){return CARD_FACES[R.farbe(c)+'_'+R.rang(c)]}
+  function kname(c){return R.NAMEN[R.farbe(c)]+' '+({1:'Ass',11:'Bube',12:'Dame',13:'König'}[R.rang(c)]||R.rang(c))}
+  function spielName(g,hand,a,o){return R.NAMEN[g]+(hand?' Hand':'')+(a===2?' Schwarz':a===1?' Schneider':'')+(o?' Ouvert':'')}
+  function zahl(n){return (n>0?'+':n<0?'−':'')+Math.abs(n)}
+  function tippAn(){try{return localStorage.getItem('skt_tipp')!=='0'}catch(e){return true}}
+  function tippSetz(x){try{localStorage.setItem('skt_tipp',x?'1':'0')}catch(e){}}
+  function rolle(S,p){return['Vorhand','Mittelhand','Geber'][(p-R.vorhand(S)+3)%3]}
+
+  /* ---------- Aufbau ---------- */
+  function bau(el,S){
+    if(M){M.uhren.forEach(clearTimeout);if(M.ro)M.ro.disconnect()}
+    el.innerHTML='<div class="skt"><div class="skt-filz"><svg viewBox="-100 -100 200 200" aria-hidden="true"><g fill="none" stroke="#ffe2a8" stroke-width="1.4"><circle r="92"/><circle r="84" stroke-dasharray="2 7"/><circle r="40"/></g><g fill="#ffe2a8"><use href="#s3" x="-13" y="-80" width="26" height="26"/><use href="#s0" x="54" y="-13" width="26" height="26"/><use href="#s1" x="-13" y="54" width="26" height="26"/><use href="#s2" x="-80" y="-13" width="26" height="26"/></g></svg></div>'+
+      '<div class="skt-platz l"></div><div class="skt-platz r"></div><div class="skt-ich"></div><div class="skt-ansage"></div><div class="skt-layer"></div><canvas></canvas><div class="skt-ui"></div></div>';
+    var root=el.firstChild;
+    M={root:root,layer:root.querySelector('.skt-layer'),c:{},uhren:[],nr:null,hist:0,phase:'',wahl:[],panel:'',ctx:null,fege:null,vorschau:null,erg:null,mass:'',zeigErg:0};
+    M.B=Stage(M.layer,root.querySelector('canvas'));
+    M.layer.addEventListener('click',tipp);
+    if(window.ResizeObserver){M.ro=new ResizeObserver(function(){if(M&&M.ctx&&M.root.isConnected&&M.mass!==M.root.clientWidth+'x'+M.root.clientHeight)M.ctx.neuZeichnen()});M.ro.observe(root)}
+  }
+  function spaeter(ms,f){var m=M;m.uhren.push(setTimeout(function(){if(M===m&&m.root.isConnected)f()},ms))}
+
+  /* ---------- Maße ---------- */
+  function messen(){
+    var W=M.root.clientWidth,H=M.root.clientHeight,neu=W+'x'+H;
+    var cw=Math.max(40,Math.min(104,W/5.7,H*.122)),ch=cw*1.42;
+    var sh=H<560?54:62;/* Höhe der Namensschilder oben */
+    var fanY=sh+ch*.3+6;
+    var handU=H-ch*.5-6,handO=handU-ch*.6;
+    var ichY=handO-ch*.5-34;
+    var cy=(fanY+ch*.25+ichY)/2+6;
+    if(neu!==M.mass){M.mass=neu;M.root.style.setProperty('--cw',cw.toFixed(1)+'px');M.root.style.setProperty('--ch',ch.toFixed(1)+'px');M.root.style.setProperty('--sh',sh+'px');M.B.size()}
+    var S=M.ctx.S,offen=!!(S.spiel&&S.spiel.o&&S.phase==='spiel'&&S.solo!==M.ctx.ich),offenY=fanY+ch*.58;
+    if(offen)cy=Math.min(ichY-ch*.92,cy+ch*.3);
+    var m={offen:offen,offenY:offenY,W:W,H:H,cw:cw,ch:ch,cx:W/2,cy:cy,fanY:fanY,handU:handU,handO:handO,ichY:ichY,sh:sh,sw:Math.min(W*.46,230)};
+    M.root.querySelector('.skt-ich').style.top=(ichY+2)+'px';
+    M.root.querySelector('.skt-ansage').style.top=(offen?offenY+ch*.34+4:Math.max(fanY+ch*.26,cy-ch*1.12-13))+'px';
+    var f=M.root.querySelector('.skt-filz'),d=Math.min(W*.96,(ichY-sh)*1.15);f.style.top=cy+'px';f.style.width=f.style.height=d+'px';
+    return m;
+  }
+  function sitzX(m,rel){return rel===1?m.sw/2+4:m.W-m.sw/2-4}
+  function stichPlatz(m,rel){
+    if(!rel)return{x:m.cx,y:m.cy+m.ch*.34};
+    return{x:m.cx+(rel===1?-1:1)*m.cw*.82,y:m.cy-m.ch*.18};
+  }
+  function handPlatz(m,i,n){
+    var zwei=n>6,oben=zwei?Math.ceil(n/2):0,reihe=zwei&&i>=oben?1:0,pro=zwei?(reihe?n-oben:oben):n,j=reihe?i-oben:i;
+    var pitch=pro>1?Math.min(m.cw*.86,(m.W-m.cw-14)/(pro-1)):0,u=pro>1?(j/(pro-1)*2-1)*(pro/7):0;
+    return{x:m.cx+(j-(pro-1)/2)*pitch,y:(zwei?(reihe?m.handU:m.handO):m.handU)+u*u*5,r:u*3.5,z:30+reihe*20+j};
+  }
+
+  /* ---------- Karten: wo liegt welche? ---------- */
+  function ziele(ctx,m){
+    var S=ctx.S,Z={},me=ctx.sicht,ich=ctx.ich,ph=S.phase;
+    function leg(k,o){o.r=o.r||0;o.s=o.s||1;o.f=o.f||0;Z[k]=o}
+    if(ph==='abr'||ph==='aus')return Z;
+    if(ph==='reizen'||ph==='skat')for(var i=0;i<2;i++)leg('sk'+i,{x:m.cx+(i?1:-1)*m.cw*.44,y:m.cy-m.ch*.12,s:.78,f:180,r:i?5:-5,z:8+i});
+    var offen=S.spiel&&S.spiel.o&&ph==='spiel'?S.solo:-1;
+    for(var p=0;p<3;p++){
+      var rel=(p-me+3)%3,h=S.haende[p],n=h.length;
+      if(rel===0){
+        if(p===ich){
+          var g=S.spiel?S.spiel.g:M.vorschau!==null&&(ph==='ansage'||ph==='druck')?M.vorschau:'g';
+          var liste=R.ordne(h,g),legal=ph==='spiel'&&ctx.darf&&S.turn===p?R.zuege(S).map(function(z){return z.c}):null;
+          liste.forEach(function(c,i){
+            var t=handPlatz(m,i,n),kl='hand',y=t.y;
+            if(legal){if(legal.indexOf(c)>=0){kl+=' ok';if(legal.length<n)y-=9}else kl+=' dim'}
+            if(ph==='druck'&&M.wahl.indexOf(c)>=0){kl+=' sel';y-=16}
+            leg('c'+c,{x:t.x,y:y,r:t.r,z:t.z,c:c,kl:kl});
+          });
+        }else for(var q=0;q<n;q++){var t=handPlatz(m,q,n);leg('b'+p+'_'+q,{x:t.x,y:t.y,r:t.r,z:t.z,f:180})}
+        continue;
+      }
+      var x=sitzX(m,rel);
+      if(p===offen){
+        /* offene Karten quer über den Tisch, links und rechts geht nicht */
+        var l=R.ordne(h,S.spiel.g),pitch=Math.min(m.cw*.56,(m.W-m.cw*.7-10)/Math.max(1,l.length-1));
+        l.forEach(function(c,i){leg('c'+c,{x:m.cx+(i-(l.length-1)/2)*pitch,y:m.offenY,s:.66,z:12+i,c:c})});
+        continue;
+      }
+      var abst=Math.min(m.cw*.13,(m.sw-m.cw*.6)/Math.max(1,n-1));
+      for(var k=0;k<n;k++){var u=n>1?k/(n-1)*2-1:0;leg('b'+p+'_'+k,{x:x+(k-(n-1)/2)*abst,y:m.fanY+u*u*7,r:u*14,s:.56,f:180,z:10+k})}
+    }
+    if((ph==='ansage'||ph==='spiel')&&S.skat.length===2&&!m.offen){
+      var sr=(S.solo-me+3)%3,sx=sr===0?m.W-m.cw*.34-8:sitzX(m,sr)+(sr===1?1:-1)*(m.sw/2-m.cw*.18),sy=sr===0?m.ichY-m.ch*.2:m.fanY+m.ch*.46;
+      for(var d=0;d<2;d++)leg('dk'+d,{x:sx+d*5-2,y:sy-d*2,r:d*9-4,s:.36,f:180,z:6+d});
+    }
+    S.stich.forEach(function(x,i){var rel=(x.p-me+3)%3,t=stichPlatz(m,rel);leg('c'+x.c,{x:t.x,y:t.y,r:rel===1?-7:rel===2?7:0,z:70+i,c:x.c})});
+    return Z;
+  }
+  function umbenennen(alt,neu){var c=M.c[alt];if(!c||M.c[neu])return;delete M.c[alt];M.c[neu]=c;c.key=neu;c.el.dataset.k=neu;c.ziel=''}
+  function male(c,karte){if(c.face!==karte){c.face=karte;c.fa.innerHTML=face(karte);c.el.setAttribute('aria-label',kname(karte))}}
+  function setze(k,o,von,warte,animiert){
+    var c=M.c[k],B=M.B;
+    if(!c){
+      var at=animiert&&von?{x:von.x,y:von.y,r:von.r||0,s:von.s||.8,f:von.f===undefined?180:von.f}:{x:o.x,y:o.y,r:o.r,s:o.s,f:o.f};
+      c=M.c[k]=B.add('',at);c.key=k;c.el.dataset.k=k;
+    }
+    if(o.c!==undefined)male(c,o.c);
+    var kl='c'+(o.kl?' '+o.kl:'');if(c.kl!==kl){c.kl=kl;c.el.className=kl}
+    B.z(c,o.z);
+    var sig=[o.x,o.y,o.r,o.s,o.f].map(Math.round).join()+o.s;
+    if(c.ziel!==sig){
+      c.ziel=sig;
+      var t={x:o.x,y:o.y,r:o.r,s:o.s,f:o.f,o:1,h:0};
+      if(animiert)B.to(c,t,{R:.44,z:.84,wait:warte||0});else{for(var q in t){c.p[q]=c.t[q]=t[q];c.v[q]=0}B.to(c,t,{R:.2,z:1})}
+    }
+  }
+  function weg(k){var c=M.c[k];if(!c)return;delete M.c[k];M.B.kill(c)}
+
+  /* ---------- fertiger Stich: kurz liegen lassen, dann zum Gewinner ---------- */
+  function feger(){
+    var f=M.fege;if(!f)return;M.fege=null;var m=f.m,rel=f.rel;
+    var ziel=rel?{x:sitzX(m,rel),y:m.sh*.5}:{x:40,y:m.ichY+14};
+    f.karten.forEach(function(c){
+      c.el.className='c';M.B.to(c,{x:ziel.x,y:ziel.y,s:.24,r:0,f:180,h:0},{R:.5,z:1});
+      var m0=M;setTimeout(function(){if(M===m0){M.B.to(c,{o:0},{R:.2,z:1});setTimeout(function(){M.B.kill(c)},220)}},330);
+    });
+    spaeter(380,function(){M.B.sparks(ziel.x,ziel.y,14,f.farbe,300);M.B.ring(ziel.x,ziel.y,10,48,f.farbe,{lw:4})});
+  }
+  function stichFertig(ctx,m){
+    feger();
+    var S=ctx.S,st=S.hist[S.hist.length-1],me=ctx.sicht,sieger=st[R.beste(S.spiel.g,st)].p,karten=[];
+    st.forEach(function(x,i){
+      var rel=(x.p-me+3)%3,t=stichPlatz(m,rel),k='c'+x.c;
+      if(!M.c[k])umbenennen('b'+x.p+'_'+S.haende[x.p].length,k);
+      setze(k,{x:t.x,y:t.y,r:rel===1?-7:rel===2?7:0,s:1,f:0,z:70+i,c:x.c},{x:rel?sitzX(m,rel):m.cx,y:rel?m.fanY:m.handU,s:.56},0,true);
+      var c=M.c[k];delete M.c[k];c.el.dataset.k='';karten.push(c);
+    });
+    var rel=(sieger-me+3)%3,f={karten:karten,rel:rel,m:m,farbe:FARBEN[sieger]};M.fege=f;
+    Ton.spiel('karte',{laut:.7});
+    spaeter(430,function(){
+      if(M.fege!==f)return;var t=stichPlatz(m,rel);
+      karten.forEach(function(c,i){if(st[i].p===sieger){c.el.className='c win';c.el.style.setProperty('--gl',f.farbe);M.B.to(c,{s:1.16,r:0},{R:.3,z:.6,zi:90})}else{c.el.className='c dim';M.B.to(c,{s:.92},{R:.3,z:1})}});
+      M.B.ring(t.x,t.y,m.cw*.4,m.cw*1.6,f.farbe,{lw:4});Ton.spiel('stich',{laut:.6});
+      sage((sieger===ctx.ich?'Du bekommst':ctx.name(sieger)+' bekommt')+' den Stich',m.cy+m.ch*.98,1150);
+    });
+    spaeter(1550,function(){if(M.fege===f)feger()});
+  }
+  function sage(t,y,ms){
+    var e=document.createElement('div');e.className='skt-sage';e.innerHTML=t;e.style.top=y+'px';M.root.querySelector('.skt-ui').appendChild(e);
+    spring(e,[{opacity:0,transform:'translate(-50%,10px) scale(.9)'},{opacity:1,transform:'translate(-50%,0)'}],300);
+    setTimeout(function(){var a=spring(e,[{opacity:1,transform:'translate(-50%,0)'},{opacity:0,transform:'translate(-50%,-6px)'}],260);if(a)a.onfinish=function(){e.remove()};else e.remove()},ms);
+  }
+
+  /* ---------- Schilder ---------- */
+  function schild(box,ctx,p,selbst){
+    var S=ctx.S,ph=S.phase,dran=ctx.dran===p&&ph!=='abr'&&ph!=='aus',solo=S.solo===p;
+    if(!box.dataset.p||box.dataset.p!==p+ctx.name(p)){
+      box.dataset.p=p+ctx.name(p);box.style.setProperty('--t',FARBEN[p]);
+      box.innerHTML='<i class="skt-av">'+((view&&view.G&&view.G.sitz[p]==='bot')?BR_ROBOTER:ctx.name(p).charAt(0).toUpperCase())+'</i><span><b>'+ctx.name(p)+'</b><small></small></span><em></em><u></u>';
+    }
+    box.classList.toggle('dran',dran);box.classList.toggle('solo',solo);
+    var unter=(solo?'allein':S.solo>=0?'dagegen':rolle(S,p));
+    if(ph==='spiel'&&solo&&S.spiel.g!=='n'&&selbst&&tippAn())unter=(S.augen[0]+R.summe(S.skat.length&&!S.hand?S.skat:[]))+' von 61 Augen';
+    if(ph==='spiel'&&selbst&&!solo&&S.spiel.g!=='n'&&tippAn())unter='ihr habt '+S.augen[1]+' Augen';
+    text(box.querySelector('small'),unter);
+    var em=box.querySelector('em'),pk=String(S.punkte[p]);
+    if(em.textContent!==pk){var war=em.textContent;em.textContent=pk;if(war&&!ctx.neu)spring(em,[{transform:'scale(1.7)'},{transform:'scale(1)'}],600,{f:'none'})}
+    var u=box.querySelector('u'),said=ph==='reizen'||ph==='skat'?S.sagt[p]:'';
+    if(said){var war2=u.textContent;text(u,said);if(war2!==said&&!ctx.neu)spring(u,[{transform:'scale(.4)',opacity:0},{transform:'scale(1)',opacity:1}],360,{f:'none'})}
+    u.className=said?(said==='Passe'?'an nein':'an'):'';
+  }
+  function ansage(ctx){
+    var S=ctx.S,b=M.root.querySelector('.skt-ansage'),h='';
+    if(S.spiel&&S.phase==='spiel'){var g=S.spiel.g;h=(g==='g'||g==='n'?'':glyph(g))+'<b>'+spielName(g,S.hand,S.spiel.a,S.spiel.o)+'</b><small>gereizt '+S.reiz.wert+'</small>'}
+    else if(S.phase==='reizen')h='<b>'+(S.reiz.wert?'Gereizt: '+S.reiz.wert:'Reizen')+'</b>';
+    else if(S.phase==='skat'||S.phase==='druck'||S.phase==='ansage')h='<b>'+ctx.name(S.solo)+'</b><small>gereizt '+S.reiz.wert+'</small>';
+    if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h;b.classList.toggle('an',!!h);if(h&&!ctx.neu)spring(b,[{transform:'translate(-50%,0) scale(1.25)',opacity:.3},{transform:'translate(-50%,0) scale(1)',opacity:1}],420,{f:'none'})}
+  }
+
+  /* ---------- Fenster ---------- */
+  function zu(){var p=M.fenster;M.panel='';if(!p)return;M.fenster=null;p.style.pointerEvents='none';var a=spring(p,[{opacity:1,transform:'translate(-50%,-50%)'},{opacity:0,transform:'translate(-50%,-46%) scale(.94)'}],220);if(a)a.onfinish=function(){p.remove()};else p.remove()}
+  function fenster(sig,kl,html,y){
+    if(M.panel===sig){if(M.fenster){M.fenster.style.top=y+'px';passend(M.fenster)}return null}
+    var frisch=!M.fenster||M.fenster.dataset.art!==kl;
+    if(frisch)zu();else{M.fenster.remove();M.fenster=null}
+    var p=document.createElement('div');p.className='skt-fenster '+kl;p.dataset.art=kl;p.innerHTML=html;p.style.top=y+'px';
+    M.root.querySelector('.skt-ui').appendChild(p);M.fenster=p;M.panel=sig;passend(p);
+    if(frisch)spring(p,[{opacity:0,transform:'translate(-50%,-42%) scale(.92)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}],420,{f:'backwards'});
+    return p;
+  }
+  /* auf kleinen Handys das Fenster etwas kleiner ziehen, statt die Hand zu verdecken */
+  function passend(p){
+    var max=+p.dataset.max||0,H=M.root.clientHeight;
+    var frei=p.dataset.art==='erg'?H-8:max;if(!frei)return;
+    p.style.zoom='';var h=p.offsetHeight;if(h>frei){var z=Math.max(.74,frei/h);p.style.zoom=z;p.style.top=(parseFloat(p.style.top)/z)+'px'}
+  }
+  function raum(m){var o=m.sh+8,u=m.handO-m.ch*.5-14;return{y:(o+u)/2,h:u-o}}
+
+  function tippText(S,p){
+    var e=R.einschaetzen(S.haende[p],.1),w=S.reiz.wert;
+    var gut=e.liste.filter(function(x){return x.ok}).sort(function(a,b){return b.wert-a.wert});
+    if(!e.bis)return{bis:0,h:'<b>Lieber passen</b><span>Zu wenig Trümpfe oder Asse für ein Alleinspiel.</span>'};
+    var x=gut[0],warum=x.g==='n'?'Null: viele kleine Karten':(x.g==='g'?'':glyph(x.g))+R.NAMEN[x.g]+': '+(x.spitzen.mit?'mit ':'ohne ')+x.spitzen.n+', Spiel '+(x.spitzen.n+1)+' × '+R.GRUND[x.g]+' = '+x.wert;
+    var auch=gut.slice(1,3).map(function(y){return R.NAMEN[y.g]+' '+y.wert}).join(' · ');
+    return{bis:e.bis,h:'<b>Deine Hand reicht bis <em>'+e.bis+'</em></b><span>'+warum+'</span>'+(auch?'<span class="auch">sonst: '+auch+'</span>':'')};
+  }
+  function reizFenster(ctx,m){
+    var S=ctx.S,r=S.reiz,p=ctx.dran,an=tippAn(),w=r.art==='hoer'?r.wert:r.art==='vor'?18:R.naechster(r.wert);
+    var titel=r.art==='hoer'?ctx.name(r.sager)+' sagt <em>'+w+'</em>':r.art==='vor'?'Alle haben gepasst':r.wert?'Sagst du <em>'+w+'</em>?':'Du reizt zuerst: <em>'+w+'</em>?';
+    var frage=r.art==='hoer'?'Hältst du mit?':r.art==='vor'?'Spielst du für 18?':'Gesprochen an '+ctx.name(r.hoerer)+'.';
+    var t=an?tippText(S,p):null,ra=raum(m);
+    var h='<h2>'+titel+'</h2><p>'+frage+'</p>'+(t?'<div class="skt-tipp '+(t.bis>=w?'ja':'nein')+'">'+t.h+'</div>':'')+
+      '<div class="skt-zwei"><button class="nein" data-z="passe">Passe</button><button class="go" data-z="'+(r.art==='hoer'?'ja':'sag')+'">'+(r.art==='hoer'?'Ja, '+w:r.art==='vor'?'Ja, 18':'Sage '+w)+'</button></div>'+
+      '<button class="skt-leise" data-tipp>'+(an?'Tipp ausblenden':'Tipp zeigen')+'</button>';
+    var el=fenster('reiz'+ctx.z+an+p,'reiz',h,ra.y);if(!el)return;el.dataset.max=ra.h;passend(el);
+    el.querySelectorAll('[data-z]').forEach(function(b){b.onclick=function(){var z=b.dataset.z;ctx.zug(z==='sag'?{t:'sag',w:w}:{t:z})}});
+    el.querySelector('[data-tipp]').onclick=function(){tippSetz(!an);M.ctx.neuZeichnen()};
+  }
+  function skatFenster(ctx,m){
+    var S=ctx.S,an=tippAn(),ra=raum(m),hand=an&&R.bot(S,3,5).t==='hand';
+    var el=fenster('skat'+ctx.z,'skat','<h2>Du spielst allein</h2><p>Gereizt bis '+S.reiz.wert+'. Nimmst du die zwei Karten vom Tisch?</p>'+(an?'<div class="skt-tipp ja"><span>'+(hand?'Deine Hand ist stark: Handspiel zählt eine Stufe mehr.':'Nimm den Skat auf. Du darfst danach zwei Karten weglegen.')+'</span></div>':'')+
+      '<div class="skt-zwei"><button class="'+(hand?'go':'')+'" data-z="hand">Handspiel</button><button class="'+(hand?'':'go')+'" data-z="skat">Skat nehmen</button></div>',ra.y);
+    if(!el)return;el.dataset.max=ra.h;passend(el);
+    el.querySelectorAll('[data-z]').forEach(function(b){b.onclick=function(){ctx.zug({t:b.dataset.z})}});
+  }
+  function ansageFenster(ctx,m){
+    var S=ctx.S,an=tippAn(),ra=raum(m),p=S.solo,zuege=R.zuege(S),alle=S.haende[p].concat(S.hand?[]:S.skat);
+    if(!M.wahlSpiel){
+      var vor=R.bot(S,3,5);
+      M.wahlSpiel={g:an?vor.g:null,a:0,o:an&&vor.g==='n'&&vor.o};M.vorschau=an?vor.g:null;
+    }
+    var w=M.wahlSpiel;
+    function wert(g,a,o){
+      if(g==='n')return R.NULLWERT[S.hand?(o?'noh':'nh'):(o?'no':'n')];
+      var mult=R.spitzen(alle,g).n+1+(S.hand?1:0)+(a>=1?2:0)+(a>=2?2:0)+(o?1:0);return R.GRUND[g]*mult;
+    }
+    var h='<h2>Was spielst du?</h2><p>Gereizt: '+S.reiz.wert+(S.hand?' · Handspiel':'')+'</p><div class="skt-spiele">'+[3,0,1,2,'g','n'].map(function(g){
+      var geht=zuege.some(function(z){return z.g===g}),v=g==='n'?wert(g,0,w.g==='n'&&w.o):wert(g,w.g===g?w.a:0,w.g===g&&w.o);
+      return '<button data-g="'+g+'" class="'+(w.g===g?'on ':'')+(v<S.reiz.wert?'knapp':'')+'"'+(geht?'':' disabled')+'>'+(typeof g==='number'?glyph(g):g==='g'?'<span class="skt-gr">'+glyph(3)+glyph(1)+'</span>':'<span class="skt-null">0</span>')+'<b>'+R.NAMEN[g]+'</b><small>'+v+'</small></button>'}).join('')+'</div>';
+    var zusatz=[];
+    if(w.g==='n')zusatz.push(['o','Ouvert (offen)',w.o]);
+    else if(S.hand&&w.g!==null){zusatz.push(['a1','Schneider',w.a===1&&!w.o]);zusatz.push(['a2','Schwarz',w.a===2&&!w.o]);zusatz.push(['o','Ouvert',w.o])}
+    if(zusatz.length)h+='<div class="skt-zusatz">'+zusatz.map(function(x){return '<button data-x="'+x[0]+'" class="'+(x[2]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
+    var zug=w.g===null?null:zuege.filter(function(z){return z.g===w.g&&z.a===(w.o&&w.g!=='n'?2:w.a)&&z.o===w.o})[0];
+    var warn=w.g!==null&&zug&&wert(zug.g,zug.a,zug.o)<S.reiz.wert;
+    h+=(warn?'<p class="skt-warn">Überreizt: Das reicht nur, wenn noch Schneider oder Schwarz dazukommt.</p>':'')+'<button class="go skt-breit" data-los'+(zug?'':' disabled')+'>'+(zug?spielName(zug.g,false,zug.a,zug.o)+' ansagen':'Wähle ein Spiel')+'</button>';
+    var el=fenster('ansage'+ctx.z+JSON.stringify(w),'ansage',h,ra.y+8);if(!el)return;el.dataset.max=ra.h+18;passend(el);
+    el.querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){var g=b.dataset.g;w.g=g==='g'||g==='n'?g:+g;w.a=0;w.o=false;M.vorschau=w.g;M.ctx.neuZeichnen()}});
+    el.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){var x=b.dataset.x;if(x==='o'){w.o=!w.o;if(w.g!=='n')w.a=w.o?2:0}else{var a=x==='a1'?1:2;w.a=w.a===a&&!w.o?0:a;w.o=false}M.ctx.neuZeichnen()}});
+    el.querySelector('[data-los]').onclick=function(){if(zug)ctx.zug(zug)};
+  }
+  function ergebnisFenster(ctx,m){
+    var S=ctx.S,e=S.erg,ich=ctx.ich,titel,unter='',h;
+    if(e.solo<0){titel='Eingepasst';unter='Keiner wollte spielen. Es wird neu gegeben.';h=''}
+    else{
+      var binIch=e.solo===ich;
+      titel=e.gewonnen?(binIch?'Gewonnen!':ctx.name(e.solo)+' gewinnt'):(binIch?'Verloren':ctx.name(e.solo)+' verliert');
+      unter=(e.g==='g'||e.g==='n'?'':glyph(e.g))+spielName(e.g,e.hand,e.a,e.o)+(e.ueber?' · überreizt ('+e.reiz+')':'');
+      h='';
+      if(e.augen)h+='<div class="skt-augen"><div style="--t:'+FARBEN[e.solo]+'"><b data-n="'+e.augen[0]+'">0</b><small>'+(binIch?'deine Augen':ctx.name(e.solo))+'</small></div><i><s style="transform:scaleX('+(e.augen[0]/120)+')"></s><u></u></i><div><b data-n="'+e.augen[1]+'">0</b><small>die anderen</small></div></div>';
+      h+='<div class="skt-rechnung">'+(e.g==='n'?'<span>Spielwert <b>'+e.wert+'</b></span>':e.teile.map(function(t){return '<i>'+t+'</i>'}).join('')+'<span>'+e.mult+' × '+e.grund+(e.ueber?' reicht nicht, zählt ':' = ')+'<b>'+e.wert+'</b></span>')+(e.gewonnen?'':'<span class="rot">Verloren zählt doppelt'+(S.abr==='seeger'?', dazu −50':'')+'</span>')+'</div>';
+    }
+    var tab='<div class="skt-tab">'+[0,1,2].map(function(p){return '<div style="--t:'+FARBEN[p]+'" class="'+(p===e.solo?'solo':'')+'"><span>'+ctx.name(p)+'</span><em class="'+(e.delta[p]<0?'rot':e.delta[p]>0?'gut':'')+'">'+(e.delta[p]?zahl(e.delta[p]):'')+'</em><b data-von="'+(S.punkte[p]-e.delta[p])+'" data-n="'+S.punkte[p]+'">'+(S.punkte[p]-e.delta[p])+'</b></div>'}).join('')+'</div>';
+    var ich2=ctx.darf&&ctx.dran===ich;
+    var knopf=ich2?'<button class="go skt-breit" data-w>'+(S.nr>=S.spiele?'Zur Endwertung':'Weiter')+'</button>':'<p class="warte">'+ctx.name(ctx.dran)+' schaut noch …</p>';
+    var el=fenster('erg'+ctx.z+ich2,'erg','<small class="nr">Spiel '+S.nr+' von '+S.spiele+'</small><h2>'+titel+'</h2><p>'+unter+'</p>'+h+tab+knopf,m.H/2);
+    if(!el)return;
+    var neu=M.zeigErg!==S.nr;M.zeigErg=S.nr;
+    el.querySelectorAll('b[data-n]').forEach(function(b){var von=+(b.dataset.von||0),to=+b.dataset.n;if(!neu||ctx.neu){b.textContent=to;return}zaehle(b,von,to)});
+    var w=el.querySelector('[data-w]');if(w)w.onclick=function(){w.disabled=true;ctx.zug({t:'weiter'})};
+    if(neu&&!ctx.neu&&e.solo>=0){
+      var gut=ich>=0&&(e.solo===ich)===e.gewonnen;Ton.spiel(gut?'sieg':'schade',{nach:.1});
+      if(gut){var B=M.B,C=['#f3c545','#5fe0da','#ff6f7d','#fff7e6'];B.confetti(0,m.H*.7,50,C,1000,true);B.confetti(m.W,m.H*.7,50,C,1000,true)}
+    }
+  }
+  function zaehle(el,von,bis){if(REDUCE||von===bis){el.textContent=bis;return}var t0=performance.now();(function f(n){var u=Math.min(1,Math.max(0,(n-t0-250)/800)),e=1-Math.pow(1-u,3);el.textContent=Math.round(von+(bis-von)*e);if(u<1&&el.isConnected)requestAnimationFrame(f)})(t0)}
+
+  function letzterStich(){
+    var ctx=M.ctx,S=ctx.S;if(!S.hist.length)return;var st=S.hist[S.hist.length-1],m=messen();
+    zu();var el=fenster('letzt'+ctx.z,'letzt','<h2>Letzter Stich</h2><div class="skt-mini">'+st.map(function(x){return '<figure style="--t:'+FARBEN[x.p]+'"><span class="c"><span class="fa">'+face(x.c)+'</span></span><figcaption>'+ctx.name(x.p)+'</figcaption></figure>'}).join('')+'</div><button class="skt-breit">Schließen</button>',m.cy);
+    if(el)el.querySelector('button').onclick=function(){zu();M.ctx.neuZeichnen()};
+  }
+
+  /* ---------- Antippen ---------- */
+  function tipp(ev){
+    var el=ev.target.closest('.c'),ctx=M.ctx;if(!el||!ctx)return;var S=ctx.S,k=el.dataset.k,c=M.c[k];
+    if(!c||k[0]!=='c'||!el.classList.contains('hand'))return;
+    var karte=+k.slice(1);
+    if(S.phase==='druck'&&ctx.darf){
+      var i=M.wahl.indexOf(karte);if(i>=0)M.wahl.splice(i,1);else{if(M.wahl.length>1)M.wahl.shift();M.wahl.push(karte)}
+      Ton.spiel('gib',{laut:.5});ctx.neuZeichnen();return;
+    }
+    if(S.phase==='spiel'&&ctx.darf){
+      if(el.classList.contains('ok')){Ton.spiel('karte',{laut:.8});ctx.zug({t:'karte',c:karte});return}
+    }
+    M.B.to(c,{},{R:.3,z:.3,v:{r:(Math.random()<.5?-1:1)*170}});
+  }
+
+  /* ---------- Jeder neue Stand ---------- */
+  function zeig(ctx){
+    if(!M||!M.root.isConnected)return;
+    M.ctx=ctx;var S=ctx.S,m=messen(),animiert=!ctx.neu&&!REDUCE,neuesSpiel=M.nr!==S.nr;
+    M.ctx=ctx;
+    if(neuesSpiel){
+      feger();for(var k in M.c)weg(k);M.nr=S.nr;M.hist=S.hist.length;M.wahl=[];M.wahlSpiel=null;M.vorschau=null;M.zeigErg=ctx.neu&&S.phase==='abr'?S.nr:0;M.phase='';
+      zu();
+    }
+    if(M.z!==ctx.z){M.z=ctx.z;if(S.phase!=='ansage'){M.wahlSpiel=null;M.vorschau=null}if(S.phase!=='druck')M.wahl=[];if(M.panel.indexOf('letzt')===0)zu()}
+    var me=ctx.sicht,vorher=M.phase;M.phase=S.phase;
+    var fertig=S.hist.length>M.hist&&!ctx.neu;M.hist=S.hist.length;
+    /* Skat aufnehmen und drücken: dieselben Karten behalten ihre Gestalt und fliegen um */
+    if(vorher==='skat'&&S.phase==='druck'){
+      if(S.solo===ctx.ich){var neue=S.haende[S.solo].filter(function(c){return!M.c['c'+c]});neue.slice(0,2).forEach(function(c,i){umbenennen('sk'+i,'c'+c)})}
+      else{var n=S.haende[S.solo].length;umbenennen('sk0','b'+S.solo+'_'+(n-2));umbenennen('sk1','b'+S.solo+'_'+(n-1))}
+      sage((S.solo===ctx.ich?'Du nimmst':ctx.name(S.solo)+' nimmt')+' den Skat',m.cy+m.ch*.9,900);Ton.spiel('gib');
+    }
+    if(vorher==='druck'&&(S.phase==='ansage'||S.phase==='spiel')&&S.skat.length===2){
+      if(S.solo===ctx.ich)S.skat.forEach(function(c,i){umbenennen('c'+c,'dk'+i)});
+      else{var n2=S.haende[S.solo].length;umbenennen('b'+S.solo+'_'+n2,'dk0');umbenennen('b'+S.solo+'_'+(n2+1),'dk1')}
+    }
+    if(S.phase==='ansage'&&vorher==='skat'){umbenennen('sk0','dk0');umbenennen('sk1','dk1')}
+    if(S.spiel&&S.phase==='spiel'&&vorher!=='spiel'&&vorher){var g=S.spiel.g;sage((g==='g'||g==='n'?'':glyph(g))+spielName(g,S.hand,S.spiel.a,S.spiel.o),m.cy,1300);Ton.spiel('stempel');M.B.ring(m.cx,m.cy,30,m.W*.55,'#f3c545',{lw:6,life:.7})}
+    if(fertig)stichFertig(ctx,m);
+    else if(M.fege&&S.stich.length)feger();
+    var Z=ziele(ctx,m),dk=(S.geber+1)%3;
+    /* gespielte Karte eines Mitspielers kommt aus seinem Fächer */
+    S.stich.forEach(function(x){if(!M.c['c'+x.c])umbenennen('b'+x.p+'_'+S.haende[x.p].length,'c'+x.c)});
+    /* ein offen gelegtes Blatt: die verdeckten Karten werden aufgedeckt */
+    if(S.spiel&&S.spiel.o&&S.phase==='spiel'&&M.c['b'+S.solo+'_0'])R.ordne(S.haende[S.solo],S.spiel.g).forEach(function(c,i){umbenennen('b'+S.solo+'_'+i,'c'+c)});
+    for(var k2 in M.c)if(!Z[k2])weg(k2);
+    var nr=0,geben=neuesSpiel&&animiert;
+    Object.keys(Z).forEach(function(k){
+      var o=Z[k],neu=!M.c[k],warte=0;
+      if(neu&&geben){warte=(nr++)*.028;if(nr%3===1&&nr<24)Ton.spiel('gib',{nach:warte,laut:.45})}
+      setze(k,o,{x:m.cx,y:m.cy-m.ch*.1,s:.8},warte,animiert);
+    });
+    schild(M.root.querySelector('.skt-platz.l'),ctx,(me+1)%3);
+    schild(M.root.querySelector('.skt-platz.r'),ctx,(me+2)%3);
+    schild(M.root.querySelector('.skt-ich'),ctx,me,ctx.ich===me);
+    ansage(ctx);
+    var mein=ctx.darf&&ctx.dran===ctx.ich;
+    if(S.phase==='abr'){
+      if(fertig){M.warten=ctx.z;zu();spaeter(1900,function(){M.warten=null;M.ctx.neuZeichnen()})}
+      if(M.warten!==ctx.z)ergebnisFenster(ctx,m);
+    }else if(S.phase==='reizen'&&mein)reizFenster(ctx,m);
+    else if(S.phase==='skat'&&mein){if(geben)spaeter(700,function(){skatFenster(M.ctx,messen())});else skatFenster(ctx,m)}
+    else if(S.phase==='ansage'&&mein)ansageFenster(ctx,m);
+    else if(M.panel.indexOf('letzt')!==0)zu();
+  }
+
+  /* ---------- Zeile und Knöpfe ---------- */
+  function satz(ctx){
+    var S=ctx.S,ph=S.phase,mein=ctx.darf&&ctx.dran===ctx.ich,n=ctx.name(ctx.dran);
+    if(ctx.ende||ph==='aus')return'Alle Spiele sind gespielt';
+    if(ph==='reizen')return mein?(S.reiz.art==='hoer'?'Du bist dran: halten oder passen?':'Du bist dran: sagen oder passen?'):n+' reizt';
+    if(ph==='skat')return mein?'Du bist dran: Skat nehmen oder Hand?':n+' schaut auf den Skat';
+    if(ph==='druck')return mein?'Tippe zwei Karten, die du weglegst ('+M.wahl.length+' von 2)':n+' drückt zwei Karten';
+    if(ph==='ansage')return mein?'Wähle dein Spiel':n+' sagt an';
+    if(ph==='abr')return mein?'Tippe auf Weiter':'';
+    if(!mein)return n+' ist dran';
+    if(!S.stich.length)return'Du spielst aus';
+    var g=S.spiel.g,c=S.stich[0].c,trumpf=g!=='n'&&(R.rang(c)===11||R.farbe(c)===g),h=S.haende[S.turn],l=R.zuege(S);
+    if(l.length<h.length)return'Du bist dran: bediene '+(trumpf?'Trumpf':R.NAMEN[R.farbe(c)]);
+    return l.length>1?'Du bist dran: spiel irgendeine Karte':'Du bist dran';
+  }
+  function knoepfe(ctx){
+    var S=ctx.S,mein=ctx.darf&&ctx.dran===ctx.ich;
+    if(S.phase==='druck'&&mein){
+      var l=[];
+      if(tippAn())l.push({t:'Vorschlag',tun:function(){var z=R.bot(M.ctx.S,3,5);M.wahl=z.k.slice();Ton.spiel('gib',{laut:.5});M.ctx.neuZeichnen()}});
+      l.push({t:'Weglegen',kl:'go',aus:M.wahl.length!==2,zug:{t:'druck',k:M.wahl.slice()}});
+      return l;
+    }
+    if(S.phase==='spiel'&&S.hist.length)return[{t:'Letzter Stich',tun:letzterStich}];
+    return[];
+  }
+  return{
+    name:'Skat',kanal:'skat',pre:'skt_',farben:FARBEN,
+    get geheim(){var G=view&&view.G;return!(G&&G.S&&(G.S.phase==='abr'||G.S.phase==='aus'))},
+    /* nach einem Stich und vor dem Ergebnis bleibt Zeit zum Hinschauen */
+    get tempo(){
+      var G=H&&H.G,S=G&&G.S;if(!S)return 900;
+      if(S.phase==='spiel')return!S.stich.length&&S.hist.length?2100:850;
+      return S.phase==='reizen'?1000:S.phase==='abr'?350:1300;
+    },
+    endeNach:300,
+    regeln:['Drei spielen mit 32 Karten, jeder bekommt zehn, zwei liegen als Skat auf dem Tisch.',
+      'Beim Reizen nennt man steigende Zahlen: 18, 20, 22 und so weiter. Wer am höchsten geht, spielt allein gegen die beiden anderen. Passen alle, wird neu gegeben, das zählt als ein Spiel.',
+      'Die Zahl ergibt sich aus dem Spiel: Spitzen plus eins, mal Grundwert (Karo 9, Herz 10, Pik 11, Kreuz 12, Grand 24). Spitzen sind die obersten Trümpfe in Folge, die du hast oder die dir fehlen.',
+      'Der Alleinspieler nimmt den Skat und legt zwei Karten weg, oder spielt Hand ohne ihn anzusehen.',
+      'Im Farbspiel sind die vier Buben und eine Farbe Trumpf, im Grand nur die Buben. Reihenfolge: Kreuz, Pik, Herz, Karo Bube, dann Ass, 10, König, Dame, 9, 8, 7.',
+      'Farbe muss man bedienen. Buben zählen im Farbspiel und Grand zum Trumpf.',
+      'Augen: Ass 11, Zehn 10, König 4, Dame 3, Bube 2. Zum Sieg braucht der Alleinspieler 61 von 120. Wer höchstens 30 holt, ist Schneider. Ohne Stich ist man Schwarz.',
+      'Null: Der Alleinspieler darf keinen Stich machen. Es gibt keinen Trumpf, die Zehn steht zwischen Bube und Neun. Werte: 23, Hand 35, Ouvert 46, Hand Ouvert 59.',
+      'Bei Hand kann man Schneider, Schwarz oder Ouvert (mit offenen Karten) ansagen. Jede Stufe zählt eins dazu.',
+      'Liegt der Spielwert am Ende unter deiner Reizzahl, bist du überreizt und verlierst. Verlorene Spiele zählen doppelt.'],
+    optionen:[{k:'spiele',label:'Länge',werte:[[6,'6 Spiele'],[12,'12 Spiele'],[24,'24 Spiele']]},
+      {k:'abr',label:'Abrechnung',werte:[['seeger','Turnier (Seeger Fabian)'],['einfach','Einfach']]}],
+    bau:bau,zeig:zeig,text:satz,knoepfe:knoepfe,
+    info:function(S,p){return S.punkte[p]+' Punkte'}
+  };
+})();
+</script>
+<script src="brett-runde.js?v=1"></script><script src="party.js?v=7"></script><script src="team.js?v=20"></script><script>los()</script></body></html>

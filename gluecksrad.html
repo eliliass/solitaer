@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Glücksrad – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=2"><link rel="stylesheet" href="casino-schnell.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
+<script src="ton.js?v=4"></script><script src="fx.js?v=1"></script><script src="casino-regeln.js?v=1"></script><script src="casino.js?v=2"></script><script src="casino-schnell.js?v=1"></script>
+<script>
+(function(){
+var C=Casino,RA=CS.RA,busy=false,N=20,G=360/N,w0=C.lies('ra_w',0),W0=0;
+function heute(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function frei(){return C.lies('ra_tag','')!==heute()}
+C.los({id:'ra',name:'Glücksrad',neu:bereit,
+  regeln:['Einmal am Tag drehst du gratis. Auf dem goldenen Rad gewinnt jedes Feld.','Danach drehst du mit einem Chip als Einsatz.','Das Feld oben am Zeiger zählt: Einsatz mal Zahl. Bei der Niete ist der Einsatz weg.','Tipp aufs Rad, wenn es dir zu lange dauert.'],
+  gewinne:[['×5','1 von 20 Feldern'],['×2','3 von 20 Feldern'],['×1,5','3 von 20 Feldern'],['×1,2','2 von 20 Feldern'],['×1 oder ×0,5','2 von 20 Feldern']],
+  ehrlich:'Jedes der 20 Felder kommt gleich oft. Im Schnitt kommen 97 % zurück. Beim Gratisrad gewinnst du im Schnitt gut 1.000 Chips.'});
+C.feld.innerHTML='<div class="ra"><div class="ra-fuss"></div><div class="ra-ring"></div><div class="ra-dreh"><div class="ra-seite a"></div><div class="ra-seite b"></div></div><div class="ra-nabe"></div><div class="ra-zeiger"></div></div><div class="ra-schild"></div>';
+var q=function(s){return C.feld.querySelector(s)},D=q('.ra-dreh'),Z=q('.ra-zeiger'),B=q('.ra'),SCH=q('.ra-schild');
+/* ---------- Zeichnung ---------- */
+function pk(r,a){a=(a-90)*Math.PI/180;return(200+r*Math.cos(a)).toFixed(2)+' '+(200+r*Math.sin(a)).toFixed(2)}
+var VER='<linearGradient id="rag" x2="1" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".3" stop-color="#e9b84a"/><stop offset=".55" stop-color="#8a5716"/><stop offset=".78" stop-color="#f0c860"/><stop offset="1" stop-color="#7a4a12"/></linearGradient><radialGradient id="ragl" r=".5"><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".93" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>';
+function verl(id,a,b){return'<radialGradient id="'+id+'" gradientUnits="userSpaceOnUse" cx="200" cy="200" r="186"><stop offset=".2" stop-color="'+b+'"/><stop offset="1" stop-color="'+a+'"/></radialGradient>'}
+var F0={'0':['#3a3f52','#1b1e2b'],'0.5':['#4a8fd0','#164a80'],'1':['#4a8fd0','#164a80'],'1.2':['#2fae8d','#0c5b48'],'1.5':['#8d5be0','#43208c'],'2':['#f0564f','#93131f'],'5':['#ffd34d','#c97b08']};
+var F1=[['#ffcf4a','#c77a09'],['#c9354b','#6d0c1d'],['#ffe28f','#d99a22'],['#8a1c33','#4a0815']];
+function rad(felder,art){
+  var s='<svg viewBox="0 0 400 400"><defs>'+VER,i,f,t,c;
+  if(art==='g')F1.forEach(function(x,i){s+=verl('rb'+i,x[0],x[1])});else Object.keys(F0).forEach(function(k){s+=verl('ra'+k.replace('.','_'),F0[k][0],F0[k][1])});
+  s+='</defs>';
+  for(i=0;i<N;i++){f=felder[i];var gross=art==='g'?f>=2500:f>=5;s+='<path d="M200 200L'+pk(186,i*G-G/2)+'A186 186 0 0 1 '+pk(186,i*G+G/2)+'Z" fill="url(#'+(art==='g'?'rb'+(f>=10000?0:gross?2:i%2?1:3):'ra'+String(f).replace('.','_'))+')" stroke="#f3d58a" stroke-width="'+(gross?2.4:1.3)+'"/>';
+    c=art==='g'?(gross?'#3d1400':'#fff'):f>=5?'#3d1a00':f?'#fff':'#9aa1b8';t=art==='g'?C.zahl(f):f?String(f).replace('.',','):'';
+    s+='<g transform="rotate('+(i*G)+' 200 200)">'+(gross&&art!=='g'?'<path d="M200 96l4 9 10 1-7.500 6.500 2.300 9.500-8.800-5-8.800 5 2.300-9.500-7.500-6.500 10-1Z" fill="'+(art==='g'?'#8f1024':'#fff7da')+'" opacity=".95"/>':'')+
+      (t?'<text x="200" y="0" transform="translate(0 '+(art==='g'?76:58)+') '+(art==='g'?'rotate(-90 200 0)':'')+'" text-anchor="middle" dominant-baseline="central" font-size="'+(art==='g'?(f>=10000?25:24):gross?37:f===1.5||f===1.2||f===.5?21:30)+'" font-weight="850" letter-spacing="-.8" fill="'+c+'" stroke="#0004" stroke-width="'+(gross?0:.8)+'" paint-order="stroke">'+(art==='g'?'':'<tspan font-size=".68em" dy="0">×</tspan>')+t+'</text>':'<path d="M192 47L208 63M208 47L192 63" stroke="#737b95" stroke-width="4.500" stroke-linecap="round"/>')+'</g>'}
+  s+='<circle cx="200" cy="200" r="187" fill="url(#ragl)"/>';for(i=0;i<N;i++)s+='<circle cx="'+pk(180,i*G+G/2).replace(' ','" cy="')+'" r="4.600" fill="#fff3c4" stroke="#7a4a12" stroke-width="1.400"/>';
+  return s+'</svg>';
+}
+q('.ra-seite.a').innerHTML=rad(RA.FELD,'e');q('.ra-seite.b').innerHTML=rad(RA.GRATIS,'g');
+var rs='<svg viewBox="0 0 440 440"><defs>'+VER.replace('id="rag"','id="rar"').replace('id="ragl"','id="rarl"')+'<radialGradient id="ral"><stop offset="0" stop-color="#fffdf0"/><stop offset=".5" stop-color="#ffe07a"/><stop offset="1" stop-color="#e08a14"/></radialGradient></defs><circle cx="220" cy="220" r="215" fill="url(#rar)"/><circle cx="220" cy="220" r="208" fill="#5b0f20"/><circle cx="220" cy="220" r="208" fill="none" stroke="#2a0510" stroke-width="3"/><circle cx="220" cy="220" r="191" fill="url(#rar)"/><circle cx="220" cy="220" r="187" fill="#14060a"/>';
+for(var i=0;i<30;i++){var a=i*12*Math.PI/180;rs+='<g class="l l'+i%3+'"><circle cx="'+(220+199.5*Math.sin(a)).toFixed(1)+'" cy="'+(220-199.5*Math.cos(a)).toFixed(1)+'" r="6" fill="#4a2a08"/><circle class="an" cx="'+(220+199.5*Math.sin(a)).toFixed(1)+'" cy="'+(220-199.5*Math.cos(a)).toFixed(1)+'" r="5.200" fill="url(#ral)"/></g>'}
+q('.ra-ring').innerHTML=rs+'</svg>';
+q('.ra-nabe').innerHTML='<svg viewBox="0 0 100 100"><defs>'+VER.replace('id="rag"','id="ran"').replace('id="ragl"','id="ranl"')+'<radialGradient id="ranr" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ff7d86"/><stop offset=".5" stop-color="#c31c38"/><stop offset="1" stop-color="#5a0717"/></radialGradient></defs><circle cx="50" cy="50" r="49" fill="url(#ran)"/><circle cx="50" cy="50" r="40" fill="#5a2d08"/><circle cx="50" cy="50" r="38" fill="url(#ranr)"/><path d="M50 21l8.500 18 19.500 2.500-14.500 13.500 4 19.500-17.500-9.800-17.500 9.800 4-19.500L22 41.500 41.500 39Z" fill="url(#ran)" stroke="#6b3406" stroke-width="1.500"/><path d="M22 34Q32 18 52 16" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".5"/></svg>';
+Z.innerHTML='<svg viewBox="0 0 60 84"><defs><linearGradient id="raz" x2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".45" stop-color="#eebf52"/><stop offset="1" stop-color="#8a5716"/></linearGradient></defs><path d="M30 82L9 32A23 23 0 1 1 51 32Z" fill="#2a0510" opacity=".5" transform="translate(2 3)"/><path d="M30 80L9 31A22.500 22.500 0 1 1 51 31Z" fill="url(#raz)" stroke="#6b3406" stroke-width="1.500"/><circle cx="30" cy="24" r="12.500" fill="#c31c38" stroke="#6b3406" stroke-width="1.500"/><ellipse cx="26" cy="19" rx="5" ry="3.200" fill="#fff" opacity=".6" transform="rotate(-30 26 19)"/></svg>';
+q('.ra-fuss').innerHTML='<svg viewBox="0 0 300 120" preserveAspectRatio="none"><defs><linearGradient id="raf" x2="1"><stop offset="0" stop-color="#4a0b18"/><stop offset=".25" stop-color="#b8324b"/><stop offset=".6" stop-color="#7d172b"/><stop offset="1" stop-color="#35060f"/></linearGradient><linearGradient id="raf2" x2="0" y2="1"><stop offset="0" stop-color="#fff0bd"/><stop offset=".35" stop-color="#e9b84a"/><stop offset="1" stop-color="#7a4a12"/></linearGradient></defs><ellipse cx="150" cy="112" rx="146" ry="8" fill="#000" opacity=".35"/><path d="M70 0H230L252 98H48Z" fill="url(#raf)"/><path d="M70 0H76L55 98H48ZM230 0H224L245 98H252Z" fill="#e9b84a"/><path d="M30 94H270Q284 96 288 112H12Q16 96 30 94Z" fill="url(#raf2)" stroke="#5a2d08" stroke-width="1"/></svg>';
+function mass(){
+  var W=C.feld.clientWidth,H=C.feld.clientHeight,quer=W>H*1.25,gr=W>=700,sh=quer?0:gr?86:64,r=Math.min(quer?W*.5:W-4,H-sh-(quer?16:38));
+  B.style.cssText='width:'+r+'px;height:'+r+'px;left:'+(quer?Math.max(0,W*.5-r*.98):(W-r)/2)+'px;top:'+(quer?(H-r)/2+7:sh+10+Math.max(0,(H-sh-10-r)*.38))+'px';
+  SCH.style.cssText=quer?'left:'+(W*.5+r*.1)+'px;right:0;top:50%;height:130px;margin-top:-65px':'left:0;right:0;top:'+Math.max(0,(H-sh-10-r)*.12)+'px;height:'+sh+'px';
+  W0=r;
+}
+function dreh(w){W0w=w;D.style.transform='rotate('+w.toFixed(3)+'deg)'}var W0w=0;
+/* ---------- Ablauf ---------- */
+function schild(){SCH.innerHTML=frei()?'<b>Dein Gratisdreh</b><span>Jedes Feld gewinnt, bis 10.000 Chips</span>':'<b>Glücksrad</b><span>Morgen ist wieder ein Dreh gratis</span>';B.classList.toggle('gold',frei())}
+function bereit(){
+  busy=false;schild();B.classList.remove('dreht');
+  if(frei()){C.text('Heute noch frei');C.fuss('zu',[{t:'Gratis drehen',kl:'go',f:function(){los(true)}}])}
+  else{C.text('Wähle deinen Einsatz');C.fuss('chips',[{t:'Drehen',kl:'go',f:function(){los(false)}}])}
+}
+var eilig=false;B.onclick=function(){if(busy)eilig=true};
+async function los(g){
+  if(busy)return;var e=g?0:C.einsatz();if(!g&&!C.ab(e))return;busy=true;eilig=false;var i=RA.dreh(),n=g?RA.GRATIS[i]:Math.floor(e*RA.FELD[i]);
+  if(g)C.schreib('ra_tag',heute());C.dazu(n);C.fuss('zu',[{t:'Es dreht sich',kl:'go',aus:true}]);C.text('');B.classList.add('dreht');B.classList.remove('gewonnen');
+  /* Ziel: Mitte des Feldes i steht oben, dazu etwas Versatz innerhalb des Feldes */
+  var start=W0w%360,ziel=-i*G+(Math.random()-.5)*G*.78,weg=((ziel-start)%360+360)%360+360*(C.RM?0:6),dauer=C.RM?.01:5.4;
+  await new Promise(function(ok){
+    var u=0,t0=performance.now(),letzt=Math.floor((start+G/2)/G),aus=0,tt=0;
+    (function f(t){var dt=Math.min(.05,(t-t0)/1000);t0=t;u=Math.min(1,u+dt/dauer*(eilig?3.4:1));
+      /* kurz Schwung holen, dann lange auslaufen */
+      var x=u<.06?-.004*Math.sin(u/.06*Math.PI):1-Math.pow(1-(u-.06)/.94,3.6);var w=start+weg*Math.max(-1,x);dreh(w);
+      var k=Math.floor((w+G/2)/G);if(k!==letzt){letzt=k;aus=1;if(t-tt>38){tt=t;Ton.spiel('tick',{hoch:.8+.5*(1-u),laut:.8});if(u>.7)C.brumm(6)}}
+      /* der Zeiger wird vom Stift mitgenommen und schnappt zurück */
+      var r=((w+G/2)/G)%1;r=r<0?r+1:r;var tempo=(1-u);aus*=Math.exp(-dt*(9+tempo*10));var bieg=tempo>.5?14:Math.max(aus*15,r>.74?(r-.74)/.26*17:0);Z.style.transform='rotate('+(-bieg).toFixed(2)+'deg)';
+      if(u<1)requestAnimationFrame(f);else{Z.style.transform='';ok()}})(t0);
+  });
+  dreh(W0w%360);C.schreib('ra_w',W0w);B.classList.remove('dreht');
+  var netto=n-e,F=C.funken(),r=B.getBoundingClientRect(),a=document.getElementById('app').getBoundingClientRect(),x=r.left+r.width/2-a.left,y=r.top-a.top+r.height*.12;
+  if(g||netto>0){B.classList.add('gewonnen');F.sparks(x,y,30,'#ffe07a',460);C.text('Gewonnen +'+C.zahl(g?n:netto),'gut');C.gewinn(Z,g?n:netto,g?Math.max(20,n/5):e);if(g?n>=2500:netto>=e*4){await C.warte(450);await C.gross(n,g?1000:e)}else await C.warte(g?1100:650)}
+  else{Ton.spiel(n?'plopp':'schade');C.text(n===e?'Einsatz zurück':n?C.zahl(n)+' zurück':i===7||RA.FELD[(i+1)%N]>=2||RA.FELD[(i+N-1)%N]>=2?'Knapp daneben':'Niete','aus');C.zeige();await C.warte(450)}
+  if(g)await C.warte(300);bereit();
+}
+C.beiGroesse(mass);mass();dreh(w0);bereit();
+})();
+</script></body></html>

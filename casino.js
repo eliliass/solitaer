@@ -122,7 +122,29 @@ function fliege(von,nach,n){
     an.onfinish=function(){e.remove();if(i===0&&nach.animate)nach.animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:400,easing:'ease-out'})};
   })(i);
 }
-C.fliege=fliege;
+C.fliege=fliege;C.funken=funken;
+/* Großer Gewinn: Betrag zählt über dem Tisch hoch. Tippen schließt sofort. stufe nach Vielfachem des Einsatzes */
+C.gross=function(n,einsatz){
+  var q=n/einsatz,titel=q>=50?'Jackpot!':q>=20?'Riesengewinn!':'Großer Gewinn!',ms=RM?0:q>=50?2600:q>=20?1900:1300;
+  return new Promise(function(ok){
+    var d=document.createElement('div');d.className='cgross';d.innerHTML='<u></u><div><span>'+titel+'</span><b>0</b><small>'+(q===Math.round(q)?'×'+z(q):mal(q))+'</small></div>';app.appendChild(d);
+    var b=d.querySelector('b'),t0=performance.now(),fertig=false,F=funken(),w=app.clientWidth,h=app.clientHeight,tk=0,zu=null;
+    function schluss(){if(fertig)return;fertig=true;clearTimeout(zu);d.classList.add('weg');setTimeout(function(){d.remove()},RM?0:260);ok()}
+    function voll(){t0=-1e9}
+    d.onclick=function(){if(performance.now()-t0<ms)voll();else schluss()};
+    if(!RM){Ton.spiel('sieg');[0,ms*.45,ms*.9].forEach(function(z,i){setTimeout(function(){if(!fertig)F.confetti(w*(.25+.25*i),h*.45,q>=20?80:45,['#f3c545','#ff8a70','#7fe3a6','#7cc4ff','#fff6da'],820,true)},z)});if(navigator.vibrate)try{navigator.vibrate([30,40,30,40,80])}catch(e){}}
+    (function f(){if(fertig)return;var u=ms?Math.min(1,(performance.now()-t0)/ms):1;b.textContent=z(n*(1-Math.pow(1-u,2.4)));
+      if(u<1){if(++tk%5===0)Ton.spiel('muenze',{laut:.35,hoch:.8+u*.5});requestAnimationFrame(f)}else{if(b.animate&&!RM)b.animate([{transform:'scale(1.25)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,1.6,.4,1)'});zu=setTimeout(schluss,RM?900:1300)}})();
+  });
+};
+/* kleine Auswahl im Feld, z. B. wie wild es zugeht. l: [[wert,text,zusatz]] */
+C.wahl=function(el,l,jetzt,f){
+  el.classList.add('cwahlr');el.innerHTML='<u></u>'+l.map(function(x,i){return'<button data-i="'+i+'">'+x[1]+(x[2]?'<small>'+x[2]+'</small>':'')+'</button>'}).join('');el.style.setProperty('--n',l.length);
+  function an(v){l.forEach(function(x,i){var b=el.children[i+1];b.setAttribute('aria-pressed',x[0]===v);if(x[0]===v)el.style.setProperty('--i',i)})}an(jetzt);
+  el.onclick=function(e){var b=e.target.closest('button');if(!b||el.classList.contains('zu'))return;var v=l[+b.dataset.i][0];an(v);Ton.spiel('gib',{hoch:1.5,laut:.6});f(v)};
+  return an;
+};
+C.brumm=function(m){if(!RM&&navigator.vibrate)try{navigator.vibrate(m)}catch(e){}};
 
 /* ---------- Karten ---------- */
 C.gesicht=function(c){return CARD_FACES[CR.farbe(c)+'_'+CR.rang(c)]};

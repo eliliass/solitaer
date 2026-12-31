@@ -1,0 +1,94 @@
+/* Wortwerk: Werkbank aus Nussholz, grüner Filz, Steine aus Buche mit Messingnieten. Baut auf brett-runde.css auf */
+.br-wortwerk .br-feld{gap:8px;overflow:visible;justify-content:center;--rh:min(58px,calc((var(--w) - 58px)/8));--g:min(var(--w),calc(var(--h) - var(--rh) - 20px))}
+.wo-zettel{display:none;width:min(var(--g),360px);flex:none;padding:8px 14px 10px;border-radius:4px 4px 10px 10px;color:#3b2712;font-size:14px;line-height:1.5;transform:rotate(-.6deg);
+  background:repeating-linear-gradient(#0000 0 20px,#8a6a3a2b 20px 21px),linear-gradient(170deg,#f8edd2,#e8d3a6);box-shadow:0 8px 16px #0007,inset 0 1px #fff8;position:relative}
+.wo-zettel::before{content:'';position:absolute;top:-6px;left:50%;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1c2,#c89436 55%,#6a4612);box-shadow:0 2px 3px #0009}
+.wo-zettel h3{margin:0 0 2px;font:700 14px Georgia,serif;text-align:center}.wo-zettel p{margin:0;text-align:center;opacity:.7}
+.wo-zettel div{display:flex;gap:8px;align-items:baseline;white-space:nowrap}.wo-zettel span{width:64px;overflow:hidden;text-overflow:ellipsis;font-weight:700;text-align:left;border-bottom:2px solid var(--t)}
+.wo-zettel em{flex:1;text-align:left;font:700 14px Georgia,serif;letter-spacing:.06em}.wo-zettel b{font-variant-numeric:tabular-nums}
+/* der Zettel kommt nur, wenn unter dem Brett Platz ist */
+@media(min-height:780px) and (orientation:portrait){.wo-zettel{display:block}.br-wortwerk .br-feld{--g:min(var(--w),calc(var(--h) - var(--rh) - 150px))}}
+@media(orientation:landscape) and (min-width:900px){
+  #app{max-width:1150px}
+  .br-wortwerk .br-feld{display:grid;grid-template-columns:var(--g) 400px;grid-template-rows:auto auto;justify-content:center;align-content:center;column-gap:22px;row-gap:18px;--rh:40px;--g:min(var(--h),calc(var(--w) - 424px))}
+  .wo-rahmen{grid-area:1/1/3/2}.wo-unten{grid-area:1/2;width:400px;align-self:end}.wo-zettel{display:block;grid-area:2/2;width:100%;align-self:start}
+}
+.wo-rahmen{position:relative;width:var(--g);height:var(--g);flex:none;padding:8px;border-radius:16px;
+  background:repeating-linear-gradient(93deg,#0000 0 9px,#1c0c0433 9px 10px,#0000 10px 23px,#ffd9a812 23px 24px),linear-gradient(150deg,#8a5a36,#4a2b16 55%,#6b4225);
+  box-shadow:0 14px 26px #0008,inset 0 2px #ffffff40,inset 0 -3px #0006;transition:box-shadow .3s}
+.wo-rahmen.dran{box-shadow:0 0 0 2px var(--akzent,#f3c545),0 14px 26px #0008,inset 0 2px #ffffff40,inset 0 -3px #0006}
+.wo-niete{position:absolute;width:5px;height:5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1c2,#c89436 55%,#6a4612);box-shadow:0 1px 1px #000a;pointer-events:none}
+.wo-niete.a{left:2px;top:2px}.wo-niete.b{right:2px;top:2px}.wo-niete.c{left:2px;bottom:2px}.wo-niete.d{right:2px;bottom:2px}
+.wo-fenster{width:100%;height:100%;overflow:hidden;border-radius:8px;background:#0c2620;box-shadow:inset 0 2px 8px #000a;touch-action:none}
+.wo-gitter{position:relative;width:100%;height:100%;display:grid;grid-template:repeat(13,minmax(0,1fr))/repeat(13,minmax(0,1fr));gap:1.5px;padding:3px;transform-origin:0 0;container-type:inline-size;transition:transform .28s cubic-bezier(.3,.7,.3,1)}
+.wo-fenster.gross{cursor:grab}
+.wo-f{position:relative;min-width:0;min-height:0;border-radius:18%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;text-align:center;
+  background:radial-gradient(120% 120% at 30% 20%,#1f5a4a,#143f34);box-shadow:inset 0 1px 2px #0008,inset 0 -1px #ffffff12;color:#fff}
+.wo-f>b{font:800 3cqw/1 -apple-system,system-ui,sans-serif;text-shadow:0 1px 1px #0008}
+.wo-f>i{font:700 1.55cqw/1.2 -apple-system,system-ui,sans-serif;font-style:normal;opacity:.85;letter-spacing:-.02em}
+.wo-f.b1{background:radial-gradient(120% 120% at 30% 20%,#3f8fd0,#1f5590)}
+.wo-f.b2{background:radial-gradient(120% 120% at 30% 20%,#9a6fd6,#5b339a)}
+.wo-f.b3{background:radial-gradient(120% 120% at 30% 20%,#e08a4d,#9c451c)}
+.wo-f.b4{background:radial-gradient(120% 120% at 30% 20%,#e8bc4a,#9d7316)}
+.wo-f.b5{background:radial-gradient(120% 120% at 30% 20%,#f6d77a,#c08f1f)}
+.wo-f.b5>svg{width:74%;height:74%;fill:#5a3b05;filter:drop-shadow(0 1px 0 #fff8)}
+.wo-f.voll>b,.wo-f.voll>i,.wo-f.voll>svg{visibility:hidden}
+.wo-f.voll.kommt>b,.wo-f.voll.kommt>i,.wo-f.voll.kommt>svg{visibility:visible}
+.wo-f.kommt>.wo-st{visibility:hidden}
+.wo-f.ziel{box-shadow:0 0 0 2px #fff,0 0 8px 3px #fff9;z-index:2}
+.br-wortwerk .wo-f .wo-st{position:absolute;inset:0;width:100%;height:100%}
+.br-wortwerk .wo-st{display:block;position:relative;width:100%;height:100%;border-radius:17%;container-type:size;color:#35200e;
+  background:repeating-linear-gradient(178deg,#0000 0 4px,#a0682a14 4px 5px),linear-gradient(155deg,#fff0cf,#ecca8e 55%,#d9ac6a);
+  box-shadow:inset 0 1px #fff9,inset 0 -2px #8d5f2a66,0 2px 0 #9a6b33,0 3px 4px #0008}
+.wo-st>b{position:absolute;left:0;right:8cqw;top:8cqh;text-align:center;font:700 70cqh/1.15 Georgia,'Times New Roman',serif}
+.wo-st>small{position:absolute;right:7cqw;bottom:4cqh;font:800 30cqh/1 -apple-system,system-ui,sans-serif;opacity:.8}
+.br-wortwerk .wo-st.joker{background:linear-gradient(155deg,#f4f8fa,#c5d3da 55%,#98adb8);box-shadow:inset 0 1px #fff,inset 0 -2px #4c647266,0 2px 0 #5b7480,0 3px 4px #0008}
+.wo-st.joker>svg{position:absolute;left:14%;top:14%;width:72%;height:72%;fill:#2f4a57}
+.wo-st.joker.gewaehlt>b{color:#b0243c}
+.wo-f.lose .wo-st{box-shadow:inset 0 1px #fff9,0 0 0 1.5px #fff,0 3px 6px #000a}
+.wo-f.gut .wo-st{box-shadow:inset 0 0 0 1.5px #1f9e5a,0 0 0 1.5px #5dff9c,0 3px 6px #0009}
+.wo-f.falsch .wo-st{box-shadow:inset 0 0 0 1.5px #c3243f,0 0 0 1.5px #ff6b81,0 3px 6px #0009}
+.wo-f.letzt .wo-st{background:linear-gradient(155deg,#fff6d8,#ffd972 55%,#eab64a)}
+.wo-marke{position:absolute;z-index:3;transform:translate(-55%,-60%) scale(.6);opacity:0;pointer-events:none;background:#c3243f;color:#fff;border-radius:99px;padding:.5cqw 1.6cqw;font:800 3.6cqw/1.2 -apple-system,system-ui,sans-serif;box-shadow:0 3px 8px #000a,inset 0 1px #fff5;transition:transform .2s,opacity .2s}
+.wo-marke.an{opacity:1;transform:translate(-55%,-60%)}.wo-marke.ok{background:#178a4c}
+/* Lupe: runder Messingknopf vorn in der Knopfzeile */
+.br-wortwerk .br-fuss button.wo-lk{width:46px;height:46px;min-width:46px;padding:0;border-radius:50%;font-size:0;box-shadow:0 4px 10px #000a,inset 0 1px #fff8;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a2503' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='6.5'/%3E%3Cpath d='M15 15l6 6M7 10h6M10 7v6'/%3E%3C/svg%3E") center/54% no-repeat,radial-gradient(circle at 35% 30%,#fbe2a0,#c8942f 60%,#8a5f17)}
+.br-wortwerk .br-fuss button.wo-lk.an{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a2503' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='6.5'/%3E%3Cpath d='M15 15l6 6M7 10h6'/%3E%3C/svg%3E") center/54% no-repeat,radial-gradient(circle at 35% 30%,#fff,#e8d3a0 60%,#b99a55)}
+/* die Leiste */
+.wo-unten{display:flex;align-items:flex-end;gap:6px;width:min(var(--w),max(var(--g),344px));flex:none;justify-content:center}
+.wo-bank{display:grid;grid-template-columns:repeat(8,var(--rh));gap:2px;padding:6px 4px 9px;border-radius:12px;touch-action:none;
+  background:linear-gradient(180deg,#3a2112 0,#3a2112 62%,#a2703f 62%,#8a5a30 74%,#5b371c);box-shadow:0 8px 16px #0007,inset 0 1px #fff3}
+.br-wortwerk button.wo-platz{display:block;width:var(--rh);height:var(--rh);min-width:0;min-height:0;margin:0;padding:2px;border:0;border-radius:8px;background:none;box-shadow:none;opacity:1;touch-action:none}
+.br-wortwerk button.wo-platz .wo-st{transition:transform .16s}
+.br-wortwerk button.wo-platz.wahl .wo-st{transform:translateY(-9px) scale(1.06);box-shadow:inset 0 1px #fff9,0 0 0 2px var(--akzent,#f3c545),0 8px 8px #0008}
+.br-wortwerk button.wo-platz.tausch .wo-st{transform:translateY(-10px) rotate(-6deg);box-shadow:0 0 0 2px #7cc4ff,0 8px 8px #0008}
+.br-wortwerk button.wo-platz.komm .wo-st{visibility:hidden}
+.br-wortwerk .wo-st.ruecken{background:linear-gradient(155deg,#c99a5e,#8d5f2f);box-shadow:inset 0 1px #fff5,0 2px 0 #5e3c18}
+.wo-st.ruecken svg{position:absolute;left:22%;top:22%;width:56%;height:56%;fill:#5e3c18}
+.br-wortwerk .wo-st.ruecken:empty{visibility:hidden}
+.wo-beutel{position:relative;width:38px;height:44px;flex:none;align-self:center}
+.wo-beutel svg{width:100%;height:100%;filter:drop-shadow(0 3px 3px #0007)}
+.wo-beutel b{position:absolute;left:0;right:0;top:19px;text-align:center;font-size:14px;color:#fff;text-shadow:0 1px 2px #000;font-variant-numeric:tabular-nums}
+.wo-flug{position:absolute;left:0;top:0;z-index:60;pointer-events:none;will-change:transform}
+.wo-flug.zieh .wo-st{box-shadow:inset 0 1px #fff9,0 2px 0 #9a6b33,0 12px 16px #0009}
+.wo-punkte{position:absolute;left:0;top:0;z-index:61;pointer-events:none;text-align:center;white-space:nowrap}
+.wo-punkte b{display:inline-block;background:linear-gradient(160deg,#ffe59a,#e2a82c);color:#2e1c00;border-radius:99px;padding:5px 14px;font-size:24px;box-shadow:0 6px 16px #000a,inset 0 1px #fff9;font-variant-numeric:tabular-nums}
+.wo-punkte small{display:block;font-weight:800;font-size:14px;color:#fff;text-shadow:0 2px 6px #000}
+.br-wortwerk .br-info{font-size:14px;line-height:1.25;min-height:20px;text-align:center;padding:0 6px}
+.br-wortwerk .br-fuss{display:flex;justify-content:center;gap:7px;flex-wrap:nowrap}
+.br-wortwerk .br-fuss button{padding:11px 13px;font-size:15px;white-space:nowrap;min-height:44px}
+/* Joker wählen */
+.wo-wahl{position:absolute;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;background:#0009}
+.wo-wahl>div{width:min(340px,96%);background:color-mix(in srgb,var(--blatt,#24070f) 97%,transparent);border-radius:22px;padding:14px;text-align:center;box-shadow:0 24px 60px #000c}
+.wo-wahl p{margin:0 0 10px;font-weight:700}
+.wo-abc{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.wo-abc button{min-width:0;height:44px;padding:0;margin:0;border-radius:9px;background:linear-gradient(155deg,#fff0cf,#dcae6c);color:#35200e;font:700 22px Georgia,serif}
+.wo-laden{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;align-content:center;flex-wrap:wrap;gap:8px;text-align:center}
+.wo-laden span{width:34px;height:34px;border-radius:7px;background:linear-gradient(155deg,#fff0cf,#d9ac6a);box-shadow:0 3px 0 #9a6b33,0 6px 10px #0007;animation:wohupf .9s ease-in-out infinite}
+.wo-laden span:nth-child(2){animation-delay:.15s}.wo-laden span:nth-child(3){animation-delay:.3s}
+.wo-laden p{width:100%;margin-top:14px;font-weight:700}
+@keyframes wohupf{0%,70%,100%{transform:none}35%{transform:translateY(-12px) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.wo-laden span{animation:none}.wo-gitter,.wo-marke,.br-wortwerk button.wo-platz .wo-st{transition:none}}
+/* schmale Handys: die Steine bekommen die ganze Breite, die Zahl im Beutel steht in der Zeile darunter */
+@media(max-width:420px){.br-wortwerk .br-feld{--rh:min(46px,calc((var(--w) - 16px)/8))}.wo-beutel{width:0;height:44px;visibility:hidden}.wo-unten{gap:0}.br-wortwerk .wo-bank{gap:1px;padding-inline:3px}.br-wortwerk button.wo-platz{padding:1px}}

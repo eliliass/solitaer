@@ -1,0 +1,62 @@
+/* Flickenland: Karte, Plättchen in der Hand, Fähnchen. Baut auf tisch.css, party.css und brett-runde.css auf */
+.br-flickenland{position:relative}
+.br-flickenland .br-feld{border-radius:20px;background:radial-gradient(120% 90% at 30% 20%,#ffffff12,#0000 60%),#0000002e;box-shadow:inset 0 2px 10px #0006;display:block}
+.fli-sicht{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;border-radius:inherit}
+.fli-welt{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform;--inv:1;--fs:1}
+.fli-welt>div{position:absolute;left:0;top:0}
+.fli-p,.fli-schatten,.fli-rad,.fli-platz,.fli-vor{position:absolute;left:0;top:0;width:100px;height:100px}
+.fli-schatten{background:#8a7048;box-shadow:0 0 0 2.5px #e9d9b2,0 9px 0 2px #6d5330,0 16px 22px 5px #0008}
+.fli-p{background:#718f45}
+.fli-p canvas{display:block;width:100.7px;height:100.7px;opacity:0;transition:opacity .25s}.fli-p.da canvas{opacity:1}
+.fli-rad{pointer-events:none}
+.fli-rad canvas{position:absolute;left:23px;top:8px;width:54px;height:54px;animation:fliRad 9s linear infinite}
+@keyframes fliRad{to{transform:rotate(1turn)}}
+.fli-schein{position:absolute;width:100px;height:100px;pointer-events:none;opacity:0}.fli-schein.rund{width:300px;height:300px}
+.fli-fahne{position:absolute;width:30px;height:37px;margin:-32px 0 0 -9px;pointer-events:none;transform:scale(var(--fs));transform-origin:30% 90%;z-index:2;filter:drop-shadow(0 0 2px #0009)}
+.fli-fahne svg,.fli-marke svg,.fli-flieger svg,.fli-vorrat svg{display:block;width:100%;height:100%;overflow:visible}
+.fli-tuch{transform-origin:11px 12px;animation:fliWeht 1.9s ease-in-out infinite}
+@keyframes fliWeht{0%,100%{transform:none}50%{transform:skewY(-5deg) scaleX(.9)}}
+.fli-platz{padding:0;border:0;background:none;border-radius:0;cursor:pointer}
+.fli-platz i{position:absolute;inset:5px;border-radius:13px;background:radial-gradient(circle,#ffe9a455,#ffd25a22 60%,#ffd25a40);border:2.5px dashed #ffe08a;box-shadow:0 0 16px #ffcf4a77,inset 0 0 14px #ffdc7444}
+.fli-platz i::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;background:linear-gradient(#ffe9a4,#ffe9a4) center/100% 4px no-repeat,linear-gradient(#ffe9a4,#ffe9a4) center/4px 100% no-repeat;opacity:.85}
+.fli-platz i{animation:fliPlatz 1.5s ease-in-out infinite}
+@keyframes fliPlatz{50%{opacity:.55;transform:scale(.93)}}
+.fli-vor{z-index:3;cursor:pointer}
+.fli-vor>canvas{display:block;width:100px;height:100px;box-shadow:0 0 0 calc(3px*var(--inv)) #ffd45e,0 8px 22px #000b}
+.fli-vor>div{position:absolute;inset:0}
+.fli-wahl{position:absolute;left:0;top:0;width:100px;height:100px;pointer-events:none;animation:fliWahl 1.2s ease-in-out infinite}
+@keyframes fliWahl{50%{opacity:.45}}
+.fli-marke{position:absolute;width:42px;height:42px;margin:-21px;padding:5px 7px 4px 9px;border-radius:50%;transform:scale(var(--inv));background:radial-gradient(circle at 35% 25%,#fffdf6ee,#eadcb8e8);box-shadow:0 3px 9px #0009,inset 0 -3px 0 #0002,0 0 0 2px #5a3a18;cursor:pointer}
+.fli-marke svg{opacity:.55;filter:saturate(.7)}
+.fli-marke.on{background:radial-gradient(circle at 35% 25%,#fff6c8,#ffc93a);box-shadow:0 0 0 3px #fff,0 0 0 6px #e8a100,0 5px 14px #000a}
+.fli-marke.on svg{opacity:1;filter:none}
+.fli-hand{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:9px;padding:7px 12px 7px 7px;border-radius:17px;background:linear-gradient(160deg,#8a5a33,#5c371c);box-shadow:0 0 0 2px var(--t,#ffd45e),0 10px 24px #0009,inset 0 1px #ffd9a055,inset 0 -3px 0 #0003;text-align:left;z-index:4}
+.fli-hand canvas{width:70px;height:70px;border-radius:6px;box-shadow:0 3px 8px #000a,0 0 0 1.5px #e9d9b2}
+.fli-hand span{display:block;line-height:1.25}.fli-hand b{display:block;font-size:13px;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fli-hand small{display:block;font-size:12px;opacity:.82;font-weight:600;font-variant-numeric:tabular-nums}
+.fli-hand.weg{visibility:hidden}
+.fli-ein{position:absolute;right:8px;bottom:8px;width:44px;height:44px;padding:10px;border-radius:14px;background:#000a;z-index:4;box-shadow:inset 0 1px #fff3,0 6px 14px #0006}
+.fli-ein svg{display:block;width:100%;height:100%;fill:none;stroke:#ffe6ae;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fli-flug{position:absolute;inset:0;pointer-events:none;z-index:15}
+.fli-flieger{position:absolute;left:0;top:0;width:30px;height:37px;margin:-24px 0 0 -12px;filter:drop-shadow(0 6px 5px #0007)}
+.fli-flieger.platt{width:100px;height:100px;margin:-50px}.fli-flieger.platt canvas{width:100px;height:100px;display:block}
+.fli-plus{position:absolute;left:0;top:0;width:0;height:0}
+.fli-plus b{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:24px;font-weight:900;color:#2a1600;background:linear-gradient(#fff5c4,#ffc533);border-radius:30px;padding:3px 13px;box-shadow:0 0 0 3px var(--t),0 0 24px #ffd45ecc,0 8px 16px #0008;font-variant-numeric:tabular-nums}
+.fli-band{position:absolute;left:50%;top:62px;translate:-50% 0;width:max-content;max-width:94%;z-index:14;background:color-mix(in srgb,var(--blatt,#24070f) 94%,transparent);border-radius:17px;padding:9px 16px;text-align:center;font-size:15px;line-height:1.35;box-shadow:0 14px 34px #000a,inset 0 1px #fff3;opacity:0;transform:translateY(-10px);pointer-events:none;transition:opacity .25s,transform .35s}
+.fli-band.auf{opacity:1;transform:none}
+.fli-band small{display:block;font-size:11px;opacity:.7}.fli-band span{font-weight:800;white-space:nowrap;margin-left:5px}
+.fli-ueber{display:block;margin:7px auto 0;padding:9px 16px;font-size:13px;min-height:40px}.fli-band.auf .fli-ueber{pointer-events:auto}
+.br-flickenland .br-wer{position:relative}
+.br-flickenland .br-leute .br-wer>span.fli-vorrat{display:flex;align-items:center;gap:2px;flex:none;margin-left:auto;background:#0004;border-radius:9px;padding:2px 6px 2px 3px}
+.fli-vorrat svg{width:18px;height:22px}.br-flickenland .fli-vorrat b{font-size:14px;overflow:visible}
+.br-flickenland .br-leute.n3 .br-wer,.br-flickenland .br-leute.n4 .br-wer{flex-direction:column;gap:2px}
+.br-flickenland .br-leute.n3 .br-wer>span.fli-vorrat,.br-flickenland .br-leute.n4 .br-wer>span.fli-vorrat{margin:0 auto}
+.br-flickenland .br-fuss button{white-space:nowrap}
+.br-flickenland .br-ende>div{max-height:70%}
+.br-flickenland .br-ende{justify-content:flex-end;padding-bottom:10px}
+@media(min-width:700px) and (min-height:700px){
+.fli-hand{left:14px;bottom:14px;gap:13px;padding:10px 18px 10px 10px}.fli-hand canvas{width:116px;height:116px}.fli-hand b{font-size:18px;max-width:170px}.fli-hand small{font-size:15px}
+.fli-ein{right:14px;bottom:14px;width:56px;height:56px;padding:13px}.fli-band{font-size:20px;top:80px}.fli-plus b{font-size:34px}
+.br-flickenland .br-info{font-size:19px}.br-flickenland .br-wer b{font-size:17px}.br-flickenland .br-wer small{font-size:14px}.fli-vorrat svg{width:24px;height:29px}.br-flickenland .fli-vorrat b{font-size:19px}.br-flickenland .br-fuss button{font-size:18px;padding:13px 24px}}
+.br-flickenland .br-fuss{flex-wrap:nowrap;height:50px;margin-top:0}
+.br-flickenland .br-fuss button{min-width:88px}
+@media(min-width:700px){.br-flickenland .br-leute.n3 .br-wer,.br-flickenland .br-leute.n4 .br-wer{flex-direction:row;justify-content:space-between;text-align:left;gap:6px;padding:6px 8px}.br-flickenland .br-leute.n3 .br-wer>span.fli-vorrat,.br-flickenland .br-leute.n4 .br-wer>span.fli-vorrat{margin:0 0 0 auto}}

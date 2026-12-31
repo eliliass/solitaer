@@ -1,0 +1,97 @@
+/* Poker: Filztisch mit Lederrand, Plätze rundum, unten die Bedienung */
+.br-poker .br-leute,.br-poker .br-fuss{display:none}
+.br-poker .br-feld{overflow:visible;gap:0}
+.br-poker.pk-lauf .br-decke{visibility:hidden}
+.br-poker .br-info{font-size:14px;white-space:nowrap}
+.pk{width:100%;height:100%;display:flex;flex-direction:column;gap:6px;text-align:center}
+.pk-raum{position:relative;flex:1;min-height:0;width:100%;isolation:isolate}
+.pk-raum>div>*,.pk-topf,.pk-hinweis,.pk-geber,.pk-ruf,.pk-flug,.pk-kf{position:absolute;left:0;top:0}
+.pk-raum .pk-tisch{position:absolute;left:0;top:0;border-radius:min(999px,46vw)/min(999px,30vh);padding:clamp(9px,2.6vw,18px);
+  background:linear-gradient(160deg,#7a4d31,#3a1d10 38%,#21100a 62%,#5a3420);
+  box-shadow:0 18px 34px #000a,inset 0 2px #ffffff47,inset 0 -3px 7px #000a,inset 0 0 0 1px #000}
+.pk-tisch::after{content:"";position:absolute;inset:clamp(4px,1.2vw,8px);border-radius:inherit;border:1.5px dashed #f4d9a842;pointer-events:none}
+.pk-raum .pk-tisch>.pk-filz{position:relative;height:100%;border-radius:inherit;display:grid;place-items:center;
+  background:radial-gradient(75% 60% at 45% 36%,color-mix(in srgb,var(--tisch-hell,#722635) 78%,#fff 12%),var(--tisch-hell,#722635) 48%,var(--tisch,#581a28) 100%);
+  box-shadow:0 0 0 2px #e9bf5e,0 0 0 4px #1a0b06,inset 0 8px 24px #000a,inset 0 0 70px #0005;overflow:hidden}
+.pk-filz::before{content:"";position:absolute;inset:clamp(20px,7vw,46px);border-radius:inherit;border:2px solid #e9bf5e40}
+.pk-filz::after{content:"";position:absolute;inset:0;opacity:.18;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.400 -.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.pk-filz b{position:absolute;top:66%;font:700 clamp(12px,3.6vw,22px) Georgia,serif;letter-spacing:.34em;color:#f0cd78;opacity:.16;white-space:nowrap}
+.pk-still *{transition:none!important}
+/* Plätze */
+.pk-s{width:var(--pw);height:var(--ph);display:flex;align-items:center;gap:5px;padding:0 6px 0 3px;border-radius:99px;z-index:25;
+  background:linear-gradient(#3a2730,#160a10);box-shadow:0 6px 12px #000a,inset 0 1px #ffffff38,inset 0 0 0 1.5px #0008;transition:opacity .3s,transform .5s cubic-bezier(.3,.8,.3,1)}
+.pk-s::before{content:"";position:absolute;inset:-4px;border-radius:99px;border:3px solid var(--t);opacity:0;transition:opacity .25s}
+.pk-s.dran::before{opacity:1;animation:pkpuls 1.1s ease-in-out infinite}
+.pk-s.sieg::before{opacity:1;border-color:#ffe9a8;box-shadow:0 0 18px 3px var(--akzent,#f3c545)}
+@keyframes pkpuls{50%{opacity:.35;transform:scale(1.04)}}
+.pk-s.weg{opacity:.62}.pk-s.leer{opacity:.4}
+.pk-av{width:calc(var(--ph) - 8px);height:calc(var(--ph) - 8px);flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--blatt-hoch,#2a0a12);color:var(--t);box-shadow:inset 0 0 0 2px var(--t);font-weight:800;font-size:15px}
+.pk-av img{width:100%;height:100%;object-fit:cover}.pk-av svg{width:70%;height:70%}
+.pk-schild{min-width:0;flex:1;display:block;line-height:1.15;text-align:left}
+.pk-schild b{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-schild span{display:block;font-size:14px;font-weight:800;color:#ffe3a0;font-variant-numeric:tabular-nums}
+/* Karten */
+.pk-k{position:absolute;left:0;top:0;perspective:600px;will-change:transform;transition:transform .46s cubic-bezier(.25,.8,.3,1),opacity .3s;filter:drop-shadow(0 4px 4px #0008)}
+.pk-w{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.4,.2,.2,1)}
+.pk-k.zu .pk-w{transform:rotateY(180deg)}
+.pk-k .fa,.pk-k .bk{position:absolute;inset:0;border-radius:calc(var(--cw)*.1);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.pk-k .fa{background:#f8f3e8}.pk-k .fa i{position:absolute;inset:0;border-radius:inherit;background:url(karten.webp) 0 0/1300% 400%;box-shadow:inset 0 0 0 .5px #0004}
+.pk-k .bk{transform:rotateY(180deg);background:var(--rueck,url(rueck.webp)) center/100% 100%;box-shadow:inset 0 0 0 1px #fff5}
+:root:root .pk-k .bk{background:var(--rueck,url(rueck.webp)) center/100% 100%}
+.pk-k .fa::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#14040a;opacity:0;transition:opacity .35s}
+.pk-k.dim .fa::after{opacity:.6}
+.pk-k.hl{filter:drop-shadow(0 0 3px #fff3c4) drop-shadow(0 0 9px var(--akzent,#f3c545))}
+.pk-k.hl .pk-w{translate:0 -9%}
+.pk-k.hl .fa{box-shadow:0 0 0 2.5px var(--akzent,#f3c545)}
+/* Chips */
+.pk-chips{position:relative;display:inline-block;flex:none;width:var(--sw,19px);height:calc(var(--sw,19px)*.7 + (var(--n) - 1)*3px)}
+.pk-chips i{position:absolute;left:0;bottom:calc(var(--i)*3px);width:100%;height:calc(var(--sw,19px)*.7);border-radius:50%;
+  background:radial-gradient(closest-side,var(--b) 0 42%,#fff6 43% 50%,var(--a) 51% 68%,transparent 69%),repeating-conic-gradient(from 8deg,#fff7e6 0 22deg,var(--a) 22deg 60deg);
+  box-shadow:0 2.5px 0 var(--a),0 3.5px 3px #0008}
+.pk-e{display:flex;align-items:flex-end;gap:4px;z-index:8;transition:opacity .25s}
+.pk-e b{font-size:12.5px;line-height:1;background:#10040ad9;border-radius:9px;padding:3px 7px 4px;font-variant-numeric:tabular-nums}
+.pk-topf{display:flex;align-items:center;gap:7px;white-space:nowrap;z-index:7;font-size:13.5px;font-weight:700}
+.pk-topf>span:last-child{background:#10040ac4;border-radius:13px;padding:4px 11px}.pk-topf b{color:#ffe3a0;font-size:16px;font-variant-numeric:tabular-nums}
+.pk-topf small{display:block;font-size:10.5px;opacity:.8;font-weight:600}
+.pk-hinweis{font-size:11.5px;font-weight:600;opacity:.6;white-space:nowrap;z-index:4}
+.pk-geber{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;z-index:27;font-size:12px;font-weight:900;color:#4a2a08;
+  background:radial-gradient(circle at 35% 28%,#fffdf4,#f2dfae 55%,#c99a43);box-shadow:0 3px 5px #0009,inset 0 0 0 2px #a9772a;transition:transform .6s cubic-bezier(.3,.8,.3,1)}
+.pk-sp{z-index:35;pointer-events:none;white-space:nowrap}
+.pk-sp i{display:block;font-style:normal;font-size:12px;font-weight:800;padding:2px 9px 3px;border-radius:11px;background:#fffaf0;color:#24070f;box-shadow:0 4px 10px #0008}
+.pk-sp i.passe{background:#4d434a;color:#eee}.pk-sp i.hoeher,.pk-sp i.setz{background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a));color:var(--akzent-text,#2a1a00)}
+.pk-sp i.alles{background:linear-gradient(#ff5468,#c8142b);color:#fff}.pk-sp i.klein,.pk-sp i.gross{background:#10040ad9;color:#ffe3a0;font-size:10.5px}
+.pk-ruf{z-index:40;pointer-events:none;width:0;height:0}
+.pk-ruf>div{position:absolute;left:0;top:0;translate:-50% -50%;margin-top:calc(min(9vh,70px));width:max-content;max-width:92vw;padding:8px 18px 9px;border-radius:18px;font-weight:800;font-size:17px;color:var(--akzent-text,#2a1a00);
+  background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a));box-shadow:0 10px 26px #000a,inset 0 1px #fff9}
+.pk-ruf b{font-size:21px}.pk-ruf small{display:block;font-size:13px;font-weight:750;opacity:.85}
+.pk-flug{z-index:33;pointer-events:none;--sw:24px}
+.pk-kf{width:7px;height:11px;border-radius:2px;z-index:45;pointer-events:none}
+/* Bedienung */
+.pk-leiste{position:relative;flex:none;height:172px;display:flex;flex-direction:column;gap:6px;width:100%;max-width:520px;margin:0 auto}
+.pk-blatt{flex:none;height:20px;line-height:20px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.95}.pk-blatt b{color:#ffe3a0}
+.pk-bedien{display:flex;flex-direction:column;gap:6px;transition:opacity .2s}
+.pk-bedien.aus{visibility:hidden;opacity:0}.pk-bedien.ohne .pk-regler,.pk-bedien.ohne .pk-schnell{visibility:hidden}
+.pk-regler{display:flex;align-items:center;gap:10px;height:40px;background:#0003;border-radius:20px;padding:0 6px 0 14px}
+.pk-regler input{flex:1;min-width:0;margin:0;padding:0;height:40px;background:none;-webkit-appearance:none;appearance:none;touch-action:none}
+.pk-regler input::-webkit-slider-runnable-track{height:8px;border-radius:5px;background:linear-gradient(90deg,#2fae76,#e9bf5e 55%,#e0384c);box-shadow:inset 0 1px 3px #000a}
+.pk-regler input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;border:0;background:radial-gradient(circle at 36% 30%,#fff8de,#e9bf5e 55%,#8a5a1c);box-shadow:0 3px 8px #000a}
+.pk-regler input::-moz-range-track{height:8px;border-radius:5px;background:#e9bf5e}.pk-regler input::-moz-range-thumb{width:28px;height:28px;border-radius:50%;border:0;background:#f3d27a}
+.pk-regler output{min-width:66px;font-size:17px;font-weight:800;color:#ffe3a0;background:#0006;border-radius:15px;padding:4px 10px;font-variant-numeric:tabular-nums}
+.pk-schnell{display:grid;grid-template-columns:1fr 1.25fr 1fr 1fr;gap:6px}
+.pk-schnell button{height:40px;padding:0 4px;font-size:13px;white-space:nowrap;border-radius:14px;background:linear-gradient(#ffffff22,#ffffff10);box-shadow:inset 0 1px #ffffff2e}
+.pk-tasten{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.pk-tasten button{height:52px;padding:0 6px;border-radius:18px;font-size:16px;font-weight:750;line-height:1.1;white-space:nowrap;box-shadow:inset 0 1px #ffffff40,0 5px 12px #0004}
+.pk-tasten small{display:block;font-size:13px;font-weight:700;opacity:.85;font-variant-numeric:tabular-nums}
+.pk-tasten .pk-passe{background:linear-gradient(#8d3345,#5a1a28)}.pk-tasten .pk-mit{background:linear-gradient(#2a9b6a,#14603f)}
+.pk-warte{position:absolute;left:0;right:0;bottom:0;height:138px;display:grid;place-items:center;pointer-events:none;font-size:15px;font-weight:600}
+.pk-warte button{pointer-events:auto;height:52px;min-width:220px;font-size:18px;border-radius:18px}
+.pk-denkt{opacity:.75}.pk-denkt i{display:inline-block;width:5px;height:5px;margin-left:3px;border-radius:50%;background:currentColor;animation:pkdot 1s infinite}
+.pk-denkt i:nth-child(2){animation-delay:.15s}.pk-denkt i:nth-child(3){animation-delay:.3s}
+@keyframes pkdot{0%,60%,100%{transform:none;opacity:.35}30%{transform:translateY(-4px);opacity:1}}
+@media(max-height:700px){.pk{gap:3px}.pk-leiste{height:156px;gap:4px}.pk-bedien{gap:4px}.pk-regler{height:36px}.pk-regler input{height:36px}.pk-schnell button{height:40px}.pk-tasten button{height:48px}.pk-warte{height:132px}.br-poker .br-info{font-size:13px}.pk-blatt{height:18px;line-height:18px;font-size:13px}}
+@media(min-width:700px){.pk-s{gap:9px}.pk-schild b{font-size:15px}.pk-schild span{font-size:18px}.pk-e{--sw:27px}.pk-e b{font-size:16px}.pk-topf{--sw:28px;font-size:17px}.pk-topf b{font-size:21px}.pk-sp i{font-size:15px;padding:3px 13px 4px}.pk-hinweis{font-size:14px}.pk-ruf>div{font-size:22px}.pk-ruf b{font-size:28px}.pk-ruf small{font-size:17px}.pk-geber{width:30px;height:30px;font-size:16px}.br-poker .br-info{font-size:17px}.pk-blatt{font-size:17px;height:24px}.pk-leiste{height:180px;max-width:640px}.pk-tasten button{height:60px;font-size:20px}.pk-tasten small{font-size:15px}.pk-schnell button{font-size:16px;height:44px}.pk-regler{height:44px}.pk-regler input{height:44px}.pk-warte{height:150px}}
+/* quer: Bedienung rechts neben dem Tisch */
+@media(min-width:900px) and (orientation:landscape){.pk{flex-direction:row;gap:18px}.pk-leiste{width:320px;height:auto;justify-content:center;margin:0}.pk-schnell{grid-template-columns:1fr 1fr}.pk-tasten{grid-auto-flow:row}.pk-warte{top:30px;height:auto}.pk-blatt{white-space:normal;height:44px}}
+@media(prefers-reduced-motion:reduce){.pk-k,.pk-w,.pk-s,.pk-geber{transition:opacity .2s}}
+/* Aufstellung mit sechs Plätzen enger */
+.zsitze.n5,.zsitze.n6{gap:4px}.lobby .zsitze.n6 .zs{padding:10px 1px 8px}.zsitze.n6 .zs i{width:42px;height:42px;font-size:18px}.zsitze.n6 .zs b{font-size:11.5px}.zsitze.n6 .zs em{width:18px;height:18px;font-size:14px}

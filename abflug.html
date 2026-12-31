@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Abflug – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=2"><link rel="stylesheet" href="casino-schnell.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
+<script src="ton.js?v=4"></script><script src="fx.js?v=1"></script><script src="casino-regeln.js?v=1"></script><script src="casino.js?v=2"></script><script src="casino-schnell.js?v=1"></script>
+<script>
+(function(){
+var C=Casino,AB=CS.AB,F=null,W=0,H=0,D=1,busy=false,mit=[],alt=C.lies('ab_alt',[]),auto=C.lies('ab_auto',0);
+C.los({id:'ab',name:'Abflug',neu:bereit,
+  regeln:['Setz einen Chip und drück auf Start. Die Rakete steigt, und mit ihr dein Gewinn.','Steig aus, wann du willst. Dann bekommst du deinen Einsatz mal die Zahl, die gerade dasteht.','Irgendwann geht die Rakete hoch. Wer noch drinsitzt, verliert den Einsatz.','Mit <b>Auto</b> steigst du von selbst bei deiner Zahl aus.','Karim, Yara, Sami und Nour sind Computer. Sie fliegen nur zum Spaß mit.'],
+  gewinne:[['Ausstieg bei ×2','Einsatz × 2'],['Ausstieg bei ×10','Einsatz × 10'],['Höchster Flug','×1000']],
+  ehrlich:'Wann die Rakete platzt, steht vor dem Start fest. ×2 erreicht sie in 48,5 von 100 Flügen, ×10 in 9,7. Im Schnitt kommen 97 % zurück.'});
+C.feld.innerHTML='<div class="schirm ab"><canvas></canvas><div class="ab-m" role="status"><b>×1,00</b><span></span></div><div class="ab-leute"></div></div><div class="verlauf"></div><div class="ab-zeile"><span>Ausstieg</span><div class="ab-auto"></div></div>';
+var q=function(s){return C.feld.querySelector(s)},cv=q('canvas'),g=cv.getContext('2d'),mz=q('.ab-m'),mb=q('.ab-m b'),ms=q('.ab-m span');
+C.wahl(q('.ab-auto'),[[0,'Hand'],[1.5,'×1,5'],[2,'×2'],[5,'×5'],[10,'×10']],auto,function(v){auto=v;C.schreib('ab_auto',v)});
+/* ---------- Bild ---------- */
+var STERNE=[];for(var i=0;i<150;i++)STERNE.push([Math.random(),Math.random(),.3+Math.random()*1.5,Math.random()*6]);
+/* Rakete einmal malen, dann nur noch als Bild bewegen */
+var RAK=new Image();RAK.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 200" width="240" height="400"><defs><linearGradient id="a"><stop offset="0" stop-color="#8f9bb0"/><stop offset=".28" stop-color="#ffffff"/><stop offset=".62" stop-color="#dfe5f0"/><stop offset="1" stop-color="#76819a"/></linearGradient><linearGradient id="b"><stop offset="0" stop-color="#8d0d22"/><stop offset=".3" stop-color="#ff5b6e"/><stop offset=".7" stop-color="#d11d38"/><stop offset="1" stop-color="#6b0616"/></linearGradient><radialGradient id="c" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#dffaff"/><stop offset=".5" stop-color="#4db7ea"/><stop offset="1" stop-color="#0c3f72"/></radialGradient><linearGradient id="d" x2="0" y2="1"><stop offset="0" stop-color="#fff0bd"/><stop offset=".5" stop-color="#e9bf5e"/><stop offset="1" stop-color="#8a5a1c"/></linearGradient></defs><path d="M34 112C12 124 6 146 8 176L36 156Z" fill="url(#b)"/><path d="M86 112C108 124 114 146 112 176L84 156Z" fill="url(#b)"/><path d="M44 160H76L82 178H38Z" fill="#3a3f4d"/><path d="M41 172H79L82 178H38Z" fill="#181b24"/><path d="M60 4C88 34 94 74 88 118C86 136 82 150 78 162H42C38 150 34 136 32 118C26 74 32 34 60 4Z" fill="url(#a)"/><path d="M60 4C76 21 84.500 41 88 62Q60 74 32 62C35.500 41 44 21 60 4Z" fill="url(#b)"/><path d="M32 62Q60 74 88 62L88.700 69Q60 82 31.300 69Z" fill="url(#d)"/><path d="M36 138Q60 148 84 138L82 146Q60 156 38 146Z" fill="url(#d)"/><circle cx="60" cy="98" r="18" fill="url(#d)"/><circle cx="60" cy="98" r="13.500" fill="url(#c)"/><path d="M52 92Q56 86 63 87" stroke="#fff" stroke-width="3.500" stroke-linecap="round" fill="none" opacity=".9"/><path d="M57 118H63V180Q60 188 57 180Z" fill="url(#b)"/><path d="M42 40Q38 62 39 100" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".55"/></svg>');
+var teile=[],flug=null,bild=null,letzt=0,kipp=0,ruck=0;
+function mass(){
+  W=C.feld.clientWidth;H=C.feld.clientHeight;var gr=W>=700,s=q('.schirm'),vh=28,ah=gr?60:48,p=gr?14:9;
+  q('.verlauf').style.cssText='position:absolute;left:4px;right:0;top:0';
+  s.style.cssText='left:0;right:0;top:'+(vh+p)+'px;height:'+(H-vh-ah-p*2)+'px';
+  q('.ab-zeile').style.cssText='position:absolute;bottom:0;left:'+(gr?(W-560)/2:0)+'px;width:'+(gr?560:W)+'px';
+  D=Math.min(2,window.devicePixelRatio||1);W=s.clientWidth;H=s.clientHeight;cv.width=W*D;cv.height=H*D;cv.style.width=W+'px';cv.style.height=H+'px';himmelBau();male();
+}
+var hg=null,stadt=null;
+function himmelBau(){
+  hg=document.createElement('canvas');hg.width=8;hg.height=H*3;var x=hg.getContext('2d'),v=x.createLinearGradient(0,0,0,H*3);
+  v.addColorStop(0,'#05030f');v.addColorStop(.35,'#130a34');v.addColorStop(.6,'#2a1257');v.addColorStop(.8,'#6b1f64');v.addColorStop(.93,'#d4555b');v.addColorStop(1,'#ffb163');x.fillStyle=v;x.fillRect(0,0,8,H*3);
+  /* Stadt am Fluss: Schattenriss mit Lichtern */
+  var sh=Math.min(H*.3,150);stadt=document.createElement('canvas');stadt.width=W*D;stadt.height=sh*D;x=stadt.getContext('2d');x.scale(D,D);
+  function haeuser(f,y,mi,ma,br,li,seed){var r=function(){seed=(seed*16807)%2147483647;return seed/2147483647};x.fillStyle=f;var px=-10;while(px<W+10){var b=br*(.6+r()*.9),h=mi+r()*(ma-mi),da=r();x.fillStyle=f;x.fillRect(px,sh-y-h,b,h+y);if(da<.35){x.beginPath();x.moveTo(px-2,sh-y-h);x.lineTo(px+b/2,sh-y-h-b*.45);x.lineTo(px+b+2,sh-y-h);x.fill()}
+    if(li)for(var a=px+5;a<px+b-6;a+=8)for(var c=sh-y-h+7;c<sh-y-6;c+=10)if(r()<.42){x.fillStyle=r()<.75?'#ffd98a':'#ffb25c';x.fillRect(a,c,3.2,4.5)}px+=b+(r()<.2?6:0)}}
+  haeuser('#5a2350',26,sh*.12,sh*.36,34,false,77);
+  /* zwei Türme als Wahrzeichen, frei gezeichnet */
+  var tx=W*.74,th=sh*.78;x.fillStyle='#33133c';[-15,15].forEach(function(o){x.fillRect(tx+o-9,sh-th*.72,18,th);x.beginPath();x.moveTo(tx+o-10,sh-th*.72);x.lineTo(tx+o,sh-th);x.lineTo(tx+o+10,sh-th*.72);x.fill();x.fillStyle='#ffd98a';x.fillRect(tx+o-2,sh-th*.62,4,9);x.fillRect(tx+o-2,sh-th*.47,4,9);x.fillStyle='#33133c'});x.fillRect(tx-10,sh-th*.55,20,th);x.fillRect(tx-70,sh-th*.38,72,th);x.beginPath();x.moveTo(tx-72,sh-th*.38);x.lineTo(tx-62,sh-th*.52);x.lineTo(tx-14,sh-th*.52);x.lineTo(tx-14,sh-th*.38);x.fill();x.fillStyle='#ffd98a';for(var k=0;k<4;k++)x.fillRect(tx-62+k*13,sh-th*.3,4,11);
+  haeuser('#1d0a28',14,sh*.08,sh*.3,30,true,1234);
+  var f=x.createLinearGradient(0,sh-16,0,sh);f.addColorStop(0,'#ff9a5e');f.addColorStop(1,'#4a1b4d');x.fillStyle=f;x.fillRect(0,sh-15,W,15);x.fillStyle='#fff6';for(k=0;k<26;k++)x.fillRect((k*97)%W,sh-13+(k*7)%11,10+(k*13)%26,1);
+}
+/* Bahn: m bei Zeit t, sichtbarer Bereich wächst mit */
+function punkt(t,T,M){var pl=W*.09,pb=H-Math.min(H*.3,150)*.55,x=pl+(W*.78-pl)*Math.pow(t/T,1.02),y=pb-(pb-H*.42)*((AB.wert(t)-1)/(M-1));return[x,y]}
+function male(){
+  g.setTransform(D,0,0,D,0,0);var jetzt=performance.now(),dt=Math.min(.05,(jetzt-letzt)/1000||0);letzt=jetzt;
+  var t=flug?flug.aus?flug.stop:Math.min(Date.now()-flug.t0,flug.stop):0,m=AB.wert(t),hoch=flug?Math.min(1,Math.log(m)/Math.log(14)):0;
+  var sx=0,sy=0;if(ruck>0){ruck-=dt;sx=(Math.random()-.5)*22*ruck/.5;sy=(Math.random()-.5)*22*ruck/.5}else if(flug&&!flug.aus&&!C.RM){var z=Math.min(2,.3+m*.12);sx=(Math.random()-.5)*z;sy=(Math.random()-.5)*z}
+  g.translate(sx,sy);
+  var off=(1-hoch)*H*2;g.drawImage(hg,0,off,8,H,-20,-20,W+40,H+40);
+  g.fillStyle='#fff';var sa=.25+hoch*.75;for(var i=0;i<STERNE.length;i++){var s=STERNE[i],ax=((s[0]*W-t*.012*s[2])%W+W)%W,ay=((s[1]*H+t*.03*s[2])%H+H)%H;g.globalAlpha=sa*(.45+.55*Math.abs(Math.sin(s[3]+jetzt/900)))*(ay<H*(.5+hoch)?1:.2);var l=flug&&!flug.aus?s[2]*(1+Math.min(9,m*.5)):s[2];g.fillRect(ax,ay,s[2],l)}g.globalAlpha=1;
+  /* Mond und Ringplanet tauchen beim Steigen auf */
+  var my=H*(.18+hoch*.5)-H*.06;kugel(W*.17,my-H*.02+hoch*30,W*.055,'#fff6dc','#c9b48c');if(hoch>.45){var pa=(hoch-.45)/.55;kugel(W*.86,H*(-.2+pa*.36),W*.12,'#ffb67a','#8b2f5c');g.strokeStyle='#ffe2b0aa';g.lineWidth=4;g.beginPath();g.ellipse(W*.86,H*(-.2+pa*.36),W*.2,W*.045,-.35,.35,2.85);g.stroke()}
+  var sh=stadt.height/D,sy2=H-sh+hoch*sh*3.2;if(sy2<H)g.drawImage(stadt,0,sy2,W,sh);
+  if(flug){
+    var T=Math.max(4200,t),M=Math.max(1.75,m),p=punkt(t,T,M),n=46,v0=punkt(Math.max(0,t-60),T,M);
+    /* Fläche und Linie */
+    g.beginPath();g.moveTo(W*.09,H);for(i=0;i<=n;i++){var a=punkt(t*i/n,T,M);g.lineTo(a[0],a[1])}g.lineTo(p[0],H);g.closePath();var fl=g.createLinearGradient(0,p[1],0,H);var rot=flug.aus&&!flug.heil;fl.addColorStop(0,rot?'#ff4d6266':'#ffcf4a77');fl.addColorStop(1,'#ffcf4a00');g.fillStyle=fl;g.fill();
+    g.beginPath();for(i=0;i<=n;i++){a=punkt(t*i/n,T,M);i?g.lineTo(a[0],a[1]):g.moveTo(a[0],a[1])}g.lineCap='round';g.strokeStyle=rot?'#ff4d6244':'#ffd24a44';g.lineWidth=13;g.stroke();g.strokeStyle=rot?'#ff6b7c':'#ffe08a';g.lineWidth=4.5;g.stroke();
+    if(flug.raus){a=punkt(AB.zeit(flug.raus),T,M);if(flug.raus<=m+.01){g.fillStyle='#7dffb0';g.strokeStyle='#06331f';g.lineWidth=3;g.beginPath();g.arc(a[0],a[1],7,0,7);g.fill();g.stroke()}}
+    mit.forEach(function(l){if(l.raus&&l.ok){a=punkt(AB.zeit(l.raus),T,M);g.fillStyle=l.f;g.beginPath();g.arc(a[0],a[1],4,0,7);g.fill()}});
+    if(!flug.aus){
+      var w=t>30?Math.atan2(p[1]-v0[1],p[0]-v0[0])+Math.PI/2:0;if(t<900)w*=t/900;kipp+=(w-kipp)*Math.min(1,dt*8+.02);var gr=Math.min(W*.2,84);
+      for(i=0;i<(C.RM?0:3);i++)teile.push({x:p[0]-Math.sin(kipp)*gr*.55,y:p[1]+Math.cos(kipp)*gr*.55,vx:-Math.sin(kipp)*170+(Math.random()-.5)*50,vy:Math.cos(kipp)*170+(Math.random()-.5)*50,l:.5+Math.random()*.5,a:0,r:4+Math.random()*7,art:'f'});
+      partikel(dt);
+      g.save();g.translate(p[0],p[1]);g.rotate(kipp);var fh=gr*(.75+Math.random()*.35);[['#ff7a1f',1],['#ffd24a',.66],['#fffbe0',.34]].forEach(function(k){g.fillStyle=k[0];g.beginPath();g.moveTo(-gr*.13*k[1]-1,gr*.62);g.quadraticCurveTo(-gr*.2*k[1],gr*.62+fh*.4*k[1],0,gr*.62+fh*k[1]);g.quadraticCurveTo(gr*.2*k[1],gr*.62+fh*.4*k[1],gr*.13*k[1]+1,gr*.62);g.fill()});
+      if(RAK.complete)g.drawImage(RAK,-gr*.42,-gr*.72,gr*.84,gr*1.4);g.restore();
+    }else partikel(dt);
+  }else{
+    /* wartet auf der Rampe */
+    var rx=W*.5,ry=H-Math.min(H*.3,150)*.42,rg=Math.min(W*.34,H*.24,170);g.fillStyle='#0007';g.beginPath();g.ellipse(rx,ry+rg*.72,rg*.6,rg*.1,0,0,7);g.fill();g.fillStyle='#3a3f4d';g.fillRect(rx-rg*.5,ry+rg*.62,rg,rg*.1);g.fillStyle='#e9bf5e';g.fillRect(rx-rg*.5,ry+rg*.62,rg,2);if(RAK.complete)g.drawImage(RAK,rx-rg*.42,ry-rg*.76,rg*.84,rg*1.4);
+    if(!C.RM&&Math.random()<.3)teile.push({x:rx+(Math.random()-.5)*rg*.4,y:ry+rg*.62,vx:(Math.random()-.5)*50,vy:-4,l:1.4,a:0,r:5+Math.random()*6,art:'r'});partikel(dt);
+  }
+}
+function kugel(x,y,r,h,d){var v=g.createRadialGradient(x-r*.4,y-r*.4,r*.1,x,y,r);v.addColorStop(0,h);v.addColorStop(1,d);g.fillStyle=v;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function partikel(dt){teile=teile.filter(function(p){p.a+=dt;if(p.a>=p.l)return false;var u=p.a/p.l;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985;p.vy=p.vy*.985+(p.art==='s'?380*dt:0);
+  g.globalAlpha=(1-u)*(p.art==='r'?.22:.8);g.fillStyle=p.art==='r'?'#fff':p.art==='s'?p.c:u<.25?'#fff3b0':u<.5?'#ffa63d':u<.75?'#b3473a':'#6b5a78';if(p.art==='s'){g.save();g.translate(p.x,p.y);g.rotate(p.a*p.d);g.fillRect(-p.r,-p.r*.5,p.r*2,p.r);g.restore()}else{g.beginPath();g.arc(p.x,p.y,p.r*(.6+u*1.6),0,7);g.fill()}return true});g.globalAlpha=1}
+function lauf(){bild=requestAnimationFrame(lauf);if(document.hidden)return;pruef();male()}
+/* ---------- Mitflieger ---------- */
+var LEUTE=[['Karim','#6fb1ff'],['Yara','#ff8fc0'],['Sami','#ffb65c'],['Nour','#8ff0b4']];
+function leute(){q('.ab-leute').innerHTML=mit.map(function(l){return'<i style="--f:'+l.f+'" class="'+(l.raus&&l.ok?'raus':l.tot?'tot':'')+'">'+l.n+'<b>'+(l.raus&&l.ok?C.mal(l.raus):l.tot?'weg':'…')+'</b></i>'}).join('')}
+function verlauf(){q('.verlauf').innerHTML=alt.map(function(m){return'<i class="'+(m>=10?'h':m>=2?'m':'')+'">'+C.mal(m)+'</i>'}).join('')}
+/* ---------- Ablauf ---------- */
+var stand=null; /* {e,x:Platzen,t0,raus,ende} */
+function bereit(){busy=false;q('.ab-auto').classList.remove('zu');C.text('Wähle deinen Einsatz');C.fuss('chips',[{t:'Start',kl:'go',f:los}])}
+function los(){
+  if(busy)return;var e=C.einsatz();if(!C.ab(e))return;busy=true;stand={e:e,x:AB.neu(),t0:Date.now()+(C.RM?0:500),auto:auto};C.schreib('ab',stand);starte();
+}
+function starte(){
+  busy=true;q('.ab-auto').classList.add('zu');teile=[];kipp=0;mz.className='ab-m an';ms.textContent='';flug={t0:stand.t0,stop:AB.zeit(stand.x),aus:false,raus:0};
+  mit=LEUTE.map(function(l){var z=Math.random();return{n:l[0],f:l[1],ziel:Math.round((z<.5?1.2+Math.random()*.9:z<.85?2+Math.random()*3:5+Math.random()*12)*100)/100}});leute();
+  C.fuss('zu',[{t:'Gleich geht es los',kl:'go',aus:true}]);C.text('');Ton.spiel('zisch');setTimeout(function(){if(flug&&!flug.aus&&!flug.raus)knopf()},Math.max(0,stand.t0-Date.now()));
+}
+var kb=null;
+function knopf(){C.fuss('zu',[{t:'Aussteigen',klein:'0',kl:'go aussteigen',f:raus}]);kb=document.querySelector('.aussteigen small');C.text('Steig aus, bevor sie platzt')}
+function jetztM(){return Math.max(1,Math.floor(AB.wert(Math.max(0,Date.now()-stand.t0))*100)/100)}
+var ton=1;
+function pruef(){
+  if(!flug||flug.aus)return;var t=Date.now()-flug.t0;if(t<0)return;var m=Math.min(jetztM(),stand.x);
+  if(stand.auto&&!flug.raus&&stand.x>=stand.auto&&m>=stand.auto)aussteigen(stand.auto);
+  var neu=false;mit.forEach(function(l){if(!l.raus&&!l.tot&&m>=l.ziel&&l.ziel<=stand.x){l.raus=l.ziel;l.ok=true;neu=true}});if(neu)leute();
+  if(t>=flug.stop){platzt();return}
+  mb.textContent=C.mal(m);if(kb&&!flug.raus)kb.textContent=C.zahl(Math.floor(stand.e*m));
+  var s=m>=10?'heiss':m>=2?'warm':'';if(mz.dataset.s!==s){mz.dataset.s=s}
+  var k=Math.floor(Math.log(m)/Math.log(1.35));if(k!==ton&&!flug.raus&&k>0){ton=k;Ton.spiel('ziel'+Math.min(9,k-1),{laut:.45})}
+}
+function raus(){if(!flug||flug.aus||flug.raus)return;var m=jetztM();if(Date.now()-flug.t0>=flug.stop||m>stand.x)return;aussteigen(m)}
+function aussteigen(m){
+  flug.raus=m;var n=Math.floor(stand.e*m);C.schreib('ab',null);C.dazu(n);C.brumm(25);ms.textContent='Raus bei '+C.mal(m);mz.classList.add('sicher');
+  C.fuss('zu',[{t:'+'+C.zahl(n-stand.e),klein:'Du bist sicher raus',kl:'',aus:true}]);kb=null;C.text('Gewonnen +'+C.zahl(n-stand.e),'gut');C.gewinn(mb,n-stand.e||1,stand.e);stand.n=n;
+  /* wer raus ist, muss nicht auf das Ende warten */
+  setTimeout(function(){if(flug&&flug.raus&&!flug.aus)C.fuss('zu',[{t:'Nächster Flug',kl:'go',f:function(){if(flug&&!flug.aus){flug.stop=Math.min(flug.stop,Date.now()-flug.t0);fertig(true)}}}])},900);
+}
+async function platzt(){
+  flug.aus=true;flug.heil=false;mb.textContent=C.mal(stand.x);kb=null;ton=1;
+  var p=punkt(flug.stop,Math.max(4200,flug.stop),Math.max(1.75,stand.x));ruck=C.RM?0:.5;Ton.spiel('knall');
+  if(!C.RM){for(var i=0;i<90;i++){var a=Math.random()*6.283,v=60+Math.random()*420;teile.push({x:p[0],y:p[1],vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.5+Math.random()*.9,a:0,r:5+Math.random()*12,art:'f'})}
+    for(i=0;i<26;i++){a=Math.random()*6.283;v=140+Math.random()*380;teile.push({x:p[0],y:p[1],vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,l:1+Math.random()*.8,a:0,r:3+Math.random()*5,d:(Math.random()-.5)*20,c:['#ff5b6e','#fff','#e9bf5e','#9fb0c8'][i%4],art:'s'})}}
+  mit.forEach(function(l){if(!l.raus)l.tot=true});leute();mz.classList.add('tot');
+  if(!flug.raus){C.schreib('ab',null);C.brumm(120);ms.textContent='Die Rakete ist weg';C.text(stand.x>=1.02?'Zu lange gewartet':'Direkt am Start geplatzt','aus');await C.warte(1150)}else{await C.warte(500)}
+  fertig(false);
+}
+function fertig(schnell){
+  alt.unshift(schnell?flug.raus:stand.x);alt=alt.slice(0,14);C.schreib('ab_alt',alt);
+  if(schnell){alt[0]=stand.x;C.schreib('ab_alt',alt)}
+  verlauf();var gross=flug.raus>=10?stand:null;ton=1;flug=null;mz.className='ab-m';
+  if(gross)C.gross(gross.n,gross.e).then(bereit);else bereit();
+}
+C.beiGroesse(mass);RAK.onload=function(){male()};verlauf();mass();
+/* nach dem Neuladen fliegt die Rakete einfach weiter */
+var s0=C.lies('ab',null);if(s0&&s0.e>0&&s0.x>=1&&s0.t0){stand=s0;if(Date.now()-s0.t0<AB.zeit(s0.x)){starte()}else{if(s0.auto&&s0.x>=s0.auto){var gn=Math.floor(s0.e*s0.auto);C.schreib('ab',null);C.dazu(gn);C.zeige();bereit();C.text('Von selbst ausgestiegen, +'+C.zahl(gn-s0.e),'gut')}else{C.schreib('ab',null);bereit();C.text('Die Rakete ist ohne dich geplatzt','aus')}}}else bereit();
+lauf();
+})();
+</script></body></html>

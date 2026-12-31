@@ -1,0 +1,88 @@
+/* Kiezkampf */
+.br-kiezkampf{gap:6px}
+.kk{width:100%;height:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+.kk-platz{position:relative;flex:none;border-radius:16px;box-shadow:0 14px 32px #0008,0 0 0 3px #6d4a25,0 0 0 4.5px #e8c67a;--e:1px}
+.kk-svg{display:block;width:100%;height:100%;border-radius:16px;touch-action:manipulation}
+.kk-g{cursor:pointer}.kk-g:focus{outline:none}
+.kk-rand{fill:none;stroke:#2a1510;stroke-width:1.1;stroke-opacity:.8;stroke-linejoin:round}
+.kk-bgrenze{fill:none;stroke:#fff6dc;stroke-width:2.6;stroke-linecap:round;stroke-opacity:.95;filter:drop-shadow(0 1px 0 #0008)}
+.kk-welle{transform-box:fill-box;transform-origin:center}
+.kk-ort{font:800 9.4px -apple-system,system-ui,sans-serif;text-anchor:middle;fill:#fff;stroke:#1d0a06;stroke-width:2.6px;stroke-linejoin:round;paint-order:stroke}
+.kk-ort.eng{font-size:8.4px}
+.kk-zahl{font:800 10.5px -apple-system,system-ui,sans-serif;text-anchor:middle;fill:#fff;font-variant-numeric:tabular-nums}
+.kk-titel{font:800 14px Georgia,serif;letter-spacing:2.5px;text-anchor:middle;fill:#4a2c0c}
+.kk-n{font:800 7px Georgia,serif;text-anchor:middle;fill:#f4d27a}
+.kk-minus{font:900 15px -apple-system,system-ui,sans-serif;text-anchor:middle;fill:#fff;stroke:#a30f2c;stroke-width:3.5px;paint-order:stroke;stroke-linejoin:round}
+.kk-bn{font:800 11px -apple-system,system-ui,sans-serif;text-anchor:middle;fill:#fff}.kk-bb{font:700 10px -apple-system,system-ui,sans-serif;text-anchor:middle;fill:#f3d27a}
+.kk-bezirke{display:none}.kk.bezirke .kk-bezirke{display:block}
+/* Markierungen */
+.kk-ring{fill:none;stroke-linejoin:round;stroke-width:2.8}
+.kk-ring.kann{stroke:#fff;stroke-dasharray:6 4;fill:#fff;fill-opacity:.1;animation:kkpuls 1.25s ease-in-out infinite}
+.kk-ring.kann.feind{fill:#fff;fill-opacity:.2;stroke-dasharray:none}
+.kk-ring.still{stroke:#fff;stroke-width:1.6;stroke-opacity:.55;stroke-dasharray:4 4}
+.kk-ring.von{stroke:#fff;stroke-width:4;filter:drop-shadow(0 0 3px #fff)}
+.kk-ring.nach{stroke:#ff3f5a;stroke-width:4.2;filter:drop-shadow(0 0 4px #ff3f5a)}
+.kk-pfeil path{fill:none;stroke-linecap:round}
+.kk-pfeil .u{stroke:#1d0a06;stroke-width:6.5;opacity:.75}.kk-pfeil .o{stroke-width:3.4}
+.kk-pfeil .sp{stroke:#1d0a06;stroke-width:1.2;stroke-linejoin:round}
+.kk-pfeil.duenn{opacity:.75}.kk-pfeil.duenn .u{stroke-width:3.6}.kk-pfeil.duenn .o{stroke-width:1.6;stroke-dasharray:3 3}
+.kk-pfeil.alt{opacity:.8}
+@keyframes kkpuls{50%{opacity:.35}}
+.kk-glanz{opacity:.75;animation:kkglanz 2.8s ease-in-out infinite}.kk-glanz.b{animation-delay:-1.4s}
+@keyframes kkglanz{50%{opacity:.15}}
+.kk-boot{animation:kkboot 3s ease-in-out infinite}
+@keyframes kkboot{50%{transform:translate(0,1.4px) rotate(3deg)}}
+.kk-tuch{animation:kktuch 1.8s ease-in-out infinite;transform-origin:left center;transform-box:fill-box}
+@keyframes kktuch{50%{transform:skewY(5deg) scaleX(.92)}}
+/* Ecken */
+.kk-platz .kk-ecke{position:absolute;left:4px;width:46px;height:42px;min-width:0;margin:0;padding:2px 0 0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:#1d0c10e6;box-shadow:inset 0 0 0 1.5px #e8c67a99,0 3px 8px #0007;color:#fff;font:700 9.5px -apple-system,system-ui,sans-serif;line-height:1.1}
+.kk-ecke svg{width:22px;height:22px}
+.kk-platz .kk-bez{top:4px}.kk-platz .kk-hand{top:4px;left:55px}
+.kk.bezirke .kk-platz .kk-bez{box-shadow:inset 0 0 0 2.5px #f3c545}
+.kk-hand em{position:absolute;right:-5px;top:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--t,#f3c545);color:#1d0a06;font:800 12px/18px -apple-system,system-ui,sans-serif;font-style:normal}
+.kk-hand.leer{opacity:.75}.kk-hand.leer em{display:none}
+.kk-platz .kk-hand.los{box-shadow:inset 0 0 0 2px var(--t),0 0 10px var(--t)}
+/* Würfel: unten links auf freiem Feld */
+.kk-wuerfel{position:absolute;left:5px;bottom:5px;width:172px;padding:7px 8px 6px;border-radius:15px;background:linear-gradient(160deg,#4a2a1c,#22100b);box-shadow:inset 0 0 0 1.5px #e8c67a,0 8px 22px #000a;pointer-events:none;opacity:0;transform:translateY(16px) scale(.94);transition:opacity .22s,transform .22s}
+.kk-wuerfel.da{opacity:1;transform:none}
+.kk-reihe{display:flex;align-items:center;gap:7px;height:38px}
+.kk-reihe>i{width:8px;height:26px;border-radius:4px;background:var(--t);flex:none}
+.kk-reihe>b{font:800 14px -apple-system,system-ui,sans-serif;color:var(--t)}
+.kk-wuerfel p{margin:3px 0 0;font:700 12px -apple-system,system-ui,sans-serif;line-height:1.25;text-align:center;color:#fff}
+.kk-w{position:relative;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:33px;height:33px;padding:4px;border-radius:8px;flex:none;background:linear-gradient(145deg,#fff,var(--t) 210%);box-shadow:inset -2px -3px 4px #0003,inset 1px 2px 2px #fff,0 3px 5px #0008;transition:opacity .2s,box-shadow .2s}
+.kk-w i{width:5.4px;height:5.4px;border-radius:50%;place-self:center;background:radial-gradient(circle at 40% 35%,#6a3040,#1d0a06);visibility:hidden}
+.kk-w[data-z="1"] i:nth-child(5),.kk-w[data-z="2"] i:nth-child(3),.kk-w[data-z="2"] i:nth-child(7),.kk-w[data-z="3"] i:nth-child(3),.kk-w[data-z="3"] i:nth-child(5),.kk-w[data-z="3"] i:nth-child(7),
+.kk-w[data-z="4"] i:nth-child(1),.kk-w[data-z="4"] i:nth-child(3),.kk-w[data-z="4"] i:nth-child(7),.kk-w[data-z="4"] i:nth-child(9),
+.kk-w[data-z="5"] i:nth-child(1),.kk-w[data-z="5"] i:nth-child(3),.kk-w[data-z="5"] i:nth-child(5),.kk-w[data-z="5"] i:nth-child(7),.kk-w[data-z="5"] i:nth-child(9),
+.kk-w[data-z="6"] i:nth-child(1),.kk-w[data-z="6"] i:nth-child(3),.kk-w[data-z="6"] i:nth-child(4),.kk-w[data-z="6"] i:nth-child(6),.kk-w[data-z="6"] i:nth-child(7),.kk-w[data-z="6"] i:nth-child(9){visibility:visible}
+.kk-w.best{box-shadow:0 0 0 2.5px #fff,0 0 12px var(--t)}.kk-w.matt{opacity:.42}
+/* Namensschild und Ausrufe */
+.kk-name{position:absolute;left:8px;right:8px;top:52px;padding:7px 10px 8px;border-radius:13px;background:#1d0c10f2;box-shadow:inset 0 0 0 1.5px #e8c67a,0 6px 16px #0009;text-align:left;pointer-events:none;opacity:0;transform:translateY(-8px);transition:opacity .18s,transform .18s;z-index:3}
+.kk-name.unten{top:auto;bottom:6px;left:8px}
+.kk-name.da{opacity:1;transform:none}
+.kk-name b{display:block;font-size:19px;line-height:1.15}.kk-name span{display:block;font-size:13px}.kk-name span i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.kk-name small{display:block;font-size:12px;opacity:.85;margin-top:2px;line-height:1.3}.kk-name em{font-style:normal;color:#f3d27a;font-weight:700}
+.kk-ruf{position:absolute;left:50%;top:39%;width:max-content;max-width:88%;padding:11px 18px 12px;border-radius:18px;background:#1d0c10ee;box-shadow:inset 0 0 0 2px var(--t),0 14px 30px #000b;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,10px) scale(.9);transition:opacity .25s,transform .25s;z-index:4}
+.kk-ruf.da{opacity:1;transform:translate(-50%,0)}
+.kk-ruf b{display:block;font-size:20px}.kk-ruf span{display:block;font-size:13px;margin-top:2px}.kk-ruf em{font-style:normal;font-weight:800;font-size:17px;color:var(--t);margin-right:5px}
+.kk-ruf .kk-karte svg{width:104px;height:78px;display:block;margin:0 auto 6px}
+/* Aktionskarten */
+.kk-blatt{position:absolute;inset:0;z-index:8;display:none;align-items:flex-end;justify-content:center;background:#0007;border-radius:14px}
+.kk-blatt.da{display:flex}
+.kk-blatt>div{width:min(440px,100%);max-height:100%;overflow:auto;padding:12px 10px 10px;border-radius:20px 20px 14px 14px;background:var(--blatt,#2a0a12);box-shadow:0 -10px 30px #000a,inset 0 1px #fff3;text-align:center}
+.kk-blatt h3{margin:0 0 9px;font-size:17px}
+.kk-karten{display:flex;gap:7px;justify-content:center;align-items:stretch}
+.kk-karten p{margin:4px 14px 10px;font-size:14px;line-height:1.4;opacity:.9}
+.szene .kk-karten .kk-karte{flex:1 1 0;max-width:136px;min-width:0;width:auto;margin:0;padding:6px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:13px;background:linear-gradient(170deg,#fbf1da,#e6d2a4);color:#2a1408;box-shadow:inset 0 0 0 2px #b08640,0 4px 10px #0008;opacity:.6;white-space:normal;line-height:1.25}
+.szene .kk-karten .kk-karte.an{opacity:1;box-shadow:inset 0 0 0 2px #b08640,0 0 0 2.5px #fff,0 6px 14px #0009}
+.kk-karte svg{width:100%;height:auto;border-radius:7px;display:block}.kk-karte b{font-size:12.5px}.kk-karte span{font-size:11px;font-weight:500}
+.szene .kk-zu{margin:10px auto 0;width:auto;min-height:42px;padding:8px 26px}
+/* Knöpfe unten */
+.br-kiezkampf .br-fuss{flex-wrap:nowrap;gap:6px;width:100%;justify-content:center}
+.br-kiezkampf .br-fuss button{width:auto;min-width:0;min-height:44px;padding:8px 14px;margin:0;font-size:14px;white-space:nowrap}
+.br-kiezkampf .br-fuss button.kk-wahl{padding:8px 9px;font-size:13px}
+.br-kiezkampf .br-fuss button.kk-wahl.on{box-shadow:inset 0 0 0 2.5px var(--akzent,#f3c545)}
+.br-kiezkampf .br-info{font-size:14.5px;line-height:1.3;text-align:center;padding:0 4px}
+@media (max-height:700px){.kk-platz .kk-ecke{width:41px;height:40px;left:3px;top:3px}.kk-platz .kk-hand{left:47px;top:3px}}
+/* quer und auf dem Tablett: mehr Platz für Schrift in den Fenstern */
+@media (min-width:700px){.br-kiezkampf .br-info{font-size:17px}.br-kiezkampf .br-fuss button{font-size:16px}}

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Elbland – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="elbland.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=15"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=3"></script><script src="elbland-regeln.js?v=1"></script><script src="elbland-bilder.js?v=1"></script>
+<script>
+/* Elbland: nur die Anzeige. Regeln in elbland-regeln.js, Zeichnungen in elbland-bilder.js */
+var BRETT=(function(){
+  var R=REGELN,G=R.GEO,B=ELBBILD,M=null,SVG='http://www.w3.org/2000/svg';
+  var FARBEN=['#ffb81f','#ee4b5e','#3f9fee','#efeadb'];
+  var NAMEN=R.NAMEN;
+  function summe(a){return a.reduce(function(s,x){return s+x},0)}
+  function setz(e,h){if(e&&e._h!==h){e._h=h;e.innerHTML=h;return true}return false}
+  function q(s){return M.wurzel.querySelector(s)}
+  function du(ctx,p){return ctx.name(p)==='Du'}
+  function kostenHtml(k){var h='';k.forEach(function(n,r){while(n--)h+=B.ico(r)});return h}
+  function stapelHtml(l){return l.map(function(n,r){return n?'<span class="elb-menge">'+(n>1?'<b>'+n+'×</b>':'')+B.ico(r)+'<small>'+NAMEN[r]+'</small></span>':''}).join('')}
+
+  /* ---------- Aufbau ---------- */
+  function wuerfelHtml(){
+    var AUGEN=[[4],[2,6],[2,4,6],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+    return '<i class="elb-w"><i class="elb-wk">'+AUGEN.map(function(a,n){return '<b class="s'+(n+1)+'">'+[0,1,2,3,4,5,6,7,8].map(function(i){return '<u'+(a.indexOf(i)>=0?' class="an"':'')+'></u>'}).join('')+'</b>'}).join('')+'</i></i>';
+  }
+  function bau(el,S){
+    var w=el.parentNode;
+    [].forEach.call(w.querySelectorAll('.elb-hand,.elb-fen,.elb-flug,.elb-ansage'),function(e){e.remove()});
+    var glitzer='',i;
+    for(i=0;i<S.fluss.length;i++){var f=G.F[S.fluss[i]];glitzer+='<i style="left:'+((f.x-18+(i%3)*16)/9.2)+'%;top:'+((f.y-30+(i%2)*46)/11.4)+'%;animation-delay:'+(i*.47)+'s"></i>'}
+    el.innerHTML='<div class="elb-tafel"><div class="elb-brett"><svg class="elb-land" viewBox="0 0 920 1140">'+B.karte(S)+'<g class="g-weg"></g><g class="g-flut"></g><g class="g-bau"></g></svg>'+
+      '<div class="elb-glitzer">'+glitzer+'</div><svg class="elb-ziele" viewBox="0 0 920 1140"></svg>'+
+      '<button class="elb-eck lo" data-auf="ziele">'+B.STERN+'<span>Ziele</span></button><button class="elb-eck ro" data-auf="kosten"><span class="elb-i">?</span><span>Kosten</span></button></div>'+
+      '<div class="elb-wuerfel" aria-label="Würfel">'+wuerfelHtml()+wuerfelHtml()+'</div><div class="elb-summe"></div></div>';
+    var hand=document.createElement('div'),fen=document.createElement('div'),flug=document.createElement('div'),ans=document.createElement('div');
+    hand.className='elb-hand';fen.className='elb-fen';flug.className='elb-flug';ans.className='elb-ansage';
+    w.insertBefore(hand,w.querySelector('.br-info'));w.appendChild(fen);w.appendChild(flug);w.appendChild(ans);
+    M={el:el,wurzel:w,hand:hand,fen:fen,flug:flug,ansage:ans,ctx:null,z:-1,modus:'',wahl:null,fenster:null,fsig:'',bsig:{},ssig:'',pend:[],punkte:null,nr:0,wurfNr:-1,handel:null,flutF:-1};
+    for(i=0;i<S.n;i++)M.pend.push([0,0,0,0,0]);
+    M.land=el.querySelector('.elb-land');M.ziele=el.querySelector('.elb-ziele');M.w=[].slice.call(el.querySelectorAll('.elb-w'));
+    M.ziele.addEventListener('click',brettTipp);
+    el.addEventListener('click',function(e){var b=e.target.closest('[data-auf]');if(b)oeffne({k:b.dataset.auf})});
+    hand.addEventListener('click',handTipp);
+    fen.addEventListener('click',fensterTipp);
+    stelleWuerfel(0,S.w[0]||5);stelleWuerfel(1,S.w[1]||3);
+  }
+  function oeffne(f){M.fenster=f;M.ctx.neuZeichnen()}
+  function zu(){M.fenster=null;M.ctx.neuZeichnen()}
+
+  /* ---------- Würfel ---------- */
+  var DREH=[0,[0,0],[0,-90],[-90,0],[90,0],[0,90],[0,180]];
+  function lageW(n,a,b){return 'rotateX(-20deg) rotateY(-22deg) rotateX('+(DREH[n][0]+a)+'deg) rotateY('+(DREH[n][1]+b)+'deg)'}
+  function stelleWuerfel(i,n){M.w[i].firstChild.style.transform=lageW(n,0,0)}
+  function wirf(w){
+    Ton.spiel('gib',{laut:.8});Ton.spiel('gib',{laut:.6,nach:.22,hoch:.9});Ton.spiel('gib',{laut:.45,nach:.42,hoch:.8});
+    w.forEach(function(n,i){
+      stelleWuerfel(i,n);var k=M.w[i].firstChild;if(REDUCE||!k.animate)return;
+      k.animate([{transform:lageW(n,720+i*360,-540)},{transform:lageW(n,40,-25),offset:.8},{transform:lageW(n,0,0)}],{duration:850+i*90,easing:'cubic-bezier(.2,.7,.3,1)'});
+      M.w[i].animate([{transform:'translate('+(-60-i*30)+'px,'+(-90+i*20)+'px)'},{transform:'translate(0,0)',offset:.45,easing:'ease-out'},{transform:'translate(0,-18px)',offset:.65},{transform:'translate(0,0)',offset:.82},{transform:'translate(0,-5px)',offset:.91},{transform:'translate(0,0)'}],{duration:850+i*90,easing:'ease-in'});
+    });
+  }
+  function zeigSumme(w,sofort){
+    var e=q('.elb-summe');if(!w[0]){e.className='elb-summe';return}
+    var s=w[0]+w[1];setz(e,'<b>'+s+'</b>');e.className='elb-summe auf'+(s===7?' sieben':'');
+    if(!sofort&&!REDUCE&&e.animate)e.animate([{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1.25)',offset:.7},{opacity:1,transform:'none'}],{duration:420,delay:820,fill:'backwards'});
+  }
+
+  /* ---------- Flüge ---------- */
+  function ortFeld(f){var r=M.land.getScreenCTM(),p=G.F[f];return{x:r.a*p.x+r.e,y:r.d*p.y+r.f}}
+  function mitteVon(e){var r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
+  function ortSpieler(p){var e=q('.br-leute').children[p];return mitteVon(e||q('.br-leute'))}
+  function ortKarte(p,r){
+    if(p===M.ctx.ich){var e=M.hand.querySelector('[data-r="'+r+'"]');if(e)return mitteVon(e)}
+    return ortSpieler(p);
+  }
+  function fliege(html,von,nach,warte,fertig,kl){
+    if(REDUCE||document.hidden||!M.flug.animate){setTimeout(function(){fertig&&fertig()},warte);return}
+    var basis=M.wurzel.getBoundingClientRect(),e=document.createElement('i');e.className='elb-flieger '+(kl||'');e.innerHTML=html;M.flug.appendChild(e);
+    var x0=von.x-basis.left,y0=von.y-basis.top,x1=nach.x-basis.left,y1=nach.y-basis.top,mx=(x0+x1)/2+(x1-x0)*.08,my=Math.min(y0,y1)-46;
+    function t(x,y,s){return 'translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+s+')'}
+    var a=e.animate([{opacity:0,transform:t(x0,y0,.4)},{opacity:1,transform:t(x0,y0-20,1.25),offset:.2},{opacity:1,transform:t(mx,my,1.15),offset:.55},{opacity:1,transform:t(x1,y1,.8)}],{duration:760,delay:warte,easing:'ease-in-out',fill:'both'});
+    a.onfinish=a.oncancel=function(){e.remove();if(fertig)fertig()};
+  }
+  /* ein Rohstoff ist unterwegs: erst bei der Ankunft zählt er in der Anzeige */
+  function liefere(p,r,n,von,warte){
+    var m=M,i;for(i=0;i<n;i++)(function(i){
+      m.pend[p][r]++;
+      fliege(B.ico(r),von,ortKarte(p,r),warte+i*140,function(){if(M!==m)return;m.pend[p][r]--;zaehler(m.ctx);huepf(p,r);Ton.spiel('gib',{laut:.3,hoch:1.1+r*.05})});
+    })(i);
+  }
+  function huepf(p,r){
+    var e=p===M.ctx.ich?M.hand.querySelector('[data-r="'+r+'"]'):q('.br-leute').children[p];
+    if(e&&e.animate&&!REDUCE)e.animate([{transform:'none'},{transform:'translateY(-5px) scale(1.07)'},{transform:'none'}],{duration:240});
+  }
+  function puls(f,warte){
+    var c=document.createElementNS(SVG,'path'),p=G.F[f];c.setAttribute('d',B.sechs(p.x,p.y,94));c.setAttribute('class','elb-puls');M.land.insertBefore(c,q('.g-weg'));
+    if(c.animate)c.animate([{opacity:0},{opacity:1},{opacity:.3},{opacity:1},{opacity:0}],{duration:1100,delay:warte,fill:'both'});
+    setTimeout(function(){c.remove()},warte+1150);
+  }
+  function ansage(html,farbe,ms){
+    var a=M.ansage;a.innerHTML='<div style="--t:'+farbe+'">'+html+'</div>';var e=a.firstChild;
+    if(e.animate&&!REDUCE)e.animate([{opacity:0,transform:'translateY(20px) scale(.7)'},{opacity:1,transform:'none',offset:.14},{opacity:1,transform:'none',offset:.86},{opacity:0,transform:'translateY(-14px)'}],{duration:ms,fill:'both',easing:'ease-out'});
+    setTimeout(function(){if(e.parentNode===a)e.remove()},ms);
+  }
+  function wer(ctx,p,er,duF){return du(ctx,p)?'<b>Du</b> '+duF:'<b>'+ctx.name(p)+'</b> '+er}
+  function ereignisse(ctx){
+    var S=ctx.S,warte=0,wurf=S.ev.filter(function(e){return e[0]==='wurf'})[0],nimmt={};
+    if(wurf){wirf([wurf[2],wurf[3]]);zeigSumme([wurf[2],wurf[3]]);warte=REDUCE?100:1050}
+    var gepulst={};
+    S.ev.forEach(function(e){
+      var k=e[0];
+      if(k==='ertrag'){
+        var f=e[1];if(!gepulst[f]){gepulst[f]=1;puls(f,warte)}
+        liefere(e[2],e[3],e[4],ortFeld(f),warte+120);
+      }else if(k==='nass')puls(e[1],warte);
+      else if(k==='ausgleich')ansage(wer(ctx,e[1],'bekommt','bekommst')+' als Ausgleich '+B.ico(e[2]),ctx.farben[e[1]],2200);
+      else if(k==='sieben'){Ton.spiel('schade',{nach:1,laut:.6});setTimeout(function(){if(M)ansage('<b>Eine Sieben!</b> Das Wasser steigt.','#5cc4ff',1800)},warte-150)}
+      else if(k==='flut'){Ton.spiel('stempel',{laut:.5})}
+      else if(k==='nimm'){
+        var sehe=ctx.ich===e[1]||ctx.ich===e[2];
+        fliege(sehe?B.ico(e[3]):B.BLATT,ortSpieler(e[2]),ortSpieler(e[1]),350);
+        setTimeout(function(){if(M)ansage(wer(ctx,e[1],'nimmt','nimmst')+' '+(du(ctx,e[2])?'dir':ctx.name(e[2]))+' '+(sehe?NAMEN[e[3]]:'eine Karte')+' ab',ctx.farben[e[1]],1700)},200);
+      }else if(k==='ab'){fliege(ctx.ich===e[1]?B.ico(e[2]):B.BLATT,ortKarte(e[1],e[2]),mitteVon(q('.elb-brett')),0)}
+      else if(k==='karte'){fliege(B.BLATT,mitteVon(q('.elb-brett')),ortSpieler(e[1]),0);Ton.spiel('karte',{laut:.7});ansage(wer(ctx,e[1],'kauft','kaufst')+' eine Aktionskarte'+(ctx.ich===e[1]?': <b>'+R.KARTEN[e[2]].n+'</b>':''),ctx.farben[e[1]],1500)}
+      else if(k==='spiel'){Ton.spiel('karte');ansage('<span class="elb-gross">'+B.kartenbild(e[2])+'</span><span>'+wer(ctx,e[1],'spielt','spielst')+'<br><em>'+R.KARTEN[e[2]].n+'</em></span>',ctx.farben[e[1]],1900)}
+      else if(k==='schrei'){e[3].forEach(function(o,i){liefere(e[1],e[2],1,ortSpieler(o),600+i*180)})}
+      else if(k==='markt'){for(var i=0;i<Math.min(4,e[4]);i++)fliege(B.ico(e[2]),ortKarte(e[1],e[2]),mitteVon(q('.elb-brett')),i*90);liefere(e[1],e[3],1,mitteVon(q('.elb-brett')),520);Ton.spiel('gib')}
+      else if(k==='tausch'){
+        e[3].forEach(function(n,r){if(n)liefere(e[2],r,n,ortKarte(e[1],r),0)});e[4].forEach(function(n,r){if(n)liefere(e[1],r,n,ortKarte(e[2],r),300)});
+        ansage('<b>Handel!</b> '+ctx.name(e[1])+' und '+ctx.name(e[2])+' sind sich einig','#7fe3a6',1700);Ton.spiel('gut');
+      }else if(k==='abgelehnt')ansage('Niemand will tauschen','#bbb',1300);
+      else if(k==='route'){Ton.spiel('gut',{nach:.4});ansage(B.STERN+' '+wer(ctx,e[1],'hat','hast')+' die längste Handelsstraße',ctx.farben[e[1]],2000)}
+      else if(k==='ziel'){Ton.spiel('gut',{nach:.4});setTimeout(function(){if(M)ansage(B.STERN+' '+wer(ctx,e[1],'erfüllt','erfüllst')+' das Ziel <b>'+R.ZIELE[e[2]].n+'</b>',ctx.farben[e[1]],2200)},500)}
+    });
+  }
+
+  /* ---------- Brett: Wege, Bauten, Wasser ---------- */
+  function gruppe(sel,sig,x,y,html,neu){
+    var p=q(sel),g=p.querySelector('[data-k="'+sig.k+'"]');
+    if(g&&g.dataset.s===sig.s)return;
+    if(!g){g=document.createElementNS(SVG,'g');g.dataset.k=sig.k;g.dataset.y=y;
+      var nach=[].filter.call(p.children,function(c){return +c.dataset.y>y})[0];p.insertBefore(g,nach||null)}
+    g.dataset.s=sig.s;g.innerHTML='<g transform="translate('+x+' '+y+')"><g class="elb-teil">'+html+'</g></g>';
+    var t=g.firstChild.firstChild;
+    if(neu&&!REDUCE&&t.animate){
+      t.animate([{opacity:0,transform:'translateY(-80px) scale(1.5)'},{opacity:1,transform:'translateY(0) scale(1.05,.88)',offset:.7},{opacity:1,transform:'translateY(-6px) scale(.97,1.05)',offset:.85},{opacity:1,transform:'none'}],{duration:520,easing:'ease-in'});
+      Ton.spiel('stempel',{laut:.45,nach:.34});
+    }
+  }
+  function malBrett(ctx,neu){
+    var S=ctx.S,i;
+    for(i=0;i<S.kante.length;i++){
+      var p=S.kante[i];if(p<0)continue;var k=G.K[i],a=G.E[k.a],b=G.E[k.b],f=R.istFaehre(S,i);
+      gruppe('.g-weg',{k:'k'+i,s:p+''},0,0,f?B.faehre(a,b,ctx.farben[p]):B.weg(a,b,ctx.farben[p]),neu);
+    }
+    for(i=0;i<S.ecke.length;i++){
+      var o=S.ecke[i];if(o<0)continue;var e=G.E[i];
+      gruppe('.g-bau',{k:'v'+i,s:o+'.'+S.hof[i]},e.x,e.y,'<g transform="scale('+(S.hof[i]?1.3:1.42)+')">'+(S.hof[i]?B.hof(ctx.farben[o]):B.huette(ctx.farben[o]))+'</g>',neu);
+    }
+    if(S.flut!==M.flutF){
+      M.flutF=S.flut;var g=q('.g-flut');g.innerHTML=S.flut<0?'':'<g>'+B.hochwasser(G.F[S.flut])+'</g>';
+      if(neu&&!REDUCE&&g.firstChild&&g.firstChild.animate){g.firstChild.style.transformOrigin=G.F[S.flut].x+'px '+G.F[S.flut].y+'px';g.firstChild.animate([{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'scale(.95)',offset:.7},{opacity:1,transform:'none'}],{duration:700,easing:'ease-out'})}
+    }
+  }
+
+  /* ---------- erlaubte Ziele und Antippen ---------- */
+  function modusJetzt(ctx){
+    var S=ctx.S;if(!ctx.darf||ctx.ende||M.fenster)return'';
+    if(S.ph==='gruendung')return S.zuletzt<0?'huette':'weg';
+    if(S.ph==='flut')return'flut';
+    if(S.ph==='haupt'){if(M.modus)return M.modus;if(S.gratis)return'weg'}
+    return'';
+  }
+  function moeglich(ctx,m){
+    var l=R.zuege(ctx.S);
+    if(m==='huette'||m==='hof')return l.filter(function(z){return z.t===m});
+    if(m==='weg'||m==='faehre')return l.filter(function(z){return z.t==='weg'&&(ctx.S.ph==='gruendung'||ctx.S.gratis&&!M.modus||R.istFaehre(ctx.S,z.k)===(m==='faehre'))});
+    if(m==='flut')return l;
+    return[];
+  }
+  function mitteKante(k){var a=G.E[G.K[k].a],b=G.E[G.K[k].b];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
+  function malZiele(ctx){
+    var m=modusJetzt(ctx),h='',S=ctx.S,c=ctx.farben[ctx.dran],l=m?moeglich(ctx,m):[];
+    if(M.wahl&&(M.wahl.m!==m||!l.some(function(z){return gleichOrt(z,M.wahl.z)})))M.wahl=null;
+    var w=M.wahl&&M.wahl.z;
+    if(m==='huette'||m==='hof')h=l.map(function(z){var e=G.E[z.v];return w&&w.v===z.v?'':'<g class="elb-punkt" transform="translate('+e.x+' '+e.y+')"><circle r="'+(m==='hof'?40:24)+'"/><circle class="in" r="8"/></g>'}).join('');
+    else if(m==='weg'||m==='faehre')h=l.map(function(z){var k=G.K[z.k],a=G.E[k.a],b=G.E[k.b];if(w&&w.k===z.k)return'';var p='M'+(a.x+(b.x-a.x)*.2)+' '+(a.y+(b.y-a.y)*.2)+'L'+(a.x+(b.x-a.x)*.8)+' '+(a.y+(b.y-a.y)*.8);return '<g class="elb-strich"><path class="u" d="'+p+'"/><path d="'+p+'"/></g>'}).join('');
+    else if(m==='flut'){var seen={};h=l.map(function(z){if(seen[z.f])return'';seen[z.f]=1;var f=G.F[z.f];return '<path class="elb-feldziel" d="'+B.sechs(f.x,f.y,82)+'"/>'}).join('')}
+    var geist='';
+    if(w){
+      if(w.v!==undefined){var e=G.E[w.v];geist='<g transform="translate('+e.x+' '+e.y+')"><circle class="elb-ring" r="'+(m==='hof'?52:42)+'"/><g class="elb-geist"><g transform="scale(1.4)">'+(m==='hof'?B.hof(c):B.huette(c))+'</g></g></g>'}
+      else if(w.k!==undefined){var k=G.K[w.k],p=mitteKante(w.k);geist='<circle class="elb-ring" cx="'+p.x+'" cy="'+p.y+'" r="52"/><g class="elb-geist">'+(R.istFaehre(S,w.k)?B.faehre(G.E[k.a],G.E[k.b],c):B.weg(G.E[k.a],G.E[k.b],c))+'</g>'}
+      else if(w.f!==undefined)geist='<g class="elb-geist">'+B.hochwasser(G.F[w.f])+'</g><path class="elb-ring" d="'+B.sechs(G.F[w.f].x,G.F[w.f].y,96)+'"/>';
+    }
+    var sig=m+'|'+JSON.stringify(w)+'|'+h.length+h.slice(0,200);
+    if(M.ssig!==sig){M.ssig=sig;M.ziele.innerHTML='<g class="elb-blink">'+h+'</g>'+geist}
+    M.ziele.classList.toggle('an',!!m);
+  }
+  function gleichOrt(a,b){return a.v===b.v&&a.k===b.k&&a.f===b.f}
+  /* das nächste erlaubte Ziel zum Finger */
+  function brettTipp(e){
+    var ctx=M.ctx,m=modusJetzt(ctx);if(!m)return;
+    var c=M.ziele.getScreenCTM(),x=(e.clientX-c.e)/c.a,y=(e.clientY-c.f)/c.d,best=null,bd=m==='flut'?110:Math.max(95,34/c.a);
+    moeglich(ctx,m).forEach(function(z){
+      var p=z.v!==undefined?G.E[z.v]:z.k!==undefined?mitteKante(z.k):G.F[z.f],d=Math.hypot(p.x-x,p.y-y);
+      if(d<bd){bd=d;best=z}
+    });
+    if(best){M.wahl={m:m,z:best};Ton.spiel('gib',{laut:.4});ctx.neuZeichnen()}
+  }
+  function bestaetige(z){
+    var ctx=M.ctx;M.wahl=null;
+    if(z.t!=='weg'||!ctx.S.gratis)M.modus='';else if(ctx.S.gratis<2)M.modus='';
+    ctx.zug(z);
+  }
+
+  /* ---------- Hand ---------- */
+  function sicht(ctx,p){return ctx.S.res[p].map(function(n,r){return Math.max(0,n-(M.pend[p]?M.pend[p][r]:0))})}
+  function zaehler(ctx){
+    var S=ctx.S,me=ctx.ich,kinder=q('.br-leute').children;
+    [].forEach.call(kinder,function(e,p){
+      var st=e.querySelector('.elb-st');if(!st){st=document.createElement('span');st.className='elb-st';e.appendChild(st)}
+      var P=R.punkte(S,p,p===me||!!ctx.ende),n=summe(sicht(ctx,p)),karten=summe(S.karten[p]);
+      setz(st,'<span class="p">'+B.STERN+'<b>'+P+'</b><s>/'+S.ziel+'</s></span><span class="k'+(n>R.HORT?' viel':'')+'">'+B.BLATT+n+(karten?'<u>'+karten+'</u>':'')+'</span>');
+      e.classList.toggle('route',S.route===p);
+    });
+    var h;
+    if(me<0)h='<p class="elb-leer">Karten sind verdeckt</p>';
+    else{
+      var res=sicht(ctx,me),ab=ctx.darf&&S.ph==='abwurf'&&ctx.dran===me,k=summe(S.karten[me]);
+      h=res.map(function(n,r){return '<button class="elb-res'+(n?'':' null')+(ab&&n?' ab':'')+'" data-r="'+r+'" style="--t:'+FARBE_R[r]+'" aria-label="'+n+' '+NAMEN[r]+'">'+B.ico(r)+'<b>'+n+'</b><small>'+NAMEN[r]+'</small></button>'}).join('')+
+        '<button class="elb-res akt'+(k?'':' null')+'" data-akt="1">'+B.BLATT+'<b>'+k+'</b><small>Karten</small></button>';
+    }
+    setz(M.hand,h);M.hand.classList.toggle('abwurf',ctx.darf&&S.ph==='abwurf');
+  }
+  var FARBE_R=['#2f7a3f','#c4603e','#2c86b4','#d5a02c','#71778a'];
+  function handTipp(e){
+    var b=e.target.closest('button');if(!b)return;var ctx=M.ctx,S=ctx.S;
+    if(b.dataset.akt){oeffne({k:'karten'});return}
+    var r=+b.dataset.r;
+    if(ctx.darf&&S.ph==='abwurf'&&ctx.ich===ctx.dran){if(S.res[ctx.dran][r])ctx.zug({t:'ab',r:r});return}
+    if(ctx.darf&&S.ph==='haupt')oeffne({k:'handel',tab:'markt',gib:r});
+  }
+
+  /* ---------- Fenster ---------- */
+  function kopf(t,unter){return '<div class="elb-kopf"><h3>'+t+'</h3>'+(unter?'<p>'+unter+'</p>':'')+'</div>'}
+  var ZUKN='<div class="elb-fuss"><button data-zu="1">Schließen</button></div>';
+  function bauListe(ctx){
+    var S=ctx.S,p=ctx.dran,l=R.zuege(S),c=R.zaehle(S,p);
+    function z(art,name,unter,kost,geht,warum,rest){
+      return '<button class="elb-bauz" data-bau="'+art+'"'+(geht?'':' disabled')+'><i>'+B.bauBild(art,ctx.farben[p])+'</i><span><b>'+name+'</b><small>'+(geht?unter:warum)+'</small></span><em>'+kostenHtml(kost)+'</em></button>';
+    }
+    function hat(f){return l.some(f)}
+    function warum(kost,orte,rest){return !R.kannZahlen(S,p,kost)?'Rohstoffe fehlen':!rest?'Vorrat leer':orte}
+    return kopf('Was baust du?')+'<div class="elb-liste">'+
+      z('weg','Weg','Öffnet neue Bauplätze',R.KOSTEN.weg,hat(function(x){return x.t==='weg'&&!R.istFaehre(S,x.k)}),warum(R.KOSTEN.weg,'Kein freier Platz',c.weg<15))+
+      z('faehre','Fähre','Über die Elbe, Markt wird günstiger',R.KOSTEN.faehre,hat(function(x){return x.t==='weg'&&R.istFaehre(S,x.k)}),warum(R.KOSTEN.faehre,'Bring erst einen Weg an die Elbe',c.faehre<3))+
+      z('huette','Hütte','1 Punkt, sammelt Rohstoffe',R.KOSTEN.huette,hat(function(x){return x.t==='huette'}),warum(R.KOSTEN.huette,'Erst weiter Wege bauen',c.huette<5))+
+      z('hof','Hof','2 Punkte, doppelter Ertrag',R.KOSTEN.hof,hat(function(x){return x.t==='hof'}),warum(R.KOSTEN.hof,'Du hast keine Hütte',c.hof<4))+
+      z('karte','Aktionskarte','Eine Überraschung vom Stapel',R.KOSTEN.karte,hat(function(x){return x.t==='karte'}),warum(R.KOSTEN.karte,'Der Stapel ist leer',S.deck.length))+'</div>'+ZUKN;
+  }
+  function handelHtml(ctx){
+    var S=ctx.S,p=ctx.dran,f=M.fenster,res=S.res[p],ku=R.kurs(S,p),h;
+    h='<div class="elb-tabs"><button data-tab="markt" class="'+(f.tab==='markt'?'on':'')+'">Markt</button><button data-tab="leute" class="'+(f.tab==='leute'?'on':'')+'">Mitspieler</button></div>';
+    function reihe(attr,an,zahl,aus){return '<div class="elb-wahl">'+[0,1,2,3,4].map(function(r){return '<button data-'+attr+'="'+r+'" class="'+(an(r)?'on':'')+'"'+(aus(r)?' disabled':'')+' aria-label="'+NAMEN[r]+'">'+B.ico(r)+'<b>'+zahl(r)+'</b></button>'}).join('')+'</div>'}
+    if(f.tab==='markt'){
+      if(f.gib!==undefined&&res[f.gib]<ku)delete f.gib;if(f.will===f.gib)delete f.will;
+      h+='<p class="elb-info">Der Markt nimmt '+ku+' gleiche und gibt 1 nach Wahl.'+(ku===4?' Mit einer Fähre nur 3.':ku===3?' Mit zwei Fähren nur 2.':'')+'</p><label>Du gibst '+ku+'</label>'+
+        reihe('gib',function(r){return f.gib===r},function(r){return res[r]},function(r){return res[r]<ku})+'<label>Du bekommst 1</label>'+
+        reihe('will',function(r){return f.will===r},function(){return ''},function(r){return f.gib===r});
+      h+='<div class="elb-fuss"><button data-zu="1">Schließen</button><button class="go" data-markt="1"'+(f.gib!==undefined&&f.will!==undefined?'':' disabled')+'>Tauschen</button></div>';
+    }else{
+      var leer=!summe(f.g)||!summe(f.w),genug=S.angn>=R.MAXANGEBOT;
+      h+='<label>Du gibst <small>(antippen zählt hoch)</small></label>'+reihe('g',function(r){return f.g[r]>0},function(r){return f.g[r]?f.g[r]:''},function(r){return !res[r]})+
+        '<label>Du willst</label>'+reihe('w',function(r){return f.w[r]>0},function(r){return f.w[r]?f.w[r]:''},function(){return false})+
+        '<p class="elb-info">'+(genug?'Genug gefeilscht für diesen Zug.':'Angebot '+(S.angn+1)+' von '+R.MAXANGEBOT+'. Alle werden gefragt.')+'</p>'+
+        '<div class="elb-fuss"><button data-zu="1">Schließen</button><button class="go" data-biete="1"'+(leer||genug?' disabled':'')+'>Anbieten</button></div>';
+    }
+    return h;
+  }
+  function kartenHtml(ctx){
+    var S=ctx.S,p=ctx.ich,f=M.fenster,h='',k;
+    if(p<0)return kopf('Karten sind verdeckt')+ZUKN;
+    if(f.nimm!==undefined){
+      var eins=f.nimm===2;
+      return kopf(R.KARTEN[f.nimm].n,eins?'Welchen Rohstoff rufst du aus?':'Such dir zwei Rohstoffe aus ('+f.r.length+' von 2).')+'<div class="elb-wahl">'+[0,1,2,3,4].map(function(r){var c=f.r.filter(function(x){return x===r}).length;return '<button data-pick="'+r+'" class="'+(c?'on':'')+'" aria-label="'+NAMEN[r]+'">'+B.ico(r)+'<b>'+(c||'')+'</b></button>'}).join('')+'</div><div class="elb-fuss"><button data-zurueck="1">Zurück</button><button class="go" data-los="1"'+(f.r.length===(eins?1:2)?'':' disabled')+'>Ausspielen</button></div>';
+    }
+    var darf=ctx.darf&&ctx.dran===p&&S.ph==='haupt',l=darf?R.zuege(S):[];
+    for(k=0;k<5;k++){
+      var n=S.karten[p][k];if(!n)continue;
+      var geht=l.some(function(z){return z.t==='spiel'&&z.k===k});
+      h+='<div class="elb-akarte">'+B.kartenbild(k)+'<div><b>'+R.KARTEN[k].n+(n>1?' <s>×'+n+'</s>':'')+'</b><p>'+R.KARTEN[k].t+'</p>'+
+        (k===4?'<small>Zählt von selbst</small>':geht?'<button class="go" data-spiel="'+k+'">Ausspielen</button>':'<small>'+(S.gespielt&&darf?'Nur eine Karte je Zug':n===S.frisch[p][k]?'Erst im nächsten Zug':darf?'Gerade nicht möglich':'In deinem Zug nach dem Würfeln')+'</small>')+'</div></div>';
+    }
+    return kopf('Deine Aktionskarten')+'<div class="elb-liste">'+(h||'<p class="elb-info">Noch keine. Kauf eine unter Bauen.</p>')+'</div>'+ZUKN;
+  }
+  function zieleHtml(ctx){
+    var S=ctx.S;
+    function von(w){return w<0?'<span class="frei">noch frei</span>':'<span style="--t:'+ctx.farben[w]+'" class="wer">'+ctx.name(w)+'</span>'}
+    return kopf('Ruhmespunkte','Wer zuerst '+S.ziel+' hat, gewinnt.')+'<div class="elb-liste">'+
+      S.ziele.map(function(z){var d=R.ZIELE[z.z];return '<div class="elb-ziel"><i>'+B.STERN+'<b>'+d.p+'</b></i><span><b>'+d.n+'</b><small>'+d.t+'</small></span>'+von(z.wer)+'</div>'}).join('')+
+      '<div class="elb-ziel"><i>'+B.STERN+'<b>2</b></i><span><b>Längste Handelsstraße</b><small>Mindestens 5 Stücke am Stück</small></span>'+von(S.route)+'</div></div>'+ZUKN;
+  }
+  function kostenBlatt(ctx){
+    var c=ctx.farben[ctx.dran];
+    return kopf('Baukosten')+'<div class="elb-liste">'+[['weg','Weg',''],['faehre','Fähre',''],['huette','Hütte','1 Punkt'],['hof','Hof','2 Punkte'],['karte','Aktionskarte','']].map(function(a){
+      return '<div class="elb-bauz"><i>'+B.bauBild(a[0],c)+'</i><span><b>'+a[1]+'</b><small>'+a[2]+'</small></span><em>'+kostenHtml(R.KOSTEN[a[0]])+'</em></div>'}).join('')+
+      '</div><p class="elb-info">Bei einer 7 gibt die Hälfte ab, wer mehr als '+R.HORT+' Karten hält.</p>'+ZUKN;
+  }
+  function angebotHtml(ctx){
+    var a=ctx.S.ang,p=ctx.S.am;
+    return kopf(ctx.name(p)+' bietet einen Tausch')+'<label>Du bekommst</label><div class="elb-tausch">'+stapelHtml(a.gib)+'</div><label>Du gibst</label><div class="elb-tausch">'+stapelHtml(a.will)+'</div>'+
+      '<div class="elb-fuss"><button data-zug="nein">Ablehnen</button><button class="go" data-zug="ja">Annehmen</button></div>';
+  }
+  function malFenster(ctx){
+    var S=ctx.S,f=M.fenster,h='',war=!!M.fsig;
+    if(ctx.ende)f=M.fenster=null;
+    if(f&&(f.k==='bauen'||f.k==='handel')&&!(ctx.darf&&S.ph==='haupt'))f=M.fenster=null;
+    if(S.ph==='angebot'&&ctx.darf&&ctx.dran!==S.am){h=angebotHtml(ctx)}
+    else if(f)h=f.k==='bauen'?bauListe(ctx):f.k==='handel'?handelHtml(ctx):f.k==='karten'?kartenHtml(ctx):f.k==='ziele'?zieleHtml(ctx):kostenBlatt(ctx);
+    if(h===M.fsig)return;M.fsig=h;
+    var alt=M.fen.firstChild,roll=alt?alt.scrollTop:0;
+    M.fen.innerHTML=h?'<div class="elb-blatt">'+h+'</div>':'';M.fen.classList.toggle('auf',!!h);
+    if(h){M.fen.firstChild.scrollTop=roll;if(!war&&!REDUCE&&M.fen.firstChild.animate)M.fen.firstChild.animate([{opacity:0,transform:'translateY(60px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'})}
+  }
+  function fensterTipp(e){
+    var ctx=M.ctx,f=M.fenster;
+    if(e.target===M.fen){if(f)zu();return}
+    var b=e.target.closest('button');if(!b||b.disabled)return;var d=b.dataset;
+    if(d.zu){zu();return}
+    if(d.zug){ctx.zug({t:d.zug});return}
+    if(!f)return;
+    if(d.bau){
+      M.fenster=null;
+      if(d.bau==='karte')ctx.zug({t:'karte'});else{M.modus=d.bau;M.wahl=null}
+    }else if(d.tab){f.tab=d.tab;if(!f.g){f.g=[0,0,0,0,0];f.w=[0,0,0,0,0]}}
+    else if(d.gib!==undefined)f.gib=+d.gib;
+    else if(d.will!==undefined)f.will=+d.will;
+    else if(d.g!==undefined){var r=+d.g;f.g[r]=f.g[r]>=ctx.S.res[ctx.dran][r]?0:f.g[r]+1;f.w[r]=0}
+    else if(d.w!==undefined){var s=+d.w;f.w[s]=f.w[s]>=3?0:f.w[s]+1;f.g[s]=0}
+    else if(d.markt){var z={t:'markt',gib:f.gib,will:f.will};M.fenster=null;ctx.zug(z)}
+    else if(d.biete){var a={t:'angebot',gib:f.g.slice(),will:f.w.slice()};M.fenster=null;ctx.zug(a)}
+    else if(d.spiel!==undefined){var k=+d.spiel;if(k===1||k===2){f.nimm=k;f.r=[]}else{M.fenster=null;ctx.zug({t:'spiel',k:k})}}
+    else if(d.pick!==undefined){if(f.r.length>=(f.nimm===2?1:2))f.r.shift();f.r.push(+d.pick)}
+    else if(d.zurueck){delete f.nimm}
+    else if(d.los){var zz={t:'spiel',k:f.nimm,r:f.r[0]};if(f.nimm===1)zz.r2=f.r[1];M.fenster=null;ctx.zug(zz)}
+    else return;
+    ctx.neuZeichnen();
+  }
+
+  /* ---------- Anzeige ---------- */
+  function zeig(ctx){
+    var S=ctx.S,neu=ctx.neu||M.z<0,frisch=M.z!==ctx.z;M.ctx=ctx;
+    if(M.dran!==ctx.dran||neu){M.dran=ctx.dran;M.modus='';M.wahl=null;if(M.fenster&&M.fenster.k!=='ziele'&&M.fenster.k!=='kosten')M.fenster=null}
+    if(S.ph!=='haupt')M.modus='';
+    if(frisch){
+      M.z=ctx.z;M.wahl=null;
+      if(!neu){malBrett(ctx,true);ereignisse(ctx)}
+      else{M.flutF=-2;stelleWuerfel(0,S.w[0]||5);stelleWuerfel(1,S.w[1]||3);zeigSumme(S.w,true)}
+    }
+    malBrett(ctx,false);
+    zaehler(ctx);malFenster(ctx);malZiele(ctx);
+  }
+  function info(ctx){
+    var S=ctx.S,d=ctx.dran,n=ctx.name(d),m=modusJetzt(ctx),w=M.wahl;
+    if(ctx.ende)return'Partie beendet';
+    if(!ctx.darf){
+      if(S.ph==='angebot')return n+' überlegt das Angebot';
+      if(S.ph==='abwurf')return n+' gibt Karten ab';
+      if(S.ph==='gruendung')return n+' gründet ein Dorf';
+      return du(ctx,d)?'Du bist dran':n+' ist dran';
+    }
+    if(S.ph==='gruendung')return w?'Passt das? Dann bestätigen.':S.zuletzt<0?'Tipp auf eine leuchtende Ecke für deine '+(S.fi<S.n?'erste':'zweite')+' Hütte':'Jetzt ein Weg an diese Hütte';
+    if(S.ph==='wurf')return du(ctx,d)?'Du bist dran. Würfle!':n+': würfeln!';
+    if(S.ph==='abwurf')return (du(ctx,d)?'':n+': ')+'Zu viel gehortet. Gib noch '+S.abwurf[d]+' ab (unten antippen).';
+    if(S.ph==='flut'){
+      if(!w)return 'Wohin mit dem Hochwasser? Tipp auf ein Feld.';
+      return R.flutZiele(S,d,w.z.f).length>1?'Von wem nimmst du eine Karte?':'Dort bringt das Feld nichts, solange das Wasser steht.';
+    }
+    if(S.ph==='angebot')return d===S.am?'Mit wem tauschst du?':'Ein Angebot für '+(du(ctx,d)?'dich':n);
+    if(m)return w?'Hier bauen?':S.gratis&&!M.modus?'Zimmerleute: '+(S.gratis>1?'Setz zwei Wege umsonst':'Noch ein Weg umsonst'):'Tipp auf '+(m==='huette'?'eine leuchtende Ecke':m==='hof'?'eine deiner Hütten':m==='faehre'?'eine Stelle im Fluss':'eine leuchtende Kante');
+    return 'Bau, tausch oder beende deinen Zug';
+  }
+  function knoepfe(ctx){
+    var S=ctx.S,d=ctx.dran,m=modusJetzt(ctx),w=M.wahl;
+    if(!ctx.darf||M.fenster)return[];
+    var bauen={t:'Hier bauen',kl:'go',tun:function(){if(M.wahl)bestaetige(M.wahl.z)}};
+    var weg={t:'Abbrechen',tun:function(){M.wahl=null;M.modus='';M.ctx.neuZeichnen()}};
+    if(S.ph==='gruendung')return w?[{t:'Andere Stelle',tun:weg.tun},bauen]:[];
+    if(S.ph==='wurf')return[{t:'Würfeln',kl:'go gross',zug:{t:'wurf'}}];
+    if(S.ph==='abwurf')return[];
+    if(S.ph==='flut'){
+      if(!w)return[];
+      var l=R.flutZiele(S,d,w.z.f);
+      if(l.length>1)return l.map(function(p){return{t:ctx.name(p)+' ('+summe(S.res[p])+')',kl:'go',tun:function(){bestaetige({t:'flut',f:w.z.f,von:p})}}});
+      return[{t:'Hochwasser hierhin'+(l.length?', nimm von '+ctx.name(l[0]):''),kl:'go',tun:function(){bestaetige({t:'flut',f:w.z.f,von:l.length?l[0]:-1})}}];
+    }
+    if(S.ph==='angebot'){
+      if(d!==S.am)return[];
+      var k=[];S.ang.antw.forEach(function(a,p){if(a===1)k.push({t:'Mit '+ctx.name(p),kl:'go',zug:{t:'waehle',mit:p}})});
+      k.push({t:'Doch nicht',zug:{t:'waehle',mit:-1}});return k;
+    }
+    if(M.modus){var x=[weg];if(w)x.push(bauen);return x}
+    var karten=summe(S.karten[d]),c=[{t:'Bauen',kl:'elb-bk',tun:function(){oeffne({k:'bauen'})}},{t:'Handeln',kl:'elb-bk',tun:function(){oeffne({k:'handel',tab:'markt',g:[0,0,0,0,0],w:[0,0,0,0,0]})}}];
+    if(karten&&du(ctx,d))c.push({t:'Karten',kl:'elb-bk',tun:function(){oeffne({k:'karten'})}});
+    else if(karten)c.push({t:'Karten',kl:'elb-bk',tun:function(){oeffne({k:'karten'})}});
+    if(S.gratis&&w)return[bauen,{t:'Zug beenden',zug:{t:'ende'}}];
+    c.push({t:'Zug beenden',kl:'go',zug:{t:'ende'}});
+    return c;
+  }
+  return{
+    name:'Elbland',kanal:'elbland',pre:'elb_',geheim:true,farben:FARBEN,endeNach:1800,
+    /* Bots warten, bis Würfel, Rohstoffe und Bauten zur Ruhe gekommen sind */
+    get tempo(){
+      var S=typeof H!=='undefined'&&H&&H.G&&H.G.S;if(!S||document.hidden)return 700;
+      var k=S.ev.map(function(e){return e[0]});
+      function hat(x){return k.indexOf(x)>=0}
+      return hat('wurf')?(hat('ertrag')?2400:1700):hat('spiel')?2000:hat('tausch')?1700:hat('bau')?1100:hat('flut')?1400:hat('ab')?300:hat('ja')||hat('nein')?500:hat('ende')?350:700;
+    },
+    regeln:['Deine Hütten sammeln ein: Zeigt der Wurf die Zahl eines Feldes, bekommt jeder Bau daran einen Rohstoff, ein Hof zwei.',
+      'Bau Wege, Hütten und Höfe. Zwischen zwei Bauten muss immer mindestens eine Ecke frei bleiben.',
+      'Fähren führen über die Elbe. Mit einer Fähre tauschst du am Markt 3 gegen 1, mit zweien 2 gegen 1.',
+      'Bei einer 7 steigt das Hochwasser: Wer mehr als 8 Karten hält, gibt die Hälfte ab. Dann setzt du das Wasser auf ein Feld und nimmst dort jemandem eine Karte.',
+      'Du darfst mit allen tauschen, die Karten haben. Am Markt geht es auch allein.',
+      'Ruhmespunkte gibt es für Hütten (1), Höfe (2), die längste Handelsstraße (2), Chroniken (1) und drei Ziele je Partie.',
+      'Normal gewinnt, wer zuerst '+R.ZIELPUNKTE.normal+' Punkte hat, im kurzen Spiel reichen '+R.ZIELPUNKTE.kurz+'.'],
+    optionen:[{k:'kurz',label:'Partie',werte:[[false,'Normal'],[true,'Kurz']]}],
+    bau:bau,zeig:zeig,knoepfe:knoepfe,
+    text:function(ctx){return info(ctx)},
+    info:function(){return''}
+  };
+})();
+</script>
+<script src="brett-runde.js?v=2"></script><script src="party.js?v=8"></script><script src="team.js?v=20"></script><script>los()</script></body></html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Minen – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=2"><link rel="stylesheet" href="casino-schnell.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
+<script src="ton.js?v=4"></script><script src="fx.js?v=1"></script><script src="casino-regeln.js?v=1"></script><script src="casino.js?v=2"></script><script src="casino-schnell.js?v=1"></script>
+<script>
+(function(){
+var C=Casino,MI=CS.MI,S=null,busy=false,m=C.lies('mi_m',3);if(MI.WAHL.indexOf(m)<0)m=3;
+C.los({id:'mi',name:'Minen',neu:bereit,gewaehlt:function(){if(!S||S.ende)leiste()},
+  regeln:['Unter 25 Kacheln liegen Diamanten und Minen.','Jeder Diamant erhöht deinen Topf. Du kannst nach jedem Diamanten auszahlen.','Triffst du eine Mine, ist der Topf weg.','Mehr Minen heißt mehr Risiko und größere Sprünge.'],
+  gewinne:[3,5,10].map(function(x){return[x+' Minen, 1 / 5 / 10 Diamanten',[1,5,10].map(function(k){return C.mal(MI.quote(x,k))}).join(' / ')]}),
+  ehrlich:'Die Minen liegen fest, sobald du startest. Im Schnitt kommen 97 % zurück.'});
+C.feld.innerHTML='<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="mi1" x2="0" y2="1"><stop offset="0" stop-color="#e8fbff"/><stop offset="1" stop-color="#7fd4fb"/></linearGradient><radialGradient id="mi2" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#7d8296"/><stop offset=".35" stop-color="#343745"/><stop offset="1" stop-color="#090a10"/></radialGradient><linearGradient id="mi3" x2="0" y2="1"><stop offset="0" stop-color="#fff0bd"/><stop offset=".5" stop-color="#e9bf5e"/><stop offset="1" stop-color="#8a5a1c"/></linearGradient></defs>'+
+ '<symbol id="mdia" viewBox="0 0 100 100"><path d="M24 20H76L96 43L50 92L4 43Z" fill="#0b3f78" transform="translate(0 4)"/><path d="M24 20H76L96 43L50 92L4 43Z" fill="#38a9ee"/><path d="M24 20L31 43H4Z" fill="#a9e6ff"/><path d="M76 20L69 43H96Z" fill="#2b8fd8"/><path d="M24 20H50L31 43Z" fill="#e6faff"/><path d="M50 20H76L69 43Z" fill="#7dd3fb"/><path d="M50 20L69 43H31Z" fill="#c2efff"/><path d="M4 43H31L50 92Z" fill="#5cc4f7"/><path d="M31 43H69L50 92Z" fill="url(#mi1)"/><path d="M69 43H96L50 92Z" fill="#1c73bd"/><path d="M80 6l2.500 7 7 2.500-7 2.500-2.500 7-2.500-7-7-2.500 7-2.500Z" fill="#fff"/></symbol>'+
+ '<symbol id="mmin" viewBox="0 0 100 100"><g fill="url(#mi2)" stroke="#000" stroke-width="1">'+[0,45,90,135,180,225,270,315].map(function(a){return'<path d="M45 24L47 6Q50 3 53 6L55 24Z" transform="rotate('+a+' 50 54)"/>'}).join('')+'</g><circle cx="50" cy="54" r="31" fill="url(#mi2)" stroke="#05060a" stroke-width="1.500"/><circle cx="50" cy="54" r="12" fill="#1a0508" stroke="url(#mi3)" stroke-width="3"/><circle class="mlicht" cx="50" cy="54" r="7" fill="#ff3b4e"/><ellipse cx="38" cy="39" rx="9" ry="5.500" fill="#fff" opacity=".45" transform="rotate(-35 38 39)"/></symbol></svg>'+
+ '<div class="mi-wahl"></div><div class="mi-leiste"></div><div class="mi-rahmen"><div class="mi-g">'+Array(25).join().split(',').map(function(_,i){return'<button data-f="'+i+'" aria-label="Kachel '+(i+1)+'"><i class="vorn"></i><i class="hinten"></i></button>'}).join('')+'</div></div><div class="topf mi-topf"></div>';
+var q=function(s){return C.feld.querySelector(s)},g=q('.mi-g'),K=[].slice.call(g.children),L=q('.mi-leiste');
+C.wahl(q('.mi-wahl'),[[3,'3 Minen','ruhig'],[5,'5 Minen','mutig'],[10,'10 Minen','irre']],m,function(v){m=v;C.schreib('mi_m',v);S=null;alleZu();leiste()});
+function mass(){
+  var W=C.feld.clientWidth,H=C.feld.clientHeight,gr=W>=700,quer=W>H*1.1,eng=H<430,wh=gr?60:48,lh=gr?64:eng?42:50,th=gr?84:eng?46:62,p=gr?16:eng?5:9;
+  var s=quer?Math.min(H,W*.56):Math.min(W,H-wh-lh-th-p*3),sx=quer?0:(W-s)/2,re=quer?s+(gr?30:16):0,rw=quer?W-re:W;
+  function o(e,l,t,w,h){e.style.cssText='position:absolute;left:'+l+'px;top:'+t+'px;width:'+w+'px;height:'+h+'px'}
+  if(quer){var y=(H-wh-lh-th-60)/2;o(q('.mi-rahmen'),0,(H-s)/2,s,s);o(q('.mi-wahl'),re,y,rw,48);o(q('.mi-topf'),re,y+wh+30,rw,th);o(L,re,y+wh+th+60,rw,lh)}
+  else{var rest=(H-wh-lh-th-s-p*3)/2;rest=Math.max(0,rest);o(q('.mi-wahl'),0,0,W,wh);o(q('.mi-topf'),0,wh+p+rest*.5,W,th);o(q('.mi-rahmen'),sx,wh+p+th+rest,s,s);o(L,0,H-lh,W,lh)}
+  q('.mi-topf').style.setProperty('--gf',(gr?52:eng?28:38)+'px');q('.mi-wahl').style.setProperty('--n',3);g.style.setProperty('--k',s/5+'px');leiste(true);
+}
+function leiste(sofort){
+  var k=S?S.auf.length:0,mm=S?S.m:m,max=25-mm,n=C.feld.clientWidth>=700?8:C.feld.clientWidth>C.feld.clientHeight*1.1?3:5,a=Math.max(1,Math.min(k-1,max-n+1)),h='';
+  for(var i=a;i<a+n&&i<=max;i++)h+='<i class="'+(i<=k?'da':i===k+1?'naechst':'')+'"><b>'+C.mal(MI.quote(mm,i))+'</b><small>'+i+'</small></i>';
+  if(L.dataset.h!==h){L.innerHTML=h;L.dataset.h=h}
+  var laeuft=S&&!S.ende,t=laeuft?MI.topf(S):C.einsatz();q('.mi-topf').innerHTML=(laeuft&&k||S&&S.ende&&S.n===0?'Im Topf':S&&S.ende?'Ausgezahlt':'Einsatz')+'<b>'+C.zahl(S&&S.ende&&S.n!==undefined?S.n:t)+'</b>';
+}
+function hinten(b,art){b.querySelector('.hinten').innerHTML='<svg viewBox="0 0 100 100"><use href="#'+art+'"/></svg>';b.classList.toggle('mine',art==='mmin')}
+function alleZu(){K.forEach(function(b){b.className='';b.disabled=!S||S.ende})}
+function bereit(){busy=false;C.text('Wähle deinen Einsatz');g.classList.remove('an');q('.mi-wahl').classList.remove('zu');leiste();C.fuss('chips',[{t:'Start',kl:'go',f:los}])}
+function los(){
+  if(busy)return;var e=C.einsatz();if(!C.ab(e))return;busy=true;var war=K.some(function(b){return b.classList.contains('auf')||b.classList.contains('zeig')});
+  S=MI.neu(e,m);C.schreib('mi',S);alleZu();Ton.spiel('gib');K.forEach(function(b,i){if(!C.RM&&b.animate)b.animate([{transform:'scale(.86)'},{transform:'none'}],{duration:340,delay:(i%5+Math.floor(i/5))*22+(war?160:0),fill:'backwards',easing:'cubic-bezier(.2,1.6,.4,1)'})});
+  setTimeout(function(){busy=false;dran()},war?260:120);
+}
+function dran(){
+  q('.mi-wahl').classList.add('zu');g.classList.add('an');leiste();var k=S.auf.length;K.forEach(function(b){b.disabled=false});
+  C.text(k?'Weiter oder auszahlen?':'Such dir eine Kachel aus');
+  C.fuss('zu',[{t:'Zufall',kl:'schmal',f:function(){var f=[];for(var i=0;i<25;i++)if(S.auf.indexOf(i)<0)f.push(i);tippe(f[Math.floor(Math.random()*f.length)])}},{t:k?'Auszahlen':'Tipp auf eine Kachel',klein:k?C.zahl(MI.topf(S)):'',kl:'go',aus:!k,f:zahle}]);
+}
+g.onclick=function(e){var b=e.target.closest('button');if(b&&S&&!S.ende)tippe(+b.dataset.f)};
+async function tippe(f){
+  if(busy||!S||S.ende||S.auf.indexOf(f)>=0)return;busy=true;var ok=MI.tippe(S,f),b=K[f];if(ok===null){busy=false;return}C.schreib('mi',S.ende?null:S);
+  hinten(b,ok?'mdia':'mmin');b.classList.add('auf');var r=b.getBoundingClientRect(),a=document.getElementById('app').getBoundingClientRect(),x=r.left+r.width/2-a.left,y=r.top+r.height/2-a.top,F=C.funken();
+  if(ok){
+    var k=S.auf.length;Ton.spiel('ziel'+Math.min(9,k-1));C.brumm(12);setTimeout(function(){F.sparks(x,y,12,'#aee9ff',300);F.ring(x,y,r.width*.3,r.width*.85,'#7dd3fb',{al:.7,lw:3})},130);
+    if(k===25-S.m){await C.warte(500);busy=false;zahle();return}
+    /* sofort weiter: wer schnell tippt, soll nicht warten */
+    leiste();var p=q('.mi-topf b');if(p.animate&&!C.RM)p.animate([{transform:'scale(1.3)'},{transform:'none'}],{duration:380,easing:'cubic-bezier(.2,1.5,.4,1)'});await C.warte(110);busy=false;dran();
+  }else{
+    S.n=0;C.fuss('zu',[{t:'Bumm',kl:'go',aus:true}]);C.text('');g.classList.remove('an');await C.warte(200);Ton.spiel('knall');C.brumm([60,30,120]);F.sparks(x,y,44,'#ff8a3d',640);F.ring(x,y,20,r.width*2.6,'#ff5b4d',{al:.9,lw:9});
+    if(!C.RM&&q('.mi-rahmen').animate)q('.mi-rahmen').animate([0,-9,8,-6,5,-2,0].map(function(d,i){return{transform:'translate('+d+'px,'+(i%2?d*.5:-d*.5)+'px)'}}),{duration:420});
+    zeige(f);leiste();C.text(S.auf.length?S.auf.length+' Diamanten, dann eine Mine':'Gleich eine Mine erwischt','aus');await C.warte(950);bereit();
+  }
+}
+/* am Ende liegt alles offen, damit man sieht, dass nichts geschummelt ist */
+function zeige(f){K.forEach(function(b,i){b.disabled=true;if(i===f||S.auf.indexOf(i)>=0)return;hinten(b,S.b.indexOf(i)>=0?'mmin':'mdia');b.style.setProperty('--w',(Math.abs(i%5-f%5)+Math.abs(Math.floor(i/5)-Math.floor(f/5)))*35+'ms');b.classList.add('zeig')})}
+async function zahle(){
+  if(busy||!S||S.ende||!S.auf.length)return;busy=true;var n=MI.topf(S);S.ende=true;S.n=n;C.schreib('mi',null);C.dazu(n);g.classList.remove('an');C.fuss('zu',[{t:'Start',kl:'go',aus:true}]);C.text('Gewonnen +'+C.zahl(n-S.e),'gut');zeige(S.auf[S.auf.length-1]);leiste();
+  C.gewinn(q('.mi-topf'),n-S.e,S.e);if(n>=S.e*10){await C.warte(500);await C.gross(n,S.e)}else await C.warte(800);bereit();
+}
+C.beiGroesse(mass);
+var s0=C.lies('mi',null);
+if(s0&&!s0.ende&&s0.e>0&&Array.isArray(s0.b)&&MI.WAHL.indexOf(s0.m)>=0&&Array.isArray(s0.auf)){S=s0;mass();s0.auf.forEach(function(i){hinten(K[i],'mdia');K[i].classList.add('auf')});dran()}else{mass();bereit()}
+})();
+</script></body></html>

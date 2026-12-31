@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Bombe – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="bombe.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="zahl.js?v=3"></script><script src="konto.js?v=15"></script><script src="fx.js?v=1"></script><script src="bombe-worte.js?v=1"></script><script src="bombe-regeln.js?v=1"></script><script src="bombe-ton.js?v=1"></script>
+<script>
+/* Bombe: die Zündschnur brennt unsichtbar lang. Wer dran ist, sagt etwas Passendes und gibt weiter. */
+var boSperre=0,boStand=null,boMitte=null,boLetzteZ=0,boVon=null;
+var BO_ART={kat:'Kategorie',silbe:'Silbe',reim:'Reim',abc:'Anfangsbuchstabe',kette:'Wortkette',stumm:'Nur zeigen'};
+var BO_SONDER={
+  wende:['Wendebombe','Mitten im Brennen dreht sich die Richtung.'],
+  schnell:['Blitzbombe','Sie brennt nur halb so lang.'],
+  stumm:['Schweigebombe','Nicht reden! Zeig es, bis die anderen es erraten.']};
+
+/* ---------- Zeichnung ---------- */
+/* Farben liegen einmal außerhalb der Szenen: beim Szenenwechsel gehen Kennungen in alten Szenen verloren */
+(function(){
+  function kugel(id,a,b,c,d){return '<radialGradient id="'+id+'" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="'+a+'"/><stop offset=".3" stop-color="'+b+'"/><stop offset=".72" stop-color="'+c+'"/><stop offset="1" stop-color="'+d+'"/></radialGradient>'}
+  var s=document.createElement('div');s.setAttribute('aria-hidden','true');s.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+  s.innerHTML='<svg width="0" height="0"><defs>'+
+    kugel('boK','#8b93a6','#444a5a','#1a1d27','#07080d')+kugel('boKwende','#b9a2f0','#6a4bb8','#2c1a5c','#0e0726')+kugel('boKschnell','#ff9a8a','#c63a35','#6a1016','#230306')+kugel('boKstumm','#8fe0d2','#2d8f86','#0f3f42','#041416')+
+    '<linearGradient id="boMs" x1="0" x2="1"><stop offset="0" stop-color="#8a5a14"/><stop offset=".28" stop-color="#ffe9a6"/><stop offset=".5" stop-color="#d9a53a"/><stop offset=".8" stop-color="#8d5b17"/><stop offset="1" stop-color="#5a370b"/></linearGradient>'+
+    '<linearGradient id="boMd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0ba"/><stop offset=".45" stop-color="#d9a53a"/><stop offset="1" stop-color="#70460f"/></linearGradient>'+
+    '<radialGradient id="boGlanz"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'+
+    '<radialGradient id="boHeiss" cx=".5" cy=".62" r=".55"><stop offset="0" stop-color="#ffdc6a"/><stop offset=".4" stop-color="#ff5a1f" stop-opacity=".85"/><stop offset="1" stop-color="#ff2a00" stop-opacity=".12"/></radialGradient>'+
+    '<radialGradient id="boFunke"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff2a8"/><stop offset=".55" stop-color="#ff9a1f" stop-opacity=".8"/><stop offset="1" stop-color="#ff4d00" stop-opacity="0"/></radialGradient>'+
+    '</defs></svg>';
+  document.body.appendChild(s);
+})();
+/* Punkte auf der Zündschnur, vom Verschluss (0) bis zur Spitze (1) */
+var BO_SCHNUR=(function(){
+  function bez(p,t){var u=1-t;return[0,1].map(function(i){return u*u*u*p[0][i]+3*u*u*t*p[1][i]+3*u*t*t*p[2][i]+t*t*t*p[3][i]})}
+  var a=[[100,44],[99,20],[122,6],[140,19]],b=[[140,19],[157,32],[180,34],[183,11]],l=[],i;
+  for(i=0;i<=18;i++)l.push(bez(a,i/18));for(i=1;i<=16;i++)l.push(bez(b,i/16));
+  return l;
+})();
+function boSymbol(art){
+  if(art==='wende')return '<path d="M-9 -3a9 9 0 0 1 15-4l3 3M9 3a9 9 0 0 1-15 4l-3-3"/><path d="M9-11v7H2M-9 11V4h7"/>';
+  if(art==='schnell')return '<path d="M3-13L-8 2h7L-3 13L8-2H1Z" fill="#4a2c05"/>';
+  if(art==='stumm')return '<path d="M-11 0q11-9 22 0q-11 9-22 0ZM-11 0h22M-10-11L10 11"/>';
+  return '<path d="M0-11L3.2-3.6L11-3L5 2.4L7 10L0 5.8L-7 10L-5 2.4L-11-3L-3.2-3.6Z" fill="#4a2c05"/>';
+}
+function boBombe(sonder,brennt){
+  var k='boK'+(sonder||''),i,p=BO_SCHNUR,seg='',asche='M'+p[0].join(' ');
+  for(i=1;i<p.length;i++){
+    var d='M'+p[i-1][0].toFixed(1)+' '+p[i-1][1].toFixed(1)+'L'+p[i][0].toFixed(1)+' '+p[i][1].toFixed(1);asche+='L'+p[i][0].toFixed(1)+' '+p[i][1].toFixed(1);
+    seg+='<g class="bo-seg"><path d="'+d+'" stroke="#4b2a10" stroke-width="10"/><path d="'+d+'" stroke="'+(i%2?'#f6e3b4':'#d9474f')+'" stroke-width="6.4"/><path d="'+d+'" stroke="#fff" stroke-opacity=".45" stroke-width="1.6" transform="translate(-1 -1.6)"/></g>';
+  }
+  var nieten='';[[31,129],[48,137],[68,142],[132,142],[152,137],[169,129]].forEach(function(n){nieten+='<circle cx="'+n[0]+'" cy="'+(n[1]+1.2)+'" r="3.6" fill="#3a2406"/><circle cx="'+n[0]+'" cy="'+n[1]+'" r="3.2" fill="url(#boMd)"/>'});
+  return '<div class="bo-bombe'+(brennt?' brennt':'')+'"><div class="bo-schatten"></div><div class="bo-koerper">'+
+  '<svg viewBox="0 0 200 230" aria-label="Bombe">'+
+    '<g fill="none" stroke-linecap="round"><path class="bo-asche" d="'+asche+'" stroke="#1a0c08" stroke-opacity=".55" stroke-width="3" stroke-dasharray="3 6"/>'+seg+'</g>'+
+    '<circle cx="100" cy="137" r="82" fill="url(#'+k+')"/>'+
+    '<g class="bo-hitze"><circle cx="100" cy="137" r="82" fill="url(#boHeiss)"/></g>'+
+    /* Messinggürtel mit Nieten */
+    '<path d="M18.5 128Q100 164 181.500 128L181.8 144Q100 182 18.2 144Z" fill="url(#boMs)" stroke="#3a2406" stroke-width="1.5"/><path d="M19 130.500Q100 166 181 130.500" fill="none" stroke="#fff3c4" stroke-opacity=".6" stroke-width="1.6"/>'+nieten+
+    '<g class="bo-risse" fill="none" stroke-linecap="round" stroke-linejoin="round">'+['M58 83l12 17-6 12 14 15-3 12','M70 100l17 3 7-9','M151 96l-13 14 5 13-15 12','M138 110l-14-4','M54 171l17 5 5 16 14 8','M71 176l-4 17','M146 172l-12 9 2 15'].map(function(d){return '<path d="'+d+'" stroke="#ff5a1f" stroke-opacity=".4" stroke-width="6"/><path d="'+d+'" stroke="#ffd36b" stroke-width="1.6"/>'}).join('')+'</g>'+
+    /* Plakette */
+    '<circle cx="100" cy="162.500" r="23" fill="#3a2406"/><circle cx="100" cy="161" r="21.500" fill="url(#boMd)"/><circle cx="100" cy="161" r="16.500" fill="#e8bb52" stroke="#8a5a14" stroke-width="1.5"/><g transform="translate(100 161)" fill="none" stroke="#4a2c05" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+boSymbol(sonder)+'</g>'+
+    /* Glanz und Kantenlicht */
+    '<ellipse cx="66" cy="90" rx="30" ry="19" transform="rotate(-36 66 90)" fill="url(#boGlanz)" opacity=".85"/><ellipse cx="53" cy="112" rx="5" ry="3.4" transform="rotate(-55 53 112)" fill="#fff" opacity=".75"/>'+
+    '<path d="M167 176A78 78 0 0 1 108 214" fill="none" stroke="#ffb27a" stroke-opacity=".45" stroke-width="3.500" stroke-linecap="round"/>'+
+    /* Verschluss */
+    '<path d="M74 58Q74 68 100 68T126 58V66Q126 75 100 75T74 66Z" fill="#000" opacity=".35"/>'+
+    '<path d="M76 47V62Q76 70 100 70T124 62V47Z" fill="url(#boMs)" stroke="#3a2406" stroke-width="1.5"/><ellipse cx="100" cy="47" rx="24" ry="7.500" fill="url(#boMd)" stroke="#3a2406" stroke-width="1.5"/><ellipse cx="100" cy="45.500" rx="9" ry="3" fill="#241505"/>'+
+    '<path d="M87 55v13M113 55v13" stroke="#5a370b" stroke-width="1.6"/>'+
+  '</svg>'+
+  '<div class="bo-fp"><div class="bo-fu"><svg viewBox="-30 -30 60 60"><circle r="28" fill="url(#boFunke)"/><path d="M0-27L3.500-5L19-19L6-3L28 0L6 4L17 18L3 7L0 26L-4 6L-20 17L-6 3L-27-1L-6-4L-18-19L-3-6Z" fill="#fff4b8"/><circle r="6" fill="#fff"/></svg></div></div>'+
+  '</div></div>';
+}
+/* Spitze der Schnur und verbrannte Stücke setzen. n = 0 ganz, 1 fast weg */
+function boSchnur(el,n){
+  var segs=el.querySelectorAll('.bo-seg'),N=segs.length,bleibt=Math.max(2,Math.round(N*(1-.86*n))),i;
+  if(el._bleibt===bleibt)return;el._bleibt=bleibt;
+  for(i=0;i<N;i++)segs[i].style.opacity=i<bleibt?'1':'0';
+  var p=BO_SCHNUR[bleibt];el.querySelector('.bo-fp').style.transform='translate('+(p[0]/2).toFixed(2)+'%,'+(p[1]/2.3).toFixed(2)+'%)';
+}
+var BO_HERZ='<svg viewBox="0 0 20 18"><path d="M10 17C4 12.500 1 9.200 1 5.600C1 3 3 1 5.500 1C7.400 1 9.100 2 10 3.800C10.900 2 12.600 1 14.500 1C17 1 19 3 19 5.600C19 9.200 16 12.500 10 17Z"/></svg>';
+
+/* gezackter Feuerstern hinter dem Knall */
+function boZacken(){
+  function stern(n,r1,r2,dreh){var d='',i;for(i=0;i<n*2;i++){var a=i/n*Math.PI+dreh,r=i%2?r2:r1*(.82+.18*((i*7)%5)/4);d+=(i?'L':'M')+(150+Math.cos(a)*r*1.5).toFixed(1)+' '+(75+Math.sin(a)*r*.82).toFixed(1)}return d+'Z'}
+  return '<svg viewBox="0 0 300 150" aria-hidden="true"><path d="'+stern(13,86,54,.2)+'" fill="#8c1a0c" stroke="#4a0a04" stroke-width="3" stroke-linejoin="round"/><path d="'+stern(12,70,45,.05)+'" fill="#e2491a"/><path d="'+stern(11,54,36,.4)+'" fill="#ff8c1f"/></svg>';
+}
+/* ---------- Namen und Köpfe ---------- */
+function boN(G,id){return G.virtuell?esc(G.namen[id]):nameVon(id)}
+function boDu(G,id){return !G.virtuell&&id===me}
+function boFarbe(G,id){return G.virtuell?FARBEN[(+id.slice(1)-1)%8]:farbe(id)}
+function boBild(G,id,kl){return '<i class="bo-av '+(kl||'')+'" style="--t:'+boFarbe(G,id)+'"'+(G.virtuell?'':' data-g="'+id+'"')+'>'+(G.virtuell?esc((G.namen[id].match(/^Person (\d)$/)||[])[1]||G.namen[id].charAt(0).toUpperCase()):gesicht(id))+'</i>'}
+function boWert(G,id){
+  if(G.wertung!=='leben')return '<em class="bo-treffer">'+G.punkte[id]+'</em>';
+  var h='',i;for(i=0;i<G.start;i++)h+='<u class="'+(i<G.leben[id]?'':'leer')+'">'+BO_HERZ+'</u>';return '<em class="bo-herzen">'+h+'</em>';
+}
+function boReihe(G){
+  return '<div class="bo-reihe n'+G.reihe.length+'">'+G.reihe.map(function(id){return '<div class="bo-p'+(boLebt(G,id)?'':' aus')+'" data-wer="'+id+'">'+boBild(G,id)+'<b>'+(G.reihe.length>5?boN(G,id).replace(/^Person /,'Nr. '):boN(G,id))+'</b>'+boWert(G,id)+'</div>'}).join('')+'</div>';
+}
+/* ---------- Aufgabenkarte ---------- */
+function boKarte(G){
+  var a=G.auf,kopf=BO_ART[a.art],h='',unten='Sag laut eines, dann weitergeben.';
+  if(a.art==='kat'){kopf=a.th;h='<strong class="'+(a.t.length>48?'lang':'')+'">'+a.t+'</strong>'}
+  else if(a.art==='silbe'){
+    var wo={v:'vorne',m:'in der Mitte',h:'hinten',e:'irgendwo'}[a.p];
+    h='<strong class="bo-silbe">'+a.s.split('').map(function(c){return '<span>'+c+'</span>'}).join('')+'</strong><div class="bo-wo '+a.p+'"><i></i><i></i><i></i><b>'+wo+'</b></div>';
+    unten=a.p==='v'?'Ein Wort, das so anfängt.':a.p==='h'?'Ein Wort, das so endet.':'Ein Wort, in dem das vorkommt.';
+  }else if(a.art==='reim'){h='<small>Reim dich auf</small><strong class="bo-gross">'+a.w+'</strong>';unten='Jeder ein neuer Reim.'}
+  else if(a.art==='abc'){h='<strong>'+(/^(Stadt|Marke)/.test(a.was)?'Eine ':/^Essen/.test(a.was)?'':/^Land/.test(a.was)?'Ein ':'Ein ')+(a.was==='Essen oder Getränk'?'Essen oder Getränk':a.was)+' mit</strong><span class="bo-buchstabe">'+a.b+'</span>'}
+  else if(a.art==='kette'){h='<strong>'+a.t+'</strong><p>'+a.erkl+'</p><div class="bo-start">Start: <b>'+a.start+'</b></div>';unten='Nenn das nächste Glied, dann weitergeben.'}
+  else{h='<strong>'+a.t+'</strong>';unten='Kein Wort! Zeig es, bis es erraten ist.'}
+  return '<div class="bo-karte '+a.art+'"><em>'+(a.art==='kat'?'Nenne · ':'')+kopf+'</em>'+h+'<span class="bo-regel">'+unten+'</span></div>';
+}
+/* ---------- Bombe lebt: Wackeln, Ticken, Funken ---------- */
+/* Die Nervosität ist mit Absicht verzerrt: aus ihr lässt sich die Restzeit nicht ablesen */
+function boNerv(G){
+  var e=Math.max(0,(G.dauer-(frist?frist-Date.now():G.dauer))/1000);
+  return Math.min(1,.55*Math.min(1,e/(G.dauer/1000*G.schief))+.45*Math.min(1,e/45));
+}
+function boLauf(el){
+  var koerper=el.querySelector('.bo-koerper'),hitze=el.querySelector('.bo-hitze'),risse=el.querySelector('.bo-risse'),funke=el.querySelector('.bo-fu');
+  var letzt=performance.now(),bisTick=250,puls=0,gerade=false,phase=0,funkT=0;
+  (function schritt(t){
+    if(!el.isConnected||el.closest('.geht')||!view||!view.G||view.G.phase!=='brennt')return;
+    var G=view.G,dt=Math.max(0,Math.min(50,t-letzt)),n=boNerv(G);letzt=t;
+    var haelt=G.virtuell?isHost:G.reihe[G.dran]===me;
+    bisTick-=dt;puls*=Math.pow(.987,dt);
+    if(bisTick<=0){
+      bisTick=1000-860*Math.pow(n,1.25);puls=1;gerade=!gerade;
+      if(haelt){BoTon.tick(gerade,n);if(n>.7&&navigator.vibrate)try{navigator.vibrate(18)}catch(e){}}
+    }
+    if(!REDUCE){
+      phase+=dt/1000*(5+n*n*34);
+      var amp=.7+n*n*6.5;
+      koerper.style.transform='translate('+(Math.sin(phase*1.7)*amp*n*.9).toFixed(2)+'px,'+(-puls*(1+n*5)).toFixed(2)+'px) rotate('+(Math.sin(phase)*amp*.75).toFixed(2)+'deg) scale('+(1+puls*(.018+n*.05)).toFixed(3)+','+(1+puls*(.012+n*.03)).toFixed(3)+')';
+      funke.style.transform='rotate('+(phase*47%360).toFixed(0)+'deg) scale('+(.75+Math.random()*.5+n*.25).toFixed(2)+')';
+    }
+    hitze.style.opacity=(n*n*.8*(.7+puls*.3)).toFixed(3);
+    risse.style.opacity=(Math.max(0,Math.min(1,(n-.55)/.35))*(.75+puls*.25)).toFixed(3);
+    boSchnur(el,n);
+    funkT+=dt;
+    if(funkT>90-n*55&&T&&T.S){
+      funkT=0;var f=funke.getBoundingClientRect(),a=app.getBoundingClientRect(),x=f.left+f.width/2-a.left,y=f.top+f.height/2-a.top;
+      T.S.sparks(x,y,2+Math.round(n*3),Math.random()<.5?'#ffd566':'#ff8a2a',150+n*260);
+      var r=el.getBoundingClientRect();boMitte={x:r.left-a.left+r.width/2,y:r.top-a.top+r.height*.6,w:r.width};
+    }
+    requestAnimationFrame(schritt);
+  })(letzt);
+}
+/* die Bombe fliegt zum Nächsten */
+function boFlug(el,r){
+  if(!el||!el.animate||REDUCE)return;var x=r*Math.max(app.clientWidth*.75,260);
+  el.animate([{translate:'0 0',rotate:'0deg',scale:'1',opacity:1,easing:'cubic-bezier(.5,0,.85,.4)'},{translate:x+'px -40px',rotate:r*55+'deg',scale:'.6',opacity:0,offset:.42},{translate:-x+'px -40px',rotate:-r*55+'deg',scale:'.6',opacity:0,offset:.43,easing:'cubic-bezier(.15,.75,.3,1.15)'},{translate:'0 0',rotate:'0deg',scale:'1',opacity:1}],{duration:460});
+}
+/* ---------- Der Knall ---------- */
+function boExplosion(){
+  var W=app.clientWidth,H=app.clientHeight,m=boMitte||{x:W/2,y:H*.55,w:240},box=document.createElement('div');box.className='bo-boom';app.appendChild(box);
+  BoTon.knall();if(navigator.vibrate)try{navigator.vibrate([220,60,320])}catch(e){}
+  function teil(kl,html,w,x,y){var e=document.createElement('div');e.className=kl;if(html)e.innerHTML=html;e.style.width=e.style.height=w+'px';e.style.left=(x-w/2)+'px';e.style.top=(y-w/2)+'px';box.appendChild(e);return e}
+  function zeig(e,f,o){o.fill='both';return e.animate?e.animate(f,o):null}
+  var blitz=document.createElement('div');blitz.className='bo-blitz';box.appendChild(blitz);
+  zeig(blitz,[{opacity:0},{opacity:1,offset:.08},{opacity:.55,offset:.3},{opacity:0}],{duration:REDUCE?300:620});
+  if(!REDUCE){
+    var i,g=Math.min(560,Math.max(W,H)*.72);
+    /* Rauch hinter dem Feuer */
+    for(i=0;i<12;i++){var a=i/12*6.283+Math.random(),d=g*(.12+Math.random()*.3),s=g*(.3+Math.random()*.28);
+      zeig(teil('bo-rauch','',s,m.x,m.y),[{transform:'translate(0,0) scale(.2)',opacity:0},{opacity:.92,offset:.14},{transform:'translate('+Math.cos(a)*d+'px,'+(Math.sin(a)*d-90)+'px) scale(1.15)',opacity:0}],{duration:1500+Math.random()*900,delay:60+Math.random()*120,easing:'cubic-bezier(.2,.7,.4,1)'})}
+    [[1,0,0,0],[.7,-.16,-.1,60],[.66,.17,.04,110],[.5,0,-.2,170]].forEach(function(f){
+      zeig(teil('bo-ball','',g*f[0],m.x+g*f[1]*.6,m.y+g*f[2]*.6),[{transform:'scale(.12)',opacity:1},{transform:'scale(.85)',opacity:1,offset:.3},{transform:'scale(1.12)',opacity:0}],{duration:680,delay:f[3],easing:'cubic-bezier(.15,.8,.35,1)'})});
+    /* Splitter aus Eisen und Messing */
+    var formen=['M2 4L22 0L18 18L6 22Z','M0 10Q12-4 24 6L20 14Q12 6 6 18Z','M4 2L20 8L10 22Z','M1 8L14 1L23 14L12 12L8 22Z'];
+    for(i=0;i<18;i++){var w=18+Math.random()*30,an=Math.random()*6.283,v=g*(.45+Math.random()*.55),dx=Math.cos(an)*v,dy=Math.sin(an)*v,dreh=(Math.random()-.5)*900,fa=i%3===0?'url(#boMd)':'url(#boK)';
+      zeig(teil('bo-splitter','<svg viewBox="-2 -2 28 28"><path d="'+formen[i%4]+'" fill="'+fa+'" stroke="'+(i%3===0?'#3a2406':'#ff8a3a')+'" stroke-width="1.4"/></svg>',w,m.x,m.y),
+        [{transform:'translate(0,0) rotate(0deg)',opacity:1,easing:'cubic-bezier(.15,.7,.5,1)'},{transform:'translate('+dx*.75+'px,'+(dy*.75-40)+'px) rotate('+dreh*.6+'deg)',opacity:1,offset:.5,easing:'cubic-bezier(.5,0,.8,.5)'},{transform:'translate('+dx+'px,'+(dy+H*.4)+'px) rotate('+dreh+'deg)',opacity:0}],{duration:1100+Math.random()*500})}
+    var wackel=[[0,0,0]],k;for(k=1;k<14;k++){var d2=26*(1-k/14);wackel.push([(k%2?1:-1)*d2,(Math.random()-.5)*d2*1.4,(k%2?1:-1)*d2*.06])}wackel.push([0,0,0]);
+    app.animate(wackel.map(function(q){return{translate:q[0]+'px '+q[1]+'px',rotate:q[2]+'deg'}}),{duration:760,easing:'linear'});
+    if(T&&T.S){T.S.ring(m.x,m.y,30,Math.max(W,H)*.75,'#fff1c4',{lw:14,life:.6});T.S.ring(m.x,m.y,20,Math.max(W,H)*.5,'#ff9a3a',{lw:8,life:.8,wait:.08});T.S.sparks(m.x,m.y,90,'#ffd566',1150);T.S.sparks(m.x,m.y,60,'#ff6a1f',800)}
+  }
+  setTimeout(function(){box.remove()},2800);
+}
+
+/* ---------- Spiel ---------- */
+function boChips(k,liste){return '<div class="chips">'+liste.map(function(x){return opt(k,x[0],x[1])}).join('')+'</div>'}
+var SPIEL={name:'Bombe',kanal:'bombe',pre:'bom_',min:1,ruhig:1,
+  cfg:{wertung:'leben',leben:3,bomben:10,schwer:2,thema:'',sonder:true,a_kat:true,a_silbe:true,a_reim:true,a_abc:true,a_kette:true,leute:(window.Zahl&&Zahl.wahl().n>1)?Math.min(8,Zahl.wahl().n):3,namen:''},
+  lobby:function(v,chef){
+    var c=v.cfg,allein=v.spieler.length<2;
+    var h='<div class="bo-schau">'+boBombe('',false)+'</div><ul class="regeln"><li>Die Zündschnur brennt, aber keiner weiß, wie lange.</li><li>Wer die Bombe hat, sagt laut etwas, das zur Aufgabe passt, und <b>gibt sie weiter</b>.</li><li>Nichts doppelt. Ob es gilt, entscheidet ihr gemeinsam.</li><li>Bei wem sie hochgeht, der verliert ein Leben oder kassiert einen Strafpunkt.</li><li>Sonderbomben: die Richtung dreht sich, sie brennt doppelt schnell oder du darfst nur zeigen.</li></ul>';
+    if(!chef)return h+'<p class="erklaer">'+(c.wertung==='punkte'?c.bomben+' Bomben, wer am seltensten getroffen wird, gewinnt.':c.leben+' Leben für jeden.')+'</p>';
+    if(allein){
+      h+='<p class="erklaer">Ein Handy zum Herumgeben. Oder lad Freunde ein, dann hat jeder sein eigenes.</p><label>Wie viele spielen mit?</label>'+boChips('leute',[2,3,4,5,6,7,8].map(function(n){return[n,n]}))+
+        '<label>Namen (freiwillig, mit Komma)</label><input id="namen" maxlength="110" placeholder="Mia, Ben, Lea" value="'+esc(c.namen||'')+'">';
+    }
+    h+='<label>Wertung</label>'+boChips('wertung',[['leben','Leben'],['punkte','Strafpunkte']]);
+    h+=c.wertung==='punkte'?'<label>Bomben pro Partie</label>'+boChips('bomben',[[5,5],[10,10],[15,15]]):'<label>Leben</label>'+boChips('leben',[[2,2],[3,3],[5,5]]);
+    h+='<label>Aufgaben</label><div class="chips">'+[['a_kat','Kategorien'],['a_silbe','Silben'],['a_reim','Reime'],['a_abc','Buchstaben'],['a_kette','Wortketten']].map(function(a){return '<button data-k="'+a[0]+'" data-v="'+!c[a[0]]+'" class="'+(c[a[0]]?'on':'')+'">'+a[1]+'</button>'}).join('')+'</div>';
+    if(c.a_kat)h+='<label>Thema der Kategorien</label>'+boChips('thema',[['','Gemischt']].concat(Object.keys(BOMBE.KAT).map(function(k){return[k,k]})));
+    h+='<label>Schwierigkeit</label>'+boChips('schwer',[[1,'Leicht'],[2,'Normal'],[3,'Schwer']]);
+    h+='<label>Sonderbomben</label>'+boChips('sonder',[[true,'Mit'],[false,'Ohne']]);
+    return h;
+  },
+  badge:function(G){return G.phase==='ende'?'Fertig':'Bombe '+G.bombe+(G.wertung==='punkte'?' von '+G.von:'')},
+  bau:function(G,v){
+    var p=G.phase,wer=G.reihe[G.dran];
+    if(p==='ende')return this.schluss(G,v);
+    var zu=!G.virtuell&&G.reihe.indexOf(me)<0||G.virtuell&&!isHost;
+    if(p==='bereit'){
+      var darf=!zu&&(G.virtuell||wer===me||isHost);
+      return boReihe(G)+'<div class="bo-kopf"><h2 id="bo-titel"></h2><p id="bo-unter"></p></div>'+(G.sonder?'<div class="bo-sonder '+G.sonder+'"><b>'+BO_SONDER[G.sonder][0]+'</b><span>'+BO_SONDER[G.sonder][1]+'</span></div>':'')+
+        '<div class="bo-platz">'+boBombe(G.sonder,false)+'</div><div class="fuss">'+(darf?'<button class="go bo-gross-knopf" id="los">Zünden</button>':'<p class="bo-warte">'+(zu?'Du schaust zu.':'Gleich geht’s los.')+'</p>')+'</div>';
+    }
+    if(p==='brennt'){
+      return boReihe(G)+boKarte(G)+'<div class="bo-platz" id="platz">'+boBombe(G.sonder,true)+'<div class="bo-meldung" aria-live="polite"></div></div>'+
+        '<p class="bo-wer" id="bo-wer"></p><div class="fuss" id="bo-fuss"></div>';
+    }
+    /* Knall */
+    var tot=G.wertung==='leben'&&G.leben[wer]<=0,du=boDu(G,wer),darfW=!zu&&(G.virtuell||wer===me||isHost);
+    var liste=boRang(G).map(function(id){return '<div class="bo-z'+(id===wer?' opfer':'')+(boLebt(G,id)?'':' aus')+'">'+boBild(G,id)+'<span>'+boN(G,id)+'</span>'+boWert(G,id)+'</div>'}).join('');
+    return '<div class="bo-erg"><div class="bo-zacken">'+boZacken()+'<h2 class="bo-bumm">BUMM!</h2></div></div>'+
+      '<div class="bo-erg"><div class="bo-opfer">'+boBild(G,wer,'russ')+'<h2>'+(du?'Dich hat’s erwischt':boN(G,wer)+' hat’s erwischt')+'</h2><p>'+(G.wertung==='punkte'?'1 Strafpunkt':tot?(du?'Du bist':'Ist')+' raus!':'Ein Leben weg')+'</p>'+(G.wertung==='leben'?'<div class="bo-verlust">'+boWert(G,wer)+'</div>':'')+'</div></div>'+
+      '<div class="bo-erg"><div class="bo-liste n'+G.reihe.length+'">'+liste+'</div></div>'+
+      (G.bsp.length?'<div class="bo-erg"><p class="bo-bsp">Gepasst hätte zum Beispiel: <b>'+G.bsp.join(', ')+'</b></p></div>':'')+
+      '<div class="fuss bo-spaeter">'+(darfW?'<button class="go bo-gross-knopf" id="naechste">'+(boVorbei(G)?'Zum Ergebnis':'Nächste Bombe')+'</button>':'<p class="bo-warte">'+boN(G,wer)+' legt die nächste Bombe.</p>')+'</div>';
+  },
+  schluss:function(G,v){
+    var s=G.sieger,t=G.grund==='weg'?'Zu wenige Leute':!s.length?'Keiner übrig':s.length>1?'Gleichstand!':boDu(G,s[0])?'Du gewinnst!':boN(G,s[0])+' gewinnt';
+    var u=G.grund==='weg'?'Für die Bombe braucht ihr mindestens zwei.':G.wertung==='leben'?'Keiner ist übrig.':'Am seltensten getroffen nach '+G.von+' Bomben.';
+    if(G.wertung==='leben'&&G.grund!=='weg'&&s.length===1)u=boDu(G,s[0])?'Nur du hast noch Leben.':'Alle anderen sind raus.';
+    var pokal='<div class="bo-sieg">'+(s.length===1?'<svg class="bo-krone" viewBox="0 0 80 50"><path d="M8 44L3 10L24 24L40 4L56 24L77 10L72 44Z" fill="url(#boMd)" stroke="#3a2406" stroke-width="2.5" stroke-linejoin="round"/><rect x="8" y="40" width="64" height="8" rx="3" fill="url(#boMs)" stroke="#3a2406" stroke-width="2"/><circle cx="3" cy="10" r="3.500" fill="#ffe9a6"/><circle cx="40" cy="4.500" r="4" fill="#ffe9a6"/><circle cx="77" cy="10" r="3.500" fill="#ffe9a6"/><circle cx="40" cy="30" r="4.500" fill="#d9474f"/></svg>'+boBild(G,s[0],'gross'):'<div class="bo-schau">'+boBombe('',false)+'</div>')+'</div>';
+    var liste=boRang(G).map(function(id,i){return '<div class="bo-z'+(s.indexOf(id)>=0?' s1':'')+'"><strong>'+(i+1)+'</strong>'+boBild(G,id)+'<span>'+boN(G,id)+'</span>'+(G.wertung==='leben'?boWert(G,id):'')+'<small>'+G.punkte[id]+' Treffer</small></div>'}).join('');
+    return pokal+'<div><h2>'+t+'</h2><p>'+u+'</p></div><div class="bo-rang">'+liste+'</div><div class="fuss">'+(isHost?'<button id="vor">Einstellungen</button><button class="go" id="nochmal">Nochmal</button>':'')+'</div>';
+  },
+  nach:function(G,v,spaet){
+    var p=G.phase,s=$('.szene:not(.geht)');boStand=null;
+    function einmal(id,t,extra){on(id,function(){if(performance.now()<boSperre)return;boSperre=performance.now()+600;var a={t:t};if(extra)for(var k in extra)a[k]=extra[k];tu(a)})}
+    einmal('los','los');einmal('naechste','naechste');einmal('vor','vorraum');einmal('nochmal','nochmal');
+    var b=s.querySelector('.bo-bombe.brennt');
+    if(p==='bereit'){boSperre=performance.now()+500;var x=s.querySelector('.bo-bombe');boSchnur(x,0);var f=x.querySelector('.bo-fp');if(f)f.style.opacity=0}
+    if(p==='brennt'){
+      boSperre=performance.now()+500;boSchnur(b,boNerv(G));boLauf(b);
+      if(!spaet&&v.rest>G.dauer-1500)BoTon.anzuenden();
+      /* wischen geht wie der große Knopf */
+      var platz=s.querySelector('#platz'),ab=null;
+      platz.addEventListener('pointerdown',function(e){ab={x:e.clientX,y:e.clientY};try{platz.setPointerCapture(e.pointerId)}catch(x){}});
+      platz.addEventListener('pointerup',function(e){if(!ab)return;var dx=e.clientX-ab.x,dy=e.clientY-ab.y;ab=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))boWeiter()});
+      platz.addEventListener('pointercancel',function(){ab=null});
+    }
+    if(p==='knall'){if(!spaet){boSperre=performance.now()+1500;boExplosion();boMitte=null}else s.classList.add('bo-ruhig')}
+    if(p==='ende'){
+      var s0=G.sieger,ich=!G.virtuell&&s0.indexOf(me)>=0;
+      if(G.grund!=='weg'&&!spaet){
+        if(G.virtuell||ich){later(250,feiern);Ton.spiel('sieg',{nach:.2})}else Ton.spiel('schade',{nach:.2});
+      }
+      if(G.grund!=='weg'&&!G.virtuell&&G.reihe.indexOf(me)>=0)werten('bom'+room+G.runde+'-'+G.n,ich?60:10,ich);
+    }
+  },
+  stand:function(G,v){
+    var p=G.phase,s=$('.szene:not(.geht)'),wer=G.reihe[G.dran];
+    s.querySelectorAll('.bo-p').forEach(function(e){e.classList.toggle('ist',e.dataset.wer===wer);e.classList.toggle('weg',!G.virtuell&&!!v.weg[e.dataset.wer])});
+    if(p==='bereit'){
+      var t=document.getElementById('bo-titel'),du=boDu(G,wer);if(!t)return;
+      t.innerHTML=du?'Du zündest':boN(G,wer)+' zündet';
+      document.getElementById('bo-unter').textContent=G.virtuell?'Gib das Handy weiter und zünde. Dann erscheint die Aufgabe.':du?'Danach erscheint die Aufgabe für alle.':'Schaut alle auf euer Handy, gleich kommt die Aufgabe.';
+    }
+    if(p!=='brennt')return;
+    var fuss=document.getElementById('bo-fuss');if(!fuss)return;
+    var zu=!G.virtuell&&G.reihe.indexOf(me)<0||G.virtuell&&!isHost,haelt=!zu&&(G.virtuell||wer===me),neu=boStand===null,gewechselt=!neu&&boStand.z!==G.z;
+    /* neue Aufgabe: nur die Karte tauschen, die Bombe brennt weiter */
+    var karte=s.querySelector('.bo-karte');
+    if(neu)boStand={z:G.z,k:G.auf.k,dreh:G.dreh};
+    if(boStand.k!==G.auf.k){var h=document.createElement('div');h.innerHTML=boKarte(G);karte.replaceWith(h.firstChild);boStand.k=G.auf.k;spring(s.querySelector('.bo-karte'),[{transform:'rotateY(75deg) scale(.94)',opacity:.2},{transform:'none',opacity:1}],400,{f:'none'});Ton.spiel('karte')}
+    var zurueck=!zu&&G.davor!==null&&(isHost||!G.virtuell&&wer!==me);
+    var naechster=G.reihe[boNaechster(G,G.dran,G.richtung)];
+    var fk=(haelt?'h':isHost&&!zu?'c':'w')+(zurueck?'z':'');
+    if(fuss.dataset.k!==fk){
+      fuss.dataset.k=fk;
+      fuss.innerHTML=(haelt?'<button class="go bo-gross-knopf bo-weiter" id="weiter">Weitergeben</button>':'')+(zurueck?'<button class="leise bo-zurueck" id="zurueck">Gilt nicht, zurück</button>':'')+(!haelt&&isHost&&!zu?'<button class="leise" id="weiter">Für sie weitergeben</button>':'')+(isHost&&!zu?'<button class="leise" id="andere">Andere Aufgabe</button>':'');
+      on('andere',function(){if(performance.now()<boSperre)return;boSperre=performance.now()+600;tu({t:'andere',z:view.G.z})});
+      on('weiter',boWeiter);
+      on('zurueck',function(){if(performance.now()<boSperre)return;boSperre=performance.now()+600;tu({t:'zurueck',z:view.G.z})});
+    }
+    var andere=document.getElementById('andere');if(andere)andere.disabled=G.getauscht;
+    var wz=document.getElementById('bo-wer'),text1;
+    if(G.virtuell)text1='<b style="color:'+boFarbe(G,wer)+'">'+boN(G,wer)+'</b> ist dran <small>danach '+boN(G,naechster)+'</small>';
+    else if(wer===me)text1='<b>Du hast die Bombe!</b> <small>weiter an '+boN(G,naechster)+'</small>';
+    else text1='<b style="color:'+boFarbe(G,wer)+'">'+boN(G,wer)+'</b> hat die Bombe <small>'+(naechster===me?'du kommst als Nächstes':'danach '+boN(G,naechster))+'</small>';
+    if(wz.innerHTML!==text1)wz.innerHTML=text1;
+    s.classList.toggle('bo-mein',haelt);
+    if(gewechselt&&boStand.wer!==wer){
+      boFlug(s.querySelector('.bo-bombe'),(G.davor===null?-1:1)*(boStand.richtung||1));BoTon.flug();
+      if(!G.virtuell&&wer===me&&navigator.vibrate)try{navigator.vibrate(90)}catch(e){}
+      spring(wz,[{transform:'scale(1.35)',opacity:0},{transform:'none',opacity:1}],380,{f:'none'});
+    }
+    if(boStand.dreh!==G.dreh){
+      var m=s.querySelector('.bo-meldung');m.textContent='Richtung gedreht!';BoTon.dreh();
+      spring(m,[{opacity:0,transform:'translate(-50%,-50%) scale(2) rotate(-4deg)'},{opacity:1,transform:'translate(-50%,-50%) rotate(-4deg)',offset:.15},{opacity:1,transform:'translate(-50%,-50%) rotate(-4deg)',offset:.8},{opacity:0,transform:'translate(-50%,-50%) scale(.95) rotate(-4deg)'}],1500,{f:'none',hold:1200});
+      boStand.dreh=G.dreh;
+    }
+    boStand.z=G.z;boStand.wer=wer;boStand.richtung=G.richtung;
+  }};
+function boWeiter(){
+  var G=view&&view.G;if(!G||G.phase!=='brennt'||performance.now()<boSperre)return;
+  boSperre=performance.now()+600;tu({t:'weiter',z:G.z});
+}
+/* Namen fürs Spiel an einem Handy: beim Tippen merken, ohne den Vorraum neu zu bauen */
+app.addEventListener('input',function(e){if(e.target.id!=='namen')return;H.cfg.namen=view.cfg.namen=e.target.value;ls(SPIEL.pre+'state_'+room,JSON.stringify(H))});
+</script><script src="party.js?v=8"></script><script src="team.js?v=20"></script><script>los();
+/* allein und noch ohne Netz zeigt view sonst auf dieselben Objekte wie H, dann wird die erste Änderung nicht gezeichnet */
+if(view)view=JSON.parse(JSON.stringify(view));</script></body></html>

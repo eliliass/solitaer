@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Poker – Spieleabend</title>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=9"><link rel="stylesheet" href="party.css?v=3"><link rel="stylesheet" href="brett-runde.css?v=1"><link rel="stylesheet" href="poker.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=7"></script></head><body><div id="app"></div>
+<script src="ton.js?v=3"></script><script src="konto.js?v=15"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=3"></script><script src="poker-regeln.js?v=1"></script>
+<script>
+/* Poker: nur die Anzeige. Die Regeln stehen in poker-regeln.js. */
+var BRETT=(function(){
+var FARBE=['#f3c545','#ff7a8a','#37b9b4','#a98bff','#7fe3a6','#ffa35c'];
+var CHIPS=[[1000,'#1d1d26','#53535f'],[500,'#55288f','#9467e6'],[100,'#9c1c2e','#ea4a5c'],[25,'#136a43','#2fae76'],[5,'#1d4f9e','#3f86e6']];
+function z(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,'.')}
+function el(kl,html,tag){var e=document.createElement(tag||'div');e.className=kl;if(html)e.innerHTML=html;return e}
+function setz(e,html){if(e._h!==html){e._h=html;e.innerHTML=html}}
+function halt(e,x,y,extra){e.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) translate(-50%,-50%)'+(extra||'')}
+function chips(n){
+  var r=n,l=[],i;
+  for(i=0;i<CHIPS.length;i++)while(r>=CHIPS[i][0]&&l.length<6){l.push(CHIPS[i]);r-=CHIPS[i][0]}
+  if(!l.length)l=[CHIPS[4]];
+  return'<span class="pk-chips" style="--n:'+l.length+'">'+l.map(function(c,i){return'<i style="--i:'+i+';--a:'+c[1]+';--b:'+c[2]+'"></i>'}).join('')+'</span>';
+}
+/* wie lange das Aufdecken dauert */
+function dauer(e){return e.zeigt?900+(5-e.ab)*750+3000:1900}
+function keinMensch(G){return !G.sitz.some(function(id,s){return id!=='bot'&&(G.S.chips[s]>0||G.S.tot[s]>0)})}
+function aktText(a){
+  if(!a)return'';
+  return{passe:'Passe',schieb:'Schiebe',mit:'Gehe mit',setz:'Setze '+z(a.b||0),hoeher:'Erhöhe auf '+z(a.b||0),alles:'Alles rein!',klein:'Kleiner Einsatz',gross:'Großer Einsatz'}[a.a]||'';
+}
+
+/* ---------- Aufbau ---------- */
+var P=null;
+function bau(feld){
+  var wurzel=feld.closest('.br-spiel');wurzel.classList.remove('pk-lauf');
+  feld.innerHTML='<div class="pk"><div class="pk-raum"><div class="pk-tisch"><div class="pk-filz"><b>SPIELEABEND</b></div></div><div class="pk-einsaetze"></div><div class="pk-topf"></div><div class="pk-hinweis"></div><div class="pk-plaetze"></div><div class="pk-karten"></div><div class="pk-sprueche"></div><div class="pk-geber">G</div><div class="pk-ruf"></div></div>'+
+    '<div class="pk-leiste"><div class="pk-blatt"></div><div class="pk-bedien"><div class="pk-regler"><input type="range" min="0" max="1000" step="1" aria-label="Höhe des Einsatzes"><output></output></div><div class="pk-schnell">'+
+    '<button data-q="min">Kleinste</button><button data-q=".5">Halber Topf</button><button data-q="1">Topf</button><button data-q="max">Alles</button></div><div class="pk-tasten"></div></div><div class="pk-warte"></div></div></div>';
+  var q=function(s){return feld.querySelector(s)};
+  if(P&&P.ro)P.ro.disconnect();if(P)P.timer.forEach(clearTimeout);
+  P={wurzel:wurzel,raum:q('.pk-raum'),plaetze:q('.pk-plaetze'),karten:q('.pk-karten'),einsaetze:q('.pk-einsaetze'),spruch:q('.pk-sprueche'),topf:q('.pk-topf'),hinweis:q('.pk-hinweis'),geber:q('.pk-geber'),ruf:q('.pk-ruf'),
+    blatt:q('.pk-blatt'),bedien:q('.pk-bedien'),tasten:q('.pk-tasten'),regler:q('.pk-regler input'),zahl:q('.pk-regler output'),warte:q('.pk-warte'),
+    K:{},sitze:[],bets:[],S:null,V:null,laeuft:false,timer:[],ctx:null,schluessel:'',betrag:0,sperre:0,maxw:0};
+  P.regler.addEventListener('input',function(){var sp=P.sp;if(!sp)return;var t=P.regler.value/1000,v=sp.min+(sp.max-sp.min)*Math.pow(t,1.7),st=P.S.sb;
+    v=t>=1?sp.max:t<=0?sp.min:Math.min(sp.max,Math.max(sp.min,Math.round(v/st)*st));P.betrag=v;tastenMalen()});
+  feld.querySelectorAll('.pk-schnell button').forEach(function(b){b.onclick=function(){
+    var sp=P.sp,S=P.S,s=S.dran;if(!sp)return;var w=b.dataset.q,n=REGELN.noetig(S,s),topf=n;S.tot.forEach(function(x){topf+=x});
+    P.betrag=w==='min'?sp.min:w==='max'?sp.max:Math.max(sp.min,Math.min(sp.max,Math.round((S.bet[s]+n+topf*+w)/S.sb)*S.sb));
+    Ton.spiel('gib',{hoch:1.6,laut:.7});reglerStellen();tastenMalen()}});
+  P.ro=new ResizeObserver(function(){var r=P.raum;if(P.V&&(r.clientWidth!==P.W||r.clientHeight!==P.H))male(P.V,false)});P.ro.observe(P.raum);
+}
+
+/* ---------- Plätze ---------- */
+var ORT={2:['u','o'],3:['u','lh','rh'],4:['u','lh','o','rh'],5:['u','lt','lh','rh','rt'],6:['u','lt','lh','o','rh','rt']};
+function masse(n){
+  var W=P.raum.clientWidth,H=P.raum.clientHeight;P.W=W;P.H=H;
+  var breit=W>H*1.1,cw=Math.round(Math.min(W*(breit?.075:.14),H*(breit?.125:.102),88)),pw=Math.round(Math.max(104,Math.min(160,W*(breit?.17:.27)))),ph=H>600?48:40;
+  var ow=cw*(n>2?.74:.85),oh=ow*1.42,ew=cw*1.32,eh=ew*1.42,xl=Math.max(pw/2+2,W*(breit?.14:.135));
+  var by=H*(breit?.45:.455),ch=cw*1.42;
+  return{W:W,H:H,cw:cw,ch:ch,pw:pw,ph:ph,ow:ow,oh:oh,ew:ew,eh:eh,by:by,breit:breit,
+    ort:function(c){
+      var x=c==='u'||c==='o'?W/2:c[0]==='l'?xl:W-xl,y=c==='u'?H-ph/2-3:c==='o'?oh+ph/2-4:c[1]==='h'?H*(breit?.27:.235):H*.725;
+      return{c:c,x:x,y:y,seite:c[0]==='l'?1:c[0]==='r'?-1:0};
+    }};
+}
+/* Einsatz vor dem Platz */
+function betOrt(M,o){
+  if(o.c==='u')return{x:M.W/2,y:o.y-M.ph/2-M.eh+2-11};
+  if(o.c==='o')return{x:M.W/2,y:o.y+M.ph/2+12};
+  if(o.c[1]==='h')return{x:o.x+o.seite*10,y:o.y+M.ph/2+13};
+  return{x:o.x+o.seite*(M.pw/2+14),y:o.y-M.ph/2-9};
+}
+function sitzEl(s){
+  if(P.sitze[s])return P.sitze[s];
+  var e=el('pk-s','<span class="pk-av"></span><span class="pk-schild"><b></b><span></span></span>');P.plaetze.appendChild(e);
+  return P.sitze[s]=e;
+}
+
+/* ---------- Zeichnen ----------
+   V: was auf dem Tisch liegen soll. Alles wird nur verschoben oder gedreht, nie neu gebaut. */
+function male(V,anim){
+  if(!P.raum.clientWidth)return;
+  P.V=V;if(!P.laeuft)P.basis=P.ctx.ich>=0?P.ctx.ich:P.ctx.sicht;var n=V.chips.length,M=masse(n),S=P.S,G=view.G,ctx=P.ctx;P.M=M;
+  if(!anim)P.raum.classList.add('pk-still');
+  var tisch=P.raum.querySelector('.pk-tisch'),rl=M.breit?M.W*.06:Math.max(6,M.W*.045);
+  tisch.style.cssText='left:'+rl+'px;right:'+rl+'px;top:'+(M.oh*.45)+'px;bottom:'+(M.ph*.6)+'px';
+  P.raum.style.setProperty('--pw',M.pw+'px');P.raum.style.setProperty('--ph',M.ph+'px');
+  var orte=[],s;
+  for(s=0;s<n;s++){
+    var rel=(s-P.basis+n)%n,o=M.ort(ORT[n][rel]);orte[s]=o;
+    var e=sitzEl(s),id=G.sitz[s],raus=V.pleite[s];halt(e,o.x,o.y);
+    e.style.setProperty('--t',FARBE[s]);
+    e.className='pk-s'+(V.dran===s?' dran':'')+(V.raus[s]?' weg':'')+(raus?' leer':'')+(V.sieger[s]?' sieg':'');
+    setz(e.firstChild,id==='bot'?BR_ROBOTER:gesicht(id));
+    setz(e.querySelector('b'),ctx.name(s));
+    zaehle(e.querySelector('.pk-schild>span'),V.chips[s],raus,anim);
+  }
+  /* Karten */
+  var soll={},deal=0;
+  function karte(key,c,x,y,w,up,rot,o){soll[key]={c:c,x:x,y:y,w:w,up:up,rot:rot||0,o:o||{}}}
+  for(var i=0;i<V.brett.length;i++){var c=V.brett[i];karte(V.nr+'b'+i,c,M.W/2+(i-2)*(M.cw+Math.max(3,M.cw*.07)),M.by,M.cw,true,0,{hl:V.hl&&V.hl.indexOf(c)>=0,dim:V.hl&&V.hl.indexOf(c)<0,z:5})}
+  for(s=0;s<n;s++){
+    var h=V.hand[s];if(!h)continue;var o=orte[s],unten=o.c==='u';
+    for(var k=0;k<2;k++){
+      var offen=h.offen,w=unten?M.ew:offen?M.cw*(M.breit?1:.86):M.ow,ab=offen?w*.52:w*.3,x=o.x+(k?ab:-ab),y=unten?o.y-M.ph/2-w*.71+5:o.y-M.ph/2-w*.71+(offen?6:12);
+      if(offen&&o.seite)x=Math.max(w*1.04,Math.min(M.W-w*1.04,x));
+      var cc=h.k?h.k[k]:-1;
+      karte(V.nr+'h'+s+'.'+k,cc,x,y,w,!!offen,(k?1:-1)*(offen?3:7),{hl:V.hl&&offen&&V.hl.indexOf(cc)>=0,dim:V.hl&&offen&&V.hl.indexOf(cc)<0,z:unten?30+k:offen?20+k:10+k,deal:(k*n+((s-V.D-1+n*2)%n)),eigen:unten});
+    }
+  }
+  var key;
+  for(key in P.K)if(!soll[key]){(function(c){delete P.K[key];if(anim&&!REDUCE){c.e.style.transitionDelay='0s';halt(c.e,M.W/2,M.by-M.ch,' rotate(40deg) scale(.6)');c.e.style.opacity=0;setTimeout(function(){c.e.remove()},420)}else c.e.remove()})(P.K[key])}
+  Object.keys(soll).forEach(function(key){
+    var t=soll[key],c=P.K[key],neu=!c,boden=key.indexOf('b')>0;
+    if(neu){
+      c=P.K[key]={e:el('pk-k','<div class="pk-w"><div class="fa"></div><div class="bk"></div></div>'),c:-2};
+      c.e.style.width=t.w+'px';c.e.style.height=t.w*1.42+'px';c.e.style.setProperty('--cw',t.w+'px');
+      if(anim&&!REDUCE){halt(c.e,M.W/2,M.by-M.ch*.9,' scale(.5)');c.e.style.opacity=0;c.e.classList.add('zu')}
+      P.karten.appendChild(c.e);
+    }
+    if(c.c!==t.c&&t.c>=0){c.c=t.c;var fa=c.e.querySelector('.fa');fa.innerHTML=CARD_FACES[((t.c/13)|0)+'_'+(t.c%13+1)];c.e.setAttribute('role','img');c.e.setAttribute('aria-label',['Pik','Herz','Karo','Kreuz'][(t.c/13)|0]+' '+({1:'Ass',11:'Bube',12:'Dame',13:'König'}[t.c%13+1]||t.c%13+1))}
+    if(c.w!==t.w){c.w=t.w;c.e.style.width=t.w+'px';c.e.style.height=t.w*1.42+'px';c.e.style.setProperty('--cw',t.w+'px')}
+    c.e.style.zIndex=t.o.z||1;
+    var warte=0;
+    if(neu&&anim&&!REDUCE){
+      warte=boden?deal++*.12:(t.o.deal||0)*.09+.15;void c.e.offsetWidth;
+      setTimeout(function(){Ton.spiel(boden?'karte':'gib',{laut:boden?.8:.6})},warte*1000+80);
+    }
+    c.e.style.transitionDelay=warte+'s';c.e.firstChild.style.transitionDelay=(warte+(neu?.18:0))+'s';
+    halt(c.e,t.x,t.y,' rotate('+t.rot+'deg)');c.e.style.opacity=t.o.dim?'':1;
+    c.e.className='pk-k'+(t.up&&t.c>=0?'':' zu')+(t.o.hl?' hl':'')+(t.o.dim?' dim':'')+(t.o.eigen?' eigen':'');
+  });
+  /* Einsätze, Topf, Geber */
+  for(s=0;s<n;s++){
+    var b=P.bets[s];if(!b){b=P.bets[s]=el('pk-e');P.einsaetze.appendChild(b)}
+    var bo=betOrt(M,orte[s]),v=V.bet[s];halt(b,bo.x,bo.y);
+    if(b._v!==v){var mehr=v>(b._v||0);b._v=v;b.innerHTML=v?chips(v)+'<b>'+z(v)+'</b>':'';
+      if(v&&mehr&&anim&&!REDUCE){var p=orte[s];b.firstChild.animate([{transform:'translate('+(p.x-bo.x)+'px,'+(p.y-bo.y)+'px)',opacity:0},{transform:'none',opacity:1}],{duration:340,easing:'cubic-bezier(.3,.7,.3,1)'});Ton.spiel('gib',{hoch:1.7,laut:.8})}}
+    b.style.opacity=v?1:0;
+  }
+  var py=M.by-M.ch/2-(M.H>520?30:19);halt(P.topf,M.W/2,py);P.topfOrt={x:M.W/2,y:py};
+  setz(P.topf,V.topf?chips(V.topf)+'<span>'+V.topfText+'</span>':'');
+  halt(P.hinweis,M.W/2,M.by+M.ch/2+13);setz(P.hinweis,V.hinweis);
+  halt(P.ruf,M.W/2,M.by);
+  var d=orte[V.D];halt(P.geber,d.x+(d.seite<0?-1:1)*(M.pw/2-3),d.y-M.ph/2-1);
+  /* Sprüche */
+  for(s=0;s<n;s++){
+    var t=V.akt[s],key2='s'+s,sp=P.spruch.querySelector('[data-s="'+s+'"]');
+    if(!sp){sp=el('pk-sp');sp.dataset.s=s;P.spruch.appendChild(sp)}
+    halt(sp,orte[s].x,orte[s].y-M.ph/2-(orte[s].c==='u'?16:3));
+    var txt=orte[s].c==='u'&&t&&(t.a==='klein'||t.a==='gross')?'':aktText(t);
+    if(sp._t!==txt){sp._t=txt;sp.innerHTML=txt?'<i class="'+t.a+'">'+txt+'</i>':'';
+      if(txt&&anim&&!REDUCE)sp.firstChild.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:320,easing:'ease-out'})}
+  }
+  if(!anim){void P.raum.offsetWidth;P.raum.classList.remove('pk-still')}
+}
+/* Chipzahl läuft hoch oder runter */
+function zaehle(e,n,leer,anim){
+  if(leer){e._n=n;e.textContent='Raus';return}
+  var a=e._n;e._n=n;if(a===undefined||a===n||!anim||REDUCE){e.textContent=z(n);return}
+  var t0=performance.now(),id=e._id=(e._id||0)+1;
+  (function f(t){if(id!==e._id)return;var u=Math.min(1,Math.max(0,(t-t0)/600));u=1-Math.pow(1-u,3);e.textContent=z(a+(n-a)*u);if(u<1)requestAnimationFrame(f)})(t0);
+}
+/* Chips fliegen von a nach b */
+function flug(a,b,betrag,warte,n){
+  if(REDUCE)return;
+  for(var i=0;i<(n||5);i++){(function(i){
+    var e=el('pk-flug',chips(Math.max(25,betrag/(i+1))));P.raum.appendChild(e);
+    var dx=(i%3-1)*14,dy=(i%2)*10-5;
+    var an=e.animate([{transform:'translate('+(a.x+dx)+'px,'+(a.y+dy)+'px) translate(-50%,-50%)',opacity:0},{opacity:1,offset:.12},{transform:'translate('+((a.x+b.x)/2+dx*2)+'px,'+((a.y+b.y)/2-30)+'px) translate(-50%,-50%) scale(1.2)',opacity:1,offset:.5},{transform:'translate('+b.x+'px,'+b.y+'px) translate(-50%,-50%) scale(.8)',opacity:1}],{duration:620,delay:warte+i*60,easing:'cubic-bezier(.45,.05,.3,1)',fill:'both'});
+    an.onfinish=function(){e.remove();if(!i)Ton.spiel('gib',{hoch:2,laut:.7})};
+  })(i)}
+}
+function konfetti(x,y){
+  if(REDUCE)return;
+  for(var i=0;i<28;i++){var e=el('pk-kf');e.style.background=FARBE[i%6];P.raum.appendChild(e);
+    var w=Math.random()*6.28,r=40+Math.random()*110;
+    (function(e){e.animate([{transform:'translate('+x+'px,'+y+'px) rotate(0)',opacity:1},{transform:'translate('+(x+Math.cos(w)*r)+'px,'+(y+Math.sin(w)*r-50)+'px) rotate(220deg)',opacity:1,offset:.55},{transform:'translate('+(x+Math.cos(w)*r*1.15)+'px,'+(y+Math.sin(w)*r+40)+'px) rotate(420deg)',opacity:0}],{duration:1100+Math.random()*500,easing:'cubic-bezier(.2,.7,.5,1)'}).onfinish=function(){e.remove()}})(e)}
+}
+
+/* ---------- Stand in Bild übersetzen ---------- */
+function bild(S,ich){
+  var n=S.n,V={nr:S.nr,brett:S.brett,chips:S.chips,bet:S.bet,raus:S.raus.slice(),pleite:[],hand:[],sieger:[],akt:S.akt,D:S.D,dran:S.ende?-1:S.dran,hl:null,topf:0,topfText:'',hinweis:''},s;
+  S.tot.forEach(function(x){V.topf+=x});
+  for(s=0;s<n;s++){
+    V.pleite[s]=!S.chips[s]&&!S.tot[s]&&!S.hand[s].length;
+    V.hand[s]=S.raus[s]||!S.hand[s].length?null:{k:s===ich?S.hand[s]:null,offen:s===ich};
+    V.sieger[s]=false;
+  }
+  if(S.ende&&S.erg){
+    var e=S.erg;V.brett=e.brett;V.nr=e.nr;V.D=e.D;
+    for(s=0;s<n;s++){V.raus[s]=e.raus[s];V.pleite[s]=!S.chips[s];V.hand[s]=e.hand[s]?{k:e.hand[s],offen:true}:null;V.sieger[s]=e.gewinn[s]>0}
+  }
+  var allin=S.all.some(function(x){return x});
+  if(V.topf){
+    var l=allin?REGELN.toepfe(S.tot,S.raus):[];
+    V.topfText='Topf <b>'+z(V.topf)+'</b>'+(l.length>1?'<small>'+l.map(function(t,i){return(i?'Nebentopf ':'Haupttopf ')+z(t.summe)}).join(' · ')+'</small>':'');
+  }
+  V.hinweis='Hand '+V.nr+' von '+S.max+' · Einsätze '+z(S.sb)+'/'+z(S.bb);
+  return V;
+}
+
+/* ---------- Aufdecken: Karte für Karte, dann fliegt der Topf ---------- */
+function warte(ms,f){P.timer.push(setTimeout(function(){if(P.raum.isConnected)f()},ms))}
+function zeigeErgebnis(alt,neu,letzt){
+  var e=neu.erg,ctx=P.ctx,n=neu.n,p=P,k=keinMensch(view.G)?.3:1;
+  P.laeuft=true;P.basis=P.basis||0;P.wurzel.classList.add('pk-lauf');P.sp=null;
+  var summe=0;e.tot.forEach(function(x){summe+=x});
+  /* Ausgangsbild: so wie vor dem letzten Zug, mit dem letzten Zug */
+  var V=bild(alt,ctx.ich);V.dran=-1;
+  if(letzt){V.akt=alt.akt.slice();var g=letzt.zug;V.akt[letzt.s]=g.t==='passe'?{a:'passe'}:g.t==='schieb'?{a:'schieb'}:g.t==='setz'?{a:'hoeher',b:g.auf}:{a:'mit'};
+    if(g.t==='passe'){V.raus=V.raus.slice();V.raus[letzt.s]=true;V.hand[letzt.s]=null}}
+  male(V,true);
+  P.bedienAus('');
+  var t=550*k;
+  warte(t,function(){
+    var W=Object.assign({},V,{akt:[],bet:V.bet.map(function(){return 0}),topf:summe,topfText:'Topf <b>'+z(summe)+'</b>',raus:e.raus,brett:e.brett.slice(0,e.ab),hand:V.hand.slice()});
+    V.bet.forEach(function(v,s){if(v){var b=betOrt(P.M,P.M.ort(ORT[n][(s-P.basis+n)%n]));flug(b,P.topfOrt,v,0,3)}});
+    for(var s=0;s<n;s++)if(e.hand[s]){W.hand[s]={k:e.hand[s],offen:true}}
+    male(W,true);if(e.zeigt){Ton.spiel('karte');rufe('Aufdecken!','')}
+    var i=e.ab;
+    function naechste(){
+      if(e.zeigt&&i<5){i++;if(e.ab<3&&i<3)i=3;var X=Object.assign({},W,{brett:e.brett.slice(0,i)});W=X;rufe('',null);male(X,true);Ton.spiel('karte',{hoch:.9+i*.05});warte(750*k,naechste);return}
+      sieger(W);
+    }
+    warte((e.zeigt?800:200)*k,naechste);
+  });
+  function sieger(W){
+    var haupt=e.toepfe[e.toepfe.length>1?0:0],wer=haupt.sieger,hl=haupt.beste.length?haupt.beste:null;
+    var alle=[];for(var s=0;s<n;s++)if(e.gewinn[s]>0&&e.toepfe.some(function(t){return t.wer.length>1&&t.sieger.indexOf(s)>=0}))alle.push(s);
+    if(!alle.length)alle=wer;
+    var X=Object.assign({},W,{hl:hl,chips:e.chips,topf:0,sieger:e.gewinn.map(function(g,s){return alle.indexOf(s)>=0}),pleite:W.pleite});
+    male(X,true);
+    var namen=alle.map(function(s){return ctx.name(s)}),ich=alle.indexOf(ctx.ich)>=0,gew=0;alle.forEach(function(s){gew+=e.gewinn[s]});
+    var text=namen.join(' und ')+(alle.length>1?' teilen sich':namen[0]==='Du'?' gewinnst':' gewinnt')+' <b>'+z(gew)+'</b>';
+    rufe(text,haupt.name||'Alle anderen haben gepasst');
+    alle.forEach(function(s,i){var o=P.M.ort(ORT[n][(s-P.basis+n)%n]);flug(P.topfOrt,o,e.gewinn[s],i*120,6);if(i===0&&(ich||e.zeigt))warte(650,function(){konfetti(o.x,o.y)})});
+    Ton.spiel(ich?'sieg':'gut',{laut:ich?.9:.6,nach:.2});
+    var fertigKnopf=function(){if(P!==p||!p.laeuft)return;fertig()};
+    if(!neu.ende)warte(500*k,function(){P.bedienAus('<button class="go pk-weiter">Nächste Hand</button>');var b=P.warte.querySelector('button');if(b)b.onclick=fertigKnopf});
+    warte((neu.ende?1300:e.zeigt?3200:1500)*k,fertigKnopf);
+  }
+}
+function rufe(t,u){
+  var r=P.ruf;if(!t){r.innerHTML='';return}
+  r.innerHTML='<div><span>'+t+'</span>'+(u?'<small>'+u+'</small>':'')+'</div>';
+  if(!REDUCE)r.firstChild.animate([{transform:'scale(.5)',opacity:0},{transform:'scale(1.06)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:380,easing:'ease-out'});
+}
+function fertig(){
+  P.timer.forEach(clearTimeout);P.timer=[];P.laeuft=false;rufe('');P.wurzel.classList.remove('pk-lauf');P.warte.innerHTML='';
+  var c=P.ctx;P.S=c.S;male(bild(c.S,c.ich),true);bedienMalen(c);
+  c.neuZeichnen();
+}
+
+/* ---------- Bedienung ---------- */
+function bedienAus(html){P.bedien.classList.add('aus');setz(P.warte,html);P.warte._h=null;P.warte.innerHTML=html}
+function reglerStellen(){
+  var sp=P.sp;if(!sp)return;P.regler.value=sp.max>sp.min?Math.round(Math.pow((P.betrag-sp.min)/(sp.max-sp.min),1/1.7)*1000):1000;
+}
+function tastenMalen(){
+  var c=P.ctx,S=P.S,s=S.dran,n=REGELN.noetig(S,s),sp=P.sp,h='';
+  if(n>0)h+='<button data-t="passe" class="pk-passe">Passen</button><button data-t="mit" class="pk-mit">'+(n>=S.chips[s]?'Alles rein':'Mitgehen')+'<small>'+z(Math.min(n,S.chips[s]))+'</small></button>';
+  else h+='<button data-t="schieb" class="pk-mit">Schieben</button>';
+  if(sp){var alles=P.betrag>=sp.max;h+='<button data-t="setz" class="go">'+(alles?'Alles rein':S.hoch?'Erhöhen auf':'Setzen')+'<small>'+z(P.betrag)+'</small></button>'}
+  P.tasten.innerHTML=h;P.zahl.textContent=z(P.betrag);
+  P.tasten.querySelectorAll('button').forEach(function(b){b.onclick=function(){
+    if(performance.now()<P.sperre)return;var t=b.dataset.t;Ton.spiel(t==='passe'?'karte':'gib',{laut:.7});
+    c.zug(t==='setz'?{t:'setz',auf:P.betrag}:{t:t})}});
+}
+function handText(c){
+  var S=P.S,s=c.ich;if(s<0||S.ende)return'';
+  if(!S.chips[s]&&!S.tot[s]&&!S.hand[s].length)return'Du bist ausgeschieden und schaust zu.';
+  if(!S.hand[s].length)return'';
+  var k=S.hand[s].concat(S.brett),name=S.brett.length?REGELN.handName(REGELN.wert(k)):REGELN.handName(REGELN.wert(S.hand[s]));
+  return(S.raus[s]?'Gepasst · du hattest: ':'Deine Hand: ')+'<b>'+name+'</b>';
+}
+function bedienMalen(c){
+  var S=P.S,s=S.dran;
+  setz(P.blatt,handText(c));
+  if(!c.darf||S.ende){
+    P.sp=null;P.bedien.classList.add('aus');P.schluessel='';
+    var t=S.ende?'':c.name(s)+' überlegt <i></i><i></i><i></i>';
+    if(P.warte._h!==t){P.warte._h=t;P.warte.innerHTML=t?'<span class="pk-denkt">'+t+'</span>':''}
+    return;
+  }
+  P.bedien.classList.remove('aus');P.warte.innerHTML='';P.warte._h=null;
+  var sp=REGELN.spanne(S,s),key=S.nr+':'+S.str+':'+S.hoch+':'+s+':'+c.z;P.sp=sp;
+  if(P.schluessel!==key){
+    P.schluessel=key;P.sperre=performance.now()+(c.neu?0:380);
+    if(sp){var topf=REGELN.noetig(S,s);S.tot.forEach(function(x){topf+=x});
+      P.betrag=Math.max(sp.min,Math.min(sp.max,S.str?Math.round((S.bet[s]+REGELN.noetig(S,s)+topf*.5)/S.sb)*S.sb:sp.min))}
+  }
+  P.bedien.classList.toggle('ohne',!sp);
+  reglerStellen();tastenMalen();
+}
+
+function zeig(c){
+  P.ctx=c;P.bedienAus=bedienAus;
+  if(P.laeuft){if(c.S.nr>P.S.nr+1){P.timer.forEach(clearTimeout);fertig()}return}
+  var alt=P.S,neu=c.S;
+  if(alt&&!c.neu&&neu.erg&&(!alt.erg||alt.erg.nr!==neu.erg.nr)&&alt.nr===neu.erg.nr){zeigeErgebnis(alt,neu,c.letzt);return}
+  if(alt&&!c.neu&&neu.nr===alt.nr&&neu.brett.length>alt.brett.length&&P.V&&P.M){
+    /* neue Straße: erst wandern die Einsätze in den Topf */
+    var n=neu.n;neu.tot.forEach(function(v,s){var b=alt.bet[s]||(c.letzt&&c.letzt.s===s&&c.letzt.zug.t==='mit'?alt.hoch-alt.bet[s]:0);if(b)flug(betOrt(P.M,P.M.ort(ORT[n][(s-P.basis+n)%n])),P.topfOrt,b,0,3)});
+  }
+  P.S=neu;male(bild(neu,c.ich),!c.neu&&!!alt);bedienMalen(c);
+}
+
+return{
+  name:'Poker',kanal:'poker',pre:'pok_',
+  regeln:['Jeder bekommt zwei verdeckte Karten, fünf kommen offen in die Mitte. Es zählt die beste Hand aus fünf der sieben Karten.',
+    'Reihum setzt du: <b>passen</b>, <b>schieben</b>, <b>mitgehen</b> oder <b>erhöhen</b>. Du musst mindestens so viel drauflegen wie die letzte Erhöhung.',
+    'Gesetzt wird viermal: vor der Mitte, nach drei Karten, nach der vierten und nach der fünften.',
+    'Zwei Plätze zahlen vorab Pflichteinsätze. Sie steigen im Lauf des Turniers.',
+    'Wer alles setzt, kann nur so viel gewinnen, wie er selbst dabei hat. Den Rest holen sich die anderen aus dem Nebentopf.',
+    'Von oben: Straße in Farbe, Vierling, volles Haus, Farbe, Straße, Drilling, zwei Paare, Paar, höchste Karte.',
+    'Wer alle Chips hat, gewinnt. Sonst zählt nach der letzten Hand der größte Stapel. Gespielt wird nur mit Turnierchips.'],
+  optionen:[{k:'tempo',label:'Tempo',werte:[['normal','Gemütlich'],['schnell','Zügig'],['blitz','Blitz']]},
+    {k:'stapel',label:'Startstapel',werte:[[2000,'2.000'],[1000,'1.000'],[5000,'5.000']]}],
+  farben:FARBE,geheim:true,
+  /* Pause vor dem nächsten Computerzug: nach einer Hand so lange, bis man alles gesehen hat */
+  get tempo(){
+    var G=typeof H!=='undefined'&&H.G;if(!G||!G.S)return 900;var S=G.S,f={normal:1,schnell:.82,blitz:.65}[S.tempo]||1;
+    if(keinMensch(G))return S.frisch&&S.erg?900:200;
+    if(S.frisch&&S.erg)return dauer(S.erg)+1200;
+    var neueKarten=S.str>0&&S.sah.every(function(x){return x===null});
+    return Math.round((neueKarten?1800:1100)*f);
+  },
+  get endeNach(){var G=typeof H!=='undefined'&&H.G;return G&&G.S&&G.S.erg?dauer(G.S.erg)+300:900},
+  bau:function(feld){bau(feld)},
+  zeig:zeig,
+  text:function(c){
+    if(P.laeuft||c.ende)return' ';
+    if(c.darf)return REGELN.noetig(c.S,c.S.dran)>0?(c.name(c.dran)==='Du'?'Du bist dran':c.name(c.dran)+' ist dran')+': passen, mitgehen oder erhöhen?':(c.name(c.dran)==='Du'?'Du bist dran':c.name(c.dran)+' ist dran')+': schieben oder setzen?';
+    return' ';
+  },
+  meldung:function(S){return'Hand '+S.nr+'. Deine Karten sieht sonst niemand.'}
+};
+})();
+</script>
+<script src="brett-runde.js?v=2"></script><script>/* sechs Plätze: zwei weitere Computer */BR_BOTS.push('Lina','Omar');</script><script src="party.js?v=8"></script><script src="team.js?v=20"></script><script>los()</script></body></html>

@@ -60,6 +60,15 @@ BAU={
   },
   start:function(){return new Spur(1.2).stab(0,880,.7,.26).stab(0,659.25,.4,.2).raum(.35).ende(.34)},
   ruf:function(){return new Spur(1.8).stab(0,659.25,.6,.24).stab(.13,880,.6,.24).stab(.26,1108.73,.7,.42).raum(.45).ende(.34)},
+  /* Casino */
+  tick:function(){return new Spur(.05).papier(0,1,.0035,5200,1500).schlag(0,.5,900,500,.004).ende(.2)},
+  muenze:function(){return new Spur(.9).stab(0,1567.98,.5,.07).stab(.045,2093,.6,.2).papier(0,.5,.004,6000,2500).raum(.3).ende(.22)},
+  plopp:function(){return new Spur(.2).schlag(0,1,760,320,.022).ende(.24)},
+  knall:function(){return new Spur(1.5).papier(0,2,.16,1500,40).papier(.01,1.4,.05,4200,300).schlag(0,1.5,130,34,.2).raum(.4).ende(.6)},
+  zisch:function(){return new Spur(1.1).papier(0,1,.2,2600,300,.25).schlag(.05,.35,60,120,.3).ende(.3)},
+  hupe:function(){var s=new Spur(.42),i;for(i=0;i<s.n;i++){var t=i/SR,h=t<.16||t>.2&&t<.36?1:0,e=Math.min(1,(t<.18?t:t-.2)*60);s.a[i]=h*Math.max(0,e)*(Math.sin(6.283*392*t)+Math.sin(6.283*494*t)*.8+Math.sin(6.283*784*t)*.3)*.4}return s.ende(.2)},
+  rubbel:function(){return new Spur(.12).papier(0,1,.035,6500,2600,.2).papier(.03,.6,.02,3800,1500).ende(.16)},
+  quak:function(){var s=new Spur(.34),i,ph=0;[[0,.13],[.16,.15]].forEach(function(q){for(i=0;i<q[1]*SR;i++){var u=i/(q[1]*SR),f=330-90*u;ph+=f/SR;var z=(ph%1)*2-1,fo=Math.sin(6.283*1150*i/SR)*.5+.6;s.a[Math.floor(q[0]*SR)+i]+=z*fo*Math.sin(3.1416*Math.min(1,u*1.02))*.6}});return s.ende(.26)},
   frei:function(){return new Spur(1.2).stab(0,587.33,.5,.14).stab(.05,783.99,.5,.16).stab(.1,1174.66,.6,.26).raum(.4).ende(.26)}
 };
 /* Treffer auf dem Zielstapel: jeder weitere klingt eine Stufe höher */
