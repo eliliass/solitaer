@@ -1,0 +1,67 @@
+/* Pferderennen: Bahn oben, Wettzettel darunter */
+.cas-pf .ctitel{letter-spacing:-.03em}
+.pf{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px}
+.pf-bahn{position:relative;flex:1;min-height:0;border-radius:22px;overflow:hidden;background:linear-gradient(#3f7fc4,#9fd0ee 30%,#f4e3bd 42%);box-shadow:0 12px 26px #0008,0 0 0 2px var(--messing);isolation:isolate}
+.pf-bahn::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 30px #0006,inset 0 0 0 1px #0006;pointer-events:none;z-index:40}
+.pf-welt,.pf-vorn,.pf-pferde,.pf-staub{position:absolute;inset:0;overflow:hidden}.pf-vorn{z-index:20;pointer-events:none}
+.pf-eb{position:absolute;left:0;background-repeat:repeat-x;will-change:transform}
+.pf-rasen{box-shadow:inset 0 9px 14px #0006}
+.pf-start,.pf-ziel{position:absolute;left:0;will-change:transform}
+.pf-start u{position:absolute;left:0;top:0;bottom:0;width:9px;background:repeating-linear-gradient(#f7f2e6 0 10px,#b9b2a4 10px 12px);box-shadow:3px 0 6px #0007;transform-origin:50% 0;transition:transform .25s ease-in,opacity .25s}
+.pf-start.auf u{transform:scaleY(.08);opacity:.7}
+.pf-start b{position:absolute;left:-4px;top:-20px;font-size:12px;font-weight:850;background:#f7f2e6;color:#3a0f18;border-radius:8px;padding:2px 7px;box-shadow:0 3px 6px #0006}
+.pf-ziel u{position:absolute;left:-7px;top:0;bottom:0;width:14px;background:conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0) 0 0/14px 14px;box-shadow:0 0 8px #0006}
+.pf-ziel b{position:absolute;left:0;top:-4px;transform:translateX(-50%);font-size:14px;font-weight:900;color:#fff;background:linear-gradient(#d92d43,#8d1527);border:2px solid #ffe3a0;border-radius:10px;padding:2px 10px;box-shadow:0 4px 10px #0007}
+.pf-tier{position:absolute;left:0;top:0;overflow:hidden;will-change:transform}
+.pf-tier img{display:block;max-width:none;height:100%;will-change:transform}
+.pf-staub i{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(circle,#f0dcb4 0 30%,#c9a97480 55%,transparent 70%);opacity:0;z-index:5}
+.pf-nr{display:inline-grid;place-items:center;flex:none;width:24px;height:26px;border-radius:7px;font-style:normal;font-weight:900;font-size:14px;background:var(--a);color:var(--b);box-shadow:inset 0 0 0 1.5px var(--b),0 2px 4px #0008;text-shadow:0 1px 1px #0005}
+.pf-nr.kl{width:19px;height:20px;border-radius:6px;font-size:11.5px}
+/* Anzeige im Rennen */
+.pf-oben,.pf-meine{position:absolute;left:8px;right:8px;z-index:30;opacity:0;transition:opacity .3s;pointer-events:none}.pf.rennt .pf-oben,.pf.rennt .pf-meine{opacity:1}
+.pf-oben{top:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.pf-fuehrt{display:flex;align-items:center;gap:7px;min-height:28px;font-size:15px;font-weight:850;background:#10040ad0;border-radius:15px;padding:4px 12px 4px 5px;white-space:nowrap}.pf-fuehrt:empty{opacity:0}
+.pf-karte{position:relative;align-self:stretch;height:22px;border-radius:12px;background:#10040aa8;box-shadow:inset 0 0 0 1px #ffffff30}
+.pf-karte s{position:absolute;right:2px;top:2px;bottom:2px;width:7px;background:conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0) 0 0/7px 7px}
+.pf-karte .pf-nr{position:absolute;left:1px;top:1px;width:17px;height:20px;will-change:transform;font-size:11px}
+.pf-meine{bottom:8px;z-index:32;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.pf-meine span{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:850;background:#10040ad0;border-radius:13px;padding:3px 9px 3px 4px;transition:background .25s,color .25s}
+.pf-meine span.gut{background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a));color:var(--akzent-text,#2a1a00)}
+.pf-lupe{position:absolute;right:10px;top:8px;z-index:31;font-size:13px;font-weight:850;letter-spacing:.04em;background:#d92d43;border-radius:12px;padding:4px 11px;opacity:0;transition:opacity .2s}.pf.zeitlupe .pf-lupe{opacity:1}
+.pf-blitz{position:absolute;inset:0;background:#fff;opacity:0;z-index:35;pointer-events:none}
+/* Wettzettel */
+.pf-wetten{flex:none;display:flex;flex-direction:column;gap:4px}
+.pf.rennt .pf-wetten{display:none}
+.pf-kopf{display:flex;justify-content:space-between;align-items:center;min-height:20px;font-size:13px;font-weight:750;padding:0 4px}
+.pf-hist{display:flex;gap:4px;align-items:center}.pf-hist span{font-size:12px;opacity:.7;margin-right:2px}.pf-hist .pf-nr.kl{width:17px;height:18px;font-size:10.5px}
+.pf-liste{display:grid;gap:4px}
+.pf-zeile{display:grid;grid-template-columns:auto 54px minmax(0,1fr) 66px 66px;align-items:center;gap:5px;height:50px;padding:0 4px 0 5px;border-radius:14px;background:linear-gradient(#0005,#0003);box-shadow:inset 0 1px #ffffff17}
+.pf-bild{display:block;overflow:hidden;flex:none}.pf-bild img{display:block;max-width:none;height:100%}
+.pf-name b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+.pf-name small{display:block;height:5px;border-radius:3px;background:#0007;margin-top:5px;overflow:hidden}.pf-name u{display:block;height:100%;border-radius:3px;background:var(--a)}
+.cas .pf-zeile button{position:relative;height:42px;padding:0!important;border-radius:11px;line-height:1.05;background:linear-gradient(#ffffff2b,#ffffff12);box-shadow:inset 0 1px #ffffff40,0 3px 7px #0004}
+.pf-zeile button span{display:block;font-size:10.5px;font-weight:700;opacity:.75}.pf-zeile button b{display:block;font-size:16px;font-variant-numeric:tabular-nums;color:#ffe3a0}
+.cas .pf-zeile button.an{background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a));color:var(--akzent-text,#2a1a00)}.pf-zeile button.an b{color:inherit}
+.pf-zeile button em{position:absolute;right:-4px;top:-6px;min-width:24px;font-style:normal;font-size:11px;font-weight:900;line-height:19px;padding:0 5px;border-radius:11px;background:#c92238;color:#fff;box-shadow:0 0 0 1.5px #fff,0 3px 5px #0007;z-index:2}
+/* Siegerehrung */
+.pf-ehrung{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border-radius:22px;padding:8px;overflow:hidden;background:radial-gradient(80% 60% at 50% 45%,#6d2436,#2a0a14 75%,#17060c);box-shadow:inset 0 0 0 2px var(--messing),0 12px 26px #0008}
+.pf-ehrung h2{margin:0;font-size:22px;letter-spacing:-.02em;line-height:1.1;color:#ffe59a}.pf-ehrung h2 small{display:block;font-size:14px;color:#fff;opacity:.85;font-weight:650;margin-top:2px}
+.pf-mitte{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0}
+.pf-foto{position:relative;flex:none;overflow:hidden;border:5px solid #f4ead2;border-bottom-width:7px;border-radius:5px;box-sizing:content-box;box-shadow:0 10px 22px #000a;transform:rotate(-1.5deg);background:repeating-linear-gradient(90deg,#8a6b43 0 3px,#937348 3px 6px)}
+.pf-foto>div{position:absolute}.pf-foto s{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#ff2d45;box-shadow:0 0 6px #ff2d45;z-index:9}
+.pf-foto>span{position:absolute;left:5px;top:4px;z-index:10;font-size:11px;font-weight:850;background:#000a;border-radius:6px;padding:2px 7px}
+.pf-podest{display:flex;align-items:flex-end;justify-content:center;gap:4px}
+.pf-podest>div{display:flex;flex-direction:column;align-items:center;width:clamp(92px,29vw,122px)}
+.pf-podest>div>div{width:100%;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 3px;border-radius:9px 9px 3px 3px;margin-top:-3px}
+.pf-podest b{font-size:21px;font-weight:900;line-height:1}.pf-podest small{font-size:11.5px;font-weight:750;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+.pf-podest .p1>div{height:82px;background:linear-gradient(#ffe58a,#c8901c);color:#2a1a00}.pf-podest .p2>div{height:66px;background:linear-gradient(#f0f2f6,#8d94a4);color:#1c1d26}.pf-podest .p3>div{height:64px;justify-content:flex-start;background:linear-gradient(#eeae7a,#8a4c22);color:#220f03}
+.pf-podest .p3 b{font-size:16px}.pf-podest .p3>div{padding:3px}
+.pf-erg{font-size:15px;font-weight:700;background:#0007;border-radius:16px;padding:6px 14px}.pf-erg b{color:#ffe59a;font-size:20px}
+.pf-ehrung.quer .pf-mitte{flex-direction:row;gap:16px;align-items:center}
+/* kleine Handys: enger, Pferdebildchen weg, Bahn als Streifen */
+@media (max-height:700px){.pf{gap:5px}.pf-zeile{height:42px;gap:4px}.cas .pf-zeile button{height:40px}.pf-liste{gap:2px}.pf-kopf{min-height:18px}.pf-zeile button b{font-size:15px}.pf-ehrung{gap:5px}.pf-ehrung h2{font-size:18px}.pf-ehrung h2 small{font-size:12px}.pf-mitte{gap:5px}.pf-podest .p1>div{height:70px}.pf-podest .p2>div{height:62px}.pf-podest .p3>div{height:60px}.pf-podest>div>div{padding:3px;gap:0}.pf-podest small{font-size:11px}.pf-podest b{font-size:16px}.pf-erg{padding:4px 10px;font-size:13px}.pf-erg b{font-size:16px}}
+@media (max-width:374px){.pf-zeile{grid-template-columns:auto 42px minmax(0,1fr) 62px 62px}.pf-zeile .pf-bild{transform:scale(.8);transform-origin:0 50%}.pf-name b{font-size:12px}}
+@media(min-width:700px) and (min-height:800px){.pf{gap:14px}.pf-zeile{grid-template-columns:auto 76px minmax(0,1fr) 110px 110px;height:66px;gap:10px;padding:0 8px}.cas .pf-zeile button{height:52px}.pf-zeile .pf-bild{zoom:1.35}.pf-name b{font-size:19px}.pf-zeile button span{font-size:13px}.pf-zeile button b{font-size:21px}.pf-kopf{font-size:17px}.pf-nr{width:30px;height:33px;font-size:18px}.pf-fuehrt{font-size:21px}.pf-meine span{font-size:18px}.pf-ehrung h2{font-size:34px}.pf-ehrung h2 small{font-size:19px}.pf-erg{font-size:21px}.pf-erg b{font-size:28px}.pf-podest>div{width:180px}.pf-podest small{font-size:16px}.pf-podest b{font-size:28px}.pf-podest .p1>div{height:124px}.pf-podest .p2>div{height:104px}.pf-podest .p3>div{height:92px}.pf-podest .p3 b{font-size:22px}.pf-mitte{gap:24px}}
+/* breit (iPad quer): Bahn links, Zettel rechts */
+@media(min-width:900px) and (min-height:501px) and (orientation:landscape){.pf{flex-direction:row;gap:16px}.pf-wetten{width:420px;justify-content:center}.pf-zeile{grid-template-columns:auto 60px minmax(0,1fr) 84px 84px;height:64px}.cas .pf-zeile button{height:50px}}
+/* Handy quer: Zettel in zwei Spalten, die Bahn kommt erst zum Rennen */
+@media (max-height:500px) and (orientation:landscape){.pf-wetten{flex:1;min-height:0;justify-content:center}.pf:not(.rennt) .pf-bahn{display:none}.pf-liste{grid-template-columns:1fr 1fr;gap:8px 8px}.pf-zeile{grid-template-columns:auto minmax(0,1fr) 54px 54px;height:74px;gap:4px}.pf-zeile .pf-bild{display:none}.cas .pf-zeile button{height:52px}.pf-name b{font-size:12.5px;white-space:normal;line-height:1.1}.pf-ehrung{gap:3px;padding:4px}.pf-ehrung h2{font-size:16px}.pf-ehrung h2 small{display:inline;margin-left:8px;font-size:12px}.pf-podest>div{width:80px}.pf-podest .p1>div{height:66px}.pf-podest .p2>div{height:58px}.pf-podest .p3>div{height:56px}.pf-podest>div>div{padding:2px;gap:0}.pf-podest b{font-size:14px}.pf-podest .pf-nr.kl{height:17px}.pf-podest small{font-size:10.5px}.pf-erg{padding:3px 10px;font-size:13px}.pf-erg b{font-size:15px}.pf-fuehrt{font-size:13px}}

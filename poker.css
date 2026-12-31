@@ -95,3 +95,5 @@
 @media(prefers-reduced-motion:reduce){.pk-k,.pk-w,.pk-s,.pk-geber{transition:opacity .2s}}
 /* Aufstellung mit sechs Plätzen enger */
 .zsitze.n5,.zsitze.n6{gap:4px}.lobby .zsitze.n6 .zs{padding:10px 1px 8px}.zsitze.n6 .zs i{width:42px;height:42px;font-size:18px}.zsitze.n6 .zs b{font-size:11.5px}.zsitze.n6 .zs em{width:18px;height:18px;font-size:14px}
+/* Das Topfschild behält seine eigene Breite und bleibt so in der Mitte */
+.pk-raum>.pk-topf>*{position:relative;left:auto;top:auto;flex:none}.pk-topf small{white-space:normal;max-width:min(46vw,260px);margin:1px auto 0;line-height:1.25}

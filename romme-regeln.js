@@ -1,7 +1,8 @@
 /* Rommé: reine Spiellogik, ohne Anzeige. Zwei Blätter mit je drei Jokern (110 Karten), 13 Karten je Spieler.
    Karte {s,r}: s = Farbe 0 bis 3 (Pik, Herz, Karo, Kreuz), 4 = Joker. r = Rang 1 bis 13 (Joker 14), dazu 20 je weiterem Exemplar. */
 var REGELN=(function(){
-  var T={blick:8,nah:1,ch:.3,d:12,eile:.6,geschenk:6,anl:1,nimm:99,offk:.5};
+  /* Gewichte für die stärkste Stufe, per Simulation gegen die mittlere abgestimmt */
+  var T={blick:8,ch:.3,d:12,eile:.6,geschenk:6,anl:1,offk:.5};
   var JE=13,MAXZUG=90,MAXRUNDEN=24,MAXMISCH=2;
   function mischen(d){for(var i=d.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=d[i];d[i]=d[j];d[j]=t}return d}
   function kid(c){return c.s+'-'+c.r}
@@ -367,7 +368,7 @@ var REGELN=(function(){
     var weg=stufe>2?gesehen(S,p):null,nach=(p+1)%S.n;
     kann.forEach(function(c){
       var w;
-      w=naehe(h,c)*(offen&&stufe>2?T.nah:1)+(drin[kid(c)]?10:0)+(offen?-kosten(c)*(stufe>2?T.offk:.25):kosten(c)*.1)+Math.random()*.5;
+      w=naehe(h,c)+(drin[kid(c)]?10:0)+(offen?-kosten(c)*(stufe>2?T.offk:.25):kosten(c)*.1)+Math.random()*.5;
       if(S.melds.some(function(m){return anlegen(m,[c])}))w+=1.5;
       if(stufe>2){
         /* zusätzlich: zählen, wie viele passende Karten noch im Spiel sein können */
@@ -401,18 +402,13 @@ var REGELN=(function(){
     if(nach&&nach.n-(vor?vor.n:0)>1)return true;
     return S.melds.some(function(m){return anlegen(m,[c])||tauschbar(m,c)});
   }
-  /* die offene Karte gezielt holen, wenn sie viel besser passt als der Durchschnitt der Hand */
-  function hilft(S,p){
-    var c=S.ablage[S.ablage.length-1],h=S.hands[p];
-    return S.offen[p]&&!joker(c)&&chancen(h,c,gesehen(S,p))>=T.nimm;
-  }
   function botZug(S,stufe){
     if(S.phase==='pause')return{t:'weiter'};
     var p=S.turn,h=S.hands[p],offen=S.offen[p],b,l,i;
     if(!S.gezogen){
       if(S.ablage.length){
         if(stufe===1){if(Math.random()<.12&&darfNehmen(S,p))return{t:'nimm'}}
-        else if(S.verzicht!==kid(S.ablage[S.ablage.length-1])&&(lohnt(S,p)||stufe>2&&hilft(S,p))&&darfNehmen(S,p))return{t:'nimm'};
+        else if(S.verzicht!==kid(S.ablage[S.ablage.length-1])&&lohnt(S,p)&&darfNehmen(S,p))return{t:'nimm'};
       }
       return{t:'zieh'};
     }
@@ -439,7 +435,7 @@ var REGELN=(function(){
     var z=botZug(S,stufe||2);return z;
   }
 
-  return{_T:T,min:2,max:4,standard:2,start:start,dran:dran,zuege:zuege,tue:tue,ende:ende,bot:bot,
+  return{min:2,max:4,standard:2,start:start,dran:dran,zuege:zuege,tue:tue,ende:ende,bot:bot,
     /* für die Anzeige und die Prüfung */
     kid:kid,rang:rang,joker:joker,kosten:kosten,ordnen:ordnen,anlegen:anlegen,tauschbar:tauschbar,beste:beste,raus:raus,darfNehmen:darfNehmen,darfAb:darfAb,anlegbar:anlegbar};
 })();

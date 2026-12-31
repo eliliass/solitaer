@@ -10,7 +10,7 @@ var SPIELE={
   'umschreib.html':[4,8],'funk.html':[2,8],'schaetz.html':[1,8],'werbin.html':[1,8],
   'tawla.html':[1,2],'rauswurf.html':[1,4],'domino.html':[1,4],
   'monopoly.html':[1,4],'schach.html':[1,2],'dame.html':[1,2],'muehle.html':[1,2],'leitern.html':[1,4],'halma.html':[1,4],
-  'kniffel.html':[1,4],'vier.html':[1,2],'schiffe.html':[1,2],'reversi.html':[1,2],'kiezkampf.html':[1,4],'skat.html':[1,3],'flickenland.html':[1,4],'paare.html':[1,4],'wortwerk.html':[1,4],'bombe.html':[2,8]
+  'kniffel.html':[1,4],'vier.html':[1,2],'schiffe.html':[1,2],'reversi.html':[1,2],'poker.html':[1,6],'speed.html':[1,2],'romme.html':[1,4],'elbland.html':[1,4],'kiezkampf.html':[1,4],'skat.html':[1,3],'flickenland.html':[1,4],'paare.html':[1,4],'wortwerk.html':[1,4],'bombe.html':[2,8]
 };
 var STUFEN=['Leicht','Mittel','Schwer'];
 function lies(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}

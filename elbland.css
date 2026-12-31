@@ -30,7 +30,7 @@ button.elb-eck{position:absolute;z-index:2;display:flex;flex-direction:column;al
 .elb-wk .s1{transform:translateZ(calc(var(--d)/2))}.elb-wk .s1 u.an{background:#b81f2c}
 .elb-wk .s2{transform:rotateY(90deg) translateZ(calc(var(--d)/2))}.elb-wk .s3{transform:rotateX(90deg) translateZ(calc(var(--d)/2))}
 .elb-wk .s4{transform:rotateX(-90deg) translateZ(calc(var(--d)/2))}.elb-wk .s5{transform:rotateY(-90deg) translateZ(calc(var(--d)/2))}.elb-wk .s6{transform:rotateY(180deg) translateZ(calc(var(--d)/2))}
-.elb-summe{position:absolute;z-index:2;right:calc(clamp(26px,calc(var(--s)*.082),48px)*2 + 24px);bottom:4px;min-width:34px;height:34px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(#fffaf0,#e8d5a8);color:#3a2414;font:800 19px/1 Georgia,serif;box-shadow:0 4px 10px #0007;opacity:0}
+.elb-summe{position:absolute;z-index:2;right:12px;bottom:calc(clamp(26px,calc(var(--s)*.082),48px) + 14px);min-width:32px;height:32px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(#fffaf0,#e8d5a8);color:#3a2414;font:800 18px/1 Georgia,serif;box-shadow:0 4px 10px #0007;opacity:0}
 .elb-summe.auf{opacity:1}.elb-summe.sieben{background:linear-gradient(#7fd0ff,#2b7fc4);color:#fff}
 /* Spieler oben */
 .br-elbland .br-leute{gap:5px}
@@ -47,7 +47,7 @@ button.elb-res{position:relative;flex:1 1 0;min-width:0;height:62px;padding:3px 
 .elb-res .elb-ico,.elb-res .elb-blatt-ico{width:28px;height:28px;flex:none}
 .elb-res b{position:absolute;right:-1px;top:-5px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:#2c1a0e;color:#fff;font:800 13px/20px -apple-system,system-ui,sans-serif;box-shadow:0 0 0 1.5px #fff8;text-align:center}
 .elb-res small{font:700 10px/13px -apple-system,system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #0008;letter-spacing:.01em}
-button.elb-res.akt{--t:#7a4fc0}
+button.elb-res.elb-akt{--t:#7a4fc0}
 button.elb-res.null{filter:saturate(.35) brightness(.72)}button.elb-res.null b{display:none}
 .elb-hand.abwurf button.ab{animation:elbab 1s ease-in-out infinite}@keyframes elbab{50%{transform:translateY(-6px)}}
 .elb-leer{align-self:center;margin:0;opacity:.65;font-size:13px}
@@ -65,7 +65,7 @@ button.elb-res.null{filter:saturate(.35) brightness(.72)}button.elb-res.null b{d
 .elb-ansage em{font-style:normal;font-weight:800;font-size:19px}.elb-ansage svg{width:22px;height:22px;flex:none;vertical-align:middle}
 .elb-ansage .elb-gross{display:block;width:86px;height:68px;border-radius:9px;overflow:hidden;box-shadow:0 0 0 2px #f0e2bd;flex:none}.elb-ansage .elb-gross svg{width:100%;height:100%}
 /* Fenster */
-.elb-fen{position:absolute;inset:0;z-index:18;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;pointer-events:none}
+.elb-fen{position:absolute;inset:-8px;padding:8px;z-index:18;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;pointer-events:none}
 .elb-fen.auf{pointer-events:auto;background:#0006}
 .elb-blatt{width:min(440px,100%);max-height:96%;overflow:auto;overscroll-behavior:contain;padding:12px 10px 10px;border-radius:22px;background:color-mix(in srgb,var(--blatt,#24070f) 97%,transparent);box-shadow:0 -10px 40px #000a,inset 0 1px #fff3;text-align:center}
 .elb-blatt h3{margin:0;font-size:19px}.elb-kopf{margin-bottom:8px}.elb-kopf p{margin:3px 0 0;font-size:13px;opacity:.75}
@@ -108,8 +108,11 @@ button.elb-bauz:disabled{opacity:.42}
 }
 /* quer: Brett links, alles andere rechts daneben */
 @media(orientation:landscape) and (min-width:700px){
+  #app{max-width:1100px}
   .szene>.br-elbland{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto auto auto auto minmax(0,1fr);grid-template-areas:"feld leute" "feld hand" "feld info" "feld fuss" "feld .";column-gap:14px;row-gap:10px;align-items:start}
   .br-elbland .br-feld{grid-area:feld;align-self:stretch;height:100%}.br-elbland .br-leute{grid-area:leute;flex-wrap:wrap}.br-elbland .br-leute .br-wer{flex:1 1 40%;padding:8px}
   .elb-hand{grid-area:hand}.br-elbland .br-info{grid-area:info}.br-elbland .br-fuss{grid-area:fuss}.br-elbland .br-fuss button{flex:1 1 40%}
   .elb-ansage{right:334px}
 }
+
+@media(max-height:700px) and (orientation:portrait){.elb-wuerfel{--d:22px;gap:6px;right:2px}.elb-summe{right:6px;bottom:36px;min-width:28px;height:28px;font-size:15px}}

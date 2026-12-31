@@ -302,7 +302,7 @@ var REGELN=(function(){
         if(S.fi>=S.folge.length){
           S.fi=S.folge.length-1;S.ph='wurf';S.am=0;S.zug=0;
           /* zu zweit bekommt, wer als Zweites zieht, eine Karte als Ausgleich */
-          if(S.n===2){var wenig=0;for(i=1;i<5;i++)if(S.res[1][i]<S.res[1][wenig])wenig=i;S.res[1][wenig]++;ev.push(['ausgleich',1,wenig])}
+          if(S.n===2){var wenig=zufall(5);S.res[1][wenig]++;ev.push(['ausgleich',1,wenig])}
         }
         return fertig();
       }

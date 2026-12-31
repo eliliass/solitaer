@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Rommé – Spieleabend</title>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="party.css?v=4"><link rel="stylesheet" href="brett-runde.css?v=2"><link rel="stylesheet" href="romme.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
+<script src="ton.js?v=4"></script><script src="konto.js?v=15"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=4"></script><script src="romme-regeln.js?v=1"></script>
+<script>
+/* Rommé: nur die Anzeige. Die Regeln stehen in romme-regeln.js.
+   Jede sichtbare Karte ist genau ein Element und wandert per transform an ihren neuen Platz. */
+var BRETT=(function(){
+  var R=REGELN,kid=R.kid,SYM=['♠','♥','♦','♣'],RANG={1:'A',11:'J',12:'Q',13:'K'},RW={1:'Ass',11:'Bube',12:'Dame',13:'König'},FW=['Pik','Herz','Karo','Kreuz'];
+  var C=null,M=null;
+  var SORT=(function(){try{return localStorage.getItem('rom_sort')||'farbe'}catch(e){return'farbe'}})();
+  var DEFS='<svg width="0" height="0" style="position:absolute" aria-hidden="true">'+CARD_DEFS.replace(/^<svg[^>]*>|<\/svg>$/g,'').replace(/id="s(\d)"/g,'id="rs$1"')+
+    '<linearGradient id="rn1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a77be8"/><stop offset="1" stop-color="#47218a"/></linearGradient>'+
+    '<linearGradient id="rn2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset="1" stop-color="#c37a10"/></linearGradient>'+
+    '<linearGradient id="rn3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fd8cf"/><stop offset="1" stop-color="#11706f"/></linearGradient>'+
+    '<radialGradient id="rn4" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff6c4"/><stop offset="1" stop-color="#b9780c"/></radialGradient>'+
+    '<radialGradient id="rn5" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fffaf2"/><stop offset="1" stop-color="#e8c9a6"/></radialGradient></svg>';
+  /* selbst gezeichnete Narrenkappe: drei Zipfel mit Schellen, darunter ein lachendes Gesicht */
+  var NARR='<svg class="narr" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" style="fill:none">'+
+    '<path d="M26 54C20 34 12 28 6 34C10 18 30 14 40 34Z" fill="url(#rn1)"/><path d="M74 54C80 34 88 28 94 34C90 18 70 14 60 34Z" fill="url(#rn3)"/><path d="M30 52C36 30 40 14 56 6C54 16 66 30 70 52Z" fill="url(#rn2)"/>'+
+    '<circle cx="50" cy="66" r="21" fill="url(#rn5)"/><path d="M40 62q3 -4 7 0M53 62q4 -4 7 0" stroke="#3a1d10" stroke-width="2.6" stroke-linecap="round"/><path d="M39 72q11 12 22 0q-11 4 -22 0Z" fill="#b01f3a"/><circle cx="37" cy="69" r="3.6" fill="#ff7a8a" opacity=".55"/><circle cx="63" cy="69" r="3.6" fill="#ff7a8a" opacity=".55"/>'+
+    '<path d="M27 50Q50 40 73 50L71 58Q50 49 29 58Z" fill="url(#rn4)"/><path d="M26 84L38 79L44 90L50 80L56 90L62 79L74 84L66 96H34Z" fill="url(#rn1)"/>'+
+    '<g fill="url(#rn4)" stroke="#7a4c05" stroke-width=".8"><circle cx="6" cy="36" r="6"/><circle cx="94" cy="36" r="6"/><circle cx="57" cy="7" r="6"/></g></svg>';
+  function sym(s,kl){return'<svg class="'+kl+'" viewBox="0 0 100 100" aria-hidden="true"><use href="#rs'+s+'"/></svg>'}
+  function gesicht(c){
+    if(c.s===4)return NARR+'<u class="als" style="text-decoration:none"></u><em class="jt">JOKER</em>';
+    var r=R.rang(c),t=RANG[r]||r;
+    if(r>10)return'<span class="bild" style="background-position:'+((r-1)/12*100).toFixed(3)+'% '+(c.s/3*100).toFixed(3)+'%"></span><span class="eck"><b>'+t+'</b>'+sym(c.s,'ks')+'</span>';
+    return'<b>'+t+'</b>'+sym(c.s,'ks')+sym(c.s,'kg');
+  }
+  function kname(c){return c.s===4?'Joker':FW[c.s]+' '+(RW[R.rang(c)]||R.rang(c))}
+  function wortKarte(k){var a=k.split('-');return kname({s:+a[0],r:+a[1]})}
+  function sortiert(h){
+    if(SORT==='farbe')return h.slice();
+    function v(c){return c.s===4?99:R.rang(c)===1?14:R.rang(c)}
+    return h.slice().sort(function(a,b){return v(a)-v(b)||a.s-b.s||a.r-b.r});
+  }
+  function meineHand(){return C.ich>=0?C.S.hands[C.ich]:[]}
+  function wahl(){return meineHand().filter(function(c){return M.wahl[kid(c)]})}
+  function dran(){return C.darf&&C.S.phase==='spiel'&&C.ich===C.S.turn}
+
+  /* ---------- Aufbau ---------- */
+  function bau(el,S){
+    el.innerHTML=DEFS+'<div class="rom"><div class="rom-filz"></div><div class="rom-unter"></div><div class="rom-karten"></div></div>';
+    var w=el.firstElementChild.nextElementSibling;
+    M={w:w,filz:w.querySelector('.rom-filz'),unter:w.querySelector('.rom-unter'),lage:w.querySelector('.rom-karten'),k:{},wahl:{},id:-1,sig:'',timer:[]};
+    M.lage.addEventListener('pointerdown',function(e){var k=e.target.closest('.rk');if(k&&k.classList.contains('tipp')){e.preventDefault();tipp(k.dataset.k)}});
+    M.unter.addEventListener('pointerdown',function(e){var t=e.target.closest('[data-m],[data-ab]');if(!t)return;e.preventDefault();if(t.dataset.ab!==undefined)ablegen();else anlegen(+t.dataset.m)});
+  }
+  /* ---------- Maße ---------- */
+  function masse(n){
+    var W=M.w.clientWidth,H=M.w.clientHeight;
+    var cw=Math.floor(Math.min(92,(W-8)/6.6,H/7)),ch=Math.round(cw*1.42),reihen=n>8&&(W-8)/n<cw*.68?2:1;
+    var handH=ch+(reihen>1?ch*.6:0)+ch*.2+4,mitte=ch+22;
+    return{W:W,H:H,cw:cw,ch:ch,reihen:reihen,handY:H-ch-3,stapelY:H-handH-mitte,filzH:H-handH-mitte-8};
+  }
+  function handPlatz(i,n,L){
+    var hinten=L.reihen>1?Math.ceil(n/2):0,vorn=i>=hinten,cnt=vorn?n-hinten:hinten,j=vorn?i-hinten:i,per=Math.max(n-hinten,hinten);
+    var p=Math.min(L.cw*1.04,(L.W-6-L.cw)/Math.max(1,per-1));
+    return{x:L.W/2+(j-(cnt-1)/2)*p-L.cw/2,y:L.handY-(vorn?0:L.ch*.6),s:1,z:(vorn?300:200)+j};
+  }
+  /* Meldungen in Reihen packen, so groß wie es der Platz erlaubt */
+  function packen(liste,L){
+    var s,breit=L.W-22,hoch=L.filzH-16;
+    for(s=Math.min(1,hoch/L.ch);;s-=.025){
+      var mw=L.cw*s,mh=L.ch*s,p=mw*.52,rh=[{b:-6,l:[]}];
+      liste.forEach(function(e){
+        var w=mw+(e.m.cards.length-1)*p+4,r=rh[rh.length-1];
+        if(r.l.length&&r.b+6+w>breit){r={b:-6,l:[]};rh.push(r)}
+        r.l.push({e:e,w:w});r.b+=6+w;
+      });
+      if(rh.length*(mh+10)<=hoch||s<=.3)return{s:s,mw:mw,mh:mh,p:p,reihen:rh};
+    }
+  }
+  /* Stelle eines Platzes (Name oben) in den Maßen des Tisches */
+  function sitzOrt(s){
+    var e=C.el.parentNode.querySelectorAll('.br-wer')[s],a=M.w.getBoundingClientRect();
+    if(!e)return{x:a.width/2,y:-40};var r=e.getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2};
+  }
+  function funken(x,y,col,n){
+    if(!T||!T.S)return;var a=M.w.getBoundingClientRect(),b=app.getBoundingClientRect();x+=a.left-b.left;y+=a.top-b.top;
+    T.S.ring(x,y,10,70,col,{lw:4});T.S.sparks(x,y,n||20,col,460);
+  }
+
+  /* ---------- Soll-Bild ---------- */
+  function zeig(ctx){
+    C=ctx;var S=ctx.S,ich=ctx.ich,h=ich>=0?sortiert(S.hands[ich]):[],l=S.last||{};
+    var L=masse(h.length),neuStand=S.id!==M.id,animiere=!ctx.neu&&neuStand,geben=neuStand&&l.t==='geben'&&!ctx.neu;
+    var blick=M.blick!==ich;M.blick=ich;M.id=S.id;
+    M.w.style.setProperty('--cw',L.cw+'px');M.w.style.setProperty('--ch',L.ch+'px');M.filz.style.height=L.filzH+'px';
+    var bin=dran(),Z={},i;
+    Object.keys(M.wahl).forEach(function(k){if(!h.some(function(c){return kid(c)===k}))delete M.wahl[k]});
+    var sel=wahl();
+    /* Stapel und Ablage */
+    var sx=L.W/2-L.cw*1.45,ax=L.W/2+L.cw*.45,sy=L.stapelY;
+    for(i=0;i<Math.min(3,S.stapel.length);i++)Z['d'+i]={x:sx-i*1.5,y:sy-i*2.5,s:1,z:10+i,zu:true,tipp:bin&&!S.gezogen&&i===Math.min(3,S.stapel.length)-1,ruf:bin&&!S.gezogen&&i===Math.min(3,S.stapel.length)-1};
+    var ab=S.ablage.slice(-3);
+    ab.forEach(function(c,j){var x=ab.length-1-j;Z[kid(c)]={c:c,x:ax+x*L.cw*.22,y:sy-(x?1:2),s:1,z:30+j,tipp:bin&&!x,r:x?x*5:-2}});
+    /* Meldungen */
+    var liste=S.melds.map(function(m,i){return{m:m,i:i}}).sort(function(a,b){return a.m.o-b.m.o||a.i-b.i});
+    var P=packen(liste,L),boxen=[],z=40,y=10+Math.max(0,(L.filzH-16-P.reihen.length*(P.mh+10))/2);
+    var ziele=zielListe(sel);
+    P.reihen.forEach(function(r){
+      var x=(L.W-r.b)/2;
+      r.l.forEach(function(q){
+        var m=q.e.m;
+        m.cards.forEach(function(c,j){
+          var als='';if(c.s===4){if(m.typ==='s')als=String(RANG[m.r]||m.r);else{var v=m.lo+j;als=String(v===14?'A':RANG[v]||v)+SYM[m.s]}}
+          Z[kid(c)]={c:c,x:x+2+j*P.p,y:y+3,s:P.s,z:z++,als:als,alsRot:m.typ==='f'&&(m.s===1||m.s===2),tipp:bin,meld:q.e.i};
+        });
+        boxen.push({i:q.e.i,o:m.o,x:x,y:y,w:q.w,h:P.mh+7,ziel:ziele.indexOf(q.e.i)>=0});x+=q.w+6;
+      });
+      y+=P.mh+10;
+    });
+    /* eigene Hand */
+    var tip={};
+    if(ich>=0&&S.phase==='spiel'){var b=R.beste(S.hands[ich],{viele:S.offen[ich]});if(b)b.g.forEach(function(g){g.forEach(function(k){tip[k]=1})});M.bereit=b?b.pts:0;
+      if(!S.offen[ich]){var p=R.raus(S.hands[ich],S.erst);M.kannRaus=p;if(p){tip={};p.g.forEach(function(g){g.forEach(function(k){tip[k]=1})})}}else M.kannRaus=null}
+    h.forEach(function(c,i){
+      var k=kid(c),q=handPlatz(i,h.length,L);q.c=c;q.tipp=true;q.hand=true;if(M.wahl[k]){q.y-=L.ch*.18;q.sel=true}
+      if(S.neu===k&&S.turn===ich&&S.gezogen)q.neu=true;q.tip=!!tip[k];Z[k]=q;
+    });
+    male(Z,L,geben,animiere,blick);
+    tisch(S,L,boxen,sx,ax,sy,bin,sel);
+    if(animiere)effekte(S,l,L,boxen,ax,sy,sx);
+  }
+  function setzt(e,x,y,s,r){e.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) scale('+s.toFixed(3)+') rotate('+(r||0)+'deg)'}
+  function male(Z,L,geben,animiere,blick){
+    var k,hn=0,l=C.S.last||{};
+    M.timer.forEach(clearTimeout);M.timer=[];
+    for(k in Z){
+      var z=Z[k],e=M.k[k],frisch=!e,warte=0;
+      if(frisch){
+        e=M.k[k]=document.createElement('div');e.className='rk';e.dataset.k=k;
+        e.innerHTML='<i class="hi"></i>'+(z.c?'<i class="vo">'+gesicht(z.c)+'</i>':'');
+        if(z.c){e.setAttribute('role','button');e.setAttribute('aria-label',kname(z.c))}
+      }
+      var kl='rk'+(z.c&&(z.c.s===1||z.c.s===2)?' rot':'')+(z.c&&z.c.s===4?' jok':'')+(z.zu?' zu':'')+(z.tipp?' tipp':'')+(z.sel?' sel':'')+(z.neu?' neu':'')+(z.tip?' tip':'')+(z.ruf?' ruf':'');
+      if(geben&&z.hand)warte=(hn++)*55+120;
+      if(frisch){
+        /* wo kommt die Karte her */
+        var von=null,dreh=false;
+        if(geben&&z.hand){von={x:L.W/2-L.cw/2,y:L.stapelY};dreh=true}
+        else if(animiere&&z.c){
+          if(z.hand&&(l.t==='zieh'||l.t==='tausch')&&l.p===C.ich){von={x:L.W/2-L.cw*1.45,y:L.stapelY};dreh=l.t==='zieh'}
+          else if(!z.hand&&l.p!==C.ich&&(l.t==='leg'||l.t==='an'||l.t==='tausch'||l.t==='ab')){var o=sitzOrt(l.p);von={x:o.x-L.cw*.2,y:o.y-L.ch*.2,s:.4}}
+        }
+        M.lage.appendChild(e);
+        if(von&&!REDUCE){
+          e.style.transition='none';e.className=kl+(dreh?' zu':'');setzt(e,von.x,von.y,von.s||1,0);e.style.zIndex=500+hn;void e.offsetWidth;e.style.transition='';
+        }else{e.style.transition='none';e.className=kl;setzt(e,z.x,z.y,z.s,z.r);e.style.zIndex=z.z;void e.offsetWidth;e.style.transition=''}
+      }else if(e._neuWarte)kl+='';
+      var als=e.querySelector('.als');if(als){als.textContent=z.als||'';als.className='als'+(z.alsRot?' rot':'')}
+      (function(e,z,kl,warte,frisch){
+        function los(){
+          e.className=kl;setzt(e,z.x,z.y,z.s,z.r);
+          var hoch=e._ort&&Math.abs(e._ort-z.y)>L.ch*.8||frisch&&(geben||animiere);
+          if(hoch&&!REDUCE){e.style.zIndex=600+z.z;M.timer.push(setTimeout(function(){e.style.zIndex=z.z},430))}else e.style.zIndex=z.z;
+          e._ort=z.y;e.style.opacity=1;
+        }
+        if(warte&&!REDUCE){e.style.opacity=frisch?0:1;M.timer.push(setTimeout(function(){e.style.opacity=1;los();if(z.hand&&hn<20)Ton.spiel('gib',{laut:.5})},warte))}else los();
+      })(e,z,kl,warte,frisch);
+    }
+    for(k in M.k)if(!Z[k]){
+      var x=M.k[k];delete M.k[k];
+      if(animiere&&!blick&&k.charAt(0)!=='d'&&!REDUCE&&l.p!==C.ich&&l.t!=='geben'){var o2=sitzOrt(l.p);x.className='rk';x.style.zIndex=600;setzt(x,o2.x-L.cw*.2,o2.y-L.ch*.2,.4,0)}
+      x.style.pointerEvents='none';x.style.opacity=0;(function(x){setTimeout(function(){x.remove()},450)})(x);
+    }
+  }
+  /* verdeckte Karte fliegt: Zug der anderen */
+  function geist(vx,vy,nx,ny,s){
+    if(REDUCE)return;var e=document.createElement('div');e.className='rk zu';e.innerHTML='<i class="hi"></i>';e.style.zIndex=700;e.style.transition='none';setzt(e,vx,vy,1,0);M.lage.appendChild(e);void e.offsetWidth;e.style.transition='';
+    setzt(e,nx,ny,s,14);setTimeout(function(){e.style.opacity=0},300);setTimeout(function(){e.remove()},600);
+  }
+  function effekte(S,l,L,boxen,ax,sy,sx){
+    var fremd=l.p!==C.ich;
+    if(l.t==='zieh'){if(fremd){var o=sitzOrt(l.p);geist(sx,sy,o.x-L.cw*.2,o.y-L.ch*.2,.4)}Ton.spiel('gib',{laut:.7})}
+    else if(l.t==='nimm'||l.t==='zurueck')Ton.spiel('gib',{laut:.8});
+    else if(l.t==='ab')M.timer.push(setTimeout(function(){Ton.spiel('karte',{laut:.7})},240));
+    else if(l.t==='leg'||l.t==='an'||l.t==='tausch'){
+      var b=boxen.filter(function(b){return b.i===l.m})[0];
+      M.timer.push(setTimeout(function(){
+        Ton.spiel(l.erst?'stich':'karte',{laut:.8});
+        if(b)funken(b.x+b.w/2,b.y+b.h/2,C.farben[l.p],l.erst?34:14);
+        if(l.erst&&S.phase==='spiel')ruf((fremd?C.name(l.p)+' kommt':'Du kommst')+' raus: '+l.pts,L);
+        else if(l.t==='tausch')ruf((fremd?C.name(l.p)+' holt':'Du holst')+' den Joker',L);
+      },330));
+    }
+    if(l.t==='geben')Ton.spiel('karte',{laut:.6});
+  }
+  function ruf(t,L){
+    var e=document.createElement('div');e.className='rom-schild';e.innerHTML=t;
+    e.style.cssText='left:50%;top:'+(L.filzH*.42)+'px;translate:-50% 0;z-index:800;opacity:1;font-size:19px;padding:9px 18px;border-radius:15px;background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00;box-shadow:0 8px 24px #0008';
+    M.w.appendChild(e);spring(e,[{opacity:0,transform:'translateY(14px) scale(.85)'},{opacity:1,transform:'none'}],450);
+    setTimeout(function(){spring(e,[{opacity:1},{opacity:0}],260);setTimeout(function(){e.remove()},270)},1400);
+  }
+  function tisch(S,L,boxen,sx,ax,sy,bin,sel){
+    function pos(x,y,w,h){return'left:'+x.toFixed(1)+'px;top:'+y.toFixed(1)+'px;width:'+w.toFixed(1)+'px'+(h?';height:'+h.toFixed(1)+'px':'')}
+    var zielAb=bin&&S.gezogen&&sel.length===1;
+    var h='<div class="rom-schatten" style="'+pos(sx-8,sy+L.ch*.82,L.cw+14,L.ch*.3)+'"></div>'+
+      '<div class="rom-platz'+(zielAb?' ziel':'')+'" data-ab style="'+pos(ax,sy-2,L.cw,L.ch)+'"></div>'+
+      '<div class="rom-schild" style="'+pos(sx-20,sy+L.ch+3,L.cw+40)+'">Stapel <b>'+S.stapel.length+'</b></div><div class="rom-schild" style="'+pos(ax-20,sy+L.ch+3,L.cw+40)+'">Ablage</div>';
+    boxen.forEach(function(b){h+='<div class="rom-box'+(b.ziel?' ziel':'')+'" data-m="'+b.i+'" style="--t:'+C.farben[b.o]+';'+pos(b.x,b.y,b.w,b.h)+'"></div>'});
+    if(!boxen.length)h+='<div class="rom-leer" style="top:'+Math.max(8,L.filzH/2-52).toFixed(0)+'px"><svg viewBox="0 0 74 54"><g stroke="#0004" stroke-width=".8"><rect x="12" y="10" width="28" height="40" rx="4" fill="#efe4c8" transform="rotate(-16 26 30)"/><rect x="24" y="6" width="28" height="40" rx="4" fill="#f8f1e0"/><rect x="36" y="10" width="28" height="40" rx="4" fill="#fffdf6" transform="rotate(16 50 30)"/></g><path d="M38 17c4 5 9 7 9 12c0 5-6 6-8 2l2 8h-7l2-8c-2 4-8 3-8-2c0-5 6-7 10-12z" fill="#17181d"/></svg>Noch liegt nichts.'+(S.erst?'<br>Zum Rauskommen brauchst du '+S.erst+' Punkte.':'')+'</div>';
+    if(M.sig!==h){M.sig=h;M.unter.innerHTML=h}
+  }
+
+  /* ---------- Bedienung ---------- */
+  function zielListe(sel){
+    var S=C.S,ich=C.ich;if(!dran()||!S.gezogen||!S.offen[ich]||!sel.length)return[];
+    var n=S.hands[ich].length,aus=[];
+    S.melds.forEach(function(m,i){
+      if(sel.length===1&&R.tauschbar(m,sel[0]))aus.push(i);
+      else if(sel.length<n&&R.anlegen(m,sel))aus.push(i);
+    });
+    return aus;
+  }
+  function nein(k,t){
+    var e=M.k[k];if(e){e.classList.remove('wackel');void e.offsetWidth;e.classList.add('wackel')}
+    if(t)ruf(t,masse(meineHand().length));
+  }
+  function tipp(k){
+    var S=C.S,ich=C.ich;if(S.phase!=='spiel'||ich<0)return;
+    if(meineHand().some(function(c){return kid(c)===k})){
+      if(M.wahl[k])delete M.wahl[k];else M.wahl[k]=1;Ton.spiel('gib',{laut:.25,hoch:1.4});C.neuZeichnen();return;
+    }
+    if(!dran())return;
+    if(k.charAt(0)==='d'){if(!S.gezogen)C.zug({t:'zieh'});return}
+    var top=S.ablage[S.ablage.length-1];
+    if(top&&kid(top)===k){ablegen();return}
+    for(var i=0;i<S.melds.length;i++)if(S.melds[i].cards.some(function(c){return kid(c)===k})){anlegen(i);return}
+  }
+  /* Antippen der Ablage: vor dem Ziehen nehmen, danach die gewählte Karte abwerfen */
+  function ablegen(){
+    var S=C.S,ich=C.ich;if(!dran())return;
+    var top=S.ablage[S.ablage.length-1];
+    if(!S.gezogen){if(top&&R.darfNehmen(S,ich))C.zug({t:'nimm'});else if(top)nein(kid(top),'Damit kommst du noch nicht raus');return}
+    var w=wahl();if(w.length!==1){ruf('Wähle genau eine Karte',masse(meineHand().length));return}
+    if(!R.darfAb(S,ich,w[0])){nein(kid(w[0]),S.pflicht?'Erst die genommene Karte auslegen':w[0].s===4?'Joker wirft man nicht ab':'Die hast du gerade erst genommen');return}
+    M.wahl={};C.zug({t:'ab',k:kid(w[0])});
+  }
+  function anlegen(i){
+    var S=C.S,ich=C.ich;if(!dran())return;
+    function sag(t){ruf(t,masse(meineHand().length))}
+    if(!S.gezogen)return sag('Zieh zuerst eine Karte');
+    if(!S.offen[ich])return sag('Anlegen geht erst nach dem Rauskommen');
+    var w=wahl(),m=S.melds[i];if(!w.length)return sag('Wähle erst deine Karte');
+    var k=w.map(kid);
+    if(w.length===1&&R.tauschbar(m,w[0])){M.wahl={};C.zug({t:'tausch',m:i,k:k[0]})}
+    else if(w.length<S.hands[ich].length&&R.anlegen(m,w)){M.wahl={};C.zug({t:'an',m:i,k:k})}
+    else sag(w.length===S.hands[ich].length?'Eine Karte muss zum Abwerfen bleiben':'Das passt dort nicht');
+  }
+  function sortKnopf(){return{t:SORT==='farbe'?'Nach Wert':'Nach Farbe',tun:function(){SORT=SORT==='farbe'?'wert':'farbe';try{localStorage.setItem('rom_sort',SORT)}catch(e){}C.neuZeichnen()}}}
+  /* teilt eine Auswahl vollständig in Meldungen auf */
+  function ganz(sel){
+    var g=R.ordnen(sel);if(g)return{g:[sel.map(kid)],pts:g.pts};
+    if(sel.length<6)return null;
+    /* eine zusätzliche Blindkarte, weil die Suche immer eine zum Abwerfen übrig lässt */
+    var b=R.beste(sel.concat([{s:9,r:99}]),{viele:true});return b&&b.n===sel.length?b:null;
+  }
+  function knoepfe(ctx){
+    var S=ctx.S,ich=ctx.ich;
+    if(S.phase==='pause')return ctx.darf?[{t:'Nächste Runde',zug:{t:'weiter'},kl:'go'}]:[];
+    if(ich<0)return[];
+    if(!dran())return[sortKnopf()];
+    if(!S.gezogen)return[{t:'Ziehen',kl:'go',zug:{t:'zieh'}},{t:'Ablage nehmen',aus:!R.darfNehmen(S,ich),zug:{t:'nimm'}},sortKnopf()];
+    var h=S.hands[ich],sel=wahl(),ids=sel.map(kid),l=[],ziele=zielListe(sel),erst=S.offen[ich];
+    if(S.pflicht)l.push({t:'Zurücklegen',zug:{t:'zurueck'}});
+    var m=sel.length>=3&&sel.length<h.length?ganz(sel):null;
+    if(m){
+      var pf=!S.pflicht||ids.indexOf(S.pflicht)>=0;
+      if(!pf)l.push({t:'Genommene Karte fehlt',aus:true});
+      else if(!erst&&m.pts<S.erst&&h.length-sel.length>1)l.push({t:m.pts+' von '+S.erst,aus:true});
+      else l.push({t:'Auslegen · '+m.pts,kl:'go',tun:function(){var w=ganz(wahl());if(w){M.wahl={};C.zug({t:'leg',g:w.g})}}});
+    }else if(ziele.length)l.push({t:sel.length===1&&R.tauschbar(S.melds[ziele[0]],sel[0])?'Joker holen':'Anlegen',kl:ziele.length===1?'go':'',tun:function(){var z=zielListe(wahl());if(z.length)anlegen(z[0])}});
+    else if(sel.length>1)l.push({t:sel.length===h.length?'Eine muss bleiben':'Passt noch nicht',aus:true});
+    else if(!sel.length){
+      var v=vorschlag(S,ich);
+      if(v)l.push({t:'Vorschlag',kl:'go',tun:function(){var v=vorschlag(C.S,C.ich);if(!v)return;M.wahl={};v.forEach(function(k){M.wahl[k]=1});C.neuZeichnen()}});
+    }
+    if(sel.length===1){var ok=R.darfAb(S,ich,sel[0]);l.push({t:'Abwerfen',kl:ok&&!ziele.length?'go':'',aus:!ok,tun:ablegen})}
+    if(sel.length&&l.length<3)l.push({t:'Abwählen',tun:function(){M.wahl={};C.neuZeichnen()}});
+    if(l.length<2||!sel.length)l.push(sortKnopf());
+    return l;
+  }
+  function vorschlag(S,ich){
+    var h=S.hands[ich],b;
+    if(!S.offen[ich]){b=R.raus(h,S.erst,S.pflicht);return b?[].concat.apply([],b.g):null}
+    b=R.beste(h,{viele:true,muss:S.pflicht});if(b)return[].concat.apply([],b.g);
+    var a=R.anlegbar(S,ich)[0];return a?[a.t==='an'?a.k[0]:a.k]:null;
+  }
+  function text(ctx){
+    var S=ctx.S,ich=ctx.ich;
+    if(S.phase==='pause')return(S.aus===null?'Niemand ist fertig geworden. ':(S.aus===ich?'Du bist':ctx.name(S.aus)+' ist')+' fertig'+(S.hand?' mit Hand-Rommé!':'. '))+' Runde '+S.runde+' vorbei.';
+    if(S.phase!=='spiel')return'';
+    if(!dran()){var n=ctx.name(S.turn);return n==='Du'?'Du bist dran':n+' ist dran'}
+    if(!S.gezogen)return'Zieh eine Karte vom Stapel'+(R.darfNehmen(S,ich)?' oder nimm die Ablage':'');
+    var sel=wahl();
+    if(S.pflicht)return'Leg '+wortKarte(S.pflicht)+' mit aus oder leg sie zurück';
+    if(!sel.length){
+      if(!S.offen[ich])return M&&M.kannRaus?'Du kannst rauskommen! Tipp auf Vorschlag':'Wähle eine Karte zum Abwerfen ('+(M?M.bereit:0)+' von '+S.erst+' Punkten)';
+      return vorschlag(S,ich)?'Du kannst noch auslegen oder anlegen':'Wähle eine Karte und wirf sie ab';
+    }
+    if(zielListe(sel).length)return'Tipp auf die leuchtende Meldung';
+    return sel.length===1?'Jetzt Abwerfen oder mehr Karten wählen':sel.length+' Karten gewählt';
+  }
+  function info(S,p){
+    if(S.phase==='pause')return'+'+S.res[p]+' · '+S.total[p]+' P';
+    var n=S.hands[p].length;
+    var pk=S.runde>1||S.total[p];return n+(pk&&S.n>2?' K':n===1?' Karte':' Karten')+(pk?' · '+S.total[p]+' P':'');
+  }
+  return{
+    name:'Rommé',kanal:'romme',pre:'rom_',geheim:true,endeNach:1200,
+    /* nach einer Runde bleibt Zeit zum Lesen, falls ein Computer weiterschalten müsste */
+    get tempo(){var G=typeof H!=='undefined'&&H.G;if(!G||!G.S)return 700;var S=G.S;if(S.phase==='pause')return 9000;var l=S.last||{};return l.t==='geben'?2200:S.gezogen?900:750},
+    regeln:['Zwei Blätter mit sechs Jokern, jeder bekommt 13 Karten. Zieh eine, leg aus, wirf eine ab.',
+      '<b>Meldungen:</b> Folgen in einer Farbe (5 6 7) oder Sätze in verschiedenen Farben, mindestens 3 Karten, höchstens ein Joker.',
+      '<b>Rauskommen:</b> beim ersten Mal genug Punkte auslegen. Ass 11 (in A 2 3 nur 1), Bilder 10.',
+      'Danach darfst du überall anlegen und Joker gegen die passende Karte tauschen (beim Satz erst, wenn er zu viert ist).',
+      'Vor dem Rauskommen darfst du die Ablage nur nehmen, wenn du sie sofort mit auslegst.',
+      'Die Runde endet, wenn jemand seine letzte Karte abwirft. Die anderen zählen ihre Handkarten als Minus, Joker 20.',
+      '<b>Hand-Rommé:</b> alles in einem Zug ablegen. Dann brauchst du keine Mindestpunkte und die anderen zählen doppelt.',
+      'Am Ende gewinnt, wer die wenigsten Minuspunkte hat.'],
+    optionen:[{k:'erst',label:'Rauskommen ab',werte:[[40,'40 Punkte'],[30,'30 Punkte'],[0,'Ohne']]},{k:'ziel',label:'Partie',werte:[[150,'Bis 150'],[300,'Bis 300'],[1,'Eine Runde']]}],
+    farben:['#f3c545','#ff7a8a','#37b9b4','#a98bff'],
+    bau:bau,zeig:zeig,text:text,info:info,knoepfe:knoepfe,
+    meldung:function(S){return S.phase==='pause'?'Runde '+S.runde+' ist vorbei.':''}
+  };
+})();
+</script>
+<script src="brett-runde.js?v=1"></script><script src="party.js?v=7"></script><script src="team.js?v=21"></script><script>los()</script></body></html>
