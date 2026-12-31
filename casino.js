@@ -45,7 +45,10 @@ function anzeige(n,sofort){
 /* Einsatz weg. Der Gewinn wird sofort gutgeschrieben, aber erst gezeigt, wenn der Tisch so weit ist (zeige). */
 C.ab=function(n){if(n>geld())return false;schreib('chips',geld()-n);anzeige(geld());return true};
 C.dazu=function(n){if(n)schreib('chips',geld()+n)};
-C.zeige=function(){anzeige(geld())};
+C.zeige=function(){anzeige(geld());titel();clearTimeout(tiT);tiT=setTimeout(titel,900)};
+var tiT;
+/* der Titel wird kleiner statt abgeschnitten, wenn viele Chips daneben stehen */
+function titel(){var h=app&&app.querySelector('.ctitel');if(!h)return;h.style.fontSize='';var f=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth&&f>11){f-=.5;h.style.fontSize=f+'px'}}
 C.einsatz=function(){var c=lies('chip',100),g=geld();if(WERTE.indexOf(c)<0)c=100;while(c>g&&c>WERTE[0])c=WERTE[WERTE.indexOf(c)-1];return c};
 
 /* ---------- Seite ---------- */
@@ -54,7 +57,7 @@ C.los=function(o){
   opt=o;app=document.getElementById('app');app.className='cas cas-'+o.id;
   app.innerHTML=CARD_DEFS+DEFS+'<div class="top"><a class="pill" href="index.html" aria-label="Alle Spiele">‹</a><h1 class="ctitel">'+o.name+'</h1><span class="luft"></span><div class="pill cgeld" role="status" aria-label="Deine Chips">'+chip(100)+'<b></b></div><button class="pill cfrage" aria-label="Regeln und Gewinne">'+SYM+'</button></div>'+
     '<div class="cfeld"></div><div class="cstat" role="status" aria-live="polite"></div><div class="cfuss"><div class="coben"></div><div class="cunten"></div></div><canvas id="fx"></canvas>';
-  C.feld=app.querySelector('.cfeld');anzeige(geld(),true);
+  C.feld=app.querySelector('.cfeld');anzeige(geld(),true);titel();addEventListener('resize',titel);
   app.querySelector('.cfrage').onclick=regeln;
 };
 /* Kartenbühne im Feld, dieselbe Physik wie in den Kartenspielen */
