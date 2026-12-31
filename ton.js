@@ -2,7 +2,7 @@
    damit das Abspielen beim Kartenflug nichts kostet. Keinen eigenen Schalter: Der Ton läuft als "ambient", damit gelten
    auf dem iPhone der Stummschalter und die Lautstärke vom Handy. */
 var Ton=(function(){
-var SR=44100,BAU={},fertig={},ctx=null,raus=null,zuletzt={};
+var SR=44100,BAU={},fertig={},ctx=null,raus=null,klar=null,zuletzt={};
 /* alte Stumm-Einstellung aus der Zeit mit Knopf wegräumen */
 try{localStorage.removeItem('ton_aus')}catch(e){}
 
@@ -48,7 +48,8 @@ function karte(t,s,l){return s.papier(t,l,.011,5200,700).papier(t+.002,l*1.5,.02
 /* ---------- Klänge ---------- */
 BAU={
   karte:function(){return karte(0,new Spur(.26),1).ende(.42)},
-  gib:function(){return new Spur(.1).papier(0,1,.008,5600,900).papier(.001,.8,.012,1000,200).ende(.2)},
+  /* Herzschlag fürs Casino, die übrigen Casino-Klänge stehen in casino-ton.js */
+  herz:function(){return new Spur(.55).schlag(0,1,95,46,.055).schlag(.17,.65,82,42,.05).ende(.6)},
   gut:function(){return new Spur(1.1).stab(0,523.25,.6,.14).stab(.06,659.25,.6,.16).stab(.12,783.99,.8,.24).raum(.35).ende(.3)},
   stich:function(){return new Spur(1.2).stab(0,392,.6,.16).stab(.055,587.33,.6,.18).stab(.11,783.99,.8,.28).raum(.4).ende(.3)},
   stempel:function(){return new Spur(.8).schlag(0,1,170,52,.085).schlag(0,.8,520,210,.03).papier(0,1.5,.018,3200,300).raum(.25).ende(.55)},
@@ -83,6 +84,7 @@ function auf(){
     try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
     try{ctx=new C()}catch(e){return null}
     raus=ctx.createGain();raus.gain.value=.62;/* die Höhen abrunden, sonst wird es auf Dauer spitz */var w=ctx.createBiquadFilter();w.type='lowpass';w.frequency.value=4200;w.Q.value=.4;var d=ctx.createDynamicsCompressor();d.threshold.value=-10;d.ratio.value=5;d.attack.value=.002;d.release.value=.12;raus.connect(w);w.connect(d);d.connect(ctx.destination);
+    klar=ctx.createGain();klar.gain.value=.7;klar.connect(d);
   }
   if(ctx.state!=='running'&&!document.hidden){try{var p=ctx.resume();if(p&&p.catch)p.catch(function(){})}catch(e){}}
   return ctx;
@@ -106,13 +108,23 @@ function spiel(n,o){
   try{
     var b=hole(n);if(!b)return;var q=ctx.createBufferSource(),g=ctx.createGain();q.buffer=b;
     q.playbackRate.value=(o.hoch||1)*(/^(karte|gib)$/.test(n)?.93+Math.random()*.14:1);
-    g.gain.value=(o.laut===undefined?1:o.laut);q.connect(g);
-    if(o.links&&ctx.createStereoPanner){var p=ctx.createStereoPanner();p.pan.value=Math.max(-.6,Math.min(.6,o.links));g.connect(p);p.connect(raus)}else g.connect(raus);
+    g.gain.value=(o.laut===undefined?1:o.laut);q.connect(g);var ziel=BAU[n].hell?klar:raus;
+    if(o.links&&ctx.createStereoPanner){var p=ctx.createStereoPanner();p.pan.value=Math.max(-.6,Math.min(.6,o.links));g.connect(p);p.connect(ziel)}else g.connect(ziel);
     q.start(ctx.currentTime+(o.nach||0));
   }catch(e){}
+}
+/* Klang in Schleife (drehende Walzen, rollende Kugel): tempo() ändert die Geschwindigkeit, stop() blendet aus */
+function schleife(n,o){
+  var nix={tempo:function(){},stop:function(){}};o=o||{};if(document.hidden||!auf()||ctx.state!=='running')return nix;
+  try{
+    var b=hole(n);if(!b)return nix;var q=ctx.createBufferSource(),g=ctx.createGain(),weg=false;q.buffer=b;q.loop=true;q.playbackRate.value=o.hoch||1;
+    g.gain.value=(o.laut===undefined?1:o.laut);q.connect(g);g.connect(BAU[n].hell?klar:raus);q.start();
+    return{tempo:function(r,l){if(weg)return;q.playbackRate.value=r;if(l!==undefined)g.gain.value=l},
+      stop:function(){if(weg)return;weg=true;var t=ctx.currentTime;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.12);q.stop(t+.14)}};
+  }catch(e){return nix}
 }
 ['pointerdown','pointerup','touchend','click','keydown'].forEach(function(e){window.addEventListener(e,function(){auf();vorbereiten()},{capture:true,passive:true})});
 document.addEventListener('visibilitychange',function(){if(ctx&&document.hidden){try{ctx.suspend()}catch(e){}}else if(ctx)auf()});
 
-return{spiel:spiel,auf:auf,BAU:BAU,LEITER:LEITER,SR:SR};
+return{spiel:spiel,schleife:schleife,Spur:Spur,auf:auf,BAU:BAU,LEITER:LEITER,SR:SR};
 })();

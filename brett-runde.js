@@ -88,6 +88,8 @@ function brSchluss(G){
     (e.punkte?'<div class="rang">'+e.punkte.map(function(p,s){return{p:p,s:s}}).sort(function(a,b){return b.p-a.p}).map(function(x){return '<div class="'+(x.s===w?'s1':'')+'"><span>'+brName(G,x.s)+'</span><b>'+x.p+'</b></div>'}).join('')+'</div>':'')+
     '<div class="br-knopf"><button class="br-zu">Brett ansehen</button><button class="go br-nochmal">Noch eine Runde</button></div></div>';
   BR.wurzel.appendChild(d);
+  /* Casino-Chips: nur wer selbst mitgespielt hat, und erst nach ein paar Zügen */
+  if(window.Kasse&&G.z>=8&&brLokale(G).length)Kasse.partie(ich,G.gid);
   spring(d.firstChild,[{opacity:0,scale:.9},{opacity:1,scale:1}],520);
   d.querySelector('.br-zu').onclick=function(){d.classList.add('klein')};
   d.querySelector('.br-nochmal').onclick=function(){var b=this;b.disabled=true;setTimeout(function(){b.disabled=false},2500);tu({t:'nochmal'})};

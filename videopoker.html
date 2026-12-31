@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Video-Poker – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=4"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
-<script src="ton.js?v=4"></script><script src="fx.js?v=1"></script><script src="casino-regeln.js?v=1"></script><script src="casino.js?v=4"></script>
+<script src="ton.js?v=6"></script><script src="fx.js?v=1"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=2"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=5"></script>
 <script>
 (function(){
 var C=Casino,VP=CR.VP,S=null,busy=false,L=[],W,H,M={};
@@ -54,7 +54,7 @@ async function tausche(){
   await C.warte(n?700+n*150:200);
   var t=VP.teile(S.k);L.forEach(function(c,i){c.el.classList.toggle('hell',t.indexOf(i)>=0);c.el.classList.toggle('blass',t.length>0&&t.indexOf(i)<0)});tafel();
   if(z>S.e){C.text(VP.NAMEN[h]+' +'+C.zahl(z-S.e),'gut');C.gewinn(feld.querySelector('.vp-tab tr.an'),z-S.e,S.e)}
-  else{C.zeige();C.text(z?'Paar, Einsatz zurück':'Kein Treffer','aus')}
+  else{C.zeige();if(z<S.e)C.pech();C.text(z?'Paar, Einsatz zurück':'Kein Treffer','aus')}
   await C.warte(z>S.e?900:350);busy=false;bereit();
 }
 function stelle2(){S.k.forEach(function(c,i){if(S.halt[i])B.to(L[i],{y:M.p[i][1]})})}

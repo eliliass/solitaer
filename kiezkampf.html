@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex"><title>Kiezkampf – Spieleabend</title>
 <link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="party.css?v=4"><link rel="stylesheet" href="brett-runde.css?v=2"><link rel="stylesheet" href="kiezkampf.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
-<script src="ton.js?v=4"></script><script src="konto.js?v=15"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=4"></script><script src="kiezkampf-regeln.js?v=1"></script><script src="kiezkampf-karte.js?v=1"></script><script src="kiezkampf-bilder.js?v=1"></script>
+<script src="ton.js?v=6"></script><script src="konto.js?v=15"></script><script src="kasse.js?v=2"></script><script src="fx.js?v=1"></script><script src="zahl.js?v=4"></script><script src="kiezkampf-regeln.js?v=1"></script><script src="kiezkampf-karte.js?v=1"></script><script src="kiezkampf-bilder.js?v=1"></script>
 <script>
 /* Kiezkampf: Anzeige. Die Karte wird einmal aufgebaut, danach ändert sich nur, was sich im Stand geändert hat. */
 var BRETT=(function(){
@@ -398,7 +398,7 @@ var BRETT=(function(){
   };
 })();
 </script>
-<script src="brett-runde.js?v=2"></script><script src="party.js?v=8"></script><script src="team.js?v=21"></script><script>
+<script src="brett-runde.js?v=4"></script><script src="party.js?v=8"></script><script src="team.js?v=21"></script><script>
 /* oben steht die Runde statt der Partienummer */
 SPIEL.badge=function(G){return 'Runde '+G.S.runde+' von '+(G.S.kurz?REGELN.KURZRUNDE:REGELN.MAXRUNDE)};
 los()</script></body></html>

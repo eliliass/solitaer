@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Spielautomat – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=4"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
-<script src="ton.js?v=4"></script><script src="fx.js?v=1"></script><script src="casino-regeln.js?v=1"></script><script src="casino.js?v=4"></script>
+<script src="ton.js?v=6"></script><script src="fx.js?v=1"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=2"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=5"></script>
 <script>
 (function(){
 var C=Casino,SL=CR.SL,busy=false,N=SL.WALZE.length,ST=C.lies('au_st',[2,7,15]),erg=null,pos;
@@ -53,22 +53,59 @@ function roll(w){
 function tafel(){var e=C.einsatz()/5;C.feld.querySelectorAll('.gt [data-s]').forEach(function(d){d.lastChild.textContent=C.zahl((d.dataset.n==='2'?SL.ZWEI:SL.DREI[+d.dataset.s])*e)})}
 function ruhe(){erg=null;li.innerHTML='';q('.walzen').classList.remove('erg');C.feld.querySelectorAll('.hit,.gt .an').forEach(function(x){x.classList.remove('hit','an')})}
 function bereit(){if(!erg)C.text('Wähle deinen Einsatz');C.fuss('chips',[{t:'Drehen',kl:'go',f:drehe}])}
-function dreh(w,ziel){return new Promise(function(ok){
+/* Jede Walze stoppt nach fester Zeit. Liegen links schon zwei hohe Symbole auf einer Linie, kriecht die dritte ins Ziel.
+   Das Ergebnis steht da längst fest, gezeigt wird nur langsamer. */
+var SCHLUSS=9,KRIECH=2900;
+function dreh(w,ziel,spannend){return new Promise(function(ok){
   if(C.RM){pos[w]=ziel;roll(w);return setTimeout(ok,120)}
-  /* jede Walze stoppt immer nach derselben Zeit, egal was kommt */
-  var D=1000+w*480,a=pos[w],weg=N*(1+w)+(((a-ziel)%N)+N)%N+N*.5*0,t0=performance.now(),an=.2,aus=.26;
+  var D=spannend?1500:900+w*420,a=pos[w],weg=N*(1+w)+(((a-ziel)%N)+N)%N,t0=performance.now(),an=.2,aus=.24,takt=null;
+  var halt=a-weg,roll_bis=spannend?weg-SCHLUSS:weg;
+  function stopp(){
+    var t1=performance.now();Ton.spiel('cstopp'+w,{links:(w-1)*.3});C.ruettel(18);
+    WA[w].classList.remove('rast','spaet');void WA[w].offsetWidth;WA[w].classList.add('rast');
+    (function g(t){var u=Math.min(1,Math.max(0,(t-t1)/(aus*1000)));pos[w]=halt-.24*Math.sin(Math.PI*u)*(1-u*.4);roll(w);if(u<1)requestAnimationFrame(g);else{pos[w]=ziel;roll(w);ok()}})(t1);
+  }
+  function kriech(){
+    var t1=performance.now();WA[w].classList.add('spaet');Ton.spiel('cspannung');
+    (function g(t){var u=Math.min(1,Math.max(0,(t-t1)/KRIECH)),rest=SCHLUSS*Math.pow(1-u,2.3);pos[w]=halt+rest;roll(w);
+      var k=Math.ceil(rest);if(k!==takt){takt=k;Ton.spiel('ckugel',{hoch:.55+u*.5});if(k<4)C.ruettel(12)}
+      if(u<1)requestAnimationFrame(g);else stopp()})(t1);
+  }
   requestAnimationFrame(function f(t){
-    var s=Math.max(0,(t-t0)),e=D-aus*1000,u;
-    if(s<e){u=s/e;var k=an*1000/e;u=u<k?u*u/(2*k)/(1-k/2):(u-k/2)/(1-k/2);pos[w]=a-weg*u;roll(w);requestAnimationFrame(f)}
-    else{u=Math.min(1,(s-e)/(aus*1000));if(!dreh['s'+w]){dreh['s'+w]=1;Ton.spiel('stempel',{laut:.35,hoch:1.300-w*.06,links:(w-1)*.3})}
-      pos[w]=a-weg-.2*Math.sin(Math.PI*u)*(1-u*.4);roll(w);if(u<1)requestAnimationFrame(f);else{dreh['s'+w]=0;pos[w]=ziel;roll(w);ok()}}
+    var s=Math.max(0,t-t0),e=D-aus*1000,u=Math.min(1,s/e),k=an*1000/e;
+    u=u<k?u*u/(2*k)/(1-k/2):(u-k/2)/(1-k/2);pos[w]=a-roll_bis*u;roll(w);
+    if(s<e)requestAnimationFrame(f);else if(spannend)kriech();else stopp();
   });
 })}
+/* Walze dreht gleichmäßig weiter, bis `bis` erfüllt ist, und kriecht dann ins Ziel */
+function drehWeiter(w,bis){return function(ziel){
+  var frei=true,l=performance.now();
+  (function f(t){if(!frei)return;pos[w]-=Math.min(50,Math.max(0,t-l))*.022;l=t;roll(w);requestAnimationFrame(f)})(l);
+  return bis.then(function(){frei=false;return dreh(w,ziel,true)});
+}}
+/* welche Linien nach zwei Walzen noch den großen Gewinn bringen können (Sieben, Diamant, Glocke) */
+function fastDrei(st){
+  var b=SL.bild(st),t=[];
+  SL.LINIEN.forEach(function(l){var x=b[0][l[0]];if(x<=2&&x===b[1][l[1]])t.push({l:l,s:x})});
+  return t.sort(function(a,b){return a.s-b.s});
+}
 async function drehe(){
   if(busy)return;var e=C.einsatz();if(!C.ab(e))return;busy=true;ruhe();tafel();
   ST=SL.dreh();var A=SL.auswertung(ST,e);C.dazu(A.summe);C.schreib('au_st',ST);
-  C.fuss('zu',[{t:'Drehen',kl:'go',aus:true}]);C.text('');ka.classList.add('dreht');Ton.spiel('gib',{hoch:.7});
-  await Promise.all([0,1,2].map(function(w){return dreh(w,ST[w])}));ka.classList.remove('dreht');erg=A;
+  C.fuss('zu',[{t:'Drehen',kl:'go',aus:true}]);C.text('');ka.classList.add('dreht');Ton.spiel('chebel');var musik=C.RM?null:Ton.schleife('cwalzen');
+  var F=fastDrei(ST),W3=q('.walzen'),dritte;
+  var erste=Promise.all([dreh(0,ST[0]),dreh(1,ST[1])]);
+  if(F.length&&!C.RM){
+    /* die dritte läuft weiter, bis die beiden anderen stehen und man das Paar sieht */
+    dritte=erste.then(function(){
+      F.forEach(function(f){[0,1].forEach(function(w){[].forEach.call(WA[w].children,function(c){if(+c.dataset.r===f.l[w])c.classList.add('paar')})})});
+      W3.classList.add('warten');ka.classList.add('heiss');Ton.spiel('herz');
+      if(musik)musik.stop();C.text('Zwei '+['Siebenen','Diamanten','Glocken'][F[0].s]+' … kommt die dritte?','heiss');
+    });
+    var lauf3=drehWeiter(2,dritte);await Promise.all([erste,lauf3(ST[2])]);
+    W3.classList.remove('warten');ka.classList.remove('heiss');C.feld.querySelectorAll('.paar').forEach(function(x){x.classList.remove('paar')});
+  }else await Promise.all([erste,dreh(2,ST[2])]);
+  ka.classList.remove('dreht');if(musik)musik.stop();erg=A;
   if(A.treffer.length){
     q('.walzen').classList.add('erg');
     A.treffer.forEach(function(t){var l=SL.LINIEN[t.linie],s=SL.bild(ST)[0][l[0]],y=l.map(function(r){return 50+r*100}),d='M'+(y[0]===y[2]?2:-0+4)+' '+(y[0]===y[2]?y[0]:y[0]-46*(y[1]-y[0])/100)+'L50 '+y[0]+(t.n>2?'L150 '+y[1]+'L250 '+y[2]+'L296 '+(y[2]+46*(y[2]-y[1])/100):'L150 '+y[1]);
@@ -78,9 +115,9 @@ async function drehe(){
     if(li.animate&&!C.RM)li.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:380,easing:'ease-out'});
   }
   var n=A.summe-e;
-  if(n>0){C.text('Gewonnen +'+C.zahl(n),'gut');C.gewinn(q('.walzen'),n,e)}
-  else{C.zeige();C.text(A.summe?C.zahl(A.summe)+' von '+C.zahl(e)+' zurück':'Kein Treffer','aus')}
-  await C.warte(n>0?600:150);busy=false;bereit();
+  if(n>0){ka.classList.add('jubelt');C.text('Gewonnen +'+C.zahl(n),'gut');await C.gewinn(q('.walzen'),n,e)}
+  else{C.zeige();C.pech();if(A.summe)Ton.spiel('cmuenzen',{laut:.6});C.text(A.summe?C.zahl(A.summe)+' von '+C.zahl(e)+' zurück':F.length?'Ganz knapp vorbei':'Kein Treffer','aus')}
+  await C.warte(n>0?500:150);ka.classList.remove('jubelt');busy=false;bereit();
 }
 C.beiGroesse(mass);tafel();mass();bereit();
 })();
