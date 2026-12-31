@@ -262,16 +262,18 @@ function profil(){
       '<div class="werte"><div><b>'+zahl(n)+'</b><span>'+(n===1?'Spiel':'Spiele')+'</span></div><div><b>'+zahl(s)+'</b><span>'+(s===1?'Sieg':'Siege')+'</span></div><div><b>'+(n?Math.min(100,Math.round(s/n*100))+' %':'–')+'</b><span>gewonnen</span></div></div>'+
       '<div class="titel">Rangliste<span id="pplatz"></span></div><div class="gruppe liste"><ol id="prang"></ol><button class="zeile plusk" id="pdazu"><i><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></i>Freund hinzufügen</button><div class="zeile dazu" id="pform" hidden><input type="text" id="pfr" maxlength="12" placeholder="Name vom Freund" autocapitalize="off" autocorrect="off" enterkeyhint="done"><button class="gold" id="pplus">Hinzufügen</button></div></div><p class="hinw" id="pf"></p></section>'+
       '<section class="ps" id="ps2" hidden><div class="pkopf"><button class="rundk" id="pback" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h3>Einstellungen</h3><span style="width:40px"></span></div>'+
-      '<div class="gruppe"><button class="zeile" id="pthema">Aussehen<span id="pthn" style="margin-left:auto;font-weight:500;opacity:.6;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>'+PFEIL+'</button></div>'+
+      '<div class="gruppe"><button class="zeile" id="pthema">Aussehen<span id="pthn" style="margin-left:auto;font-weight:500;opacity:.6;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>'+PFEIL+'</button>'+startZeile()+'</div>'+
       '<div class="gruppe"><button class="zeile" id="ppush" role="switch" aria-checked="false">Einladungen melden<span class="schalter"></span></button><button class="zeile" id="pab">Abmelden'+PFEIL+'</button></div><p class="hinw" id="pph"></p><div class="gruppe"><button class="zeile rot" id="pweg">Konto löschen</button></div></section>'+
       '<section class="ps" id="ps3" hidden><div class="pkopf"><button class="rundk" id="pback2" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h3>Profil</h3><span style="width:40px"></span></div>'+
       '<div class="gross" id="fbild"></div><div class="gname"><b id="fname"></b><span id="fplatz"></span></div><div class="werte" id="fwerte"></div>'+
       '<div class="titel">Du im Vergleich</div><div class="gruppe vgl" id="fvgl"></div>'+
       '<button class="gold" id="fein">Ins Team einladen</button><div class="gruppe"><button class="zeile rot mitte" id="fweg">Freund entfernen</button></div><p class="hinw" id="fh"></p></section></div>';
   }
+  /* Startspiele aussuchen (startwahl.js), auch ohne Konto erreichbar */
+  function startZeile(){return window.Startwahl?'<button class="zeile" id="pstart">Startspiele<span style="margin-left:auto;font-weight:500;opacity:.6;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+Startwahl.namen()+'</span>'+PFEIL+'</button>':''}
   function anmeldeHtml(){
     return '<div><section class="ps"><h3>Dein Profil</h3><p class="sub">Sammle Punkte und lade Freunde direkt ein.</p><div class="wahlk" id="pwahl" role="tablist"><u></u><button role="tab" aria-selected="true" data-n="0">Anmelden</button><button role="tab" aria-selected="false" data-n="1">Neues Konto</button></div>'+
-      '<div class="gruppe"><label class="zeile"><span>Name</span><input type="text" id="pname" maxlength="12" autocomplete="username" autocapitalize="off" autocorrect="off" enterkeyhint="next"></label><label class="zeile"><span>PIN</span><input id="ppin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="4 bis 6 Ziffern"></label></div><p class="hinw" id="pf"></p><button class="gold" id="pin">Anmelden</button></section></div>';
+      '<div class="gruppe"><label class="zeile"><span>Name</span><input type="text" id="pname" maxlength="12" autocomplete="username" autocapitalize="off" autocorrect="off" enterkeyhint="next"></label><label class="zeile"><span>PIN</span><input id="ppin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="4 bis 6 Ziffern"></label></div><p class="hinw" id="pf"></p><button class="gold" id="pin">Anmelden</button>'+(window.Startwahl?'<div class="titel">Einstellungen</div><div class="gruppe">'+startZeile()+'</div>':'')+'</section></div>';
   }
   k.onclick=function(){
     zu();var b=document.createElement('div');b.id='pblatt';b.innerHTML=ich?profilHtml():anmeldeHtml();
@@ -280,6 +282,7 @@ function profil(){
     function hin(i,t){if(el(i).textContent!==t)Weich.wachse(innen,function(){el(i).textContent=t})}
     function pf(t){hin('pf',t)}
     b.addEventListener('click',function(e){if(e.target===b)zu()});
+    if(el('pstart'))el('pstart').onclick=function(){zu();Startwahl.oeffne()};
     if(!ich){
       var neuesKonto=false;
       el('pwahl').onclick=function(e){var t=e.target.closest('button');if(!t)return;neuesKonto=t.dataset.n==='1';this.classList.toggle('r1',neuesKonto);this.querySelectorAll('button').forEach(function(q){q.setAttribute('aria-selected',String(q===t))});el('pin').textContent=neuesKonto?'Konto erstellen':'Anmelden';pf(neuesKonto?'Merk dir deine PIN, damit kommst du auf jedem Gerät rein.':'')};

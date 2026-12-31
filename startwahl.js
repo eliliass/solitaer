@@ -1,4 +1,4 @@
-/* Startspiele: welche drei Spiele groß auf der Startseite stehen, und die Seite zum Aussuchen (nach rechts wischen).
+/* Startspiele: welche drei Spiele groß auf der Startseite stehen, und die Seite zum Aussuchen (Profil, Einstellungen, Startspiele).
    Jedes Spiel hat hier ein kleines Bild aus denselben wenigen Farben: Elfenbein, Tinte, Rot und die Farbe des Kartenrückens.
    So bleibt der Start ruhig, egal was vorne steht. Startwahl.zeige() füllt die drei Kacheln. */
 var Startwahl=(function(){
@@ -181,14 +181,14 @@ function liste(weich){
   l.innerHTML=Object.keys(L).filter(function(d){return L[d][2]===reiter}).map(function(d){return '<button data-d="'+d+'">'+bild(d)+'<b>'+L[d][0]+'</b><em></em></button>'}).join('')+'<button class="wz">Zurück zu Tarneb, Lügner, Solitär</button>';
   l.scrollTop=0;markiere();if(weich)Weich.blende(l,{y:10});
 }
-/* ---------- Wischen: Start und Auswahl liegen nebeneinander ---------- */
+/* ---------- Start und Auswahl liegen nebeneinander, nach links wischen geht zurück ---------- */
 function setze(x){p=x;var b=innerWidth;app.style.transform=x?'translateX('+x*b+'px)':'';app.style.opacity=x?1-x:'';seite.style.transform='translateX('+(x-1)*b+'px)'}
-function oeffne(n){
-  baue();if(n>=0)platz=n;reiter=L[wahl[platz]][2];plaetze();liste();seite.classList.add('da');document.documentElement.classList.add('wahl');
+function oeffne(){
+  baue();platz=0;reiter=L[wahl[platz]][2];plaetze();liste();seite.classList.add('da');document.documentElement.classList.add('wahl');
 }
-function schliesse(){seite.classList.remove('da');document.documentElement.classList.remove('wahl');offen=false;app.style.transform='';app.style.opacity=''}
+function schliesse(){seite.classList.remove('da');document.documentElement.classList.remove('wahl');offen=false;app.style.transform='';app.style.opacity='';/* Fächer neu ausrichten */window.dispatchEvent(new Event('resize'))}
 function fahre(ziel){
-  if(ziel&&!seite)oeffne(0);var von=p;
+  var von=p;
   if(lauf){var m=new DOMMatrix(getComputedStyle(seite).transform);von=m.m41/innerWidth+1;lauf.forEach(function(a){a.onfinish=null;a.cancel()});lauf=null}
   offen=!!ziel;setze(ziel);document.documentElement.classList.toggle('wahl',offen);
   function ende(){lauf=null;if(!ziel)schliesse()}
@@ -202,38 +202,32 @@ function wische(el){
   var s=null;
   el.addEventListener('dragstart',function(e){e.preventDefault()});
   el.addEventListener('pointerdown',function(e){
-    if(e.button||s||!e.isPrimary||e.target.closest('input,.c')||document.querySelector('#mehr.auf,#mehr.geht'))return;
-    var a=e.target.closest('#app>a');s={id:e.pointerId,x:e.clientX,y:e.clientY,l:[],an:false,n:a?[].indexOf.call(kacheln(),a):0};
+    if(e.button||s||!e.isPrimary||!offen)return;
+    s={id:e.pointerId,x:e.clientX,y:e.clientY,l:[],an:false};
   });
   el.addEventListener('pointermove',function(e){
     if(!s||e.pointerId!==s.id)return;var dx=e.clientX-s.x,dy=e.clientY-s.y;
     if(!s.an){
       if(Math.abs(dx)<10&&Math.abs(dy)<10)return;
-      if(Math.abs(dy)>=Math.abs(dx)||(el===seite?dx>0:dx<0)){s=null;return}
-      s.an=true;s.x=e.clientX;dx=0;if(el!==seite&&!lauf)oeffne(s.n);
+      if(Math.abs(dy)>=Math.abs(dx)||dx>0){s=null;return}
+      s.an=true;s.x=e.clientX;dx=0;
       if(lauf){lauf.forEach(function(a){a.onfinish=null;a.cancel()});lauf=null}
-      s.p=el===seite?1:0;
       try{el.setPointerCapture(e.pointerId)}catch(x){}
     }
     s.l.push([e.timeStamp,e.clientX]);if(s.l.length>8)s.l.shift();
-    setze(Math.min(1,Math.max(0,s.p+dx/innerWidth)));
+    setze(Math.min(1,Math.max(0,1+dx/innerWidth)));
   });
   function ende(e){
     if(!s||e.pointerId!==s.id)return;var q=s;s=null;if(!q.an)return;
     var l=q.l.filter(function(x){return e.timeStamp-x[0]<90}),a=l[0],b=l[l.length-1],v=a&&b&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0]):0;
     /* der Klick nach dem Wischen öffnet kein Spiel */
     var stumm=function(x){x.stopPropagation();x.preventDefault()};window.addEventListener('click',stumm,true);setTimeout(function(){window.removeEventListener('click',stumm,true)},60);
-    var z=e.type!=='pointerup'?q.p:Math.abs(v)>.3?(v>0?1:0):q.p?(p<.72?0:1):(p>.28?1:0);
+    var z=e.type!=='pointerup'?1:Math.abs(v)>.3?(v>0?1:0):p<.72?0:1;
     fahre(z);
   }
   el.addEventListener('pointerup',ende);el.addEventListener('pointercancel',ende);
 }
-/* nach dem Aufbau der Startseite: Wischen und der kleine Griff am linken Rand */
 function start(){
-  app=document.getElementById('app');wische(app);
-  var k=document.createElement('button');k.id='wgr';k.setAttribute('aria-label','Startspiele ändern');k.innerHTML='<i></i>';k.onclick=function(){oeffne(0);setze(0);fahre(1)};app.appendChild(k);
-  /* in Ruhe vorbereiten, damit das erste Wischen nicht stockt */
-  setTimeout(function(){(window.requestIdleCallback||setTimeout)(function(){if(!seite){baue();reiter=L[wahl[0]][2];plaetze();liste()}})},1800);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&offen)fahre(0)});
   window.addEventListener('resize',function(){if(offen&&!lauf)setze(1)});
   window.addEventListener('pageshow',function(e){if(e.persisted){wahl=lies();zeige()}});
@@ -248,7 +242,6 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '.lg.e{transform-origin:50% 53.3%}.bf{transform-origin:78.3% 21.7%;animation:swf 1.7s ease-in-out infinite}@keyframes swf{0%,100%{transform:none}30%{transform:scale(1.25) rotate(24deg)}60%{transform:scale(.8) rotate(-12deg)}}'+
 '@media(max-height:740px){#app>a .mini{scale:.86}}@media(max-height:600px){#app>a .mini{scale:.76}}@media(min-width:700px) and (min-height:900px){#app>a>div:first-child{padding-right:28px}}'+
 '#app>a b[style*="normal"]+span{display:none}@media(max-width:350px){#wahl .wp button b{font-size:10.5px!important;letter-spacing:-.04em!important}}'+
-'#wgr{position:absolute;left:0;top:50%;z-index:5;width:20px;height:120px;border:0;padding:0;background:none;cursor:pointer}#wgr i{display:block;width:4px;height:44px;margin:0 0 0 7px;border-radius:4px;background:#fff;opacity:.3}'+
 '#wahl{position:fixed;inset:0;z-index:7;display:none;flex-direction:column;gap:12px;box-sizing:border-box;padding:calc(var(--kopf) + 4px) 16px 0;color:#fff;touch-action:none;transform:translateX(-100%)}#wahl.da{display:flex}#wahl>*{width:100%;max-width:560px;margin-inline:auto;flex:none;box-sizing:border-box}'+
 '#wahl button{border:0;font:inherit;color:#fff;cursor:pointer;padding:0;background:none}'+
 '#wahl .wo{display:flex;align-items:center;justify-content:space-between}#wahl h2{margin:0;font-size:25px;letter-spacing:-.025em}#wahl .wf{padding:10px 17px;border-radius:14px;font-weight:700;font-size:15px;background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a));color:var(--akzent-text,#2a1a00)}'+
@@ -267,5 +260,5 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '@media(max-height:600px){#wahl{gap:8px}#wahl .wp .mini{zoom:.6}#wahl .wp button{padding:6px 5px}#wahl .wp button b{height:27px;margin-top:2px;font-size:12px}#wahl p{display:none}#wahl .wl button b{font-size:12px}#wahl .wl{grid-template-columns:repeat(3,1fr)}}'+
 '</style>');
 document.addEventListener('DOMContentLoaded',start);
-return{zeige:zeige,bild:bild,SPIELE:L,wahl:function(){return wahl.slice()}};
+return{zeige:zeige,oeffne:function(){if(offen)return;oeffne();setze(0);fahre(1)},namen:function(){return wahl.map(function(d){return L[d][0]}).join(', ')},bild:bild,SPIELE:L,wahl:function(){return wahl.slice()}};
 })();
