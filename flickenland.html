@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex"><title>Flickenland – Spieleabend</title>
 <link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="party.css?v=4"><link rel="stylesheet" href="brett-runde.css?v=3"><link rel="stylesheet" href="flickenland.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=10"></script></head><body><div id="app"></div>
-<script src="ton.js?v=7"></script><script src="konto.js?v=16"></script><script src="kasse.js?v=4"></script><script src="fx.js?v=2"></script><script src="zahl.js?v=4"></script><script src="flickenland-regeln.js?v=1"></script><script src="flickenland-bilder.js?v=1"></script>
+<script src="ton.js?v=7"></script><script src="konto.js?v=16"></script><script src="kasse.js?v=4"></script><script src="fx.js?v=3"></script><script src="zahl.js?v=4"></script><script src="flickenland-regeln.js?v=1"></script><script src="flickenland-bilder.js?v=2"></script>
 <script>
 /* Flickenland: nur die Anzeige. Regeln in flickenland-regeln.js, Zeichnungen in flickenland-bilder.js */
 var BRETT=(function(){
@@ -18,6 +18,7 @@ var BRETT=(function(){
   var schlange=[],malt=false;
   function malPlan(c,a,sofort){
     var sig=a.join('.');if(c._sig===sig)return;c._sig=sig;
+    if(B.faden()){B.hol(a,function(){if(c._sig===sig){B.male(c,a[0],a[1],a[2],a[3]);if(!sofort&&c.parentNode)c.parentNode.classList.add('da')}});return}
     if(sofort){B.male(c,a[0],a[1],a[2],a[3]);return}
     schlange.push([c,a,sig]);if(!malt){malt=true;requestAnimationFrame(malWeiter)}
   }
@@ -179,6 +180,9 @@ var BRETT=(function(){
     }
     var box=M.plaetze.querySelector('.fli-vor');
     if(!v||!an){if(box)box.remove();return}
+    /* erst malen lassen, dann zeigen: Bild, Drehung und Fähnchen kommen zusammen */
+    var va=[S.cur,v.r,v.x,v.y];
+    if(B.faden()&&!B.da(va)){B.hol(va,function(){if(M&&M.vor===v&&M.ctx===ctx)setzePlaetze(ctx)});return}
     if(!box){box=el('fli-vor','<canvas width="256" height="256"></canvas><div></div>');M.plaetze.appendChild(box)}
     box.style.transform='translate('+v.x*100+'px,'+v.y*100+'px)';
     var c=box.firstChild;malPlan(c,[S.cur,v.r,v.x,v.y],true);

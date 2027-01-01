@@ -1,6 +1,9 @@
 /* Flickenland: alle Zeichnungen. Jedes Plättchen wird mit seinem Platz auf der Karte gemalt: Wiese, Bäume und Wellen
    hängen an Kartenkoordinaten, darum laufen Nachbarn ohne Naht ineinander. Licht immer von links oben. */
+/* Diese Datei läuft auch als eigener Faden: dort wird gemalt, damit beim Legen kein Bild ausfällt */
+if(typeof document==='undefined'&&typeof importScripts==='function')importScripts('flickenland-regeln.js'+(/[?&]r=([^&]*)/.exec(location.search)||['',''])[1]);
 var FLIBILD=(function(){
+  var allein=typeof document==='undefined',HIER=allein?'':document.currentScript&&document.currentScript.getAttribute('src');
   var R=REGELN,N=256,RAND=.15,G=104,SCHRITT=(1+2*RAND)/G;
   function hash(x,y,s){var h=(x*374761393+y*668265263+(s||0)*1442695041)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
   function wert(x,y,s){
@@ -8,7 +11,7 @@ var FLIBILD=(function(){
     var p=hash(i,j,s),q=hash(i+1,j,s),r=hash(i,j+1,s),t=hash(i+1,j+1,s);
     return p+(q-p)*a+(r-p+(p-q+t-r)*a)*b;
   }
-  function leinwand(w,h){var c=document.createElement('canvas');c.width=w;c.height=h||w;return c}
+  function leinwand(w,h){if(allein)return new OffscreenCanvas(w,h||w);var c=document.createElement('canvas');c.width=w;c.height=h||w;return c}
   /* Punkt aus der Nord-Lage auf die Kante d drehen */
   function dreh(d,u,v){return d===0?[u,v]:d===1?[1-v,u]:d===2?[1-u,1-v]:[v,1-u]}
   function bez(l,a,b,c,d){for(var i=1;i<=12;i++){var t=i/12,s=1-t;l.push([s*s*s*a[0]+3*s*s*t*b[0]+3*s*t*t*c[0]+t*t*t*d[0],s*s*s*a[1]+3*s*s*t*b[1]+3*s*t*t*c[1]+t*t*t*d[1]])}}
@@ -355,6 +358,10 @@ var FLIBILD=(function(){
   var roh=null,rx=null;
   /* das ganze Plättchen auf die Leinwand c malen */
   function male(c,typ,rot,wx,wy){
+    var b=FERTIG[typ+'.'+rot+'.'+wx+'.'+wy];if(b){c.width=c.height=N;c.getContext('2d').drawImage(b,0,0);return}
+    malRoh(typ,rot,wx,wy);c.width=c.height=N;c.getContext('2d').drawImage(roh,0,0);
+  }
+  function malRoh(typ,rot,wx,wy){
     if(!roh){roh=leinwand(N);rx=roh.getContext('2d',{willReadFrequently:true})}
     var x=rx,f=formen(typ,rot,wx,wy),T=f.T,d,i;
     x.clearRect(0,0,N,N);
@@ -376,9 +383,30 @@ var FLIBILD=(function(){
     T.forEach(function(s,i){var p=f.anker[i];if(s.plus){if(s.a==='W')reh(x,p[0],p[1]);else boot(x,p[0],p[1])}});
     if(f.ort)bahnhof(x,f.ort[0],f.ort[1]);
     if(muehlen)muehle(x,.5,.5);
-    c.width=c.height=N;c.getContext('2d').drawImage(roh,0,0);
     return f;
   }
+  /* ---------- Malen im eigenen Faden ---------- */
+  var FERTIG={},reihe=[],arbeiter=null,offen={},ohne=false;
+  function helfer(){
+    if(arbeiter||ohne)return arbeiter;
+    try{
+      if(allein||!window.OffscreenCanvas||!HIER)throw 0;
+      var g=document.querySelector('script[src^="flickenland-regeln.js"]'),v=g?g.getAttribute('src').split('.js')[1]:'';
+      arbeiter=new Worker(HIER+(HIER.indexOf('?')<0?'?':'&')+'r='+v);
+      arbeiter.onmessage=function(e){
+        var d=e.data,k=d.k,f=offen[k]||[];delete offen[k];
+        if(d.b){if(!FORM[k]){if(++formZahl>260){FORM={};formZahl=1}FORM[k]=d.f}FERTIG[k]=d.b;reihe.push(k);if(reihe.length>12){var w=reihe.shift();if(FERTIG[w]){FERTIG[w].close();delete FERTIG[w]}}}
+        f.forEach(function(x){x()});
+      };
+      arbeiter.onerror=function(){ohne=true;arbeiter=null;var o=offen;offen={};Object.keys(o).forEach(function(k){o[k].forEach(function(x){x()})})};
+    }catch(e){ohne=true;arbeiter=null}
+    return arbeiter;
+  }
+  /* liegt Plättchen a = [typ, rot, x, y] fertig da? */
+  function da(a){return !!FERTIG[a.join('.')]}
+  /* Plättchen malen lassen, dann() sobald es mit male() sofort da ist. Ohne eigenen Faden sofort */
+  function hol(a,dann){var k=a.join('.');if(FERTIG[k]||!helfer()){dann();return}if(offen[k])offen[k].push(dann);else{offen[k]=[dann];arbeiter.postMessage(a)}}
+  if(allein)onmessage=function(e){var a=e.data,f=malRoh(a[0],a[1],a[2],a[3]),c=leinwand(N);c.getContext('2d').drawImage(roh,0,0);var b=c.transferToImageBitmap();postMessage({k:a.join('.'),f:f,b:b},[b])};
   function schafe(x,u,v){
     [[-.07,-.035,1],[.055,-.01,-1],[-.02,.06,1]].forEach(function(p){
       var X=u+p[0],Y=v+p[1],r=p[2];
@@ -439,5 +467,5 @@ var FLIBILD=(function(){
       '<g class="fli-tuch"><path d="'+TUCH[s]+'" fill="'+f+'" stroke="#1d0d05" stroke-width="2" stroke-linejoin="round"/><path d="M12 6.500C18 4.500 22 10 29 9L27 11C21 12 17 7 12 9Z" fill="#fff" opacity=".55"/><path d="M12 19C17 16 21 17 26 15L22 18C18 20 15 19 12 20Z" fill="#000" opacity=".25"/></g>'+
       '<circle cx="10.5" cy="3.4" r="3" fill="#ffd86a" stroke="#1d0d05" stroke-width="1.2"/></svg>';
   }
-  return{male:male,formen:formen,schein:schein,fluegel:fluegel,fahne:fahne,dreh:dreh};
+  return{male:male,hol:hol,da:da,faden:function(){return !!helfer()},formen:formen,schein:schein,fluegel:fluegel,fahne:fahne,dreh:dreh};
 })();

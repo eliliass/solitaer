@@ -4,9 +4,9 @@ var REDUCE=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').
 var CARD_FACES={};(function(){for(var s=0;s<4;s++)for(var r=1;r<14;r++)CARD_FACES[s+'_'+r]='<i style="background-position:'+((r-1)/12*100).toFixed(3)+'% '+(s/3*100).toFixed(3)+'%"></i>'})();
 var CARD_DEFS='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="s0" viewBox="0 0 100 100"><path d="M50 3C50 3 7 38 7 62C7 76 18 85 30 85C38 85 44 81 47 75C46 87 42 93 33 97L67 97C58 93 54 87 53 75C56 81 62 85 70 85C82 85 93 76 93 62C93 38 50 3 50 3Z"></path></symbol><symbol id="s1" viewBox="0 0 100 100"><path d="M50 94C20 68 4 50 4 31C4 16 16 6 29 6C39 6 47 12 50 21C53 12 61 6 71 6C84 6 96 16 96 31C96 50 80 68 50 94Z"></path></symbol><symbol id="s2" viewBox="0 0 100 100"><path d="M50 2C60 22 76 38 90 50C76 62 60 78 50 98C40 78 24 62 10 50C24 38 40 22 50 2Z"></path></symbol><symbol id="s3" viewBox="0 0 100 100"><circle cx="50" cy="27" r="22"></circle><circle cx="26" cy="62" r="22"></circle><circle cx="74" cy="62" r="22"></circle><path d="M50 45L40 97L60 97Z"></path><rect x="38" y="50" width="24" height="22"></rect></symbol></svg>';
 function Stage(layer,canvas){
-  var S={cards:[],parts:[],w:0,h:0,q:1},ctx=canvas.getContext('2d'),last=0,slow=0,running=false,PR=['x','y','r','s','f','h','o'],dirty=false;
+  var S={cards:[],parts:[],w:0,h:0,q:window.Weich&&Weich.spar?.5:1},ctx=canvas.getContext('2d'),last=0,slow=0,running=false,PR=['x','y','r','s','f','h','o'],dirty=false;
   S.size=function(){
-    S.w=layer.clientWidth;S.h=layer.clientHeight;var d=Math.min(1.5,window.devicePixelRatio||1);
+    S.w=layer.clientWidth;S.h=layer.clientHeight;var d=Math.min(window.Weich&&Weich.spar>1?1:1.5,window.devicePixelRatio||1);
     canvas.width=S.w*d;canvas.height=S.h*d;canvas.style.width=S.w+'px';canvas.style.height=S.h+'px';ctx.setTransform(d,0,0,d,0,0);
   };
   function wake(){if(!running){running=true;last=performance.now();requestAnimationFrame(tick)}}

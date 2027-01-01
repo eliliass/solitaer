@@ -11,6 +11,8 @@ Selbst messen: eine Seite mit `?messen=1` öffnen, aus mit `?messen=0`.
 
 - [x] Klänge rechnet ein eigener Faden (`ton-arbeiter.js`), der Tonausgang schläft nach 20 s. Vorher hing das Casino bis zu 2 s am ersten Tipp
 
+- [x] Flickenland malt Plättchen im eigenen Faden (97 auf 8 Aussetzer), Abflug läuft nach Zeit und ruht im Leerlauf
+
 ## Offen
 - [ ] Casinospiele: Hauptthread während der Runde
 - [ ] Bretter: Flickenland, Monopoly, Kiezkampf, Poker, Elbland

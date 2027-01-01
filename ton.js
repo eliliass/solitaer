@@ -77,7 +77,8 @@ var LEITER=[392,440,523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.5];
 LEITER.forEach(function(f,i){BAU['ziel'+i]=function(){return new Spur(1).stab(0,f,.8,.17).stab(.012,f*1.5,.26,.12).papier(0,.7,.008,4800,700).raum(.3).ende(.3)}});
 
 /* ---------- Abspielen ---------- */
-function auf(){
+/* der Ausgang entsteht schon vor dem ersten Tipp (stumm und schlafend), sonst kostet er beim Tippen gut ein Dutzend Bilder */
+function bereite(){
   if(!ctx){
     var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
     /* laufende Musik auf dem Handy nicht anhalten */
@@ -86,6 +87,10 @@ function auf(){
     raus=ctx.createGain();raus.gain.value=.62;/* die Höhen abrunden, sonst wird es auf Dauer spitz */var w=ctx.createBiquadFilter();w.type='lowpass';w.frequency.value=4200;w.Q.value=.4;var d=ctx.createDynamicsCompressor();d.threshold.value=-10;d.ratio.value=5;d.attack.value=.002;d.release.value=.12;raus.connect(w);w.connect(d);d.connect(ctx.destination);
     klar=ctx.createGain();klar.gain.value=.7;klar.connect(d);
   }
+  return ctx;
+}
+function auf(){
+  if(!bereite())return null;
   if(ctx.state!=='running'&&!document.hidden){try{var p=ctx.resume();if(p&&p.catch)p.catch(function(){})}catch(e){}}
   return ctx;
 }
@@ -155,7 +160,7 @@ function schleife(n,o){
     stop:function(){if(weg)return;weg=true;if(!q)return;klingt--;muede();var t=ctx.currentTime;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.12);q.stop(t+.14)}};
 }
 ['pointerdown','pointerup','touchend','click','keydown'].forEach(function(e){window.addEventListener(e,function(){auf();muede();vorbereiten()},{capture:true,passive:true})});
-if(window.Worker&&!window.importScripts)window.addEventListener('load',function(){setTimeout(vorbereiten,1200)});
+if(window.Worker&&!window.importScripts)window.addEventListener('load',function(){setTimeout(function(){bereite();vorbereiten()},900)});
 document.addEventListener('visibilitychange',function(){if(ctx&&document.hidden){try{ctx.suspend()}catch(e){}}else if(ctx)auf()});
 
 return{spiel:spiel,schleife:schleife,Spur:Spur,auf:auf,BAU:BAU,LEITER:LEITER,SR:SR};
