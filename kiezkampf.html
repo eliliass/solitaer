@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Kiezkampf – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="party.css?v=5"><link rel="stylesheet" href="brett-runde.css?v=3"><link rel="stylesheet" href="kiezkampf.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="party.css?v=5"><link rel="stylesheet" href="brett-runde.css?v=3"><link rel="stylesheet" href="kiezkampf.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=10"></script></head><body><div id="app"></div>
-<script src="ton.js?v=8"></script><script src="konto.js?v=17"></script><script src="kasse.js?v=4"></script><script src="fx.js?v=3"></script><script src="zahl.js?v=4"></script><script src="kiezkampf-regeln.js?v=1"></script><script src="kiezkampf-karte.js?v=1"></script><script src="kiezkampf-bilder.js?v=1"></script>
+<script src="ton.js?v=8"></script><script src="konto.js?v=17"></script><script src="kasse.js?v=4"></script><script src="fx.js?v=3"></script><script src="zahl.js?v=4"></script><script src="kiezkampf-regeln.js?v=1"></script><script src="kiezkampf-karte.js?v=1"></script><script src="kiezkampf-bilder.js?v=2"></script>
 <script>
 /* Kiezkampf: Anzeige. Die Karte wird einmal aufgebaut, danach ändert sich nur, was sich im Stand geändert hat. */
 var BRETT=(function(){
@@ -266,17 +266,18 @@ var BRETT=(function(){
     markiere();hand(c);
   }
   function markiere(){
-    var c=M.c,S=c.S,z=ziele(),h='',von=M.von,nach=M.nach;
+    var c=M.c,S=c.S,z=ziele(),h='',zi='',von=M.von,nach=M.nach;
     if(M.karte){von=M.karte.von===undefined?null:M.karte.von;nach=M.karte.nach===undefined?null:M.karte.nach}
     if(S.ph==='rueck'&&!M.rollt){von=S.rueck.von;nach=S.rueck.nach}
     /* auch die Züge der anderen bleiben sichtbar */
     if(von===null&&S.ev&&(S.ev.k==='kampf'||S.ev.k==='zieh')&&!(c.darf&&S.ph==='setz')){h+=pfeil(S.ev.von,S.ev.nach,FARBEN[S.ev.p],'alt')}
     var art=von!==null&&nach===null||S.ph==='kampf'&&von===null||S.ph==='zieh'&&von===null||M.karte?'kann':'';
     if(S.ph==='setz'&&!M.karte)art='still';
-    if(art)z.forEach(function(g){var feind=S.g[g].o!==c.dran;h+='<path class="kk-ring '+art+(von!==null&&feind?' feind':'')+'" d="'+K.g[g].d+'"/>'});
+    if(art)z.forEach(function(g){var feind=S.g[g].o!==c.dran,h_;h_='<path class="kk-ring '+art+(von!==null&&feind?' feind':'')+'" d="'+K.g[g].d+'"/>';if(art==='kann')zi+=h_;else h+=h_});
     if(von!==null&&nach===null&&S.ph==='kampf')z.forEach(function(g){h+=pfeil(von,g,'#fff','duenn')});
     if(von!==null)h+='<path class="kk-ring von" d="'+K.g[von].d+'"/>';
     if(nach!==null){h+='<path class="kk-ring nach" d="'+K.g[nach].d+'"/>'+pfeil(von,nach,'#fff','dick')}
+    var ez=q('.kk-ziele');if(ez.getAttribute('data-h')!==zi){ez.setAttribute('data-h',zi);ez.innerHTML=zi}
     var e=q('.kk-marken');if(e.getAttribute('data-h')!==h){e.setAttribute('data-h',h);e.innerHTML=h}
     var sch='';for(var p=0;p<S.n;p++)if(S.mauer[p]>=0&&!S.raus[p]){var t=B.TOKEN[S.mauer[p]];sch+='<g transform="translate('+(t[0]-15)+' '+(t[1]-6)+')">'+B.schild+'</g>'}
     var se=q('.kk-schilde');if(se.getAttribute('data-h')!==sch){se.setAttribute('data-h',sch);se.innerHTML=sch}

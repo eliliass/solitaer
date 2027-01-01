@@ -2,7 +2,8 @@
 .br-kiezkampf{gap:6px}
 .kk{width:100%;height:100%;display:flex;align-items:center;justify-content:center;min-height:0}
 .kk-platz{position:relative;flex:none;border-radius:16px;box-shadow:0 14px 32px #0008,0 0 0 3px #6d4a25,0 0 0 4.5px #e8c67a;--e:1px}
-.kk-svg{display:block;width:100%;height:100%;border-radius:16px;touch-action:manipulation}
+.kk-lage{position:absolute;inset:0;width:100%;height:100%;border-radius:16px;pointer-events:none}.kk-fahnen>svg,.kk-boot{position:absolute;pointer-events:none}
+.kk-svg{position:relative;display:block;width:100%;height:100%;border-radius:16px;touch-action:manipulation}
 .kk-g{cursor:pointer}.kk-g:focus{outline:none}
 .kk-rand{fill:none;stroke:#2a1510;stroke-width:1.1;stroke-opacity:.8;stroke-linejoin:round}
 .kk-bgrenze{fill:none;stroke:#fff6dc;stroke-width:2.6;stroke-linecap:round;stroke-opacity:.95;filter:drop-shadow(0 1px 0 #0008)}
@@ -17,7 +18,7 @@
 .kk-bezirke{display:none}.kk.bezirke .kk-bezirke{display:block}
 /* Markierungen */
 .kk-ring{fill:none;stroke-linejoin:round;stroke-width:2.8}
-.kk-ring.kann{stroke:#fff;stroke-dasharray:6 4;fill:#fff;fill-opacity:.1;animation:kkpuls 1.25s ease-in-out infinite}
+.kk-ring.kann{stroke:#fff;stroke-dasharray:6 4;fill:#fff;fill-opacity:.1}.kk-ziele{animation:kkpuls 1.25s ease-in-out infinite}.kk-ziele:empty{display:none}
 .kk-ring.kann.feind{fill:#fff;fill-opacity:.2;stroke-dasharray:none}
 .kk-ring.still{stroke:#fff;stroke-width:1.6;stroke-opacity:.55;stroke-dasharray:4 4}
 .kk-ring.von{stroke:#fff;stroke-width:4;filter:drop-shadow(0 0 3px #fff)}
@@ -28,10 +29,10 @@
 .kk-pfeil.duenn{opacity:.75}.kk-pfeil.duenn .u{stroke-width:3.6}.kk-pfeil.duenn .o{stroke-width:1.6;stroke-dasharray:3 3}
 .kk-pfeil.alt{opacity:.8}
 @keyframes kkpuls{50%{opacity:.35}}
-.kk-glanz{opacity:.75;animation:kkglanz 2.8s ease-in-out infinite}.kk-glanz.b{animation-delay:-1.4s}
+.kk-glanz{position:absolute;left:58.242%;top:0;width:21.429%;height:100%;pointer-events:none;opacity:.75;animation:kkglanz 2.8s ease-in-out infinite}.kk-glanz.b{animation-delay:-1.4s}
 @keyframes kkglanz{50%{opacity:.15}}
 .kk-boot{animation:kkboot 3s ease-in-out infinite}
-@keyframes kkboot{50%{transform:translate(0,1.4px) rotate(3deg)}}
+@keyframes kkboot{50%{transform:translate(0,5.8%) rotate(3deg)}}
 .kk-tuch{animation:kktuch 1.8s ease-in-out infinite;transform-origin:left center;transform-box:fill-box}
 @keyframes kktuch{50%{transform:skewY(5deg) scaleX(.92)}}
 /* Ecken */

@@ -84,13 +84,27 @@ var KIE_BILDER=(function(){
     [[K.fluss,17],[K.alte,11]].forEach(function(f){
       h+='<path d="'+f[0]+'" stroke="#c9b27a" stroke-width="'+(f[1]+4)+'"/><path d="'+f[0]+'" stroke="#12466c" stroke-width="'+(f[1]+1)+'"/><path d="'+f[0]+'" stroke="url(#kkWasser)" stroke-width="'+(f[1]-2.5)+'"/>';
     });
-    h+='<path class="kk-glanz" d="'+K.fluss+'" stroke="#d9f4ff" stroke-width="1.6" stroke-dasharray="3 26 9 31" transform="translate(-3 0)"/><path class="kk-glanz b" d="'+K.fluss+'" stroke="#d9f4ff" stroke-width="1" stroke-dasharray="6 41 2 17" transform="translate(3.5 2)"/><path class="kk-glanz b" d="'+K.alte+'" stroke="#d9f4ff" stroke-width=".9" stroke-dasharray="4 29"/>';
     return h+'</g>';
+  }
+  /* Alles, was sich dauernd bewegt, liegt in eigenen kleinen Bildern über oder unter der Karte:
+     Sonst müsste das Handy die ganze Karte in jedem Bild neu malen. */
+  var BLATT='viewBox="-2 -1 '+BREIT+' '+HOCH+'" aria-hidden="true"';
+  function glanz(){
+    var a='" fill="none" stroke-linecap="round" stroke="#d9f4ff" stroke-width="';
+    function f(kl,i){return '<svg class="kk-glanz'+kl+'" viewBox="210 -1 78 '+HOCH+'" aria-hidden="true">'+i+'</svg>'}
+    return f('','<path d="'+K.fluss+a+'1.6" stroke-dasharray="3 26 9 31" transform="translate(-3 0)"/>')+
+      f(' b','<path d="'+K.fluss+a+'1" stroke-dasharray="6 41 2 17" transform="translate(3.5 2)"/><path d="'+K.alte+a+'.9" stroke-dasharray="4 29"/>');
+  }
+  /* kleines Bild, dessen Nullpunkt bei x, y auf der Karte liegt */
+  function klein(kl,x,y,l,o,b,h,inhalt){return '<svg class="'+kl+'" viewBox="'+l+' '+o+' '+b+' '+h+'" aria-hidden="true" style="left:'+((x+2+l)/BREIT*100).toFixed(3)+'%;top:'+((y+1+o)/HOCH*100).toFixed(3)+'%;width:'+(b/BREIT*100).toFixed(3)+'%">'+inhalt+'</svg>'}
+  function boot(){
+    var b=K.bruecken.filter(function(x){return x.faehre})[0];if(!b)return'';
+    return klein('kk-boot',(b.x1+b.x2)/2,b.y,-15,-12,30,24,'<ellipse cx="1.5" cy="4" rx="11" ry="3" fill="#000" opacity=".3"/><path d="M-11-2H11L7 4H-7Z" fill="url(#kkHolz)" stroke="#3c220c" stroke-width=".8"/><rect x="-4" y="-8" width="9" height="6" rx="1" fill="#f4ead2" stroke="#3c220c" stroke-width=".7"/><path d="M-2-6h2v2h-2zM2-6h2v2H2z" fill="#3b7fa8"/>');
   }
   function bruecken(){
     return K.bruecken.map(function(b){
       var x1=b.x1,x2=b.x2,y=b.y,w=x2-x1;
-      if(b.faehre)return '<g class="kk-faehre"><path d="M'+(x1-6)+' '+y+'H'+(x2+8)+'" stroke="#f4e8c8" stroke-width="2" stroke-dasharray="3.5 3"/><g transform="translate('+((x1+x2)/2)+' '+y+')"><g class="kk-boot"><ellipse cx="1.5" cy="4" rx="11" ry="3" fill="#000" opacity=".3"/><path d="M-11-2H11L7 4H-7Z" fill="url(#kkHolz)" stroke="#3c220c" stroke-width=".8"/><rect x="-4" y="-8" width="9" height="6" rx="1" fill="#f4ead2" stroke="#3c220c" stroke-width=".7"/><path d="M-2-6h2v2h-2zM2-6h2v2H2z" fill="#3b7fa8"/></g></g></g>';
+      if(b.faehre)return '<g class="kk-faehre"><path d="M'+(x1-6)+' '+y+'H'+(x2+8)+'" stroke="#f4e8c8" stroke-width="2" stroke-dasharray="3.5 3"/></g>';
       var m=(x1+x2)/2,pfosten='',i;for(i=1;i<8;i++)pfosten+='M'+(x1+w*i/8)+' '+(y-9)+'v3.5M'+(x1+w*i/8)+' '+(y+2.5)+'v3.5';
       function pfeiler(x){return '<path d="M'+(x-2.6)+' '+(y+2)+'h5.2l.8 9q-3.4 2-6.8 0z" fill="#8a6b45" stroke="#3c2a16" stroke-width=".7"/><path d="M'+(x-5)+' '+(y+12)+'q5 3 10 0" fill="none" stroke="#d9f4ff" stroke-width=".8" opacity=".8"/>'}
       return '<g><path d="M'+(x1-1)+' '+(y+8)+'Q'+m+' '+(y+1)+' '+(x2+3)+' '+(y+8)+'l0 4Q'+m+' '+(y+7)+' '+(x1-1)+' '+(y+12)+'Z" fill="#000" opacity=".3"/>'+pfeiler(x1+w*.3)+pfeiler(x1+w*.7)+
@@ -117,9 +131,9 @@ var KIE_BILDER=(function(){
     return h+'</defs>';
   }
   function karte(){
-    var h='<svg class="kk-svg" viewBox="-2 -1 '+BREIT+' '+HOCH+'" role="group" aria-label="Karte von Magdeburg">'+defs()+umland();
+    var h='<svg class="kk-lage kk-grund" '+BLATT+'>'+defs()+umland();
     /* Schatten der ganzen Stadt */
-    h+='<g fill="#000" opacity=".4" transform="translate(3 7)">'+K.g.map(function(g){return '<path d="'+g.d+'"/>'}).join('')+'</g>'+fluss();
+    h+='<g fill="#000" opacity=".4" transform="translate(3 7)">'+K.g.map(function(g){return '<path d="'+g.d+'"/>'}).join('')+'</g>'+fluss()+'</svg>'+glanz()+'<svg class="kk-svg" viewBox="-2 -1 '+BREIT+' '+HOCH+'" role="group" aria-label="Karte von Magdeburg">';
     K.g.forEach(function(g,i){
       h+='<g class="kk-g" data-g="'+i+'" role="button" aria-label="'+REGELN.GEBIETE[i]+'"><path class="kk-seite" d="'+g.d+'" transform="translate(0 3.6)"/><path class="kk-top" d="'+g.d+'"/><g class="kk-fuell" clip-path="url(#kkc'+i+')"></g>'+
         '<path d="'+g.d+'" fill="url(#kkHaus)"/><path d="'+g.d+'" fill="url(#kkLicht)"/>'+
@@ -133,7 +147,7 @@ var KIE_BILDER=(function(){
     
     [[262,30],[274,36],[268,45],[338,315],[346,330],[276,405],[268,418],[128,418],[120,428],[58,238],[340,440],[282,500]].forEach(function(t){h+=baum(t[0],t[1]*SY,.75)});
     Object.keys(WORT).forEach(function(k){h+='<g class="kk-wahr" data-w="'+k+'" transform="translate('+WORT[k][0]+' '+WORT[k][1]+')">'+ZEICH[k]+'</g>'});
-    h+='<g class="kk-fahnen"></g><g class="kk-marken"></g><g class="kk-namen">';
+    h+='</g></svg><div class="kk-lage kk-fahnen"></div>'+boot()+'<svg class="kk-lage kk-ziele" '+BLATT+'></svg><svg class="kk-lage kk-oben" '+BLATT+'><g class="kk-marken"></g><g class="kk-namen">';
     K.g.forEach(function(g,i){h+=etikett(i)});
     h+='</g>';
     TOKEN.forEach(function(t,i){h+='<g class="kk-fig" data-f="'+i+'" transform="translate('+t[0]+' '+t[1]+')"></g>'});
@@ -145,12 +159,17 @@ var KIE_BILDER=(function(){
     var farbe=['#c9a227','#2f6fd0','#2e9e52','#c8641e','#7a3aa8','#b51f4a'],lage=[[194,226],[140,80],[72,200],[92,394],[207,462],[306,330]];
     REGELN.BEZIRKE.forEach(function(z,i){z.g.forEach(function(g){h+='<path d="'+K.g[g].d+'" fill="'+farbe[i]+'" fill-opacity=".88" stroke="'+farbe[i]+'"/>'})});
     REGELN.BEZIRKE.forEach(function(z,i){var l=lage[i];h+='<g transform="translate('+l[0]+' '+l[1]+')"><rect x="-37" y="-19" width="74" height="38" rx="9" fill="#1d0c10" stroke="#f3d27a" stroke-width="1.4"/><text class="kk-bn" y="-2">'+z.n+'</text><text class="kk-bb" y="13">+'+z.b+' Figuren</text></g>'});
-    h+='</g></g><g class="kk-flug" pointer-events="none"></g></svg>';
+    h+='</g><g class="kk-flug"></g></svg>';
     return h;
   }
   /* Fahne über einem ganzen Bezirk */
   var FAHNE=[[154,240],[106,46],[62,179],[72,402],[180,490],[345,333]];
-  function fahne(i,p){return '<g transform="translate('+FAHNE[i][0]+' '+FAHNE[i][1]+')"><ellipse cx="2" cy="1" rx="4" ry="1.6" fill="#000" opacity=".4"/><path d="M0 0V-17" stroke="#f4ead2" stroke-width="1.6"/><path class="kk-tuch" d="M0-17Q5-19 8-16.5T16-16V-8Q12-7 8-9T0-8Z" fill="'+TEAM[p].hell+'" stroke="#24070f" stroke-width=".8"/><circle cy="-18" r="1.7" fill="url(#kkGold)"/></g>'}
+  function fahne(i,p){
+    var x=FAHNE[i][0],y=FAHNE[i][1];
+    return klein('',x,y,-3,-20,10,24,'<ellipse cx="2" cy="1" rx="4" ry="1.6" fill="#000" opacity=".4"/><path d="M0 0V-17" stroke="#f4ead2" stroke-width="1.6"/>')+
+      klein('kk-tuch',x,y,-1,-21,19,15,'<path d="M0-17Q5-19 8-16.5T16-16V-8Q12-7 8-9T0-8Z" fill="'+TEAM[p].hell+'" stroke="#24070f" stroke-width=".8"/>')+
+      klein('',x,y,-3,-21,6,6,'<circle cy="-18" r="1.7" fill="url(#kkGold)"/>');
+  }
 
   var SCHILD='<path d="M0-8L7-5V1Q6 7 0 9Q-6 7-7 1V-5Z" fill="#dfe8f2" stroke="#2b3a52" stroke-width="1.2"/><path d="M0-5.5L4.5-3.6V1Q4 4.6 0 6Z" fill="#5d7fb0"/>';
   function wuerfel(){return '<span class="kk-w" data-z="1"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>'}

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Elbland – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="party.css?v=5"><link rel="stylesheet" href="brett-runde.css?v=3"><link rel="stylesheet" href="elbland.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="party.css?v=5"><link rel="stylesheet" href="brett-runde.css?v=3"><link rel="stylesheet" href="elbland.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=10"></script></head><body><div id="app"></div>
 <script src="ton.js?v=8"></script><script src="konto.js?v=17"></script><script src="kasse.js?v=4"></script><script src="fx.js?v=3"></script><script src="zahl.js?v=4"></script><script src="elbland-regeln.js?v=1"></script><script src="elbland-bilder.js?v=1"></script>
 <script>
@@ -30,7 +30,7 @@ var BRETT=(function(){
     var glitzer='',i;
     for(i=0;i<S.fluss.length;i++){var f=G.F[S.fluss[i]];glitzer+='<i style="left:'+((f.x-18+(i%3)*16)/9.2)+'%;top:'+((f.y-30+(i%2)*46)/11.4)+'%;animation-delay:'+(i*.47)+'s"></i>'}
     el.innerHTML='<div class="elb-tafel"><div class="elb-brett"><svg class="elb-land" viewBox="0 0 920 1140">'+B.karte(S)+'<g class="g-weg"></g><g class="g-flut"></g><g class="g-bau"></g></svg>'+
-      '<div class="elb-glitzer">'+glitzer+'</div><svg class="elb-ziele" viewBox="0 0 920 1140"></svg>'+
+      '<div class="elb-glitzer">'+glitzer+'</div><svg class="elb-ziele elb-blink" viewBox="0 0 920 1140"></svg><svg class="elb-ziele" viewBox="0 0 920 1140"></svg>'+
       '<button class="elb-eck lo" data-auf="ziele">'+B.STERN+'<span>Ziele</span></button><button class="elb-eck ro" data-auf="kosten"><span class="elb-i">?</span><span>Kosten</span></button></div>'+
       '<div class="elb-wuerfel" aria-label="Würfel">'+wuerfelHtml()+wuerfelHtml()+'</div><div class="elb-summe"></div></div>';
     var hand=document.createElement('div'),fen=document.createElement('div'),flug=document.createElement('div'),ans=document.createElement('div');
@@ -38,7 +38,7 @@ var BRETT=(function(){
     w.insertBefore(hand,w.querySelector('.br-info'));w.appendChild(fen);w.appendChild(flug);w.appendChild(ans);
     M={el:el,wurzel:w,hand:hand,fen:fen,flug:flug,ansage:ans,ctx:null,z:-1,modus:'',wahl:null,fenster:null,fsig:'',bsig:{},ssig:'',pend:[],punkte:null,nr:0,wurfNr:-1,handel:null,flutF:-1};
     for(i=0;i<S.n;i++)M.pend.push([0,0,0,0,0]);
-    M.land=el.querySelector('.elb-land');M.ziele=el.querySelector('.elb-ziele');M.w=[].slice.call(el.querySelectorAll('.elb-w'));
+    M.land=el.querySelector('.elb-land');M.blink=el.querySelector('.elb-blink');M.ziele=el.querySelector('.elb-ziele:not(.elb-blink)');M.w=[].slice.call(el.querySelectorAll('.elb-w'));
     M.ziele.addEventListener('click',brettTipp);
     el.addEventListener('click',function(e){var b=e.target.closest('[data-auf]');if(b)oeffne({k:b.dataset.auf})});
     hand.addEventListener('click',handTipp);
@@ -194,7 +194,7 @@ var BRETT=(function(){
       else if(w.f!==undefined)geist='<g class="elb-geist">'+B.hochwasser(G.F[w.f])+'</g><path class="elb-ring" d="'+B.sechs(G.F[w.f].x,G.F[w.f].y,96)+'"/>';
     }
     var sig=m+'|'+JSON.stringify(w)+'|'+h.length+h.slice(0,200);
-    if(M.ssig!==sig){M.ssig=sig;M.ziele.innerHTML='<g class="elb-blink">'+h+'</g>'+geist}
+    if(M.ssig!==sig){M.ssig=sig;M.blink.innerHTML=h;M.ziele.innerHTML=geist}
     M.ziele.classList.toggle('an',!!m);
   }
   function gleichOrt(a,b){return a.v===b.v&&a.k===b.k&&a.f===b.f}
