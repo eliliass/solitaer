@@ -32,7 +32,7 @@ function ab(n){var k=lies();if(n>k.chips)return false;k.chips-=n;k.gesetzt=(k.ge
 var TOPF=2000,TEILER=150000;
 function topfen(k,n){
   k.topf=(k.topf>=TOPF?k.topf:TOPF)+n*.01;
-  if(Math.random()<n/TEILER){var g=Math.floor(k.topf);k.chips+=g;k.platzt=(k.platzt||0)+g;k.topf=TOPF}
+  if(window.Glueck&&Glueck.an()||Math.random()<n/TEILER){var g=Math.floor(k.topf);k.chips+=g;k.platzt=(k.platzt||0)+g;k.topf=TOPF}
 }
 function topf(){var t=lies().topf;return Math.floor(t>=TOPF?t:TOPF)}
 function geplatzt(weg){var k=lies(),g=k.platzt||0;if(weg&&g){k.platzt=0;schreib(k)}return g}
