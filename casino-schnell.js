@@ -50,8 +50,8 @@ var RU={
   BILD:['kirsche','klee','hufeisen','stern','krone','diamant'],
   /* Gewinnstufen: Faktor und Gewicht von 10000 */
   STUFEN:[{q:0,g:7088},{q:1,g:1300},{q:2,g:1000},{q:5,g:400},{q:10,g:180},{q:50,g:30},{q:500,g:2}],
-  neu:function(e){
-    var s=waehle(RU.STUFEN),l=[],i,z=[0,0,0,0,0,0];
+  neu:function(e,stufe){
+    var s=stufe===undefined?waehle(RU.STUFEN):stufe,l=[],i,z=[0,0,0,0,0,0];
     if(s){for(i=0;i<3;i++)l.push(s-1);z[s-1]=3}
     /* auffüllen, ohne dass noch ein Dreier entsteht */
     while(l.length<9){i=zuf(6);if(z[i]<2){z[i]++;l.push(i)}}
