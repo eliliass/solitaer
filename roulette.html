@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=7"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=10"></script></head><body><div id="app"></div>
 <script src="ton.js?v=8"></script><script src="fx.js?v=3"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=5"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=8"></script>
-<script>
+<script src="glueck.js?v=1"></script><script>
 (function(){
 var C=Casino,RO=CR.RO,E={},busy=false,W,H,M={},nr=null,ALT=C.lies('ro_alt',[]);if(!Array.isArray(ALT))ALT=[];
 C.los({auto:true,id:'ro',name:'Roulette',neu:bereit,
@@ -160,7 +160,7 @@ function raeume(n){
 }
 async function drehe(){
   if(busy)return;var s=summe();if(!s||!C.ab(s))return;busy=true;klar();
-  var n=RO.dreh(),z=RO.auszahlung(E,n);C.dazu(z);ALT.push(n);ALT=ALT.slice(-40);C.schreib('ro_alt',ALT);
+  var n=RO.dreh(E),z=RO.auszahlung(E,n);C.dazu(z);ALT.push(n);ALT=ALT.slice(-40);C.schreib('ro_alt',ALT);
   C.fuss('zu',[{t:'Leeren',kl:'schmal',aus:true},{t:'Nichts geht mehr',kl:'go',aus:true}]);C.text('Nichts geht mehr');Ton.spiel('chebel',{laut:.8});
   await lauf(n);nr=n;
   var f=RO.farbe(n),k=q('.kerg');k.innerHTML='<span class="'+f+' treffer">'+n+'</span>';Ton.spiel('cgong');C.ruettel(60);
