@@ -318,7 +318,6 @@ function profil(){
     var daten=[],gezeigt=null;
     /* kurze Liste: nichts zu rollen, dann lässt sich auch an einer Zeile das Blatt wegziehen */
     if(window.ResizeObserver)new ResizeObserver(function(){var o=el('prang');o.classList.toggle('fest',o.scrollHeight<=o.clientHeight+2)}).observe(el('prang'));
-    function punkteText(n){return zahl(n)+(+n===1?' Punkt':' Punkte')}
     function liste_(neu){
       var o=el('prang'),erst=!o.children.length;daten=neu;offen_=null;
       Weich.wachse(innen,function(){

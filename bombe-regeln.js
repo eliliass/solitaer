@@ -47,7 +47,6 @@ function boNaechster(G,von,r,da){
   for(k=1;k<=n;k++){j=((von+r*k)%n+n)%n;if(boLebt(G,G.reihe[j])&&(!da||da.indexOf(G.reihe[j])>=0))return j}
   return da?boNaechster(G,von,r):von;
 }
-function boName(G,id){return G.virtuell?G.namen[id]:null}
 /* neue Bombe hinlegen: ob sie eine besondere ist, sieht man vor dem Zünden, die Aufgabe nicht */
 function boLege(G){
   G.bombe++;G.richtung=1;G.auf=null;G.davor=null;G.paesse=0;G.dreh=0;G.getauscht=false;G.opfer=null;G.bsp=[];G.sonder='';
