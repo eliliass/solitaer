@@ -11,7 +11,7 @@ var SPIELE={
   'tawla.html':[1,2],'rauswurf.html':[1,4],'domino.html':[1,4],
   'monopoly.html':[1,4],'schach.html':[1,2],'dame.html':[1,2],'muehle.html':[1,2],'leitern.html':[1,4],'halma.html':[1,4],
   'kniffel.html':[1,4],'vier.html':[1,2],'schiffe.html':[1,2],'reversi.html':[1,2],'poker.html':[1,6],'speed.html':[1,2],'romme.html':[1,4],'elbland.html':[1,4],'kiezkampf.html':[1,4],'skat.html':[1,3],'durak.html':[1,4],'doko.html':[1,4],'flickenland.html':[1,4],'paare.html':[1,4],'wortwerk.html':[1,4],'bombe.html':[2,8],
-  'sudoku.html':[1,1],'wort.html':[1,1],'zwei.html':[1,1],'minenfeld.html':[1,1],'bilder.html':[1,1],'roehren.html':[1,1]
+  'sudoku.html':[1,1],'wort.html':[1,1],'zwei.html':[1,1],'minenfeld.html':[1,1],'bilder.html':[1,1],'roehren.html':[1,1],'kisten.html':[1,1],'parken.html':[1,1],'eisweg.html':[1,1],'koenigin.html':[1,1],'faeden.html':[1,1],'strich.html':[1,1],'pfeile.html':[1,1],'sonne.html':[1,1],'bruecken.html':[1,1],'leitung.html':[1,1],'hoelzer.html':[1,1],'zelte.html':[1,1],'rechnen.html':[1,1],'flaechen.html':[1,1],'zielzahl.html':[1,1],'code.html':[1,1],'lichter.html':[1,1],'schieben.html':[1,1],'wortsuche.html':[1,1]
 };
 var STUFEN=['Leicht','Mittel','Schwer'];
 function lies(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
@@ -73,7 +73,7 @@ function sitzHtml(l){
 /* Erklärung mit Bildern aus lernen.js, lädt erst beim Antippen */
 function lernen(f){
   if(window.Lernen){f();return}
-  var s=document.createElement('script');s.src='lernen.js?v=2';s.onload=f;document.head.appendChild(s);
+  var s=document.createElement('script');s.src='lernen.js?v=3';s.onload=f;document.head.appendChild(s);
 }
 function regelnKnopf(box,titel){
   var h=box&&box.querySelector('h1');if(!h)return;

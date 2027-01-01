@@ -157,6 +157,11 @@ function binde(el,klasse,art,o){
     else{el.style.display=o.zeig||'flex';zu(el,function(){el.style.display=''})}
   }).observe(b,{attributes:true,attributeFilter:['class']});
 }
+/* Fenster steht sofort da, ohne hereinzufahren (zurück aus einem Spiel) */
+function offen(el,klasse,art,o){
+  el.classList.remove('geht');el.classList.add(klasse);el.style.display='';
+  var w=hole(el,art,o);stopp(w);loese(w);messen(w);w.weg=null;w.ziel=1;setze(w,1);if(art==='blatt')hinten(true);
+}
 /* Die Startseite tritt einen Schritt zurück, solange ein Blatt davor liegt */
 var rueck=null;
 function hinten(ja){
@@ -296,9 +301,12 @@ function gehe(url){
   if(VT){hin();return}
   R.classList.add('w-raus');setTimeout(hin,150);
 }
-/* Kachel eines Spiels auf der Startseite. Liegt sie im Menü und ist zu, dann ist der Pfeil gemeint. */
+/* Jedes Spiel merkt sich selbst, damit die Startseite danach wieder das Spielmenü zeigt statt des Titelbilds */
+var ausSpiel='';try{var hierD=datei(location.href);if(start(hierD)){ausSpiel=sessionStorage.getItem('aus_spiel')||'';sessionStorage.removeItem('aus_spiel')}else if(hierD!=='nah.html')sessionStorage.setItem('aus_spiel',hierD)}catch(e){}
+/* Kachel eines Spiels auf der Startseite. Ist das Menü offen, liegt sie dort. Liegt sie nur im Menü und ist zu, dann ist der Pfeil gemeint. */
 function kachel(g){
-  var a=document.querySelector('#app>a[href^="'+g+'"]');if(a)return a;
+  var a=document.querySelector('#mehr.auf .gi:not([hidden]) a[href^="'+g+'"]');if(a)return a;
+  a=document.querySelector('#app>a[href^="'+g+'"]');if(a)return a;
   a=document.querySelector('#mehr a[href^="'+g+'"]');if(!a)return null;
   return document.querySelector('#mehr.auf')?a:document.getElementById('plus');
 }
@@ -320,5 +328,5 @@ window.addEventListener('pageshow',function(e){geht=false;R.classList.remove('w-
 document.addEventListener('click',function(e){
   var a=e.target.closest&&e.target.closest('a.pill');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey)return;e.preventDefault();gehe(a.href);
 });
-return{feder:feder,auf:auf,zu:zu,weg:weg,binde:binde,hochziehen:hochziehen,wachse:wachse,blende:blende,fort:fort,breite:breite,umbau:umbau,szene:szene,kurve:kurve,gehe:gehe,takt:takt,uhr:uhr,get spar(){return spar},zurueck:!!(VT&&vorher&&vorher!=='index.html'),RM:RM};
+return{feder:feder,auf:auf,offen:offen,ausSpiel:ausSpiel,zu:zu,weg:weg,binde:binde,hochziehen:hochziehen,wachse:wachse,blende:blende,fort:fort,breite:breite,umbau:umbau,szene:szene,kurve:kurve,gehe:gehe,takt:takt,uhr:uhr,get spar(){return spar},zurueck:!!ausSpiel,RM:RM};
 })();

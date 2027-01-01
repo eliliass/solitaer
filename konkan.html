@@ -42,8 +42,8 @@
 /* sehr niedrige Bildschirme: die eigene Zeile macht den Auslagen Platz */
 @media(max-height:600px){.r0{visibility:hidden}}
 </style><style>html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=10"></script></head><body><div id="app"></div>
-<script src="ton.js?v=8"></script><script src="konto.js?v=19"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="konkan-regeln.js?v=1"></script>
+<link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=11"></script></head><body><div id="app"></div>
+<script src="ton.js?v=8"></script><script src="konto.js?v=20"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="konkan-regeln.js?v=1"></script>
 <script>
 /* Konkan: 14 Karten auf der Hand, oben die anderen, in der Mitte Stapel, Ablage und Auslagen */
 /* eigene Kartenbilder mit großem Rang, beide Blätter gleich */
@@ -260,7 +260,7 @@ var SPIEL={name:'Konkan',kanal:'konkan',pre:'konk_',teams:false,gross:1.1,cfg:{t
       zeilen:['<div class="kopf"><span></span><i>Runde</i><i>Gesamt</i></div>'].concat(o.map(function(p){return '<div class="'+(fertig&&p===G.winner?'s1':p===mine?'wir':'')+'"><span>'+esc(nameOf(v,p,mine))+'</span><b class="'+(G.res[p]<0?'gut':'')+'">'+z(G.res[p])+'</b><b>'+z(G.total[p])+'</b></div>'})),
       knopf:fertig?'Neues Spiel':'Nächste Runde',sieg:fertig&&ich,ton:fertig?(ich?'sieg':'schade'):ich?'frei':'',punkte:400,zaehlt:fertig})});
   }};
-</script><script src="zahl.js?v=7"></script><script src="tisch.js?v=18"></script><script src="brett.js?v=7"></script><script>
+</script><script src="zahl.js?v=8"></script><script src="tisch.js?v=18"></script><script src="brett.js?v=7"></script><script>
 /* auch beim Austeilen landen die Karten gleich auf ihrem Platz */
 platzHand=platzKonk;
 </script><script src="team.js?v=24"></script></body></html>

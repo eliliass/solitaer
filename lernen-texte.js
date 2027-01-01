@@ -5,8 +5,158 @@ var k=M.karte,bl=M.blatt,tx=M.tx,pf=M.pfeil,bo=M.bogen,ra=M.raster,fe=M.feld,ja=
 function kach(x,y,g,n,f,c){return M.re(x,y+2,g,g,g*.16,'#0005')+M.re(x,y,g,g,g*.16,f)+tx(x+g/2,y+g*.67,n,n>99?g*.38:g*.5,c||'#fff')}
 function bu(x,y,w,f){return w.split('').map(function(c,i){var q=f[i];return M.re(x+i*40,y+3,36,36,7,'#0005')+M.re(x+i*40,y,36,36,7,['#6c5a5c','#eeb02c','#21935a','#fff4dd'][q])+tx(x+i*40+18,y+25,c,20,q===1?'#3d2200':q===3?'#22304f':'#fff')}).join('')}
 function rohr(x,y,l,voll){var F={r:M.ROT,b:M.BLAU,g:M.GRUEN,y:M.GELB};return M.re(x-15,y,30,104,13,'#ffffff1f','stroke="#ffffff70" stroke-width="2"')+l.split('').map(function(c,i){return M.pfad(i?'M'+(x-13)+' '+(y+78-i*24)+'h26v25h-26Z':'M'+(x-13)+' '+(y+78)+'h26v12a12 12 0 0 1 -26 0Z',F[c])}).join('')+(voll?M.re(x-11,y-9,22,13,4,'#c08a48'):'')}
+/* Bausteine der neuen Rätsel */
+function ki(x,y,g){return M.re(x,y+2,g,g,5,'#0005')+M.re(x,y,g,g,5,'#d3934f')+M.li('M'+(x+6)+' '+(y+g-6)+'L'+(x+g-6)+' '+(y+6),'#8a5524',5)+M.re(x+2,y+2,g-4,g-4,4,'none','stroke="#ffe0ae" stroke-width="2"')}
+function au(x,y,b,h,f){var q=b>h;return M.re(x,y+2,b,h,7,'#0005')+M.re(x,y,b,h,7,f)+(q?M.re(x+b*.3,y+3,b*.38,h-6,3,'#ffffff40')+M.re(x+b*.68,y+3,b*.1,h-6,2,'#d8efff'):M.re(x+3,y+h*.3,b-6,h*.38,3,'#ffffff40')+M.re(x+3,y+h*.22,b-6,h*.1,2,'#d8efff'))}
+function eis(x,y,g,b,h){for(var s=M.re(x-7,y-7,b*g+14,h*g+14,10,'#fff'),i=0;i<b*h;i++)s+=M.re(x+i%b*g+.5,y+(i/b|0)*g+.5,g-1,g-1,2,(i+(i/b|0))%2?'#bfe6fa':'#cdeefd');return s}
+function pi(x,y){return M.g(x,y,0,M.pfad('M0 -16C10 -16 12 -4 12 6S6 16 0 16S-12 16 -12 6S-10 -16 0 -16Z','#26304f')+M.pfad('M0 -8C7 -8 8 2 8 7S4 14 0 14S-8 12 -8 7S-7 -8 0 -8Z','#fff')+M.ci(-4,-7,1.800,T)+M.ci(4,-7,1.800,T)+M.pfad('M-4 -4H4L0 1Z','#f5a01f')+M.li('M-10 2Q0 6 10 2',M.ROT,3.500))}
+function fe2(x,y){return M.pfad('M'+x+' '+(y+34)+'C'+x+' '+(y+14)+' '+(x+6)+' '+(y+4)+' '+(x+18)+' '+(y+3)+'S'+(x+36)+' '+(y+16)+' '+(x+36)+' '+(y+34)+'Z','#54729c')+M.pfad('M'+(x+6)+' '+(y+15)+'Q'+(x+10)+' '+(y+4)+' '+(x+18)+' '+(y+3)+'T'+(x+31)+' '+(y+15)+'L'+(x+24)+' '+(y+12)+'L'+(x+18)+' '+(y+17)+'L'+(x+12)+' '+(y+12)+'Z','#fff')}
+function fi(x,y){return M.pfad('M'+(x+4)+' '+y+'q12 -12 24 0q-12 12 -24 0Z',M.ORANGE)+M.pfad('M'+(x+26)+' '+y+'l10 -7v14Z',M.ORANGE)+M.ci(x+11,y-2,1.700,T)}
+function li(d){return M.li(d,'#fff',3,'stroke-dasharray="2 8"')}
+function kr(x,y){return M.g(x,y,0,M.pfad('M-12 9L-15 -7L-7 0L0 -12L7 0L15 -7L12 9Z',G,'stroke="#7a4a08" stroke-width="1.600" stroke-linejoin="round"')+M.ci(0,-12,2.600,G,'stroke="#7a4a08" stroke-width="1"'))}
+function so(x,y,s){return s?M.g(x,y,0,[0,45,90,135,180,225,270,315].map(function(a){return'<path d="M-3 -10L0 -15.500L3 -10Z" fill="#f08a1c" transform="rotate('+a+')"/>'}).join('')+M.ci(0,0,9.500,'#f5b81f')):M.pfad('M'+(x+3)+' '+(y-13)+'A13 13 0 1 0 '+(x+12)+' '+(y+7)+'A11 11 0 0 1 '+(x+3)+' '+(y-13)+'Z','#3a63c8')}
+function zei(x,y,t){return M.ci(x,y,10,'#fff','stroke="#7a4516" stroke-width="2"')+tx(x,y+5.500,t,16,T)}
+function ins(x,y,n){return M.ci(x,y+3,18,'#0a3f6377')+M.ci(x,y,18,'#fffaf0')+M.ci(x,y,15,'#f2d9a0')+tx(x,y+7,n,20,T)}
+function ba(x,y){return M.re(x-3,y+6,6,11,1,'#7a4516')+M.ci(x,y-4,13,'#2b8a4b')+M.ci(x-4,y-8,5,'#5fc47a')}
+function ze(x,y){return M.pfad('M'+x+' '+(y-14)+'L'+(x+16)+' '+(y+13)+'H'+(x-16)+'Z','#f07a22')+M.pfad('M'+x+' '+(y-4)+'L'+(x+7)+' '+(y+13)+'H'+(x-7)+'Z','#5a2208')}
+function du(x,y,g,b,h){for(var s=M.re(x-6,y-6,b*g+12,h*g+12,9,M.HOLZ)+M.re(x,y,b*g,h*g,2,'#241d2e'),i=0;i<b*h;i++)s+=M.re(x+i%b*g+1.500,y+(i/b|0)*g+1.500,g-3,g-3,5,'#3a3145');return s}
+function fa(d,f,a,b,c,e){return M.li(d,f,10)+M.ci(a,b,11,f)+M.ci(c,e,11,f)+M.ci(a-3,b-4,3,'#ffffff90')+M.ci(c-3,e-4,3,'#ffffff90')}
+function ro(d,w){return M.li(d,'#2b3246',20,'style="stroke-linecap:butt"')+M.li(d,'#9aa6bf',15,'style="stroke-linecap:butt"')+M.li(d,w?'#2f9fee':'#333b50',9,'style="stroke-linecap:butt"')}
+function bl2(x,y){return M.ci(x,y,13,'#7a4516')+[0,72,144,216,288].map(function(a){return'<ellipse cx="'+x+'" cy="'+(y-6)+'" rx="4" ry="5.500" fill="#ff7fb2" transform="rotate('+a+' '+x+' '+y+')"/>'}).join('')+M.ci(x,y,4,G)}
+function hz(a,b,c,d){return M.li('M'+a+' '+(b+2)+'L'+c+' '+(d+2),'#0005',5)+M.li('M'+a+' '+b+'L'+c+' '+d,'#f0cd92',5)+M.ci(a,b,4,'#e0303f')}
+/* Ziffer aus Hölzern: an = gelegte Striche, der Rest gestrichelt. 0 oben, 1 links oben, 2 Mitte, 3 unten, 4 links unten, 5 rechts unten, 6 rechts oben */
+function zi(x,y,an){return[[6,0,42,0],[0,8,0,46],[6,54,42,54],[6,108,42,108],[0,62,0,100],[48,62,48,100],[48,8,48,46]].map(function(l,i){return an.indexOf(i)>=0?hz(x+l[0],y+l[1],x+l[2],y+l[3]):M.li('M'+(x+l[0])+' '+(y+l[1])+'L'+(x+l[2])+' '+(y+l[3]),'#ffffff70',3,'stroke-dasharray="3 7"')}).join('')}
+function la(x,y,r,k){return M.re(x-6,y-6,108,108,14,'#141826')+r.map(function(z,j){return z.split('').map(function(c,i){return M.re(x+i*33,y+j*33,30,30,8,c==='1'?'#ffd257':'#39415a',k&&i===1&&j===1?'stroke="'+M.ROT+'" stroke-width="3.500"':'')+(c==='1'?M.re(x+i*33+4,y+j*33+3,22,9,5,'#ffffff90'):'')}).join('')}).join('')}
+function ku(x,y,f){return M.ci(x,y+2,15,'#0005')+M.ci(x,y,15,f)+M.ci(x-4,y-5,4,'#ffffff90')}
+function hi(x,y,t){return t.split('').map(function(c,i){var u=x+i%2*16-8,v=y+(i/2|0)*16-8;return c==='a'?M.ci(u,v,6,'#35c478'):c==='b'?M.ci(u,v,4.500,'#fff3d6','stroke="#e0a526" stroke-width="3"'):M.ci(u,v,6,'#0006')}).join('')}
+function bs(x,y,g,z,w){return ra(x,y,g,z,{},{a:'#fbf3e1'})+w.map(function(q){return M.li('M'+(x+q[0]*g+g/2)+' '+(y+q[1]*g+g/2)+'L'+(x+q[2]*g+g/2)+' '+(y+q[3]*g+g/2),q[4],27,'opacity=".8"')}).join('')+z.map(function(r,j){return r.split('').map(function(c,i){return fe(x,y,g,i,j,c)}).join('')}).join('')}
 var SU=['53..7....','6..195...','.98....6.'];
 return{
+'kisten.html':[
+ {t:'Schieben, nicht ziehen',x:'Lauf gegen eine Kiste, dann schiebst du sie ein Feld weiter. <b>Ziehen geht nicht</b>, und zwei Kisten auf einmal auch nicht. Ziel ist, dass auf jedem roten Kreis eine Kiste steht.',
+  b:ra(64,46,48,['....','....'],{})+M.g(88,68,0,M.ci(0,-7,10,'#f2c39b')+M.pfad('M-11 -8A11 11 0 0 1 11 -8Z',G)+M.pfad('M-12 18C-12 4 -6 3 0 3S12 4 12 18Z',M.BLAU))+ki(116,50,40)+M.ci(232,70,13,'none','stroke="'+M.ROT+'" stroke-width="4" stroke-dasharray="6 3"')+pf(160,70,206,70)+ki(116,98,40)+ki(164,98,40)+ne(88,118)+tx(160,168,'eine ja, zwei nein',13)},
+ {t:'Pass auf die Ecken auf',x:'Eine Kiste in der <b>Ecke</b> bekommst du nie wieder heraus. Überleg also erst, wo sie hinsoll. Hast du dich verschoben, geh einfach <b>zurück</b>.',
+  b:ra(86,30,38,['####','#...','#...'],{'#':'#5d6478'})+ki(127,71,32)+ne(160,86)+M.ci(219,125,11,'none','stroke="'+M.ROT+'" stroke-width="4" stroke-dasharray="6 3"')+sc(160,166,'hier klemmt sie fest')},
+ {t:'So läufst du',x:'<b>Wisch</b> in eine Richtung, oder bleib mit dem Finger drauf und zieh weiter. Tippst du auf ein freies Feld, läuft die Figur von selbst hin.',
+  b:pf(160,80,160,34)+pf(160,100,160,146)+pf(150,90,96,90)+pf(170,90,224,90)+M.ci(160,90,17,'#fff3','stroke="#fff" stroke-width="3"')}],
+'parken.html':[
+ {t:'Das rote Auto muss raus',x:'Rechts ist die Ausfahrt. Schieb die anderen Autos aus dem Weg, bis das <b>rote</b> freie Bahn hat.',
+  b:ra(78,18,24,['......','......','......','......','......','......'],{})+au(80,68,44,20,M.ROT)+au(152,44,20,68,G)+au(104,116,44,20,M.BLAU)+M.re(221,66,10,24,0,'#fbf3e1')+pf(232,78,272,78)},
+ {t:'Nur vor und zurück',x:'Jedes Auto fährt nur <b>in seiner Richtung</b>. Querstehende Autos gehen hoch und runter, liegende nach links und rechts. Überspringen geht nicht. Zieh sie einfach mit dem Finger.',
+  b:au(54,76,84,38,M.GRUEN)+pf(46,95,20,95)+pf(146,95,172,95)+au(220,52,38,84,M.BLAU)+pf(239,44,239,18)+pf(239,144,239,170)}],
+'eisweg.html':[
+ {t:'Einmal los, kein Halten',x:'Wisch, und der Pinguin rutscht los. Er hält erst an, wenn ihn ein <b>Fels</b> oder der <b>Rand</b> stoppt. Bring ihn ins Eisloch.',
+  b:eis(52,38,36,6,3)+pi(70,92)+fe2(232-18,92-18)+li('M92 92H188')+pf(150,92,196,92)+M.ci(106,56,13,'#1b6fc0','stroke="#fff" stroke-width="3"')},
+ {t:'Fische und Schnee',x:'Liegen <b>Fische</b> auf dem Eis, ist das Loch zugenagelt, bis du alle hast. Einsammeln geht im Vorbeirutschen. Im <b>Schnee</b> bleibt der Pinguin stecken, das kann auch helfen.',
+  b:eis(34,58,48,2,1)+fi(82,82)+pi(56,82)+eis(184,58,48,2,1)+M.ci(208,82,15,'#fff')+M.ci(198,86,10,'#eef7ff')+M.ci(218,87,11,'#eef7ff')+pi(258,82)+tx(82,134,'einsammeln',14)+tx(232,134,'hält dich an',14)},
+ {t:'Rückwärts denken hilft',x:'Frag dich: Von welchem Feld aus rutsche ich genau ins Loch? Und wie komme ich dorthin? Übers Loch <b>hinwegrutschen</b> kannst du nicht, du fällst immer hinein.',
+  b:eis(88,26,36,4,3)+M.ci(214,44,13,'#1b6fc0','stroke="#fff" stroke-width="3"')+pf(214,116,214,64)+pf(118,116,190,116)+pi(106,116)+sc(160,162,'erst das Ende, dann der Anfang')}],
+'schieben.html':[
+ {t:'Immer in die Lücke',x:'Tippe auf eine Kachel neben der <b>Lücke</b>, dann rutscht sie hinein. Tippst du weiter weg in derselben Reihe, schieben sich gleich mehrere.',
+  b:M.re(92,22,136,136,14,M.HOLZ)+[1,2,3,4,5,6,7,8].map(function(n,i){var k=n===8?8:i;return kach(98+k%3*43,28+(k/3|0)*43,39,n,i%2?'#fbf3e1':M.ROT,i%2?'#3a1c0c':'#fff')}).join('')+pf(180,134,146,134)},
+ {t:'Zahlen oder ein Bild',x:'Fertig bist du, wenn die Zahlen von links oben der Reihe nach stehen. In manchen Leveln entsteht dabei ein <b>Bild</b>. Unter <b>Vorlage</b> siehst du, wie es aussehen soll.',
+  b:[1,2,3,4,5,6,7,8].map(function(n,i){return kach(46+i%3*36,36+(i/3|0)*36,33,n,'#fbf3e1','#3a1c0c')}).join('')+ja(138,126)+M.re(194,36,92,104,8,'#58a9ee')+M.ci(266,58,11,G)+M.pfad('M194 132V110L222 76L248 108L262 92L286 118V132A8 8 0 0 1 278 140H202A8 8 0 0 1 194 132Z',M.GRUEN)+tx(240,162,'Vorlage',13)},
+ {t:'Ein guter Weg',x:'Mach zuerst die <b>oberste Reihe</b> fertig und fass sie dann nicht mehr an. Danach die nächste. Am Ende bleibt nur ein kleines Stück übrig, das du im Kreis drehst.',
+  b:M.re(92,26,136,126,12,M.HOLZ)+M.re(98,32,124,36,6,G)+tx(160,56,'1. zuerst oben',14,'#2a1a00')+M.re(98,72,124,36,6,'#f6dd8c')+tx(160,96,'2. dann die Mitte',14,'#2a1a00')+M.re(98,112,124,34,6,'#fbf3e1')+tx(160,134,'3. zuletzt unten',14,'#2a1a00')}],
+'pfeile.html':[
+ {t:'Freie Bahn?',x:'Tippe einen Pfeil an, dann zischt er in seine Richtung vom Feld. Das klappt nur, wenn vor der Spitze <b>bis zum Rand nichts im Weg</b> ist.',
+  b:M.re(40,30,240,112,10,M.HOLZ)+M.re(46,36,228,100,4,'#fbf3e1')+pf(70,62,130,62,M.ROT)+M.li('M140 62H268',M.ROT,2,'stroke-dasharray="2 8"')+ja(256,62)+pf(70,110,130,110,M.BLAU)+pf(190,126,190,86,M.GRUEN)+ne(160,110)},
+ {t:'Drei Herzen',x:'Tippst du einen Pfeil an, der noch blockiert ist, verlierst du ein <b>Herz</b>. Nach drei Fehlern geht es von vorn los. Schau also erst, welcher Pfeil den anderen Platz macht.',
+  b:[0,1,2].map(function(i){return M.z('h',112+i*48,84,38,i<2?'#ff5a6c':'#ffffff2e')}).join('')+sc(160,140,'erst schauen, dann tippen')}],
+'koenigin.html':[
+ {t:'Eine Krone überall',x:'In jeder <b>Zeile</b>, jeder <b>Spalte</b> und jeder <b>Farbe</b> steht genau eine Krone.',
+  b:ra(88,18,36,['aabb','cabb','ccbd','cddd'],{a:'#f2a9a4',b:'#a9c9f2',c:'#f6dd8c',d:'#a8d8ae'})+kr(142,36)+kr(214,72)+kr(106,108)+kr(178,144)},
+ {t:'Abstand halten',x:'Zwei Kronen dürfen sich <b>nicht berühren</b>, auch nicht über Eck. Steht eine, sind alle acht Felder drumherum tabu.',
+  b:ra(100,26,40,['xxx','xox','xxx'],{x:'#f2a9a4',o:'#fbf3e1'})+kr(160,86)+[[0,0],[1,0],[2,0],[0,1],[2,1],[0,2],[1,2],[2,2]].map(function(p){return M.li('M'+(114+p[0]*40)+' '+(40+p[1]*40)+'l12 12m0 -12l-12 12','#7a1420',3)}).join('')},
+ {t:'So setzt du',x:'Einmal tippen macht ein <b>Kreuz</b> für „hier nicht“, noch einmal eine <b>Krone</b>. Mit dem Finger ziehst du viele Kreuze auf einmal. Fang mit der kleinsten Farbe an.',
+  b:ra(40,62,52,['.'],{})+pf(102,88,130,88)+ra(138,62,52,['.'],{})+M.li('M154 78l20 20m0 -20l-20 20','#3a2413',4)+pf(200,88,228,88)+ra(236,62,52,['.'],{})+kr(262,88)}],
+'sonne.html':[
+ {t:'Gleich viele von beiden',x:'In jeder Zeile und jeder Spalte stehen <b>gleich viele</b> Sonnen und Monde. Tippe auf ein Feld: einmal Sonne, zweimal Mond, dreimal wieder leer.',
+  b:ra(52,62,36,['......'],{})+[1,0,1,0,0,1].map(function(s,i){return so(70+i*36,80,s)}).join('')+tx(160,132,'3 Sonnen, 3 Monde',15)+ja(252,127)},
+ {t:'Nie drei am Stück',x:'Zwei gleiche nebeneinander sind in Ordnung, <b>drei</b> nicht. Siehst du also zwei Sonnen, muss daneben ein Mond hin.',
+  b:ra(52,34,36,['...'],{})+[1,1,1].map(function(s,i){return so(70+i*36,52,s)}).join('')+ne(188,52)+ra(52,100,36,['....'],{})+[0,1,1,0].map(function(s,i){return so(70+i*36,118,s)}).join('')+ja(224,118)},
+ {t:'Die kleinen Zeichen',x:'Steht zwischen zwei Feldern ein <b>=</b>, sind beide gleich. Bei einem <b>×</b> sind sie verschieden.',
+  b:ra(48,66,46,['..'],{})+so(71,89,1)+so(117,89,1)+zei(94,89,'=')+ra(180,66,46,['..'],{})+so(203,89,1)+so(249,89,0)+zei(226,89,'×')+tx(94,142,'gleich',14)+tx(226,142,'verschieden',14)}],
+'bruecken.html':[
+ {t:'Brücken bauen',x:'Zieh mit dem Finger von Insel zu Insel. Die Zahl sagt, wie viele Brücken dort <b>genau</b> ankommen. Zwischen zwei Inseln gehen höchstens <b>zwei</b>.',
+  b:M.re(40,24,240,132,16,'#1f86b3')+M.li('M86 54H234M86 62H234M82 58V124',M.ELF,4)+ins(82,58,3)+ins(238,58,2)+ins(82,126,1)},
+ {t:'Nur gerade, nie gekreuzt',x:'Brücken laufen <b>waagerecht oder senkrecht</b> und dürfen sich nicht kreuzen. Ziehst oder tippst du noch einmal, wird daraus eine doppelte, beim dritten Mal ist sie weg.',
+  b:M.re(40,24,240,132,16,'#1f86b3')+M.li('M82 90H238',M.ELF,4)+M.li('M160 50V130','#ff8a8f',4,'stroke-dasharray="4 8"')+ins(82,90,1)+ins(238,90,2)+ins(160,48,2)+ins(160,132,1)+ne(160,90)},
+ {t:'Alles hängt zusammen',x:'Am Ende kommst du von jeder Insel zu <b>jeder anderen</b>. Fang bei Inseln an, die kaum Auswahl haben: Eine 4 in der Ecke braucht beide Nachbarn doppelt.',
+  b:M.re(40,24,240,132,16,'#1f86b3')+M.li('M82 51H238M82 59H238M78 55V126M86 55V126',M.ELF,4)+ins(82,55,4)+ins(238,55,2)+ins(82,126,2)+sc(206,118,'Ecke mit 4')}],
+'zelte.html':[
+ {t:'Jeder Baum bekommt ein Zelt',x:'Das Zelt steht <b>direkt neben</b> seinem Baum: oben, unten, links oder rechts, nicht über Eck. Jeder Baum hat sein eigenes.',
+  b:ra(100,26,40,['.b.','b.b','.b.'],{'.':'#8fce7f',b:'#cdeeb0'})+ba(160,86)+ze(200,86)+pf(214,150,202,112)+sc(222,162,'hier zum Beispiel')},
+ {t:'Zelte halten Abstand',x:'Zwei Zelte berühren sich nie, <b>auch nicht über Eck</b>. Die Zahl am Rand sagt, wie viele Zelte in dieser Zeile oder Spalte stehen.',
+  b:ra(118,46,40,['....','....'],{'.':'#8fce7f'})+ze(138,66)+ze(178,106)+ne(158,86)+ze(258,66)+tx(96,73,'2',22,'#ffeccb')+tx(96,113,'1',22,'#ffeccb')},
+ {t:'So setzt du',x:'Einmal tippen heißt <b>Wiese</b>, also kein Zelt. Noch einmal tippen stellt ein <b>Zelt</b> auf. Wiese kannst du mit dem Finger ziehen. Fang mit den Nullen am Rand an.',
+  b:ra(40,62,52,['.'],{'.':'#8fce7f'})+pf(102,88,130,88)+ra(138,62,52,['.'],{'.':'#d9efb6'})+M.ci(164,88,6,'#4f9a4a')+pf(200,88,228,88)+ra(236,62,52,['.'],{'.':'#8fce7f'})+ze(262,88)}],
+'rechnen.html':[
+ {t:'Wie Sudoku, nur mit Rechnen',x:'In jeder <b>Zeile</b> und jeder <b>Spalte</b> kommt jede Zahl genau einmal vor. Bei vier Feldern sind das 1 bis 4.',
+  b:ra(88,18,36,['....','ssss','....','....'],{s:'#f6dfa8'})+[[1,2,3,4],[3,4,1,2],[4,3,2,1],[2,1,4,3]].map(function(r,y){return r.map(function(n,x){return fe(88,18,36,x,y,n,y===1?R:T)}).join('')}).join('')},
+ {t:'Die Gruppen',x:'Dick umrandete Felder gehören zusammen. Oben links steht das <b>Ergebnis</b> und die Rechenart. <b>6+</b> heißt: Zusammengezählt kommt 6 heraus. Bei Minus und Geteilt fängst du mit der größeren Zahl an.',
+  b:ra(36,56,52,['..'],{})+M.li('M36 56H140V108H36Z',T,4)+tx(50,72,'6+',13,'#7a4516')+fe(36,62,52,0,0,2)+fe(36,62,52,1,0,4)+tx(88,138,'2 + 4 = 6',16)+ra(184,56,52,['..'],{})+M.li('M184 56H288V108H184Z',T,4)+tx(198,72,'3:',13,'#7a4516')+fe(184,62,52,0,0,1)+fe(184,62,52,1,0,3)+tx(236,138,'3 : 1 = 3',16)},
+ {t:'Womit anfangen?',x:'Ein Feld ganz allein verrät seine Zahl sofort. Danach helfen Gruppen mit wenig Möglichkeiten: <b>2×</b> geht nur mit 1 und 2. Merk dir mögliche Zahlen als <b>Notizen</b>.',
+  b:ra(52,52,60,['.'],{})+M.li('M52 52H112V112H52Z',T,4)+tx(64,70,'4',13,'#7a4516')+fe(52,58,60,0,0,4)+tx(82,142,'geschenkt',14)+ra(168,52,50,['..'],{})+M.li('M168 52H268V102H168Z',T,4)+tx(182,68,'2×',13,'#7a4516')+tx(193,90,'1 2',15,'#6b5636')+tx(243,90,'1 2',15,'#6b5636')+tx(218,142,'nur 1 und 2',14)}],
+'flaechen.html':[
+ {t:'Lauter Rechtecke',x:'Teil das ganze Feld in Rechtecke auf. In jedem steht <b>genau eine Zahl</b>, und die sagt, aus wie vielen Feldern es besteht.',
+  b:ra(88,18,36,['aabb','aabb','aacc','dddd'],{a:'#f6dd8c',b:'#a9c9f2',c:'#f2a9a4',d:'#a8d8ae'})+fe(88,18,36,0,1,6)+fe(88,18,36,3,0,4)+fe(88,18,36,2,2,2)+fe(88,18,36,1,3,4)},
+ {t:'Aufziehen mit dem Finger',x:'Setz den Finger in eine Ecke und <b>zieh</b> bis zur gegenüberliegenden. Tippst du ein fertiges Rechteck an, verschwindet es wieder.',
+  b:ra(88,26,36,['aaa.','aaa.','....'],{a:'#a9c9f2'})+fe(88,26,36,1,0,6)+pf(98,36,184,86,M.ROT)+M.ci(98,36,7,M.ROT)+sc(160,158,'3 mal 2 sind 6 Felder')},
+ {t:'Guter Anfang',x:'Große Zahlen am Rand haben oft nur <b>einen einzigen Platz</b>. Und ein Feld, das nur von einer Zahl erreicht wird, gehört sicher zu ihr.',
+  b:ra(70,46,36,['aaaaa','.....'],{a:'#f6dd8c'})+fe(70,46,36,2,0,5)+sc(160,148,'die 5 passt nur quer')}],
+'faeden.html':[
+ {t:'Gleiche verbinden',x:'Zieh von einem Punkt zum <b>gleichfarbigen</b>. Die Fäden laufen waagerecht und senkrecht und dürfen sich <b>nicht kreuzen</b>.',
+  b:du(88,18,36,4,4)+fa('M106 36H214V72',M.ROT,106,36,214,72)+fa('M106 72H178V108H142',M.BLAU,106,72,142,108)+fa('M106 108V144H214V108',M.GELB,106,108,214,108)},
+ {t:'Kein Feld bleibt leer',x:'Verbinden allein reicht nicht: Am Ende muss <b>jedes Feld</b> belegt sein. Bleibt etwas frei, mach einen Umweg.',
+  b:du(34,46,36,3,2)+fa('M52 64H124',M.GRUEN,52,64,124,64)+ne(88,142)+du(178,46,36,3,2)+fa('M196 64V100H232V64H268V100',M.GRUEN,196,64,268,100)+ja(232,142)},
+ {t:'Ändern geht immer',x:'Ziehst du durch einen anderen Faden, wird der <b>abgeschnitten</b>. Tipp: Fäden, deren Punkte am Rand liegen, laufen oft am Rand entlang.',
+  b:du(88,36,36,4,3)+fa('M106 54H142',M.BLAU,106,54,106,54)+M.li('M178 54H214',M.BLAU,10,'opacity=".3"')+fa('M160 54V126',M.ORANGE,160,54,160,126)}],
+'leitung.html':[
+ {t:'Dreh die Rohre',x:'Tippe auf ein Rohr, dann dreht es sich ein Stück. Vom roten <b>Hahn</b> aus muss das Wasser zu <b>jeder Blume</b> kommen.',
+  b:ra(70,62,60,['...'],{'.':'#e9dcc0'})+ro('M70 92H190',1)+ro('M220 62V92',0)+M.ci(100,92,15,M.ROT)+M.li('M92 92h16m-8 -8v16','#fff',4)+bl2(220,112,0)+M.li('M244 66A34 34 0 0 1 250 108',G,4)+M.pfad('M242 104L251 118L258 102Z',G)},
+ {t:'Alles gehört dazu',x:'Kein Rohr bleibt übrig und keines läuft ins Leere. Rohre am <b>Rand</b> sind ein guter Anfang, denn nach draußen darf nichts zeigen.',
+  b:ra(100,40,60,['..'],{'.':'#e9dcc0'})+ro('M100 70H130',1)+ro('M130 70Q130 70 130 100',1)+ro('M190 40V70H220',0)+ne(190,34)+sc(160,136,'zeigt nach draußen, also falsch')},
+ {t:'Feststellen',x:'Bist du dir bei einem Rohr sicher, halt es <b>gedrückt</b>. Dann sitzt es fest und dreht sich nicht mehr aus Versehen.',
+  b:ra(128,44,64,['.'],{'.':'#e9dcc0'})+ro('M128 76H192',1)+M.ci(192,44,13,G)+M.re(186,42,12,9,2,T)+M.li('M188.500 42V39a3.500 3.500 0 0 1 7 0V42',T,2)+sc(160,142,'gedrückt halten')}],
+'strich.html':[
+ {t:'Ein einziger Strich',x:'Fang bei der <b>1</b> an und zieh den Strich der Reihe nach durch alle Zahlen. Er muss dabei durch <b>jedes Feld</b> genau einmal.',
+  b:ra(100,26,40,['...','...','...'],{})+M.li('M120 46H200V86H120V126H200',M.ROT,16)+[[120,46,1],[200,86,2],[200,126,3]].map(function(p){return M.ci(p[0],p[1],12,T)+tx(p[0],p[1]+5,p[2],15)}).join('')},
+ {t:'Wände sperren',x:'Durch eine <b>dicke Linie</b> kommst du nicht. Zieh einfach rückwärts oder tippe auf den Strich, um ein Stück davon wegzunehmen.',
+  b:ra(100,46,40,['...','...'],{})+M.li('M140 46V86',T,6)+M.li('M120 66V106H160V66H200',M.ROT,16)+M.ci(120,66,12,T)+tx(120,71,1,15)},
+ {t:'Denk an die Ecken',x:'Ein Feld in der <b>Ecke</b> hat nur zwei Nachbarn. Der Strich muss zu einem hinein und zum anderen hinaus, außer er fängt oder hört dort auf.',
+  b:ra(100,16,40,['x..','...','...'],{x:'#f6dd8c'})+M.li('M120 90V36H176',M.ROT,16)+sc(160,163,'hier geht es nur so')}],
+'hoelzer.html':[
+ {t:'Mach die Rechnung richtig',x:'Die Rechnung stimmt nicht. Oben rechts steht, ob du Hölzer <b>umlegen</b>, <b>wegnehmen</b> oder <b>dazulegen</b> sollst und wie viele.',
+  b:M.re(34,36,252,96,12,M.HOLZ)+M.re(41,43,238,82,6,'#1f5040')+hz(66,58,66,82)+hz(66,92,66,116)+hz(88,87,112,87)+hz(100,75,100,99)+hz(134,58,134,82)+hz(134,92,134,116)+hz(158,79,182,79)+hz(158,95,182,95)+hz(210,58,234,58)+hz(238,60,238,82)+hz(210,87,234,87)+hz(238,92,238,114)+hz(210,118,234,118)},
+ {t:'Umlegen in zwei Schritten',x:'Tippe erst auf das <b>Holz</b>, das du bewegen willst, dann auf eine <b>gestrichelte Lücke</b>. Aus der 6 wird so eine 9 oder eine 0.',
+  b:zi(60,34,[0,1,2,3,4,5])+pf(132,92,176,92)+zi(200,34,[0,1,2,3,5,6])},
+ {t:'Auch die Zeichen zählen',x:'Nicht nur Zahlen ändern sich: Nimmst du beim <b>Plus</b> ein Holz weg, wird daraus ein <b>Minus</b>. Genau da liegt oft der Trick.',
+  b:hz(62,88,106,88)+hz(84,66,84,110)+pf(138,88,182,88)+hz(214,88,258,88)}],
+'lichter.html':[
+ {t:'Mach alles dunkel',x:'Tippst du auf eine Lampe, schaltet sie sich um, und die Lampen <b>oben, unten, links und rechts</b> daneben auch. Aus wird an, an wird aus.',
+  b:la(34,40,['000','010','000'])+pf(146,90,174,90)+la(186,40,['010','101','010'])},
+ {t:'Oft hilft die Reihe darunter',x:'Geh von oben nach unten: Leuchtet oben noch eine Lampe, tippe die <b>direkt darunter</b> an. So wird Reihe für Reihe dunkel. Zweimal dieselbe tippen bringt nichts, das hebt sich auf.',
+  b:la(110,22,['010','000','000'],1)+pf(160,38,160,66,M.ROT)+sc(160,158,'hier antippen')}],
+'code.html':[
+ {t:'Finde die geheime Reihe',x:'Irgendwo ist eine Farbreihe versteckt. Setz eine Reihe aus Farben und drück auf <b>Prüfen</b>. Dann bekommst du einen Hinweis.',
+  b:M.re(44,28,232,58,14,'#8a5a33')+[M.ROT,M.BLAU,M.GELB,M.GRUEN].map(function(f,i){return ku(80+i*40,57,f)}).join('')+hi(238,57,'abx0')+tx(160,122,'? ? ? ?',34,G)},
+ {t:'Was die Punkte sagen',x:'<b>Grün:</b> Eine Farbe sitzt richtig. <b>Gelber Ring:</b> Eine Farbe kommt vor, aber woanders. <b>Leer:</b> Eine Farbe ist gar nicht dabei. Die Punkte verraten aber nicht, welche gemeint ist.',
+  b:M.ci(74,46,11,'#35c478')+M.ci(74,90,8.500,'#fff3d6','stroke="#e0a526" stroke-width="5"')+M.ci(74,134,11,'#0006')+tx(190,51,'Farbe und Platz stimmen',14)+tx(190,95,'Farbe ja, Platz nein',14)+tx(190,139,'kommt nicht vor',14)},
+ {t:'Klug fragen',x:'Ändere nicht alles auf einmal. Tauschst du nur <b>eine Farbe</b> aus, siehst du genau, was das bewirkt. Oben steht, ob Farben doppelt vorkommen dürfen.',
+  b:[[M.ROT,M.BLAU,M.GELB],[M.ROT,M.BLAU,M.LILA]].map(function(r,j){return M.re(60,26+j*62,200,50,12,'#8a5a33')+r.map(function(f,i){return ku(96+i*40,51+j*62,f)}).join('')+hi(224,51+j*62,j?'aa0':'aaa')}).join('')+sc(160,164,'Gelb war also richtig')}],
+'zielzahl.html':[
+ {t:'Rechne dich zum Ziel',x:'Oben steht das <b>Ziel</b>. Tippe eine Zahl an, dann ein Rechenzeichen, dann die zweite Zahl. Aus beiden wird eine neue.',
+  b:kach(36,62,52,6,M.ROT)+tx(108,97,'×',26)+kach(128,62,52,4,M.BLAU)+pf(192,88,220,88)+kach(232,62,56,24,G,'#2a1a00')+tx(260,146,'neue Zahl',13)},
+ {t:'Bis das Ziel dasteht',x:'Mit der neuen Zahl rechnest du weiter. Du musst <b>nicht alle</b> Zahlen benutzen. Geteilt wird nur, wenn es glatt aufgeht, und unter null geht es auch nicht.',
+  b:M.re(122,14,76,48,12,'#fbf3e1')+tx(160,47,20,28,T)+kach(56,90,50,24,G,'#2a1a00')+tx(126,123,'−',26)+kach(144,90,50,4,M.GRUEN)+pf(204,115,230,115)+kach(240,90,50,20,M.LILA)+ja(290,92)},
+ {t:'Denk vom Ziel aus',x:'Überleg, wie du zum Ziel kommst: 48 ist 6 × 8. Hast du eine 6, brauchst du nur noch eine <b>8</b>. Verrechnet? Geh einfach <b>zurück</b>.',
+  b:M.re(118,16,84,50,12,'#fbf3e1')+tx(160,51,48,30,T)+M.li('M144 70L106 96M176 70L214 96',G,4)+kach(78,100,54,6,M.ROT)+tx(160,136,'×',26)+kach(188,100,54,8,'#ffffff30')+M.re(188,100,54,54,9,'none','stroke="'+G+'" stroke-width="3" stroke-dasharray="6 5"')}],
+'wortsuche.html':[
+ {t:'Wörter aufspüren',x:'Unten steht, welche Wörter versteckt sind. Hast du eins entdeckt, zieh mit dem Finger vom <b>ersten bis zum letzten</b> Buchstaben. Oder tippe beide Enden nacheinander an.',
+  b:bs(88,26,36,['KMAR','HUND','ISEL','TOPA'],[[0,1,3,1,M.GELB]])},
+ {t:'In alle Richtungen',x:'Am Anfang stehen die Wörter nur waagerecht und senkrecht. Später auch <b>schräg</b> und <b>rückwärts</b>. Ein Buchstabe kann zu zwei Wörtern gehören.',
+  b:bs(88,8,34,['BALE','ÄRTO','RUNP','KIES'],[[0,0,0,2,M.GELB],[3,3,1,3,'#8fd0a8']])+sc(160,166,'BÄR und SEI')}],
 'sudoku.html':[
  {t:'Jede Zahl nur einmal',x:'Fülle das Gitter mit den Zahlen 1 bis 9. In jeder <b>Zeile</b>, jeder <b>Spalte</b> und jedem <b>Block</b> aus neun Feldern kommt jede Zahl genau einmal vor.',
   b:ra(61,28,22,['zzzzzzzzz','sbbwwwwww','sbbwwwwww','swwwwwwww','swwwwwwww'],{z:'#f2cf7d',s:'#f6dfa8',b:'#cfe3c4',w:'#fbf3e1'})+[3,6].map(function(i){return M.li('M'+(61+i*22)+' 28V138',T,2)}).join('')+M.li('M61 94H259',T,2)+[5,3,0,0,7].map(function(n,i){return n?fe(61,28,22,i,0,n):''}).join('')+fe(61,28,22,0,1,6)+fe(61,28,22,2,2,8)+fe(61,28,22,0,3,8)+fe(61,28,22,0,4,4)+sc(160,163,'Zeile, Spalte, Block')},

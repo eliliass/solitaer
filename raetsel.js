@@ -52,13 +52,13 @@ var werte=[];
 R.info=function(l){werte=l;zeigInfo()};
 function zeigInfo(){
   if(!A||A.vor){info.innerHTML='';return}
-  var st=A.tag?'Rätsel des Tages':(O.stufen||[]).filter(function(s){return s[0]===A.stufe}).map(function(s){return s[1]})[0]||O.titel&&O.titel(A)||'';
+  var st=A.tag?'Rätsel des Tages':O.titel&&O.titel(A)||(O.stufen||[]).filter(function(s){return s[0]===A.stufe}).map(function(s){return s[1]})[0]||'';
   var h='<span>'+st+'</span>'+werte.map(function(w){return'<span>'+w[0]+' <b>'+w[1]+'</b></span>'}).join('')+(O.uhr===false?'':'<span class="ruhr"><b>'+zeit(A.zeit)+'</b></span>');
   if(info.dataset.h!==h){info.dataset.h=h;info.innerHTML=h}
 }
 /* ---------- Startblatt ---------- */
 function blatt(zuGeht){
-  if($('#rblatt'))return;sichern();
+  if($('#rblatt:not(.geht)'))return;sichern();
   var fertig=lies('tag',{}),heute=fertig.t===tag(),n=serie(),b=document.createElement('div');b.id='rblatt';
   b.innerHTML='<div class="rbl" role="dialog" aria-label="'+O.name+'"><h2>'+O.name+'</h2><p>'+O.satz+'</p>'+
     (O.ohneTag?'':'<button class="rtag'+(heute?' ok':'')+'"><i>'+(heute?'✓':new Date().getDate())+'</i><span><b>Rätsel des Tages</b><small>'+(heute?(fertig.g?'Geschafft'+(fertig.z?' in '+zeit(fertig.z):''):'Heute nicht geschafft')+', morgen kommt ein neues':'Heute für alle dasselbe')+'</small></span>'+(n?'<em aria-label="Serie: '+n+' Tage">'+FLAMME+n+'</em>':'')+'</button>')+

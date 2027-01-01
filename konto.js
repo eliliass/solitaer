@@ -104,7 +104,7 @@ setTimeout(abgleich,300);
    Der Schatten merkt, was zuletzt auf dem Server stand. Was davon abweicht, wurde hier geändert und geht hoch. Hat inzwischen
    ein anderes Gerät geschrieben, wird erst zusammengeführt: Rekorde behalten den besseren Wert, sonst gilt die Änderung von hier.
    Geholt wird nur auf der Startseite, die Spiele lesen ihre Werte beim Öffnen. */
-var MIT=/^(startspiele|sol_v2|rom_sort|konk_sort|skt_tipp|spd_wahl|gip_rekord|wrt_best|paa_best_\w+|auf_\w+|casino_(chip|ku_art|mi_m|ab_auto|en_w)|rt_\w+_(best_\w+|serie|tag|stufe))$/;
+var MIT=/^(startspiele|sol_v2|rom_sort|konk_sort|skt_tipp|spd_wahl|gip_rekord|wrt_best|paa_best_\w+|auf_\w+|casino_(chip|ku_art|mi_m|ab_auto|en_w)|rt_\w+_(best_\w+|serie|tag|stufe|ok))$/;
 var mitLaeuft=false,mitUhr=0,START=!!document.querySelector('#app .fan');
 function roh(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function mitLokal(){var o={},i,k;try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(MIT.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return o}
@@ -119,7 +119,9 @@ function besser(k,hier,dort,erst){
       n.stats=Object.assign({},n.stats,s);return JSON.stringify(n);
     }
     if(/_(serie|tag)$/.test(k))return String(a.t)>String(b.t)||a.t===b.t&&(a.n||0)>=(b.n||0)?hier:dort;
-    if(/^(gip_rekord|wrt_best)$|^rt_(2048|roehren)_(best|stufe)/.test(k))return +a>=+b?hier:dort;
+    if(/^(gip_rekord|wrt_best)$|^rt_2048_best|^rt_\w+_stufe$/.test(k))return +a>=+b?hier:dort;
+    /* geschaffte Level ('1-23,25') beider Geräte zusammen */
+    if(/^rt_\w+_ok$/.test(k)){var m={},l=[],v=0;[a,b].forEach(function(x){String(x).split(',').forEach(function(t){var p=t.split('-'),i=+p[0],e=+(p[1]||p[0]);if(i>0)for(;i<=e&&i<2000;i++)m[i]=1})});Object.keys(m).map(Number).forEach(function(n){if(n===v+1&&l.length)l[l.length-1][1]=n;else l.push([n,n]);v=n});return JSON.stringify(l.map(function(p){return p[0]===p[1]?p[0]:p.join('-')}).join(','))}
     if(/^paa_best_|^rt_\w+_best_/.test(k))return +a<=+b?hier:dort;
   }catch(e){}
   return erst?dort:hier;

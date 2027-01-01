@@ -1,7 +1,7 @@
 /* So geht's: jedes Spiel in wenigen Seiten mit Bild erklärt. Die Texte stehen in lernen-texte.js und laden erst, wenn sie gebraucht werden.
    Lernen.zeige() öffnet das Blatt, Lernen.erst() öffnet es beim allerersten Besuch von selbst. */
 var Lernen=(function(){
-var DATEI='lernen-texte.js?v=2',SEITE=(typeof location!=='undefined'?location.pathname.split('/').pop():'')||'index.html',BUCH={},laedt=null,offen=null;
+var DATEI='lernen-texte.js?v=3',SEITE=(typeof location!=='undefined'?location.pathname.split('/').pop():'')||'index.html',BUCH={},laedt=null,offen=null;
 if(!/\.html$/.test(SEITE))SEITE+='.html';
 function hol(){return laedt||(laedt=new Promise(function(ok,nein){var s=document.createElement('script');s.src=DATEI;s.onload=ok;s.onerror=function(){laedt=null;nein()};document.head.appendChild(s)}))}
 /* ---------- Zeichnen ---------- Fläche 320 x 180 */
