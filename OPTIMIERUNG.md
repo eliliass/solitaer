@@ -9,6 +9,8 @@ Selbst messen: eine Seite mit `?messen=1` öffnen, aus mit `?messen=0`.
 - [x] Startseite von 302 auf 61 KB: Menübilder kommen nach (`menue-bilder.js`)
 - [x] Kartenbilder kleiner: `uno.webp` 544 auf 200 KB, `karten.webp` 316 auf 215 KB
 
+- [x] Klänge rechnet ein eigener Faden (`ton-arbeiter.js`), der Tonausgang schläft nach 20 s. Vorher hing das Casino bis zu 2 s am ersten Tipp
+
 ## Offen
 - [ ] Casinospiele: Hauptthread während der Runde
 - [ ] Bretter: Flickenland, Monopoly, Kiezkampf, Poker, Elbland

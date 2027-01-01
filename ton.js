@@ -89,24 +89,49 @@ function auf(){
   if(ctx.state!=='running'&&!document.hidden){try{var p=ctx.resume();if(p&&p.catch)p.catch(function(){})}catch(e){}}
   return ctx;
 }
-function hole(n){
-  if(!fertig[n]&&BAU[n]&&ctx){var a=BAU[n](),b=ctx.createBuffer(1,a.length,SR);b.getChannelData(0).set(a);fertig[n]=b}
-  return fertig[n];
+/* Die Klänge rechnet ton-arbeiter.js neben dem Spiel aus. Geht das nicht, wird wie früher hier gerechnet. */
+var arbeiter=null,offen={},fertigRoh={},ohne=false;
+function puffer(a,r){var b=ctx.createBuffer(1,a.length,r);b.getChannelData(0).set(a);return b}
+function helfer(){
+  if(arbeiter||ohne)return arbeiter;
+  try{
+    var d=[].map.call(document.querySelectorAll('script[src*="ton.js"]'),function(s){return s.getAttribute('src')}).filter(function(x){return/^(casino-)?ton\.js/.test(x)});
+    arbeiter=new Worker('ton-arbeiter.js?v=1&d='+encodeURIComponent(d.join(',')));
+    arbeiter.onmessage=function(e){var n=e.data.n,f=offen[n]||[];delete offen[n];if(e.data.a)fertigRoh[n]=e.data;f.forEach(function(x){x()});weiter()};
+    arbeiter.onerror=function(){ohne=true;arbeiter=null;var o=offen;offen={};Object.keys(o).forEach(function(n){o[n].forEach(function(x){x()})})};
+  }catch(e){ohne=true;arbeiter=null}
+  return arbeiter;
+}
+/* fertiger Klang oder nichts. dann(): wird gerufen, sobald er da ist */
+function hole(n,dann){
+  if(fertig[n])return fertig[n];if(!BAU[n])return null;
+  if(fertigRoh[n]){if(!ctx)return null;var q=fertigRoh[n];delete fertigRoh[n];return fertig[n]=puffer(q.a,q.r)}
+  if(helfer()){if(!offen[n]){offen[n]=[];arbeiter.postMessage(n)}if(dann)offen[n].push(dann);return null}
+  return ctx?fertig[n]=puffer(BAU[n](),SR):null;
 }
 /* in ruhigen Momenten alles vorbereiten, damit beim ersten Mal nichts hakt */
 var warte=null;
+function weiter(){var n;while(warte&&(n=warte.shift()))if(!fertig[n]&&!fertigRoh[n]&&!offen[n]){hole(n);return}}
 function vorbereiten(){
-  if(warte||!ctx)return;warte=Object.keys(BAU);
+  if(warte)return;warte=Object.keys(BAU);if(helfer()){weiter();return}
+  if(!ctx){warte=null;return}
   (function eins(){var n=warte.shift();if(!n)return;hole(n);setTimeout(eins,30)})();
 }
 /* Klänge gibt es nur an wenigen Stellen: Austeilen, eigene Karte auf dem Tisch, eigener Stich, große Momente,
    Rundenende und Einladung. Knöpfe, Mischen und die Züge der anderen bleiben still. */
+/* Der Tonausgang schläft, wenn 20 Sekunden nichts zu hören war: er kostet sonst dauernd Akku */
+var schlafT=0,schlaeft=false,klingt=0;
+function muede(sek){clearTimeout(schlafT);schlafT=setTimeout(function(){if(klingt){muede();return}if(ctx&&ctx.state==='running'){schlaeft=true;try{ctx.suspend()}catch(e){}}},(sek||20)*1000)}
 /* o.laut 0..1, o.hoch Tonhöhe, o.nach Sekunden später, o.links -1..1 */
 function spiel(n,o){
-  if(document.hidden)return;o=o||{};if(!auf()||ctx.state!=='running')return;
-  var jetzt=performance.now()+(o.nach||0)*1000;if(zuletzt[n]&&Math.abs(jetzt-zuletzt[n])<14)return;zuletzt[n]=jetzt;
+  if(document.hidden)return;o=o||{};if(!auf())return;
+  /* schlief der Ausgang oder ist der Klang noch nicht fertig, kommt er etwas später, aber nie viel zu spät */
+  var da=Date.now();function spaeter(){if(Date.now()-da<350&&ctx.state==='running')spiel(n,o)}
+  if(ctx.state!=='running'){if(schlaeft)try{ctx.resume().then(function(){schlaeft=false;spaeter()},function(){})}catch(e){}return}
+  schlaeft=false;
+  var jetzt=performance.now()+(o.nach||0)*1000;if(zuletzt[n]&&Math.abs(jetzt-zuletzt[n])<14)return;
   try{
-    var b=hole(n);if(!b)return;var q=ctx.createBufferSource(),g=ctx.createGain();q.buffer=b;
+    var b=hole(n,spaeter);if(!b)return;zuletzt[n]=jetzt;muede(20+(o.nach||0)+b.duration);var q=ctx.createBufferSource(),g=ctx.createGain();q.buffer=b;
     q.playbackRate.value=(o.hoch||1)*(/^(karte|gib)$/.test(n)?.93+Math.random()*.14:1);
     g.gain.value=(o.laut===undefined?1:o.laut);q.connect(g);var ziel=BAU[n].hell?klar:raus;
     if(o.links&&ctx.createStereoPanner){var p=ctx.createStereoPanner();p.pan.value=Math.max(-.6,Math.min(.6,o.links));g.connect(p);p.connect(ziel)}else g.connect(ziel);
@@ -115,15 +140,22 @@ function spiel(n,o){
 }
 /* Klang in Schleife (drehende Walzen, rollende Kugel): tempo() ändert die Geschwindigkeit, stop() blendet aus */
 function schleife(n,o){
-  var nix={tempo:function(){},stop:function(){}};o=o||{};if(document.hidden||!auf()||ctx.state!=='running')return nix;
-  try{
-    var b=hole(n);if(!b)return nix;var q=ctx.createBufferSource(),g=ctx.createGain(),weg=false;q.buffer=b;q.loop=true;q.playbackRate.value=o.hoch||1;
-    g.gain.value=(o.laut===undefined?1:o.laut);q.connect(g);g.connect(BAU[n].hell?klar:raus);q.start();
-    return{tempo:function(r,l){if(weg)return;q.playbackRate.value=r;if(l!==undefined)g.gain.value=l},
-      stop:function(){if(weg)return;weg=true;var t=ctx.currentTime;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.12);q.stop(t+.14)}};
-  }catch(e){return nix}
+  var da=Date.now(),q=null,g=null,weg=false,r0=0,l0;o=o||{};
+  function los(){
+    /* noch nicht wach oder noch nicht fertig gerechnet: gleich noch einmal */
+    if(q||weg||document.hidden||Date.now()-da>1500||!auf())return;
+    if(ctx.state!=='running'){setTimeout(los,60);return}
+    try{
+      var b=hole(n,los);if(!b)return;q=ctx.createBufferSource();g=ctx.createGain();q.buffer=b;q.loop=true;q.playbackRate.value=r0||o.hoch||1;
+      g.gain.value=l0!==undefined?l0:o.laut===undefined?1:o.laut;q.connect(g);g.connect(BAU[n].hell?klar:raus);q.start();klingt++;
+    }catch(e){weg=true}
+  }
+  los();
+  return{tempo:function(r,l){r0=r;if(l!==undefined)l0=l;if(weg||!q)return;q.playbackRate.value=r;if(l!==undefined)g.gain.value=l},
+    stop:function(){if(weg)return;weg=true;if(!q)return;klingt--;muede();var t=ctx.currentTime;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.12);q.stop(t+.14)}};
 }
-['pointerdown','pointerup','touchend','click','keydown'].forEach(function(e){window.addEventListener(e,function(){auf();vorbereiten()},{capture:true,passive:true})});
+['pointerdown','pointerup','touchend','click','keydown'].forEach(function(e){window.addEventListener(e,function(){auf();muede();vorbereiten()},{capture:true,passive:true})});
+if(window.Worker&&!window.importScripts)window.addEventListener('load',function(){setTimeout(vorbereiten,1200)});
 document.addEventListener('visibilitychange',function(){if(ctx&&document.hidden){try{ctx.suspend()}catch(e){}}else if(ctx)auf()});
 
 return{spiel:spiel,schleife:schleife,Spur:Spur,auf:auf,BAU:BAU,LEITER:LEITER,SR:SR};
