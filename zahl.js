@@ -73,7 +73,7 @@ function sitzHtml(l){
 /* Erklärung mit Bildern aus lernen.js, lädt erst beim Antippen */
 function lernen(f){
   if(window.Lernen){f();return}
-  var s=document.createElement('script');s.src='lernen.js?v=3';s.onload=f;document.head.appendChild(s);
+  var s=document.createElement('script');s.src='lernen.js?v=4';s.onload=f;document.head.appendChild(s);
 }
 function regelnKnopf(box,titel){
   var h=box&&box.querySelector('h1');if(!h)return;

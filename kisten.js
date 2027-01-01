@@ -44,7 +44,7 @@ function geh(l,dann){clearInterval(lauf);if(!l.length){if(dann)dann();return}lau
 function weg(v,z){var l=[];for(var a=z;v[a]!==-1;a=v[a])l.push(a);return l.reverse()}
 R.level({id:'kisten',name:'Kistenschieber',satz:'Schieb jede Kiste auf ein Ziel. Ziehen geht nicht, also denk voraus.',
   neu:function(n){return K.lies(R.zeile(LEVEL,n))},start:function(p){return{s:p.s,k:p.k.slice()}},
-  groesse:function(n){var k=K.lies(LEVEL[n-1]).k.length;return k===1?'eine Kiste':k+' Kisten'},
+  groesse:function(n){var k=K.lies(R.zeile(LEVEL,n)).k.length;return k===1?'eine Kiste':k+' Kisten'},
   bau:function(p){
     G.svg(p.b*Z,p.h*Z,1.55);var h='<defs><linearGradient id="kHolz" x2="0" y2="1"><stop stop-color="#e0a45f"/><stop offset="1" stop-color="#b0712f"/></linearGradient><linearGradient id="kWand" x2="0" y2="1"><stop stop-color="#8d94a8"/><stop offset="1" stop-color="#5d6478"/></linearGradient></defs>',v=K.wege(p,p.s,[]);
     for(var i=0;i<p.b*p.h;i++){var x=i%p.b*Z,y=Math.floor(i/p.b)*Z;

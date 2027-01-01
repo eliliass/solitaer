@@ -25,7 +25,7 @@ function los(dx,dy){
 }
 R.level({id:'eisweg',name:'Eisrutsche',satz:'Der Pinguin rutscht, bis ihn etwas aufhält. Bring ihn ins Eisloch.',
   neu:function(n){return E.lies(R.zeile(LEVEL,n))},start:function(p){return{a:p.s,m:0,z:false}},
-  groesse:function(n){var k=(LEVEL[n-1].match(/f/g)||[]).length;return k?k+(k>1?' Fische':' Fisch'):'direkt ins Loch'},
+  groesse:function(n){var k=(R.zeile(LEVEL,n).match(/f/g)||[]).length;return k?k+(k>1?' Fische':' Fisch'):'direkt ins Loch'},
   bau:function(p){
     G.svg(p.b*Z+20,p.h*Z+20,1.5);var h='<defs><linearGradient id="eis" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e9f8ff"/><stop offset=".5" stop-color="#bfe6fa"/><stop offset="1" stop-color="#98cfee"/></linearGradient></defs><rect x="0" y="4" width="'+(p.b*Z+20)+'" height="'+(p.h*Z+20)+'" rx="18" fill="#0005"/><rect width="'+(p.b*Z+20)+'" height="'+(p.h*Z+20)+'" rx="18" fill="#fff"/><rect x="2" y="2" width="'+(p.b*Z+16)+'" height="'+(p.h*Z+18)+'" rx="16" fill="none" stroke="#b9d6ea" stroke-width="3"/><rect x="10" y="10" width="'+p.b*Z+'" height="'+p.h*Z+'" rx="6" fill="url(#eis)"/><g transform="translate(10 10)">';
     for(var i=0;i<p.f.length;i++){var x=i%p.b*Z,y=Math.floor(i/p.b)*Z,c=p.f[i];if((i*7+Math.floor(i/p.b)*3)%5===0&&c!=='#')h+='<path d="M'+(x+10)+' '+(y+26)+'l12 -12M'+(x+20)+' '+(y+28)+'l7 -7" stroke="#fff" stroke-width="2.200" stroke-linecap="round" opacity=".85"/>';

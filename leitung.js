@@ -29,7 +29,7 @@ document.head.insertAdjacentHTML('beforeend','<style>.ro{transition:transform .2
 function dr(i){var st=G.st;if(st.f[i]){R.brumm(20);R.bewege(F[i],[{opacity:1},{opacity:.5},{opacity:1}],200);R.sage('Festgestellt. Halt das Rohr gedrückt zum Lösen');return}if(G.p.l[i]===15)return;W[i]++;G.zug(function(s){s.m[i]=X.dreh(s.m[i]);s.w[i]++});Ton.spiel('tick',{laut:.4})}
 function feld(x,y){var a=Math.floor((x-8)/Z),b=Math.floor((y-8)/Z);return a<0||b<0||a>=G.p.b||b>=G.p.h?-1:b*G.p.b+a}
 R.level({id:'leitung',name:'Wasserleitung',satz:'Dreh die Rohre, bis an jeder Blume Wasser ankommt.',
-  neu:X.neu,groesse:function(n){return X.groesse(n).join(' mal ')},start:function(p){return{m:p.v.slice(),w:p.v.map(function(){return 0}),f:{}}},
+  neu:function(n,z){return X.neu(R.schwer(n),z,n)},groesse:function(n){return X.groesse(R.schwer(n)).join(' mal ')},start:function(p){return{m:p.v.slice(),w:p.v.map(function(){return 0}),f:{}}},
   bau:function(p,st){
     var B=p.b*Z,H=p.h*Z;G.svg(B+16,H+18,1.75);G.fest.innerHTML=G.rahmen(8,8,B,H,'#d8caa9');
     F=p.v.map(function(m,i){var g=G.el('<rect class="bo" x="1" y="1" width="38" height="38" rx="5"/><g class="ro">'+rohr(m)+'</g>'+kern(m,i===p.q)+'<g class="pin"><circle cx="33" cy="7" r="5" fill="#f5bd1f" stroke="#5a3a0c" stroke-width="1.300"/><path d="M31 7h4" stroke="#5a3a0c" stroke-width="1.600"/></g>');g.setAttribute('transform','translate('+(8+i%p.b*Z)+' '+(8+Math.floor(i/p.b)*Z)+')');return g});W=st.w?st.w.slice():[];

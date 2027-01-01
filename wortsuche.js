@@ -34,8 +34,8 @@ var T={
 };
 var N=Object.keys(T),D=[[1,0],[0,1],[1,1],[1,-1],[-1,0],[0,-1],[-1,-1],[-1,1]];
 function groesse(n){return!n?[9,11,10,4]:n<=10?[6,7,5,2]:n<=30?[7,8,6,2]:n<=60?[8,9,8,2]:n<=100?[8,10,9,4]:n<=150?[9,11,10,4]:n<=200?[9,12,12,8]:n<=250?[10,13,13,8]:[11,14,15,8]}
-function neu(n,z){
-  var g=groesse(n),b=g[0],h=g[1],th=N[n?(n*7+Math.floor(n/30))%N.length:Math.floor(z()*N.length)],alle=T[th].split(' ').filter(function(w){return w.length<=Math.max(b,h)});
+function neu(n,z,e){
+  var g=groesse(n),b=g[0],h=g[1],th=N[n?((e||n)*7+Math.floor((e||n)/30))%N.length:Math.floor(z()*N.length)],alle=T[th].split(' ').filter(function(w){return w.length<=Math.max(b,h)});
   for(var v=0;;v++){
     var l=alle.slice();for(var i=l.length-1;i>0;i--){var j=Math.floor(z()*(i+1)),t=l[i];l[i]=l[j];l[j]=t}
     /* kein Wort, das in einem anderen steckt */
@@ -60,7 +60,7 @@ function feld(x,y){var p=G.p;return Math.max(0,Math.min(p.h-1,Math.floor((y-8)/Z
 /* auf die nächste der acht Richtungen einrasten */
 function rast(a,x,y){var p=G.p,ax=a%p.b,ay=Math.floor(a/p.b),q=m(a),dx=x-q[0],dy=y-q[1],w=Math.round(Math.atan2(dy,dx)/(Math.PI/4)),cx=Math.round(Math.cos(w*Math.PI/4)),cy=Math.round(Math.sin(w*Math.PI/4)),l=Math.round(Math.max(Math.abs(dx),Math.abs(dy))/Z);while(l>0){var u=ax+cx*l,v=ay+cy*l;if(u>=0&&v>=0&&u<p.b&&v<p.h)return v*p.b+u;l--}return a}
 R.level({id:'wortsuche',name:'Wortsuche',satz:'Finde alle versteckten Wörter. Später stehen sie auch schräg und rückwärts.',ohneZurueck:true,ohneVorn:true,
-  neu:X.neu,groesse:function(n){return X.neu(n,R.saat('wortsuche'+n)).th},start:function(){return{g:[]}},
+  neu:function(n,z){return X.neu(R.schwer(n),z,n)},groesse:function(n){return X.neu(R.schwer(n),R.saat('wortsuche'+n),n).th},start:function(){return{g:[]}},
   bau:function(p){
     var B=p.b*Z,H=p.h*Z;von=erst=-1;G.svg(B+16,H+18,2);G.fest.innerHTML=G.rahmen(8,8,B,H);BA=G.el('');spur=G.el('');
     G.el(p.f.map(function(c,i){var q=m(i);return G.tx(q[0],q[1]+.5,c,18,'#2a2f45')}).join(''));

@@ -163,5 +163,13 @@ zielzahl:function(){
 };
 /* zufälliger Weg durch alle Felder: Schlange, die an den Enden immer wieder umgehängt wird */
 function pfad(b,h,nb,k){var w=[],i,y;for(y=0;y<h;y++)for(i=0;i<b;i++)w.push(y*b+(y%2?b-1-i:i));for(i=0;i<k;i++){if(z()<.5)w.reverse();var e=w[w.length-1],m=nb(e).filter(function(j){return j!==w[w.length-2]}),j=w.indexOf(m[zz(m.length)]);w=w.slice(0,j+1).concat(w.slice(j+1).reverse())}return w}
-var L=M[spiel]();if(L.length!==400)throw Error(spiel+': '+L.length);
-fs.writeFileSync(path.join(W,spiel+'-level.js'),'/* '+spiel+': 300 Level und 100 Tagesrätsel, gebaut mit werkzeug/level-bau.js */\nvar LEVEL=`\n'+L.map(function(x){return x.t}).join('\n')+'\n`.trim().split("\\n");if(typeof module!=="undefined")module.exports=LEVEL;\n');
+/* Mit "reise" als zweitem Wort kommen Level 301 bis 1000 dazu: sieben Reisen zu je 100, jede von mittel bis sehr schwer.
+   Die ersten 400 Zeilen bleiben dabei, wie sie sind, sonst stimmt der Fortschritt der Spieler nicht mehr. Aufruf: node werkzeug/level-bau.js kisten reise */
+if(process.argv[3]==='reise'){
+  var alt=require(path.join(W,spiel+'-level.js')).slice(0,400);alt.forEach(function(t){war[t]=1});s+=777777;var bauRoh=bau;
+  bau=function(st,mache){var l=st.slice(0,-1),aus=[[],[],[],[],[],[],[]],q=[0,0,175,175,175,105,70];
+    /* die letzten fünf Baupläne (mittel bis Meister), sortiert, dann reihum auf die Reisen verteilt */
+    bauRoh(l.slice(-5).map(function(x,i){return[q[i+2],x[1]]}),mache).forEach(function(r,i){aus[i%7].push(r)});return[].concat.apply([],aus)};
+  var L=M[spiel]();if(L.length!==700)throw Error(spiel+': '+L.length);schreib(alt.concat(L.map(function(x){return x.t})));
+}else{var L=M[spiel]();if(L.length!==400)throw Error(spiel+': '+L.length);schreib(L.map(function(x){return x.t}))}
+function schreib(l){fs.writeFileSync(path.join(W,spiel+'-level.js'),'/* '+spiel+': 300 Level, 100 Tagesrätsel'+(l.length>400?', dann Level 301 bis 1000':'')+', gebaut mit werkzeug/level-bau.js */\nvar LEVEL=`\n'+l.join('\n')+'\n`.trim().split("\\n");if(typeof module!=="undefined")module.exports=LEVEL;\n')}

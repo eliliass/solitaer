@@ -28,7 +28,7 @@ function grund(p,g,i){/* warum gehört dort das Zeichen hin? */
   return'';
 }
 R.level({id:'sonne',name:'Sonne und Mond',satz:'Nie drei gleiche nebeneinander und in jeder Reihe gleich viele Sonnen wie Monde.',
-  neu:function(n){return X.lies(R.zeile(LEVEL,n))},groesse:function(n){var k=X.lies(LEVEL[n-1]).n;return k+' mal '+k},start:function(p){return p.g.slice()},
+  neu:function(n){return X.lies(R.zeile(LEVEL,n))},groesse:function(n){var k=X.lies(R.zeile(LEVEL,n)).n;return k+' mal '+k},start:function(p){return p.g.slice()},
   bau:function(p){
     var n=p.n,B=n*Z;G.svg(B+16,B+18,1.7);var h=G.rahmen(8,8,B,B),i;for(i=0;i<n*n;i++){var x=8+i%n*Z,y=8+Math.floor(i/n)*Z;if(p.g[i])h+='<rect x="'+x+'" y="'+y+'" width="40" height="40" fill="#e3d2ab"/>'}
     for(i=1;i<n;i++)h+='<path d="M'+(8+i*Z)+' 8v'+B+'M8 '+(8+i*Z)+'h'+B+'" stroke="#b99b6b" stroke-opacity=".7"/>';G.fest.innerHTML=h;

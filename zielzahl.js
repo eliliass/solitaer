@@ -23,7 +23,7 @@ function rechne(a,o,b,v){var k=box.querySelectorAll('.zk button'),p=k[a].getBoun
   wahl=b;op='';G.zug(function(s){s.z[a]=null;s.z[b]=v;s.r.push(1)});Ton.spiel('plopp',{laut:.6});R.bewege(box.querySelectorAll('.zk button')[b],[{transform:'scale(1.25)'},{transform:'none'}],330);
   var st=G.st;if(G.darf()&&st.z.filter(function(x){return x!==null}).length===1)R.sage('Knapp daneben. Geh zurück')}
 R.level({id:'zielzahl',name:'Zielzahl',satz:'Rechne mit den Zahlen, bis das Ziel dasteht. Du musst nicht alle benutzen.',
-  neu:function(n){return X.lies(R.zeile(LEVEL,n))},groesse:function(n){return X.lies(LEVEL[n-1]).z.length+' Zahlen'},start:function(p){return{z:p.z.slice(),r:[]}},
+  neu:function(n){return X.lies(R.zeile(LEVEL,n))},groesse:function(n){return X.lies(R.zeile(LEVEL,n)).z.length+' Zahlen'},start:function(p){return{z:p.z.slice(),r:[]}},
   rueck:function(){wahl=-1;op=''},neustart:function(){wahl=-1;op=''},
   bau:function(p){wahl=-1;op='';box=document.createElement('div');box.className='zb';R.feld.appendChild(box);
     box.innerHTML='<div class="zt1"><small>Ziel</small><b>'+p.t+'</b></div><div class="zk'+(p.z.length===4?' vier':'')+'">'+p.z.map(function(z,i){var k=K[i%6];return'<button style="--a:'+k[0]+';--b:'+k[1]+';--d:color-mix(in srgb,'+k[1]+',#000 35%)" data-i="'+i+'"></button>'}).join('')+'</div><div class="zo">'+['+','-','*',':'].map(function(o){return'<button data-o="'+o+'" aria-label="'+{'+':'plus','-':'minus','*':'mal',':':'geteilt'}[o]+'">'+OZ[o]+'</button>'}).join('')+'</div>';

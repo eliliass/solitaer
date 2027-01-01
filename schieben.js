@@ -14,7 +14,7 @@ document.head.insertAdjacentHTML('beforeend','<style>.sk{transition:transform .1
 function bild(p){if(!p.bild||!window.MenueBilder||!MenueBilder.bild)return'';return MenueBilder.bild(MOTIV[p.bild%MOTIV.length]+'.html')}
 function schieb(i){/* ganze Reihe bis zur Lücke */var p=G.p,a=G.st.a,l=a.indexOf(0),b=p.b;if(i===l)return false;var gl=i%b===l%b?b:Math.floor(i/b)===Math.floor(l/b)?1:0;if(!gl)return false;var d=i>l?gl:-gl;G.zug(function(s){for(var k=l;k!==i;k+=d)s.a[k]=s.a[k+d];s.a[i]=0});Ton.spiel('plopp',{laut:.4});return true}
 R.level({id:'schieben',name:'Schiebebild',satz:'Schieb die Kacheln in die Lücke, bis alles an seinem Platz ist.',
-  neu:X.neu,groesse:function(n){return X.groesse(n).join(' mal ')+(n%2?', Zahlen':', Bild')},start:function(p){return{a:p.a.slice()}},
+  neu:function(n,z){return X.neu(R.schwer(n),z,n)},groesse:function(n){return X.groesse(R.schwer(n)).join(' mal ')+(R.schwer(n)%2?', Zahlen':', Bild')},start:function(p){return{a:p.a.slice()}},
   knoepfe:[['v','Vorlage','<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="2.800"/>']],knopf:function(){vorl.setAttribute('class','vorl an');G.busy=true;setTimeout(function(){vorl.setAttribute('class','vorl');G.busy=false},1800)},
   bau:function(p){
     var B=p.b*Z,H=p.h*Z,b=bild(p),s=Math.max(B/100,H/100),d='';G.svg(B+16,H+18,2.1);

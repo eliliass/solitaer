@@ -37,7 +37,7 @@ function tippe(i,k){
   st=G.st;d=diff(p,st.m);if(!G.darf())return;if(!st.h&&(d[0]===p.n||d[1]===p.n)&&!X.stimmt(p.r,st.m)){var t=X.text(p.r,st.m);R.sage(t?'Das stimmt noch nicht':'Das ist keine richtige Zahl')}
 }
 R.level({id:'hoelzer',name:'Streichhölzer',satz:'Die Rechnung ist falsch. Beweg die Streichhölzer, bis sie stimmt.',
-  neu:function(n){return X.lies(R.zeile(LEVEL,n))},groesse:function(n){return{u1:'eins umlegen',u2:'zwei umlegen',w1:'eins wegnehmen',d1:'eins dazulegen'}[LEVEL[n-1].slice(0,2)]},
+  neu:function(n){return X.lies(R.zeile(LEVEL,n))},groesse:function(n){return{u1:'eins umlegen',u2:'zwei umlegen',w1:'eins wegnehmen',d1:'eins dazulegen'}[R.zeile(LEVEL,n).slice(0,2)]},
   start:function(p){return{m:p.v.slice(),h:p.a==='d1'?1:0}},
   bau:function(p){
     var x=0;BX=[];p.r.split('').forEach(function(c){BX.push(x);x+=c==='='?44:c==='+'||c==='-'?46:57});x-=13;

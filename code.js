@@ -22,7 +22,7 @@ function pr(){var st=G.st,p=G.p;if(st.c.indexOf(-1)>=0)return;G.st.v.push(st.c.s
   var z=box.children[st.v.length-1];if(z)[].forEach.call(z.querySelectorAll('.ck i'),function(k,i){R.bewege(k,[{transform:'scale(0)'},{transform:'scale(1.3)'},{transform:'none'}],300,{delay:i*90,fill:'backwards'})});
   if(w[0]!==p.l&&st.v.length>=p.v)G.aus('Code nicht geknackt','Es war: <span class="cp" style="--s:38px;margin-top:10px">'+p.c.map(function(f){return stift(f)}).join('')+'</span>')}
 R.level({id:'code',name:'Code knacken',satz:'Finde die geheime Farbreihe. Nach jedem Versuch weißt du ein bisschen mehr.',ohneZurueck:true,ohneVorn:true,
-  neu:X.neu,groesse:function(n){var s=X.stufe(n);return s[0]+' Stellen, '+s[1]+' Farben'},start:function(p){return{v:[],c:p.c.map(function(){return-1}),f:{}}},
+  neu:function(n,z){return X.neu(R.schwer(n),z,n)},groesse:function(n){var s=X.stufe(R.schwer(n));return s[0]+' Stellen, '+s[1]+' Farben'},start:function(p){return{v:[],c:p.c.map(function(){return-1}),f:{}}},
   bau:function(p){
     box=document.createElement('div');box.className='cb';box.style.setProperty('--v',p.v);box.style.setProperty('--l',p.l);box.style.setProperty('--k',p.l===4?2:3);R.feld.appendChild(box);
     box.onclick=function(e){var b=e.target.closest('[data-i]');if(!b||!G.darf())return;var i=+b.dataset.i;if(G.st.f[i])return;G.st.c[i]=-1;G.male();Ton.spiel('tick',{laut:.4})};

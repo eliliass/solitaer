@@ -1,20 +1,33 @@
 /* Rätsel mit Leveln: Levelwahl, Zurück, Von vorn, Tipp, Fortschritt und Zeichenhilfen. Baut auf raetsel.js auf.
    Ein Spiel ruft Raetsel.level({id,name,satz,neu(n,z),start(p),bau(p),male(st),fertig(p,st),tipp(p,st)}) auf.
-   n = 1 bis 300, 0 = Rätsel des Tages, z = fester Zufall dazu. p bleibt gleich, st ist der Spielstand (reines JSON). */
+   n = 1 bis 1000 (1 bis 300 nach Stufen, danach sieben Reisen zu je 100), 0 = Rätsel des Tages, z = fester Zufall dazu. p bleibt gleich, st ist der Spielstand (reines JSON). */
 (function(){
-var R=Raetsel,O,S=null,A=null,ANZ=300,wunsch=0,BAND=['Leicht','Mittel','Knifflig','Schwer','Meister'];
+var R=Raetsel,O,S=null,A=null,ANZ=1000,KERN=300,REISE=100,TAGE=100,wunsch=0,BAND=['Leicht','Mittel','Knifflig','Schwer','Meister','Reise 1','Reise 2','Reise 3','Reise 4','Reise 5','Reise 6','Reise 7'];
 var G=R.G={busy:false,ANZ:ANZ};
 /* ---------- geschaffte Level, gespeichert als '1-23,25' ---------- */
 function ok(){var o={};String(R.lies('ok','')).split(',').forEach(function(t){var p=t.split('-'),i=+p[0],e=+(p[1]||p[0]);if(i>0)for(;i<=e;i++)o[i]=1});return o}
 function okMerk(n){var o=ok(),l=[],v=0,i;o[n]=1;for(i=1;i<=ANZ;i++)if(o[i]){if(v&&i===v+1)l[l.length-1][1]=i;else l.push([i,i]);v=i}R.schreib('ok',l.map(function(p){return p[0]===p[1]?p[0]:p.join('-')}).join(','))}
 function anzahl(){return Object.keys(ok()).length}
-function naechst(nach){var o=ok(),i;for(i=(nach||0)+1;i<=ANZ;i++)if(!o[i]&&frei(i,o))return i;for(i=1;i<=ANZ;i++)if(!o[i])return i;return(nach||0)%ANZ+1}
-/* bis zu drei ungelöste darf man überspringen */
-function frei(n,o){var k=0,i;for(i=1;i<n;i++)if(!o[i]&&++k>3)return false;return true}
-function band(n){return Math.min(4,Math.floor((n-1)/60))}
+/* Abschnitte: die Stufen 1 bis 300 hängen zusammen, jede Reise steht für sich und ist sofort offen */
+function von(n){return n<=KERN?1:KERN+1+Math.floor((n-KERN-1)/REISE)*REISE}
+function bis(n){return n<=KERN?KERN:von(n)+REISE-1}
+function naechst(nach){
+  var o=ok(),i,m=nach||+R.lies('letzt',0)||1;if(!(m>=1&&m<=ANZ))m=1;
+  if(nach)for(i=nach+1;i<=bis(m);i++)if(!o[i]&&frei(i,o))return i;
+  for(i=von(m);i<=bis(m);i++)if(!o[i])return i;
+  for(i=1;i<=ANZ;i++)if(!o[i])return i;
+  return(nach||0)%ANZ+1;
+}
+/* bis zu drei ungelöste darf man je Abschnitt überspringen */
+function frei(n,o){var k=0,i;for(i=von(n);i<n;i++)if(!o[i]&&++k>3)return false;return true}
+function band(n){return n<=KERN?Math.floor((n-1)/60):5+Math.floor((n-KERN-1)/REISE)}
+function rand(k){return k<5?[k*60+1,k*60+60]:[KERN+1+(k-5)*REISE,KERN+(k-4)*REISE]}
+/* so schwer wie Level ... : eine Reise geht von mittel bis Meister */
+R.schwer=function(n){return n<=KERN?n:90+Math.floor((n-KERN-1)%REISE*2.12)};
+function stark(n){return Math.floor((R.schwer(n)-1)/60)}
 R.band=band;
-/* Daten: eine Zeile je Level, danach die Extras für jeden Tag */
-R.zeile=function(l,n){if(n)return l[n-1];var x=l.length-ANZ,t=R.nummer();return l[ANZ+((t%x)+x)%x]};
+/* Daten: Zeile 1 bis 300 sind die Level, dann 100 Tagesrätsel, dann die Level ab 301 */
+R.zeile=function(l,n){if(n)return l[n<=KERN?n-1:n-1+TAGE];var t=R.nummer();return l[KERN+((t%TAGE)+TAGE)%TAGE]};
 
 var I={z:'<path d="M8 5L3.500 9.500 8 14M4 9.500h10a5.500 5.500 0 010 11H9"/>',n:'<path d="M19 12a7 7 0 11-2.200-5.100M19 4v4h-4"/>',t:'<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.500 10.900c.6.500 1 1.200 1 2.100h5c0-.9.400-1.600 1-2.100A6 6 0 0012 3Z"/>'};
 R.level=function(o){
@@ -22,7 +35,7 @@ R.level=function(o){
   R.los({id:o.id,name:o.name,satz:o.satz,uhr:false,tagStufe:'tag',
     get stufen(){var n=naechst(),k=anzahl();return[['l','Level '+n,k>=ANZ?'Alle geschafft!':BAND[band(n)]+(o.groesse?', '+o.groesse(n):'')]]},
     titel:function(){return S&&S.n?'Level '+S.n:''},bestText:function(){return''},
-    neu:function(q){var n=q.tag?0:wunsch||naechst();wunsch=0;var z=q.tag?q.z:R.saat(o.id+n),p=o.neu(n,z);return{n:n,p:p,st:o.start(p),h:[],z:0,t:0}},
+    neu:function(q){var n=q.tag?0:wunsch||naechst();wunsch=0;if(n)R.schreib('letzt',n);var z=q.tag?q.z:R.saat(o.id+n),p=o.neu(n,z);return{n:n,p:p,st:o.start(p),h:[],z:0,t:0}},
     extra:function(){var k=anzahl();return'<button class="rlalle" data-x="level"><span><b>Alle Level</b><small>'+k+' von '+ANZ+' geschafft</small></span><i><u style="width:'+(k/ANZ*100).toFixed(1)+'%"></u></i></button>'},
     extraTipp:function(){setTimeout(wahlblatt,60)},bau:bau,mass:o.mass});
 };
@@ -54,8 +67,8 @@ var sT=0;G.sicher=function(){clearTimeout(sT);sT=setTimeout(R.sichern,250)};
 function sieg(){
   if(A.fertig)return;var n=S.n,neu=n&&!ok()[n];if(n)okMerk(n);R.jubel();if(O.jubel)O.jubel();
   var w=naechst(n),k=anzahl();
-  R.ende({sieg:true,titel:n?'Level '+n+' geschafft!':'Tagesrätsel geschafft!',text:n?(k>=ANZ?'Du hast alle '+ANZ+' Level gelöst. Respekt!':n%60===0&&n<ANZ?'Ab jetzt wird es ernst: '+BAND[band(n+1)]+'.':k+' von '+ANZ+' geschafft'):'Morgen wartet das nächste.',
-    werte:(O.werte?O.werte(S.st,S.p,S):[['Züge',S.z]]).concat(S.t?[['Tipps',S.t]]:[]),punkte:n?neu?50+band(n)*15:15:110,warte:O.warte||1000,weiter:['Weiter mit Level '+w,function(){wunsch=w;R.neu('l')}]});
+  R.ende({sieg:true,titel:n?'Level '+n+' geschafft!':'Tagesrätsel geschafft!',text:n?(k>=ANZ?'Du hast alle '+ANZ+' Level gelöst. Respekt!':n<KERN&&n%60===0?'Ab jetzt wird es ernst: '+BAND[band(n+1)]+'.':n>=KERN&&n===bis(n)?(n===KERN?'Die Stufen liegen hinter dir. Jetzt geht es auf Reisen.':BAND[band(n)]+' liegt hinter dir.'):k+' von '+ANZ+' geschafft'):'Morgen wartet das nächste.',
+    werte:(O.werte?O.werte(S.st,S.p,S):[['Züge',S.z]]).concat(S.t?[['Tipps',S.t]]:[]),punkte:n?neu?50+stark(n)*15:15:110,warte:O.warte||1000,weiter:['Weiter mit Level '+w,function(){wunsch=w;R.neu('l')}]});
 }
 G.sieg=sieg;
 /* verloren: gleiches Level nochmal */
@@ -65,9 +78,10 @@ G.nochmal=function(){wunsch=S.n;R.neu('l')};
 function wahlblatt(){
   if(document.querySelector('#rblatt:not(.geht)'))return;
   var o=ok(),n=naechst(),b=document.createElement('div'),w=band(S&&S.n&&!A.vor?S.n:n);b.id='rblatt';
-  function zahlen(){var h='',i;for(i=w*60+1;i<=w*60+60;i++){var f=o[i]||frei(i,o);h+='<button data-l="'+i+'" class="'+(o[i]?'ok':'')+(i===n?' jetzt':'')+'"'+(f?'':' disabled')+' aria-label="Level '+i+(o[i]?', geschafft':f?'':', noch zu')+'">'+i+'</button>'}return h}
-  function zahl(k){var s=0,i;for(i=k*60+1;i<=k*60+60;i++)if(o[i])s++;return s}
-  b.innerHTML='<div class="rbl rwahl" role="dialog" aria-label="Level wählen"><h2>Level wählen</h2><p>Hängst du fest, darfst du bis zu drei Level überspringen.</p><div class="rbd">'+BAND.map(function(t,k){return'<button data-b="'+k+'"><b>'+t+'</b><small>'+zahl(k)+'/60</small></button>'}).join('')+'</div><div class="rgi"></div></div>';
+  function zahlen(){var h='',q=rand(w),i;for(i=q[0];i<=q[1];i++){var f=o[i]||frei(i,o);h+='<button data-l="'+i+'" class="'+(o[i]?'ok':'')+(i===n?' jetzt':'')+'"'+(f?'':' disabled')+' aria-label="Level '+i+(o[i]?', geschafft':f?'':', noch zu')+'">'+i+'</button>'}return h}
+  function zahl(k){var s=0,q=rand(k),i;for(i=q[0];i<=q[1];i++)if(o[i])s++;return s}
+  function knopf(k){var q=rand(k),v=zahl(k),g=q[1]-q[0]+1;return'<button data-b="'+k+'" aria-label="'+BAND[k]+', '+v+' von '+g+' geschafft"><b>'+(k<5?BAND[k]:k-4)+'</b><small>'+(k<5?v+'/'+g:v)+'</small></button>'}
+  b.innerHTML='<div class="rbl rwahl" role="dialog" aria-label="Level wählen"><h2>Level wählen</h2><p>Hängst du fest, darfst du bis zu drei Level überspringen.</p><div class="rbd">'+[0,1,2,3,4].map(knopf).join('')+'</div><div class="rrs"><b>Reisen</b><small>je 100 Level, alle sofort offen</small></div><div class="rbd rbr">'+[5,6,7,8,9,10,11].map(knopf).join('')+'</div><div class="rgi"></div></div>';
   function zeig(){b.querySelector('.rgi').innerHTML=zahlen();b.querySelectorAll('.rbd button').forEach(function(k){k.classList.toggle('an',+k.dataset.b===w)})}
   zeig();document.body.appendChild(b);function zu(){if(window.Weich)Weich.weg(b);else b.remove()}
   function raus(){zu();if(A&&A.vor)setTimeout(function(){R.blatt(false)},320)}
@@ -116,8 +130,8 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '.rt .kn button{transition:opacity .3s,background-color .25s,scale .5s var(--feder)}.rt .kn button:disabled{opacity:.38}.rpult:not(:empty){margin-bottom:8px}'+
 '.rzahl{display:flex;gap:6px;justify-content:center}.rzahl button{flex:1;max-width:74px;height:54px;padding:0;border-radius:13px;background:linear-gradient(#fffdf6,#efe2c6);color:#22304f;font-size:27px;font-weight:750;box-shadow:0 3px 0 #b9a27c,0 7px 14px #0005}.rzahl button.an{background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a));color:var(--akzent-text,#2a1a00)}.rzahl button.leer{opacity:.35}'+
 '.rbl .rlalle{display:flex;flex-direction:column;gap:9px;text-align:left;padding:13px 16px}.rlalle span{display:flex;justify-content:space-between;align-items:baseline}.rlalle small{font-size:12.5px;opacity:.75;font-weight:600}.rlalle i{display:block;height:6px;border-radius:9px;background:#ffffff1f;overflow:hidden}.rlalle u{display:block;height:100%;border-radius:9px;background:var(--akzent,#f3c545)}'+
-'.rwahl p{margin-bottom:12px}.rbd{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:10px}.rbd button{margin:0;padding:9px 0;border-radius:12px}.rbd b{display:block;font-size:min(13.5px,3.5vw);letter-spacing:-.02em}.rbd small{display:block;font-size:11px;opacity:.65;font-weight:600;margin-top:1px}.rbd .an{background:var(--akzent,#f3c545);color:var(--akzent-text,#2a1a00)}'+
-'.rgi{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.rgi button{margin:0;padding:0;height:42px;border-radius:12px;font-size:16px;font-variant-numeric:tabular-nums}.rgi button:disabled{opacity:.28}.rgi .ok{background:linear-gradient(#37b072,#23804f)}.rgi .jetzt{box-shadow:inset 0 0 0 2.5px var(--akzent,#f3c545)}'+
+'.rwahl p{margin-bottom:12px}.rbd{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:10px}.rbd button{margin:0;padding:9px 0;border-radius:12px}.rbd b{display:block;font-size:min(13.5px,3.5vw);letter-spacing:-.02em}.rbd small{display:block;font-size:11px;opacity:.65;font-weight:600;margin-top:1px}.rbd .an{background:var(--akzent,#f3c545);color:var(--akzent-text,#2a1a00)}.rbr{grid-template-columns:repeat(7,1fr)}.rbr button{padding:6px 0}.rbr b{font-size:16px}.rrs{display:flex;align-items:baseline;gap:8px;margin:0 2px 6px;text-align:left}.rrs b{font-size:14px}.rrs small{font-size:12px;opacity:.6}'+
+'.rgi{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.rgi button{margin:0;padding:0;height:42px;border-radius:12px;font-size:16px;font-variant-numeric:tabular-nums}.rgi button:disabled{opacity:.28}.rgi .ok{background:linear-gradient(#37b072,#23804f)}.rgi button[data-l="1000"]{font-size:14px}.rgi .jetzt{box-shadow:inset 0 0 0 2.5px var(--akzent,#f3c545)}'+
 '.wackel{animation:wackel .32s}@keyframes wackel{25%{transform:translateX(-4px)}60%{transform:translateX(4px)}}'+
 '</style>');
 })();

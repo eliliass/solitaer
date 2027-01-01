@@ -12,7 +12,7 @@ document.head.insertAdjacentHTML('beforeend','<style>.kq .q,.kq .x{opacity:0;tra
 function streit(p,st){var q=[],b={},n=p.n;st.forEach(function(v,i){if(v===2)q.push(i)});q.forEach(function(a,i){q.slice(i+1).forEach(function(c){var x=a%n,y=Math.floor(a/n),u=c%n,v=Math.floor(c/n);if(x===u||y===v||p.f[a]===p.f[c]||Math.abs(x-u)<2&&Math.abs(y-v)<2)b[a]=b[c]=1})});return{b:b,q:q.length}}
 function feld(x,y){var n=G.p.n,a=Math.floor((x-8)/Z),b=Math.floor((y-8)/Z);return a<0||b<0||a>=n||b>=n?-1:b*n+a}
 R.level({id:'koenigin',name:'Königinnen',satz:'Eine Krone in jede Zeile, jede Spalte und jede Farbe. Und keine berührt eine andere.',
-  neu:function(n){return K.lies(R.zeile(LEVEL,n))},groesse:function(n){var k=K.lies(LEVEL[n-1]).n;return k+' mal '+k},
+  neu:function(n){return K.lies(R.zeile(LEVEL,n))},groesse:function(n){var k=K.lies(R.zeile(LEVEL,n)).n;return k+' mal '+k},
   start:function(p){return p.f.map(function(){return 0})},
   bau:function(p){
     var n=p.n,B=n*Z;G.svg(B+16,B+18,1.75);var h=G.rahmen(8,8,B,B),i,x,y,d='';

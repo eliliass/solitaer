@@ -24,7 +24,7 @@ function hin(j){/* Faden zieh bis Feld j verlängern */
   if(komplett(c,G.st)){Ton.spiel('plopp',{laut:.6});R.brumm(12)}else Ton.spiel('tick',{laut:.18});return true}
 function feld(x,y){var a=Math.floor((x-8)/Z),b=Math.floor((y-8)/Z);return a<0||b<0||a>=G.p.b||b>=G.p.h?-1:b*G.p.b+a}
 R.level({id:'faeden',name:'Farbfäden',satz:'Verbinde gleiche Punkte. Kein Faden kreuzt einen anderen und kein Feld bleibt leer.',
-  neu:function(n){return X.lies(R.zeile(LEVEL,n))},groesse:function(n){var p=X.lies(LEVEL[n-1]);return p.b+' mal '+p.h+', '+p.n+' Farben'},start:function(p){return p.W.map(function(){return[]})},
+  neu:function(n){return X.lies(R.zeile(LEVEL,n))},groesse:function(n){var p=X.lies(R.zeile(LEVEL,n));return p.b+' mal '+p.h+', '+p.n+' Farben'},start:function(p){return p.W.map(function(){return[]})},
   bau:function(p){
     var B=p.b*Z,H=p.h*Z;zieh=-1;G.svg(B+16,H+18,1.7);var h=G.rahmen(8,8,B,H,'#241b2b'),i;for(i=0;i<p.b*p.h;i++)h+='<rect x="'+(9.5+i%p.b*Z)+'" y="'+(9.5+Math.floor(i/p.b)*Z)+'" width="37" height="37" rx="7" fill="#372b42"/>';G.fest.innerHTML=h;
     var e=G.el('');FE=[];for(i=0;i<p.b*p.h;i++){e.insertAdjacentHTML('beforeend','<rect class="ff" x="'+(9.5+i%p.b*Z)+'" y="'+(9.5+Math.floor(i/p.b)*Z)+'" width="37" height="37" rx="7" fill="#fff" fill-opacity="0"/>');FE.push(e.lastChild)}

@@ -1,6 +1,6 @@
 /* Alle Klänge der App. Sie werden einmal ausgerechnet (kein Download) und liegen dann fertig bereit,
-   damit das Abspielen beim Kartenflug nichts kostet. Keinen eigenen Schalter: Der Ton läuft als "ambient", damit gelten
-   auf dem iPhone der Stummschalter und die Lautstärke vom Handy. */
+   damit das Abspielen beim Kartenflug nichts kostet. Kein eigener Schalter: Der Ton spielt immer, auch wenn das
+   Handy auf stumm steht (so gewünscht). Leiser geht es über die Lautstärke vom Handy. */
 var Ton=(function(){
 var SR=44100,BAU={},fertig={},ctx=null,raus=null,klar=null,zuletzt={};
 /* alte Stumm-Einstellung aus der Zeit mit Knopf wegräumen */
@@ -81,8 +81,8 @@ LEITER.forEach(function(f,i){BAU['ziel'+i]=function(){return new Spur(1).stab(0,
 function bereite(){
   if(!ctx){
     var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
-    /* laufende Musik auf dem Handy nicht anhalten */
-    try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+    /* 'playback' klingt auf dem iPhone auch bei Stummschalter. Dafür hält das Handy andere Musik an, sobald hier etwas klingt */
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
     try{ctx=new C()}catch(e){return null}
     raus=ctx.createGain();raus.gain.value=.62;/* die Höhen abrunden, sonst wird es auf Dauer spitz */var w=ctx.createBiquadFilter();w.type='lowpass';w.frequency.value=4200;w.Q.value=.4;var d=ctx.createDynamicsCompressor();d.threshold.value=-10;d.ratio.value=5;d.attack.value=.002;d.release.value=.12;raus.connect(w);w.connect(d);d.connect(ctx.destination);
     klar=ctx.createGain();klar.gain.value=.7;klar.connect(d);

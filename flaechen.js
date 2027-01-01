@@ -20,7 +20,7 @@ function klemm(v,m){return Math.max(0,Math.min(m-1,Math.floor((v-8)/Z)))}
 function leg(r){G.zug(function(s){s.r=s.r.filter(function(q){return!trifft(q,r)});s.r.push(r)})}
 var letzt='';
 R.level({id:'flaechen',name:'Flächen',satz:'Teil alles in Rechtecke auf. In jedem steht genau eine Zahl, und die nennt seine Größe.',
-  neu:function(n){return X.lies(R.zeile(LEVEL,n))},groesse:function(n){var p=X.lies(LEVEL[n-1]);return p.b+' mal '+p.h},start:function(){return{r:[]}},
+  neu:function(n){return X.lies(R.zeile(LEVEL,n))},groesse:function(n){var p=X.lies(R.zeile(LEVEL,n));return p.b+' mal '+p.h},start:function(){return{r:[]}},
   bau:function(p){
     var B=p.b*Z,H=p.h*Z,i;G.svg(B+16,H+18,1.6);var h=G.rahmen(8,8,B,H);for(i=1;i<p.b;i++)h+='<path d="M'+(8+i*Z)+' 8v'+H+'" stroke="#c9b08a" stroke-width=".9"/>';for(i=1;i<p.h;i++)h+='<path d="M8 '+(8+i*Z)+'h'+B+'" stroke="#c9b08a" stroke-width=".9"/>';G.fest.innerHTML=h;letzt='';
     ebene=G.el('');G.el(p.Q.map(function(q){return G.tx(28+q.x*Z,28.5+q.y*Z,q.n,q.n>9?17:20,'#22304f')}).join(''));spur=G.el('');

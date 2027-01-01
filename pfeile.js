@@ -33,7 +33,7 @@ function los(k){var p=G.p,st=G.st,f=X.frei(p,st.da,k);
   Ton.spiel('schade',{laut:.5});R.brumm(40);rutsch(k,f[1]*Z+5,260,true);var g=PF[k],h=PF[f[0]];g.classList.add('rot');R.bewege(h,[{transform:'none'},{transform:'translate('+D[p.P[k].d][0]*3+'px,'+D[p.P[k].d][1]*3+'px)'},{transform:'none'}],200,{delay:110});setTimeout(function(){g.classList.remove('rot')},650);
   st.h--;G.S.z++;G.knoepfe();G.sicher();if(!st.h)G.aus('Keine Herzen mehr','Schau vor dem Antippen, ob die Bahn bis zum Rand frei ist.')}
 R.level({id:'pfeile',name:'Pfeilflucht',satz:'Tippe die Pfeile in der richtigen Reihenfolge an. Jeder braucht freie Bahn bis zum Rand.',
-  neu:X.neu,groesse:function(n){return X.neu(n,R.saat('pfeile'+n)).P.length+' Pfeile'},start:function(p){return{da:p.P.map(function(){return 1}),h:3}},ohneZurueck:true,
+  neu:function(n,z){return X.neu(R.schwer(n),z,n)},groesse:function(n){return X.neu(R.schwer(n),R.saat('pfeile'+n),n).P.length+' Pfeile'},start:function(p){return{da:p.P.map(function(){return 1}),h:3}},ohneZurueck:true,
   neustart:function(){PF.forEach(function(g,k){g.raus=false;zeichne(k)})},
   bau:function(p){
     var B=p.b*Z,H=p.h*Z;G.svg(B+16,H+18,3);var h=G.rahmen(8,8,B,H),i;for(i=0;i<p.b*p.h;i++)h+='<circle cx="'+(i%p.b*Z+18)+'" cy="'+(Math.floor(i/p.b)*Z+18)+'" r="1.300" fill="#c9b08a"/>';G.fest.innerHTML=h;

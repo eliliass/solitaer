@@ -1,5 +1,5 @@
 /* Rechnet die Klänge neben dem Spiel aus (eigener Faden), damit dabei kein Bild ausfällt. Gestartet von ton.js,
-   das die zu ladenden Dateien als Namen mitgibt (die Adresse geht ohne Internet verloren): ton.js?v=8,casino-ton.js?v=2 */
+   das die zu ladenden Dateien als Namen mitgibt (die Adresse geht ohne Internet verloren): ton.js?v=9,casino-ton.js?v=2 */
 self.window=self;self.document={hidden:true,addEventListener:function(){}};
 importScripts.apply(self,self.name.split(','));
 /* Alles ohne .hell läuft beim Abspielen durch einen Höhenfilter bei 4200 Hz: dafür reicht die halbe Abtastrate, das spart den halben Speicher */

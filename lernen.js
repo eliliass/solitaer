@@ -76,7 +76,7 @@ function auf(){
     if(d&&l.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)l.animate([{transform:'translateX('+d*36+'px)',opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.2,.9,.3,1)'})}
   function taste(ev){if(ev.key==='ArrowRight'||ev.key==='Enter')geh(1);else if(ev.key==='ArrowLeft')geh(-1);else if(ev.key==='Escape')zu();else return;ev.preventDefault();ev.stopPropagation()}
   addEventListener('keydown',taste,true);
-  b.onclick=function(ev){if(ev.target===b){zu();return}var k=ev.target.closest('button');if(!k)return;if(k.className==='lzu')zu();else geh(k.className==='lgo'?1:-1)};
+  b.onclick=function(ev){if(ev.target===b){zu();return}var k=ev.target.closest('button');if(!k)return;/* classList statt className: beim Drücken hängt Weich noch 'druck' an den Knopf */if(k.classList.contains('lzu'))zu();else geh(k.classList.contains('lgo')?1:-1)};
   /* wischen zum Blättern */
   var p=null;b.addEventListener('pointerdown',function(ev){p=[ev.clientX,ev.clientY]});b.addEventListener('pointerup',function(ev){if(!p)return;var x=ev.clientX-p[0],y=ev.clientY-p[1];p=null;if(Math.abs(x)>50&&Math.abs(x)>Math.abs(y)*1.6){if(x<0&&i===n-1)return;geh(x<0?1:-1)}});
   male(0);if(window.Weich)Weich.auf(b,'blende',{zu:zu});

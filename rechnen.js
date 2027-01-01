@@ -15,7 +15,7 @@ var R=Raetsel,G=R.G,X=Rechnen,Z=40,F=[],wahl=-1,stift=false;
 document.head.insertAdjacentHTML('beforeend','<style>.rf .gr{fill:transparent;transition:fill .15s}.rf.reihe .gr{fill:#f5bd1f1f}.rf.gleich .gr{fill:#f5bd1f55}.rf.wahl .gr{fill:#f5bd1fa8}.rf.falsch .za{fill:#d11a2a}.ak.rot text{fill:#d11a2a}.ak.gut text{fill:#1f8a4f}</style>');
 function setz(v){if(wahl<0){R.sage('Tippe erst ein Feld an');return}G.zug(function(s){if(v===0){s.g[wahl]=0;s.m[wahl]=[]}else if(stift){if(s.g[wahl])return;var m=s.m[wahl],i=m.indexOf(v);if(i<0)m.push(v);else m.splice(i,1);m.sort()}else{s.g[wahl]=s.g[wahl]===v?0:v;s.m[wahl]=[];if(s.g[wahl])s.m.forEach(function(m,i){var n=G.p.n;if(i%n===wahl%n||Math.floor(i/n)===Math.floor(wahl/n)){var k=m.indexOf(v);if(k>=0)m.splice(k,1)}})}});Ton.spiel('tick',{laut:.5})}
 R.level({id:'rechnen',name:'Rechenkästchen',satz:'Jede Zahl nur einmal pro Zeile und Spalte. Und jede Gruppe muss ihr Ergebnis treffen.',
-  neu:function(n){return X.lies(R.zeile(LEVEL,n))},groesse:function(n){var k=X.lies(LEVEL[n-1]).n;return k+' mal '+k},start:function(p){return{g:p.l.map(function(){return 0}),m:p.l.map(function(){return[]})}},
+  neu:function(n){return X.lies(R.zeile(LEVEL,n))},groesse:function(n){var k=X.lies(R.zeile(LEVEL,n)).n;return k+' mal '+k},start:function(p){return{g:p.l.map(function(){return 0}),m:p.l.map(function(){return[]})}},
   knoepfe:[['m','Notizen','<path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 013 3L8 18.500Z"/>',function(){return stift}],['l','Löschen','<path d="M9 5h11v14H9L3 12ZM12 9.500l5 5M17 9.500l-5 5"/>']],knopf:function(k){if(k==='m'){stift=!stift;G.knoepfe()}else setz(0)},ohneVorn:true,
   bau:function(p){
     var n=p.n,B=n*Z,i,d='';wahl=-1;G.svg(B+16,B+18,1.9);var h=G.rahmen(8,8,B,B);

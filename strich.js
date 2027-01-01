@@ -19,7 +19,7 @@ function dran(st,p){var n=0;st.forEach(function(i){if(i===p.z[n])n++});return n}
 function hin(j){var p=G.p,st=G.st,a=st[st.length-1];if(a===j)return true;var k=st.indexOf(j);if(k>=0){aendere(function(s){s.length=k+1});return true}if(X.nach(p,a).indexOf(j)<0)return false;var z=p.z.indexOf(j);if(z>=0&&z!==dran(st,p))return false;
   aendere(function(s){s.push(j)});Ton.spiel(z>=0?'plopp':'tick',{laut:z>=0?.5:.15});return true}
 R.level({id:'strich',name:'Ein Strich',satz:'Zieh einen einzigen Strich von Zahl zu Zahl, der durch jedes Feld genau einmal geht.',
-  neu:function(n){return X.lies(R.zeile(LEVEL,n))},groesse:function(n){var p=X.lies(LEVEL[n-1]);return p.b+' mal '+p.h},start:function(p){return[p.z[0]]},
+  neu:function(n){return X.lies(R.zeile(LEVEL,n))},groesse:function(n){var p=X.lies(R.zeile(LEVEL,n));return p.b+' mal '+p.h},start:function(p){return[p.z[0]]},
   bau:function(p){
     var B=p.b*Z,H=p.h*Z,i;G.svg(B+16,H+18,1.75);var h='<defs><linearGradient id="stri" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="'+B+'" y2="'+H+'"><stop stop-color="#ff8a3d"/><stop offset=".5" stop-color="#e0303f"/><stop offset="1" stop-color="#a3318f"/></linearGradient></defs>'+G.rahmen(8,8,B,H);
     for(i=1;i<p.b;i++)h+='<path d="M'+(8+i*Z)+' 8v'+H+'" stroke="#c9b08a" stroke-width=".9"/>';for(i=1;i<p.h;i++)h+='<path d="M8 '+(8+i*Z)+'h'+B+'" stroke="#c9b08a" stroke-width=".9"/>';G.fest.innerHTML=h;
