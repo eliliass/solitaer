@@ -1,4 +1,4 @@
-/* Glückssträhne: fünfmal schnell auf den Namen des Casinospiels tippen, dann gewinnt dort fünf Minuten lang jede neue Runde.
+/* Glückssträhne: die Chip-Anzeige oben eine Sekunde gedrückt halten, dann gewinnt im Casino fünf Minuten lang jede neue Runde.
    Diese Datei legt sich nur über die Ziehungen aus casino-regeln.js, casino-schnell.js und pferde-regeln.js (danach laden).
    Ist die Zeit um, laufen wieder genau die normalen Ziehungen. Gespeichert wird nur das Ende, so läuft die Uhr über Seiten hinweg. */
 var Glueck=(function(){
@@ -109,11 +109,15 @@ function los(){
   if(an())return;try{localStorage.setItem(KEY,Date.now()+DAUER)}catch(e){return}
   zeig();Ton.spiel('cgross');Casino.ruettel([30,40,60]);
 }
-var tipps=[];
+/* Chip-Anzeige oben eine Sekunde gedrückt halten. Der Klick danach öffnet dann nicht die Kasse */
+var druck=0,stumm=false;
 document.addEventListener('pointerdown',function(e){
-  if(!e.target.closest||!e.target.closest('.ctitel')){tipps=[];return}
-  var t=Date.now();tipps=tipps.filter(function(x){return t-x<2500});tipps.push(t);if(tipps.length>=5){tipps=[];los()}
+  stumm=false;clearTimeout(druck);if(!e.target.closest||!e.target.closest('.cgeld')||an())return;
+  druck=setTimeout(function(){stumm=true;los()},900);
 },true);
+['pointerup','pointercancel'].forEach(function(n){document.addEventListener(n,function(){clearTimeout(druck)},true)});
+document.addEventListener('click',function(e){if(stumm){stumm=false;e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.cgeld'))e.preventDefault()});
 window.addEventListener('pageshow',zeig);document.addEventListener('visibilitychange',zeig);
 window.addEventListener('storage',function(e){if(e.key===KEY)zeig()});
 zeig();

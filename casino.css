@@ -27,7 +27,7 @@
 .cregen{position:absolute;inset:0}.cregen i{position:absolute;top:-70px;animation:regen 2s linear infinite}.cregen .chip{width:100%;height:auto}@keyframes regen{to{transform:translateY(calc(100vh + 140px)) rotate(540deg) rotateY(720deg)}}
 .cjubel{position:relative;text-align:center;padding:0 14px;animation:knall .7s cubic-bezier(.2,1.7,.4,1) both}@keyframes knall{from{transform:scale(.2);opacity:0}}
 .cjubel h2{margin:0;font:800 clamp(34px,11vw,84px)/1 -apple-system,system-ui,sans-serif;letter-spacing:-.02em;background:linear-gradient(#fff9e0,#ffd566 45%,#b9741a 80%,#ffe9a3);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px #ffb020aa) drop-shadow(0 4px 2px #000)}
-.cfeier.s3 .cjubel h2{font-size:clamp(52px,18vw,130px);animation:pochen .6s ease-in-out .7s infinite alternate}@keyframes pochen{to{transform:scale(1.08)}}
+.cfeier.s3:not(.jp) .cjubel h2{font-size:clamp(38px,13vw,130px)}.cfeier.s3 .cjubel h2{font-size:clamp(52px,18vw,130px);animation:pochen .6s ease-in-out .7s infinite alternate}@keyframes pochen{to{transform:scale(1.08)}}
 .cjubel b{display:block;margin-top:8px;font-size:clamp(46px,15vw,104px);font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums;text-shadow:0 0 30px #ffd566,0 5px 0 #7a4a12,0 10px 24px #000}.cfeier.voll b{animation:knall .5s cubic-bezier(.2,1.9,.4,1)}
 .cjubel small{display:block;margin-top:22px;font-size:14px;opacity:.6}
 /* ---------- Fuß ---------- */
