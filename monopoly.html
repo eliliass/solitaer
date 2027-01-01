@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Monopoly – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=10"><link rel="stylesheet" href="party.css?v=4"><link rel="stylesheet" href="brett-runde.css?v=3"><link rel="stylesheet" href="monopoly.css?v=5"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=10"></script></head><body><div id="app"></div>
+<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="party.css?v=4"><link rel="stylesheet" href="brett-runde.css?v=3"><link rel="stylesheet" href="monopoly.css?v=5"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=10"></script></head><body><div id="app"></div>
 <script src="ton.js?v=7"></script><script src="konto.js?v=16"></script><script src="kasse.js?v=4"></script><script src="fx.js?v=3"></script><script src="zahl.js?v=4"></script><script src="monopoly-regeln.js?v=3"></script><script src="monopoly-bilder.js?v=1"></script>
 <script>
 /* Monopoly: nur die Anzeige. Die Regeln stehen in monopoly-regeln.js, die Zeichnungen in monopoly-bilder.js */
@@ -54,7 +54,8 @@ var BRETT=(function(){
       return '<b class="f k'+n+'">'+[0,1,2,3,4,5,6,7,8].map(function(i){return '<i'+(AUGEN[n].indexOf(i)>=0?' class="an"':'')+'></i>'}).join('')+'<u></u></b>'}).join('')+'</div></div>';
   }
   function bau(el,S){
-    var h='<div class="mo-sicht"><div class="mo-brett">',i,f,inh,w=el.parentNode;
+    /* Größe schon vor dem Einsetzen: sonst wird das ganze Brett dreimal angeordnet */
+    var i,f,inh,w=el.parentNode,g0=groesse(w),h='<div class="mo-sicht"><div class="mo-brett fest'+(g0&&g0<600?' klein':'')+'">';if(g0)w.style.setProperty('--b',g0+'px');
     for(i=0;i<40;i++){
       var l=lage(i);f=F[i];
       if(!(i%10))inh=B.ecken[i/10];
@@ -96,11 +97,13 @@ var BRETT=(function(){
     masse();
   }
   /* Brettgröße: quer so hoch wie der Platz, hoch so breit wie möglich. Der Rest gehört der Tafel */
+  function groesse(w){
+    var b=w.clientWidth,h=w.clientHeight,quer=innerWidth>innerHeight,gross=Math.min(innerWidth,innerHeight)>=700;if(!b||!h)return 0;
+    return Math.floor(quer?Math.min(h,b-(gross?300:270)):Math.min(b,h-(gross?60+252:46+138)));
+  }
   function masse(){
-    if(!M||!M.wurzel.isConnected)return;
-    var b=M.wurzel.clientWidth,h=M.wurzel.clientHeight,quer=innerWidth>innerHeight,gross=Math.min(innerWidth,innerHeight)>=700;if(!b||!h)return;
-    var s=quer?Math.min(h,b-(gross?300:270)):Math.min(b,h-(gross?60+252:46+138));
-    M.wurzel.style.setProperty('--b',Math.floor(s)+'px');M.brett.classList.add('fest');blick();ruheWuerfel();if(M.ctx&&!M.lauf)passe();
+    if(!M||!M.wurzel.isConnected)return;var s=groesse(M.wurzel);if(!s||s===M.gr)return;M.gr=s;
+    M.wurzel.style.setProperty('--b',s+'px');M.brett.classList.add('fest');blick();ruheWuerfel();if(M.ctx&&!M.lauf)passe();
     requestAnimationFrame(function(){if(M)M.brett.classList.remove('fest')});
   }
   window.addEventListener('resize',function(){masse()});
@@ -491,7 +494,7 @@ var BRETT=(function(){
   };
 })();
 </script>
-<script src="brett-runde.js?v=5"></script><script src="party.js?v=9"></script><script src="team.js?v=23"></script><script>
+<script src="brett-runde.js?v=6"></script><script src="party.js?v=9"></script><script src="team.js?v=23"></script><script>
 /* oben steht die Runde (im kurzen Spiel die Restzeit) statt der Partienummer */
 SPIEL.badge=function(G){return G.S.kurz?'Noch '+Math.max(0,Math.ceil((REGELN.KURZZEIT-G.S.zeit)/60000))+' Min':'Runde '+G.S.runde};
 los()</script></body></html>

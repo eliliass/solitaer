@@ -139,7 +139,7 @@ function brMitte(e){var r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:
 /* Größe des Spielfelds als CSS-Variablen, damit Bretter ohne Nachmessen passen */
 function brMasse(){
   if(!BR||!BR.feld.isConnected)return;
-  var w=BR.feld.clientWidth,h=BR.feld.clientHeight;
+  var w=BR.feld.clientWidth,h=BR.feld.clientHeight;if(BR.feld._m===w+'/'+h)return;BR.feld._m=w+'/'+h;
   BR.feld.style.setProperty('--w',w+'px');BR.feld.style.setProperty('--h',h+'px');BR.feld.style.setProperty('--s',Math.min(w,h)+'px');
 }
 window.addEventListener('resize',brMasse);

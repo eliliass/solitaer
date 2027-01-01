@@ -17,9 +17,9 @@
 .rw-fuss{display:flex;align-items:center;justify-content:center;gap:16px;width:100%;flex:none;min-height:88px;padding-bottom:2px}
 button.rw-w{--t:var(--gold);width:78px;height:78px;flex:none;padding:11px;border-radius:21px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);background:linear-gradient(160deg,#fffefa,#ecdfc7);box-shadow:0 0 0 3px var(--t),0 10px 24px #0007,inset 0 -4px 0 #0002}
 button.rw-w:disabled{opacity:.62}button.rw-w.leer i:nth-child(odd){opacity:.16}
-button.rw-w.los{opacity:1;animation:rwlos 1.2s ease-in-out infinite}
+button.rw-w.los{opacity:1;position:relative}button.rw-w.los::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 11px #ffffff2b;animation:rwlos .6s ease-in-out infinite alternate}
 button.rw-w.rollt{opacity:1}
-@keyframes rwlos{0%,100%{box-shadow:0 0 0 3px var(--t),0 0 0 3px var(--t),0 10px 24px #0007,inset 0 -4px 0 #0002}50%{box-shadow:0 0 0 3px var(--t),0 0 0 11px #ffffff2b,0 10px 24px #0007,inset 0 -4px 0 #0002}}
+@keyframes rwlos{from{opacity:0;transform:scale(.86)}}
 .rw-w i{width:13px;height:13px;border-radius:50%;background:#24070f;place-self:center;opacity:0}.rw-w i.an{opacity:1}
 .rw-info{margin:0!important;width:196px;text-align:left;font-size:16px!important;font-weight:700;line-height:1.3;opacity:1!important}
 .rw-info small{display:block;font-size:13px;font-weight:500;opacity:.7}

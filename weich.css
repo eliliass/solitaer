@@ -64,3 +64,8 @@ html.app .modal .dlg{max-height:100%;overflow:auto}
 /* keine Rollbalken, gerollt wird trotzdem */
 *{scrollbar-width:none}
 ::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* Sparstufe (weich.js): Zierde hält an, das Spiel selbst bleibt gleich. Stufe 2 nimmt bewegten Karten den weichen Schatten */
+.spar :is(.star,.mini *,#plus svg,.kb *,.kk-glanz,.kk-boot,.kk-tuch,.elb-glitzer i,.fli-tuch,.fli-rad canvas,.weg svg,.bo-koerper,.cstrahlen){animation-play-state:paused!important}
+.spar .cregen i:nth-child(2n){display:none}
+.spar2 .card:not(.sel),.spar2 .rk .vo{box-shadow:0 1px 1px #0005}

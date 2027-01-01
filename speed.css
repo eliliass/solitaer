@@ -27,8 +27,8 @@
 .spd-info em{font-style:normal;font-variant-numeric:tabular-nums;font-size:19px;color:var(--gold);margin-right:4px}
 .spd-info .serie{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00;opacity:0;transform:scale(.4);transition:transform .25s cubic-bezier(.3,1.8,.5,1),opacity .2s}
 .spd-info .serie.an{opacity:1;transform:none}
-.spd-info.end em{color:#ff7a8a}.spd-info.end>span:first-child{animation:spdpuls .7s ease-in-out infinite}
-@keyframes spdpuls{50%{transform:scale(1.09);background:#a3162acc}}
+.spd-info.end em{color:#ff7a8a}.spd-info.end>span:first-child{background:#a3162acc;animation:spdpuls .7s ease-in-out infinite}
+@keyframes spdpuls{50%{transform:scale(1.09)}}
 .spd-glut{position:absolute;left:0;right:0;height:38%;pointer-events:none;opacity:0;transition:opacity .4s}
 .spd-glut.u{bottom:0;background:linear-gradient(transparent,#ff2f4a55)}.spd-glut.o{top:0;background:linear-gradient(#ff2f4a55,transparent)}
 .spd-glut.an{opacity:1;animation:spdglut .8s ease-in-out infinite}@keyframes spdglut{50%{opacity:.45}}

@@ -11,8 +11,8 @@
 .rom-leer{position:absolute;left:18px;right:18px;text-align:center;font-size:14px;line-height:1.55;opacity:.65;pointer-events:none}
 .rom-leer svg{display:block;margin:0 auto 6px;width:74px;height:54px}
 .rom-box{position:absolute;border-radius:8px;background:#0003;box-shadow:inset 0 -3px 0 var(--t),inset 0 1px 6px #0005;cursor:pointer;z-index:1}
-.rom-box.ziel{background:#f3c54530;box-shadow:0 0 0 2px var(--gold),0 0 16px #f3c54599,inset 0 -3px 0 var(--t);animation:rompuls 1s ease-in-out infinite}
-@keyframes rompuls{50%{box-shadow:0 0 0 3px var(--gold),0 0 24px #f3c545cc,inset 0 -3px 0 var(--t)}}
+.rom-box.ziel{background:#f3c54530;box-shadow:0 0 0 2px var(--gold),0 0 16px #f3c54599,inset 0 -3px 0 var(--t);}.rom-box.ziel::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 3px var(--gold),0 0 24px #f3c545cc;animation:rompuls .5s ease-in-out infinite alternate}
+@keyframes rompuls{from{opacity:0}}
 .rom-platz{position:absolute;border-radius:calc(var(--cw)*.11);border:2px dashed #fff4;background:#0002;cursor:pointer}
 .rom-platz.ziel{border-color:var(--gold);border-style:solid;box-shadow:0 0 16px #f3c54588}
 .rom-schatten{position:absolute;border-radius:50%;background:radial-gradient(#000a,transparent 70%);pointer-events:none}
@@ -44,8 +44,8 @@
 .rk.neu .vo{box-shadow:0 0 0 3px #37d0ca,0 0 14px #37d0ca99,-1px 2px 5px #1002058c}
 .rk.tip .vo::after{content:"";position:absolute;left:12%;right:12%;bottom:3px;height:4px;border-radius:3px;background:linear-gradient(90deg,#e5a91c,#ffdc74,#e5a91c)}
 .rk.tip.sel .vo::after{display:none}
-.rk.ruf .hi{box-shadow:0 0 0 3px var(--gold),0 0 18px 3px #f3c545aa;animation:romruf 1.1s ease-in-out infinite}
-@keyframes romruf{50%{box-shadow:0 0 0 3px var(--gold),0 0 26px 7px #f3c545bb}}
+.rk.ruf .hi{box-shadow:0 0 0 3px var(--gold),0 0 18px 3px #f3c545aa;}.rk.ruf .hi::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 26px 7px #f3c545bb;animation:rompuls .55s ease-in-out infinite alternate}
+
 .rk.wackel>i{animation:romnein .36s}
 @keyframes romnein{25%{translate:-5px 0}75%{translate:5px 0}}
 

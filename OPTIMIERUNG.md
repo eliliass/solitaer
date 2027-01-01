@@ -14,7 +14,7 @@ Selbst messen: eine Seite mit `?messen=1` öffnen, aus mit `?messen=0`.
 - [x] Flickenland malt Plättchen im eigenen Faden (97 auf 8 Aussetzer), Abflug läuft nach Zeit und ruht im Leerlauf
 
 ## Offen
-- [ ] Casinospiele: Hauptthread während der Runde
+- [x] Leuchtende Schatten blenden nur noch ein und aus statt neu gemalt zu werden, Unschärfe in Solitär raus, Regeln der Sparstufe in `weich.css`, Monopoly ordnet sein Brett beim Start einmal statt dreimal an
 - [ ] Bretter: Flickenland, Monopoly, Kiezkampf, Poker, Elbland
 - [ ] Startseite: Dauerbewegungen, Seitenwechsel
 - [ ] /cleanup-Plan erstellen und umsetzen
