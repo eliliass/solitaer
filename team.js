@@ -11,7 +11,7 @@ function clean(s){return String(s||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').trim()
 var page=location.pathname.split('/').pop()||'index.html',start=page==='index.html';
 var me=ls('tar_id')||rnd(10);ls('tar_id',me);
 var team=json('team'),frisch=false,ZAHL=/^\d{4}$/;
-if(team&&!ZAHL.test(team.code)){team=null;ls('team',null);ls('team_pick',null);ls('team_seen',null)}
+if(team&&(!ZAHL.test(team.code)||!!team.nah!==!!window.NAH)){team=null;ls('team',null);ls('team_pick',null);ls('team_seen',null)}
 function bildOk(s){return typeof s==='string'&&s.length<=40000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s)}
 function meinBild(){var k=json('konto');return k&&bildOk(k.bild)?k.bild:null}
 function save(){ls('team',team?JSON.stringify(team):null)}
@@ -133,6 +133,7 @@ function freundeZeigen(box){
   }).catch(function(){box.innerHTML='<small>Keine Verbindung</small>'});
 }
 function einlade(an){
+  if(window.NAH)return Promise.resolve({fehler:'Ohne Internet'});
   return bereit().then(function(){return rpc('spiel_einladen',wer({p_an:an,p_code:team.code}))}).then(function(a){
     /* dem Freund auch eine Benachrichtigung schicken, falls seine App zu ist */
     var w=wer({});if(!a.fehler&&w)fetch(SB+'/functions/v1/spiel-push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({aktion:'senden',name:w.p_name,token:w.p_token,an:an}),keepalive:true}).catch(function(){});
@@ -153,7 +154,7 @@ function einladung(e){
   setTimeout(function(){Weich.weg(b)},60000);
 }
 function post(){
-  var w=wer({});if(!w||document.hidden)return;
+  var w=wer({});if(!w||document.hidden||window.NAH)return;
   rpc('spiel_post',w).then(function(e){
     if(e&&e.code&&ZAHL.test(e.code)&&String(e.t)!==ls('einl_t')&&!(team&&team.code===e.code))einladung(e);
   }).catch(function(){});
@@ -165,6 +166,7 @@ document.addEventListener('visibilitychange',post);
 document.head.insertAdjacentHTML('beforeend','<style>'+
 '#team{position:relative;z-index:4;display:flex;gap:10px;flex:none;animation:up .75s var(--feder) .34s both}'+
 '#team.voll{gap:5px}'+
+'#app>p.ohne{position:relative;z-index:4;opacity:1;background:#0005;border-radius:14px;padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer}'+
 '#team button{width:38px;height:38px;border-radius:50%;border:0;padding:0;font:700 16px -apple-system,system-ui,sans-serif;background:var(--blatt-hoch,#2a0a12);color:#37b9b4;box-shadow:inset 0 0 0 1.5px currentColor;cursor:pointer}'+
 '#team button{overflow:hidden}#team button img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box}#tblatt .fz i{width:30px;height:30px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#fff2;font-style:normal;flex:none}#tblatt .fz i img{width:100%;height:100%;object-fit:cover}#tblatt .fz span{flex:1}'+
 '#team button.ich{color:var(--akzent,#f3c545)}#team button.frei{background:linear-gradient(#fff8,#fff8) center/13px 1.5px no-repeat,linear-gradient(#fff8,#fff8) center/1.5px 13px no-repeat;box-shadow:none;border:1.5px dashed #fff4}'+
@@ -203,21 +205,28 @@ function zeigen(){
   var t='Was spielt ihr?';
   if(team&&!team.lead){var c=chef();t=c&&c.id!==me?clean(c.n)+' wählt das Spiel':verwaist()?(a.length>1?'Tipp ein Spiel an, alle kommen mit':'Was spielt ihr?'):'Verbinde …'}
   else if(team&&a.length>1)t='Tipp ein Spiel an, alle kommen mit';
+  /* ohne Netz der direkte Weg */
+  var ab=!navigator.onLine&&!window.NAH;if(ab)t='Kein Internet? Spielt direkt zusammen ›';unter.onclick=ab?ohneNetz:null;unter.classList.toggle('ohne',ab);
   unter.textContent=t;
 }
 function zu(){Weich.weg(document.querySelector('#tblatt:not(.geht)'))}
+/* Spielen ohne Internet: nah.html ersetzt diese Seite, damit Zurück nicht aus der Runde führt */
+function ohneNetz(){location.replace('nah.html')}
 function blatt(){
+  if(window.NAH){NAH.oeffnen();return}
   var hier=!!tisch();zu();var b=document.createElement('div');b.id='tblatt';
   var namen=team?liste().map(function(p){return clean(p.n)+(p.lead?' (Leiter)':'')}).join(', '):'';
   b.innerHTML='<div><b>'+(hier?'Freunde einladen':'Dein Team')+'</b>'+(hier?'<small>Wer annimmt, landet direkt hier am Tisch.</small>':namen?'<small>'+namen+'</small>':'')+
     (hier?'':'<input id="tname" maxlength="12" placeholder="Dein Name">')+'<div id="tfreunde"></div>'+
     (hier||!team||team.lead?'<button class="'+(hier?'':'gold')+'" id="tlink">Link verschicken</button>':'')+
+    (hier?'':'<button id="tnah">Ohne Internet spielen</button>')+
     (team?'<small>Team-Code: '+team.code+'</small>':'')+
     (!hier&&(!team||!team.lead)?'<div class="row2"><input id="tcode" maxlength="4" placeholder="Code eingeben" inputmode="numeric" pattern="[0-9]*"><button id="tjoin">Beitreten</button></div>':'')+
     (team&&!hier?'<button id="traus">'+(team.lead?'Team auflösen':'Team verlassen')+'</button>':'')+'</div>';
   document.body.appendChild(b);Weich.auf(b,'blatt',{zu:zu});
   function el(i){return b.querySelector('#'+i)}
   freundeZeigen(el('tfreunde'));
+  if(el('tnah'))el('tnah').onclick=ohneNetz;
   if(el('tname'))el('tname').value=clean(ls('sol_nick'));
   if(el('tname'))el('tname').oninput=function(){ls('sol_nick',clean(this.value)||null);track();zeigen()};
   b.onclick=function(e){if(e.target===b)zu()};
@@ -259,5 +268,6 @@ if(start){
   if(frisch&&!clean(ls('sol_nick')))blatt();
 }
 window.addEventListener('konto',function(){zeigen();track()});
+window.addEventListener('online',zeigen);window.addEventListener('offline',zeigen);
 verbinden();
 })();

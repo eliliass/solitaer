@@ -35,7 +35,7 @@ if(typeof module!=='undefined')module.exports=REGELN;
 ## NAME.html
 
 Kopf wie `rauswurf.html` (gleiche Meta-Zeilen, Titel `Echter Name – Spieleabend`), Stile:
-`tisch.css?v=8 party.css?v=3 brett-runde.css?v=1 NAME.css?v=1`, dann `thema.js?v=1 weich.css?v=3 weich.js?v=7`.
+`tisch.css?v=8 party.css?v=3 brett-runde.css?v=1 NAME.css?v=1`, dann `thema.js?v=1 weich.css?v=3 weich.js?v=9`.
 
 ```html
 <body><div id="app"></div>

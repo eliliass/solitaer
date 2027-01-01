@@ -14,7 +14,7 @@
 .wucht{pointer-events:none}.c.tief .sh{display:none}.c.tipp .fa{box-shadow:0 0 0 3px #5fe0da,0 0 24px #37b9b4}
 @media(min-width:700px) and (min-height:700px){.zahlen{gap:50px}.zahlen div{font-size:16px;min-width:90px}.zahlen b{font-size:30px}.zahlen .p b{font-size:60px}.serie,.rest{font-size:18px}.serie i{width:13px;height:13px;margin:0 5px}#joker{font-size:18px}}
 </style><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=8"></script></head><body><div id="app"></div>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=4"><script src="weich.js?v=9"></script></head><body><div id="app"></div>
 <script src="ton.js?v=6"></script><script src="konto.js?v=16"></script><script src="kasse.js?v=4"></script><script src="fx.js?v=2"></script><script src="gipfel-regeln.js?v=1"></script><script>
 /* Gipfel: Anzeige. Jede Karte wird einmal gebaut und danach nur bewegt. */
 document.body.insertAdjacentHTML('beforeend',CARD_DEFS);
@@ -123,4 +123,4 @@ mass();
 try{G=JSON.parse(ls('gip_state')||'null')}catch(e){}
 if(G&&G.feld&&G.feld.length===19&&G.phase!=='ende'){T.zahl=G.punkte;if(G.phase==='geschafft'){naechstes(G);merken()}legen(false);T.busy=false;zeige();if(fest(G)){G.phase='ende';T.busy=true;aus()}}
 else{neuesSpiel();if(!ls('gip_regeln'))later(1500,regeln)}
-</script><script src="team.js?v=22"></script></body></html>
+</script><script src="team.js?v=23"></script></body></html>

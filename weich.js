@@ -1,4 +1,6 @@
 /* Weiche Bewegung: Fenster, Knöpfe und Seitenwechsel. Alles hängt an Federn und lässt sich mitten in der Bewegung umkehren. */
+/* Ohne Internet läuft die Seite im Rahmen von nah.html: dann gehen alle Nachrichten direkt von Handy zu Handy (nah.js) */
+try{if(window.parent!==window&&parent.Nah){window.NAH=parent.Nah;window.supabase=NAH.fuer(window)}}catch(e){}
 /* Seiten, die thema.js nicht selbst einbinden, bekommen es hier noch vor dem ersten Bild */
 if(!window.Thema&&document.readyState==='loading')document.write('<script src="thema.js?v=1"><\/script>');
 var Weich=(function(){
@@ -256,8 +258,10 @@ function datei(u){try{return new URL(u,location.href).pathname.split('/').pop()|
 function start(n){return n==='index.html'}
 function gehe(url){
   if(geht)return;geht=true;setTimeout(function(){geht=false},1500);
-  if(VT){location.href=url;return}
-  R.classList.add('w-raus');setTimeout(function(){location.href=url},150);
+  /* im Rahmen ohne Verlauf, sonst führt Zurückwischen aus der Runde */
+  function hin(){if(window.NAH)location.replace(url);else location.href=url}
+  if(VT){hin();return}
+  R.classList.add('w-raus');setTimeout(hin,150);
 }
 /* Kachel eines Spiels auf der Startseite. Liegt sie im Menü und ist zu, dann ist der Pfeil gemeint. */
 function kachel(g){
