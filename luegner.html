@@ -74,7 +74,7 @@ function slot(i,n){
 function tap(e){
   if(!T||T.busy)return;var el=e.target.closest('.c'),c=el&&find(el);if(!c)return;e.preventDefault();
   if(T.sel[c.key]){delete T.sel[c.key];}
-  else if(Object.keys(T.sel).length>=4){T.S.to(c,{},{R:.3,z:.35,v:{r:170}});sage('Höchstens vier Karten');return}
+  else if(Object.keys(T.sel).length>=4){T.S.to(c,{},{R:.3,z:.35,v:{r:170}});hinweis('Höchstens vier Karten');return}
   else{T.sel[c.key]=1;c.v.h=260}
   if(T.pan&&T.panel.indexOf('wahl')===0)closePanel();
   layHand(view.G);knoepfe();

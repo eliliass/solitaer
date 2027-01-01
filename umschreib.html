@@ -101,7 +101,7 @@ var SPIEL={name:'Tabu',kanal:'umschreib',pre:'drum_',min:4,cfg:{sek:60,runden:4,
       var html=G.log.map(function(e,i){return '<'+tag+' class="'+e.r+'" data-i="'+i+'"><span>'+e.w+'</span><em>'+WERT[e.r]+(e.r==='richtig'?' +1 '+TEAM[G.dran]:e.r==='tabu'?' +1 '+TEAM[1-G.dran]:'')+'</em></'+tag+'>'}).join('')||'<div class="leer">Keine Karte gespielt</div>';
       if(liste.dataset.h!==html){
         var roll=liste.scrollTop;liste.dataset.h=html;liste.innerHTML=html;liste.scrollTop=roll;
-        liste.querySelectorAll('button[data-i]').forEach(function(b){b.onclick=function(){var i=+b.dataset.i,a=view.G.log[i].r;tu({t:'setze',i:i,r:a==='richtig'?'tabu':a==='tabu'?'weg':'richtig'})}});
+        liste.querySelectorAll('button[data-i]').forEach(function(b){b.onclick=function(){var i=+b.dataset.i,l=view.G&&view.G.log[i],a=l&&l.r;if(!l)return;tu({t:'setze',i:i,r:a==='richtig'?'tabu':a==='tabu'?'weg':'richtig'})}});
       }
     }
   }};
