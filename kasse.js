@@ -28,11 +28,11 @@ function zahl(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,'.')}
 function geld(){return Math.floor(lies().chips)}
 function ab(n){var k=lies();if(n>k.chips)return false;k.chips-=n;k.gesetzt=(k.gesetzt||0)+n;topfen(k,n);schreib(k);return true}
 /* Gemeinsamer Jackpot: aus jedem Casino-Einsatz wandert 1 % in den Topf, die ersten 2.000 legt das Haus hinein.
-   Wer viel setzt, trifft ihn öfter: Chance = Einsatz / 150.000. Ausgezahlt wird sofort, gezeigt nach der Runde (geplatzt). */
+   Wer viel setzt, trifft ihn öfter: Chance = Einsatz / 150.000, höchstens 1 zu 10. Ausgezahlt wird sofort, gezeigt nach der Runde (geplatzt). */
 var TOPF=2000,TEILER=150000;
 function topfen(k,n){
   k.topf=(k.topf>=TOPF?k.topf:TOPF)+n*.01;
-  if(window.Glueck&&Glueck.an()||Math.random()<n/TEILER){var g=Math.floor(k.topf);k.chips+=g;k.platzt=(k.platzt||0)+g;k.topf=TOPF}
+  if(Math.random()<Math.min(.1,n/TEILER)){var g=Math.floor(k.topf);k.chips+=g;k.platzt=(k.platzt||0)+g;k.topf=TOPF}
 }
 function topf(){var t=lies().topf;return Math.floor(t>=TOPF?t:TOPF)}
 function geplatzt(weg){var k=lies(),g=k.platzt||0;if(weg&&g){k.platzt=0;schreib(k)}return g}
@@ -203,6 +203,11 @@ window.addEventListener('konto',function(){if((lies().wer||'')!==(konto()||{name
 window.addEventListener('online',abgleich);
 window.addEventListener('pagehide',function(){if(uhr)abgleich()});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)abgleich();else if(uhr)abgleich()});
+/* einmalig, nur wo die Glückssträhne vom 1. Januar 2027 gelaufen ist: offene Runden und Verläufe daraus wegräumen. Die Chips setzt der Server zurück. */
+try{if(!localStorage.getItem('casino_sauber')){
+  localStorage.setItem('casino_sauber','1');var kk=lies();
+  if(kk.chips>1e6){['glueck','glueck_j','ab','bj','en','ht','mi','ru','vp','pf','ro_alt','ab_alt','ba_alt'].forEach(function(x){localStorage.removeItem('casino_'+x)});kk.platzt=0;lege(kk)}
+}}catch(e){}
 wechsel();plane(400);
 banner();auszahlen();window.addEventListener('pageshow',function(e){if(e.persisted)auszahlen()});
 return{abgleich:function(){stopp=false;abgleich()},behalte:behalte,gratisWeg:gratisWeg,runde:runde,zettel:zettel,topf:topf,geplatzt:geplatzt,heute:function(){return lies().p||0},geld:geld,ab:ab,dazu:dazu,partie:partie,sieg:sieg,rang:rang,auftraege:auftraege,blatt:blatt,PARTIE:PARTIE,SIEG:SIEG};
