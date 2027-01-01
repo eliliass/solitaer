@@ -26,7 +26,7 @@ function mass(){
   q('.verlauf').style.cssText='position:absolute;left:4px;right:0;top:0';
   s.style.cssText='left:0;right:0;top:'+(vh+p)+'px;height:'+(H-vh-ah-p*2)+'px';
   q('.ab-zeile').style.cssText='position:absolute;bottom:0;left:'+(gr?(W-560)/2:0)+'px;width:'+(gr?560:W)+'px';
-  D=Math.min(2,window.devicePixelRatio||1);W=s.clientWidth;H=s.clientHeight;cv.width=W*D;cv.height=H*D;cv.style.width=W+'px';cv.style.height=H+'px';himmelBau();male();
+  D=Math.min(Weich.spar>1?1.25:Weich.spar?1.5:2,window.devicePixelRatio||1);W=s.clientWidth;H=s.clientHeight;cv.width=W*D;cv.height=H*D;cv.style.width=W+'px';cv.style.height=H+'px';himmelBau();male();
 }
 var hg=null,stadt=null;
 function himmelBau(){

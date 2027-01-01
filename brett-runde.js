@@ -42,9 +42,37 @@ function pruefe(G,da,spieler){
 }
 function zeit(G){
   if(G.phase==='ende')return;G.ende=0;
-  var zug=REGELN.bot(G.S,G.stufe,90);
+  var zug=brKopf.hol(G)||REGELN.bot(G.S,G.stufe,90);
   if(!zug||!brZug(G,zug)){var l=REGELN.zuege(G.S);if(l.length)brZug(G,l[Math.floor(Math.random()*l.length)])}
 }
+/* Der Computergegner denkt in einem eigenen Faden, schon während seiner Pause. Geht das nicht, rechnet zeit() wie früher selbst. */
+var brKopf=(function(){
+  var faden,auf=null,erg=null,ruf=null,uhr=null;
+  function id(G){return G.gid+'-'+G.z}
+  function fertig(){clearTimeout(uhr);var f=ruf;ruf=null;if(f)f()}
+  function aus(){if(faden)faden.terminate();faden=null;auf=null;fertig()}
+  function start(){
+    if(faden!==undefined)return;faden=null;
+    try{
+      var d=[].map.call(document.querySelectorAll('script[src*="-regeln.js"],script[src*="-worte.js"]'),function(s){return s.getAttribute('src')});
+      d.sort(function(a,b){return /-worte/.test(b)-/-worte/.test(a)});
+      if(location.protocol==='file:'||!window.Worker||!d.length)return;
+      faden=new Worker('bot-arbeiter.js?v=1&d='+encodeURIComponent(d.join(',')));
+      faden.onmessage=function(e){if(e.data.id!==auf)return;auf=null;erg=e.data;fertig()};
+      faden.onerror=function(e){if(e.preventDefault)e.preventDefault();aus()};
+    }catch(x){faden=null}
+  }
+  return{
+    /* Auftrag geben, sobald feststeht, dass der Computer dran ist */
+    denk:function(G){
+      if(G.phase==='ende')return;start();var i=id(G);if(!faden||auf===i||erg&&erg.id===i)return;
+      auf=i;erg=null;faden.postMessage({id:i,S:G.S,stufe:G.stufe});
+    },
+    /* Zeit ist um, der Zug aber noch nicht da: gleich noch einmal rufen, höchstens 3 s warten */
+    warte:function(G,f){if(!faden||auf!==id(G))return false;ruf=f;clearTimeout(uhr);uhr=setTimeout(aus,3000);return true},
+    hol:function(G){var e=erg;erg=null;return e&&e.id===id(G)?e.zug:null}
+  };
+})();
 /* ---------- Anzeige ---------- */
 function brName(G,s){var id=G.sitz[s];return id==='bot'?BR_BOTS[s]:nameVon(id)}
 function brLokale(G){return G.sitz.filter(function(i){return brMensch(i)&&hier(i)})}
@@ -145,7 +173,7 @@ function brMasse(){
 window.addEventListener('resize',brMasse);
 /* das Feld wird kleiner, sobald Info- oder Knopfzeile dazukommen: dann neu messen, sonst ragt das Brett oben und unten raus */
 var brWaechter=window.ResizeObserver?new ResizeObserver(function(){brMasse()}):null;
-var SPIEL={name:BRETT.name,kanal:BRETT.kanal,pre:BRETT.pre,min:1,ruhig:0,sofort:true,
+var SPIEL={kopf:brKopf,name:BRETT.name,kanal:BRETT.kanal,pre:BRETT.pre,min:1,ruhig:0,sofort:true,
   cfg:{bots:1,stufe:2,plaetze:2},
   sitze:{min:REGELN.min,max:REGELN.max,standard:REGELN.standard||2},
   optionen:brOptionen,

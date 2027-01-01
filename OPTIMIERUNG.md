@@ -15,8 +15,9 @@ Selbst messen: eine Seite mit `?messen=1` öffnen, aus mit `?messen=0`.
 
 ## Offen
 - [x] Leuchtende Schatten blenden nur noch ein und aus statt neu gemalt zu werden, Unschärfe in Solitär raus, Regeln der Sparstufe in `weich.css`, Monopoly ordnet sein Brett beim Start einmal statt dreimal an
-- [ ] Bretter: Flickenland, Monopoly, Kiezkampf, Poker, Elbland
-- [ ] Startseite: Dauerbewegungen, Seitenwechsel
+- [x] Computergegner der 18 Spiele mit `brett-runde.js` denken im eigenen Faden (`bot-arbeiter.js`), vorher stand das Bild bei jedem Zug 60 bis 90 ms
+- [x] Startseite: Dauerbewegungen, Seitenwechsel
+- [ ] Partie-Start von Monopoly, Kiezkampf und Elbland, Canvas bei Minen und Abflug
 - [x] Aufgeräumt: 8 nie benutzte Funktionen, alte Solitär-Stile, 10 ungenutzte Bilddefinitionen der Startseite und icon-1024.png entfernt
 - [x] Casino-Titelbilder im Hausstil neu gezeichnet, ohne Dauerbewegung; Startseite jetzt 40 KB
 - [x] Entenmarsch neu (`enten-bilder.js`, `enten.css`): 82 auf 5 bis 7 Aussetzer, nach 16 s ohne Tipp steht alles still

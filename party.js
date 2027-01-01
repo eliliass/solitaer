@@ -28,9 +28,12 @@ function publish(){
   ls(SPIEL.pre+'state_'+room,JSON.stringify(H));
   nimm(JSON.parse(JSON.stringify(snapshot())));send('view',view);plan();
 }
+var planNr=0;
 function plan(){
-  clearTimeout(uhrT);var G=H.G;if(!isHost||!G||!G.ende)return;var n=G.n;
-  uhrT=setTimeout(function(){if(H.G===G&&G.n===n&&!gone){zeit(G);publish()}},Math.max(50,G.ende-Date.now()));
+  clearTimeout(uhrT);var G=H.G;var nr=++planNr;if(!isHost||!G||!G.ende)return;var n=G.n,K=SPIEL.kopf;
+  if(K)K.denk(G);
+  function um(){if(nr===planNr&&H.G===G&&G.n===n&&!gone){if(K&&K.warte(G,um))return;zeit(G);publish()}}
+  uhrT=setTimeout(um,Math.max(50,G.ende-Date.now()));
 }
 /* neuer Stand vom Gastgeber (oder von mir selbst) */
 var frist=0,fristN=null;
