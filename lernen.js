@@ -1,5 +1,5 @@
 /* So geht's: jedes Spiel in wenigen Seiten mit Bild erklärt. Die Texte stehen in lernen-texte.js und laden erst, wenn sie gebraucht werden.
-   Lernen.zeige() öffnet das Blatt, Lernen.erst() öffnet es beim allerersten Besuch von selbst, Lernen.wink() zeigt nur einen kleinen Hinweis. */
+   Lernen.zeige() öffnet das Blatt, Lernen.erst() öffnet es beim allerersten Besuch von selbst. */
 var Lernen=(function(){
 var DATEI='lernen-texte.js?v=1',SEITE=(typeof location!=='undefined'?location.pathname.split('/').pop():'')||'index.html',BUCH={},laedt=null,offen=null;
 if(!/\.html$/.test(SEITE))SEITE+='.html';
@@ -55,7 +55,6 @@ function stil(){if(document.getElementById('lstil'))return;document.head.insertA
 '#lernen ul{margin:0;padding:0;list-style:none}#lernen li{position:relative;padding:8px 4px 8px 20px;font-size:15px;line-height:1.4;border-bottom:1px solid #ffffff14}#lernen li:last-child{border:0}#lernen li::before{content:"";position:absolute;left:4px;top:15px;width:7px;height:7px;border-radius:50%;background:var(--akzent,#f3c545)}'+
 '#lernen .lpu{display:flex;gap:7px;justify-content:center;padding:10px 0 12px}#lernen .lpu i{width:7px;height:7px;border-radius:9px;background:#fff4;transition:width .3s,background .3s}#lernen .lpu i.an{width:22px;background:var(--akzent,#f3c545)}'+
 '#lernen .lkn{display:flex;gap:8px}#lernen .lkn button{flex:1}#lernen .lkn .lgo{flex:1.8;color:var(--akzent-text,#2a1a00);background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a));font-weight:800;font-size:17px}'+
-'#lwink{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);z-index:55;display:flex;align-items:center;gap:9px;border:0;border-radius:99px;padding:11px 18px;background:#fffaf0;color:#2a0a12;font:750 15px -apple-system,system-ui,sans-serif;box-shadow:0 10px 30px #000a;white-space:nowrap}#lwink svg{width:20px;height:20px}'+
 '@media(max-height:700px){#lernen .ls{min-height:100px;padding-top:10px}#lernen p{font-size:15px}#lernen h3{font-size:20px}#lernen .lpu{padding:6px 0 9px}}'+
 '@media(orientation:landscape) and (max-height:520px){#lernen .lbl{width:min(760px,100%)}#lernen .lb{width:44%;float:left;margin-right:14px}}</style>')}
 var regeln=null;
@@ -65,7 +64,7 @@ var titel='';
 function da(){return hol().then(function(){return!!BUCH[SEITE]},function(){return false})}
 function zeige(){return hol().then(auf,function(){auf()})}
 function auf(){
-  if(offen)return;var s=(BUCH[SEITE]||[]).slice(),n,i=0;var w=document.getElementById('lwink');if(w)w.remove();
+  if(offen)return;var s=(BUCH[SEITE]||[]).slice(),n,i=0;
   if(regeln)s.push({t:'Alle Regeln',l:regeln});if(!s.length)return;n=s.length;stil();gesehen();
   var b=document.createElement('div');b.id='lernen';b.innerHTML='<div class="lbl" role="dialog" aria-modal="true" aria-label="So geht’s"><div class="lkopf"><b></b><button class="lzu">Schließen</button></div><div class="lin"></div><div class="lpu">'+s.map(function(){return'<i></i>'}).join('')+'</div><div class="lkn"><button class="lzur">Zurück</button><button class="lgo"></button></div></div>';
   b.querySelector('.lkopf b').textContent='So geht’s: '+(titel||document.title.split(' – ')[0]);document.body.appendChild(b);offen=b;
@@ -86,11 +85,6 @@ var WAR='gelernt_'+SEITE.replace('.html','');
 function gesehen(){try{localStorage.setItem(WAR,'1')}catch(x){}}
 function war(){try{return!!localStorage.getItem(WAR)}catch(x){return true}}
 function erst(){if(!war())da().then(function(j){if(j)setTimeout(auf,250)})}
-/* kleiner Hinweis für Spiele, die es schon länger gibt: einmal, dann nie wieder */
-function wink(){
-  if(war())return;da().then(function(j){if(!j||offen||war())return;stil();gesehen();var w=document.createElement('button');w.id='lwink';w.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="12" cy="12" r="9.500"/><path d="M9.300 9.500a2.700 2.700 0 114.200 2.200c-1 .7-1.500 1.200-1.500 2.300M12 17v.1"/></svg>Neu hier? So geht’s';
-    w.onclick=function(){zeige()};document.body.appendChild(w);if(w.animate)w.animate([{transform:'translate(-50%,24px)',opacity:0},{transform:'translate(-50%,0)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.9,.3,1.2)'});setTimeout(function(){if(w.parentNode)w.remove()},7000)});
-}
-return{zeige:zeige,erst:erst,wink:wink,merke:merke,da:da,buch:buch,M:M,BUCH:BUCH,auf:function(){return!!offen}};
+return{zeige:zeige,erst:erst,war:war,merke:merke,da:da,buch:buch,M:M,BUCH:BUCH,auf:function(){return!!offen}};
 })();
 if(typeof module!=='undefined')module.exports=Lernen;

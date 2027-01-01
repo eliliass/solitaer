@@ -62,7 +62,7 @@
 #cregeln{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;--sch:#000a;color:#fff;padding:calc(var(--kopf) + 6px) 12px calc(env(safe-area-inset-bottom) + 12px)}
 .cblatt{width:min(460px,100%);max-height:100%;overflow:auto;background:var(--blatt,#24070f);border-radius:28px;padding:24px 20px 16px;box-shadow:0 24px 60px #000a,inset 0 1px #fff3}
 .cblatt h2{margin:0 0 10px;font-size:24px;letter-spacing:-.02em}.cblatt h3{margin:16px 0 4px;font-size:16px}.cblatt ul{margin:0;padding:0 0 0 18px;display:grid;gap:7px;font-size:15.500px;line-height:1.38}
-.cblatt table{width:100%;border-collapse:collapse;font-size:15px}.cblatt td{padding:6px 0;border-bottom:1px solid #ffffff1c}.cblatt td+td{text-align:right;font-weight:750;font-variant-numeric:tabular-nums}
+.cblatt .clern{width:100%;margin:0 0 14px;padding:12px;border-radius:15px;font-size:16px;color:var(--akzent-text,#2a1a00);background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a))}.cblatt table{width:100%;border-collapse:collapse;font-size:15px}.cblatt td{padding:6px 0;border-bottom:1px solid #ffffff1c}.cblatt td+td{text-align:right;white-space:nowrap;font-weight:750;font-variant-numeric:tabular-nums}
 .cblatt p{font-size:13.500px;line-height:1.4;opacity:.72;margin:12px 0}.cblatt .go{width:100%;font-size:18px;padding:15px;border-radius:18px}
 
 /* ---------- Blackjack ---------- */

@@ -70,17 +70,19 @@ function sitzHtml(l){
     return '<'+t+' class="zs '+(x.bot?'bot ':'')+(x.klasse||'')+'" style="--t:'+x.farbe+'"'+(t==='button'?' data-ein aria-label="Freund einladen statt '+sauber(x.name)+'"':'')+'>'+
       '<i>'+(x.bot?ROBO:x.bild?'<img src="'+x.bild+'" alt="">':sauber(x.name.charAt(0).toUpperCase()))+(t==='button'?'<em>+</em>':'')+'</i><b>'+sauber(x.name)+'</b>'+(x.unter?'<small>'+x.unter+'</small>':'')+'</'+t+'>'}).join('')+'</div>';
 }
-/* die Regelliste verschwindet hinter einem Knopf und öffnet sich als eigenes Blatt */
+/* Erklärung mit Bildern aus lernen.js, lädt erst beim Antippen */
+function lernen(f){
+  if(window.Lernen){f();return}
+  var s=document.createElement('script');s.src='lernen.js?v=1';s.onload=f;document.head.appendChild(s);
+}
 function regelnKnopf(box,titel){
-  var ul=box&&box.querySelector('ul.regeln');if(!ul)return;
-  var k=document.createElement('button');k.type='button';k.className='zregel';k.innerHTML='<i>?</i>So geht’s';
-  var punkte=[].map.call(ul.children,function(li){return '<li>'+li.innerHTML+'</li>'}).join('');ul.remove();
-  var ziel=box.querySelector('h1');ziel.parentNode.insertBefore(k,ziel.nextSibling);
-  k.onclick=function(){
-    var d=document.createElement('div');d.className='zfenster';
-    d.innerHTML='<div role="dialog" aria-label="Regeln"><h3>'+sauber(titel)+'</h3><ol>'+punkte+'</ol><button type="button">Verstanden</button></div>';
-    d.onclick=function(e){if(e.target===d||e.target===d.firstChild.lastChild)d.remove()};document.body.appendChild(d);
-  };
+  var h=box&&box.querySelector('h1');if(!h)return;
+  var ul=box.querySelector('ul.regeln'),punkte=null,neu=false;
+  if(ul){punkte=[].map.call(ul.children,function(li){return li.innerHTML});ul.remove()}
+  try{neu=!localStorage.getItem('gelernt_'+location.pathname.split('/').pop().replace('.html',''))}catch(e){}
+  var k=document.createElement('button');k.type='button';k.className='zregel'+(neu?' neu':'');k.innerHTML='<i>?</i>'+(neu?'Neu hier? So geht’s':'So geht’s');
+  h.parentNode.insertBefore(k,h.nextSibling);
+  k.onclick=function(){lernen(function(){Lernen.merke(punkte,titel);Lernen.zeige();k.classList.remove('neu');k.lastChild.data='So geht’s'})};
 }
 if(typeof document!=='undefined'&&document.head)document.head.insertAdjacentHTML('beforeend','<style>'+
 '.lobby h1{margin-bottom:0}'+
@@ -90,20 +92,14 @@ if(typeof document!=='undefined'&&document.head)document.head.insertAdjacentHTML
 '.zs i img{width:100%;height:100%;border-radius:50%;object-fit:cover}.zs i svg{width:28px;height:28px;opacity:.85}'+
 '.zs em{position:absolute;right:-4px;bottom:-3px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 17px/1 -apple-system,system-ui,sans-serif;font-style:normal;background:var(--akzent,#f3c545);color:#2a0a12}'+
 '.zs b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.zs small{font-size:11px;opacity:.65;margin-top:-4px}button.zs{cursor:pointer}'+
-'.lobby .zregel{display:inline-flex;align-items:center;gap:7px;width:auto;margin:10px auto 0;padding:7px 15px 7px 8px;border-radius:99px;background:#ffffff14;font-size:13px}.zregel i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#ffffff26;font-style:normal;font-weight:800}'+
+'.lobby .zregel{display:inline-flex;align-items:center;gap:7px;width:auto;margin:10px auto 0;padding:7px 15px 7px 8px;border-radius:99px;background:#ffffff14;font-size:13px}.lobby .zregel.neu{background:#f3c54526;box-shadow:inset 0 0 0 1.5px var(--akzent,#f3c545)}.zregel.neu i{background:var(--akzent,#f3c545)!important;color:#2a1a00}.zregel i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#ffffff26;font-style:normal;font-weight:800}'+
 '.lobby .zblatt,.lobby .zwahl{display:block!important;margin-top:10px;padding:6px 12px 12px;border-radius:18px;background:#0003}'+
-'.lobby .zblatt label,.lobby .zwahl label{display:block;margin:10px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.6}'+
+'.lobby .zwahl:empty{display:none!important}.lobby .zblatt label,.lobby .zwahl label{display:block;margin:10px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.6}'+
 '.lobby .zblatt .zreihe,.lobby .zblatt .chips,.lobby .zblatt .row,.lobby .zwahl .chips,.lobby .zwahl .row{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:0}'+
 '.lobby .zblatt button,.lobby .zwahl button{flex:1;width:auto!important;margin:0;padding:10px 8px!important;font-size:14px}'+
 '.lobby .zwahl .chips button{flex:0 1 auto;min-width:64px;padding:9px 13px!important}'+
 '.lobby .row #start,.lobby .row [data-war=start]{flex:1 1 100%;order:-1;padding:16px;font-size:19px}'+
-'.zfenster{position:fixed;inset:0;z-index:90;display:grid;place-items:end center;background:#0009;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom));box-sizing:border-box}'+
-'.zfenster>div{width:min(460px,100%);max-height:80dvh;overflow:auto;box-sizing:border-box;padding:22px 20px 18px;border-radius:26px;background:var(--blatt-hoch,#2a0a12);color:#fff;box-shadow:0 20px 60px #000a}'+
-'.zfenster h3{margin:0 0 14px;font-size:22px}.zfenster ol{list-style:none;margin:0;padding:0;counter-reset:r}'+
-'.zfenster li{position:relative;padding:11px 0 11px 40px;font-size:15px;line-height:1.45;border-top:1px solid #ffffff14;counter-increment:r}'+
-'.zfenster li::before{content:counter(r);position:absolute;left:0;top:10px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:#ffffff1c;color:var(--akzent,#f3c545)}'+
-'.zfenster button{width:100%;margin:14px 0 0;padding:14px;border:0;border-radius:15px;font:700 16px -apple-system,system-ui,sans-serif;background:var(--akzent,#f3c545);color:#2a0a12}'+
 '</style>');
-return{sitzHtml:sitzHtml,regelnKnopf:regelnKnopf,SPIELE:SPIELE,STUFEN:STUFEN,SYMBOL:SYMBOL,wahl:wahl,waehle:waehle,passt:passt,stand:stand,merke:merke,blattHtml:blattHtml,blattBinde:blattBinde,klemme:klemme};
+return{sitzHtml:sitzHtml,regelnKnopf:regelnKnopf,lernen:lernen,SPIELE:SPIELE,STUFEN:STUFEN,SYMBOL:SYMBOL,wahl:wahl,waehle:waehle,passt:passt,stand:stand,merke:merke,blattHtml:blattHtml,blattBinde:blattBinde,klemme:klemme};
 })();
 if(typeof module!=='undefined')module.exports=Zahl;
