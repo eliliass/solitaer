@@ -91,6 +91,8 @@ C.los=function(o){
   app.querySelector('.cfrage').onclick=regeln;
   app.querySelector('.cgeld').onclick=function(){Kasse.blatt()};
   window.addEventListener('pageshow',function(){C.zeige()});
+  /* ein anderes Gerät hat gespielt: neuer Stand, aber nicht mitten in der Runde */
+  window.addEventListener('kassefern',function(){if(laeuft||auto)return;C.zeige();if(letzt&&letzt[0]==='chips')C.fuss(letzt[0],letzt[1])});
 };
 /* Kartenbühne im Feld, dieselbe Physik wie in den Kartenspielen */
 C.buehne=function(){

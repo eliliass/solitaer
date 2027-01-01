@@ -292,7 +292,7 @@ function profil(){
         rpc('spiel_konto',{p_name:el('pname').value,p_pin:el('ppin').value,p_neu:neuesKonto}).then(function(r){
           kn.disabled=false;if(r.fehler){pf(r.fehler);return}
           ich=r;set('konto',r);try{localStorage.setItem('sol_nick',r.name)}catch(e){}
-          neu();zu();senden();bildHolen();abgleich();
+          neu();zu();senden();bildHolen();abgleich();if(window.Kasse)Kasse.abgleich();
         }).catch(function(){kn.disabled=false;pf('Keine Verbindung')});
       };
       return;
@@ -408,11 +408,11 @@ function profil(){
       });
     };
     pushKnopf(el('ppush'),el('pph'));rang();
-    function raus(){hochladen();pushAus();set('thema_offen',null);uebernimm(JSON.parse(STD_THEMA));ich=null;set('konto',null);set('konto_offen',null);neu();zu();sagAllen()}
-    el('pab').onclick=raus;
+    function raus(weg){if(!weg&&window.Kasse)Kasse.abgleich();hochladen();pushAus();set('thema_offen',null);uebernimm(JSON.parse(STD_THEMA));ich=null;set('konto',null);set('konto_offen',null);if(weg&&window.Kasse)Kasse.behalte();neu();zu();sagAllen()}
+    el('pab').onclick=function(){raus()};
     el('pweg').onclick=function(){
       var k=this;if(!k.dataset.j){k.dataset.j=1;k.textContent='Wirklich? Alle Punkte sind dann weg';setTimeout(function(){delete k.dataset.j;k.textContent='Konto löschen'},4000);return}
-      k.disabled=true;rpc('spiel_loeschen',{p_name:ich.name,p_token:ich.token}).then(function(r){if(r.fehler){k.disabled=false;k.textContent=r.fehler;return}raus()}).catch(function(){k.disabled=false;k.textContent='Keine Verbindung'});
+      k.disabled=true;rpc('spiel_loeschen',{p_name:ich.name,p_token:ich.token}).then(function(r){if(r.fehler){k.disabled=false;k.textContent=r.fehler;return}raus(true)}).catch(function(){k.disabled=false;k.textContent='Keine Verbindung'});
     };
   };
   oeffneProfil=function(name){if(!ich)return;zeigeName=name;k.onclick()};
