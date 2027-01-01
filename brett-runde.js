@@ -57,7 +57,7 @@ var brKopf=(function(){
       var d=[].map.call(document.querySelectorAll('script[src*="-regeln.js"],script[src*="-worte.js"]'),function(s){return s.getAttribute('src')});
       d.sort(function(a,b){return /-worte/.test(b)-/-worte/.test(a)});
       if(location.protocol==='file:'||!window.Worker||!d.length)return;
-      faden=new Worker('bot-arbeiter.js?v=1&d='+encodeURIComponent(d.join(',')));
+      faden=new Worker('bot-arbeiter.js?v=2',{name:d.join(',')});
       faden.onmessage=function(e){if(e.data.id!==auf)return;auf=null;erg=e.data;fertig()};
       faden.onerror=function(e){if(e.preventDefault)e.preventDefault();aus()};
     }catch(x){faden=null}

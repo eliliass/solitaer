@@ -101,7 +101,7 @@ function helfer(){
   if(arbeiter||ohne)return arbeiter;
   try{
     var d=[].map.call(document.querySelectorAll('script[src*="ton.js"]'),function(s){return s.getAttribute('src')}).filter(function(x){return/^(casino-)?ton\.js/.test(x)});
-    arbeiter=new Worker('ton-arbeiter.js?v=1&d='+encodeURIComponent(d.join(',')));
+    arbeiter=new Worker('ton-arbeiter.js?v=2',{name:d.join(',')});
     arbeiter.onmessage=function(e){var n=e.data.n,f=offen[n]||[];delete offen[n];if(e.data.a)fertigRoh[n]=e.data;f.forEach(function(x){x()});weiter()};
     arbeiter.onerror=function(){ohne=true;arbeiter=null;var o=offen;offen={};Object.keys(o).forEach(function(n){o[n].forEach(function(x){x()})})};
   }catch(e){ohne=true;arbeiter=null}
