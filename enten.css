@@ -1,0 +1,48 @@
+/* Entenmarsch: Abend auf der Straße. Farben sind flach oder gemalt, keine Filter und keine bewegten Schatten */
+.schirm.en{background:#22584f;cursor:pointer;contain:strict}.en-welt{position:absolute;left:0;right:0;top:0;will-change:transform}.en-welt>*{position:absolute}.en-welt i{display:block;font-style:normal}
+.e-boden,.e-verkehr,.e-schilder{left:0;right:0;top:0}.e-boden>*{position:absolute;left:0;right:0}
+.wiese svg{position:absolute;inset:0;width:100%;height:100%}.wiese::after{content:"";position:absolute;left:0;right:0;top:-5px;height:9px;background:linear-gradient(#a79fc4 0 5px,#4c4570 5px)}
+/* ---------- Spuren ---------- */
+.spur{background:linear-gradient(#353856,#3d405f 50%,#343754)}.spur::before{content:"";position:absolute;left:0;right:0;top:-2px;height:4px;background:repeating-linear-gradient(90deg,#f3e6c8 0 30px,transparent 30px 60px);opacity:.55}
+.spur.kante::before{top:-5px;height:10px;opacity:1;background:linear-gradient(#4f8a6c 0 2px,#a79fc4 2px 6px,#4c4570 6px)}
+.spur.rad{background:linear-gradient(#84465a,#743a52)}.spur.rad u{position:absolute;left:0;right:0;bottom:7%;height:2px;background:#f3e6c8;opacity:.28}
+.spur.bahn{background:repeating-linear-gradient(90deg,#4f4a68 0 20px,#47425f 20px 23px)}.spur.bahn u{position:absolute;left:0;right:0;top:76%;height:17%;border:solid #a8afc8;border-width:3px 0;box-shadow:0 2px 0 #262541,inset 0 2px 0 #262541}
+.teich{background:#1d5650}.teich .e-tei{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+/* ---------- Verkehr ---------- */
+.e-sp{position:absolute;left:0;right:0}.e-fz{position:absolute;left:0;bottom:0;will-change:transform}.e-fz svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 100%}
+.e-ding svg{display:block;width:100%;height:100%;overflow:visible}
+/* ---------- Zahlen ---------- stehen immer vor den Autos */
+.e-schilder b{position:absolute;left:50%;transform:translate(-50%,-50%);min-width:68px;text-align:center;padding:4px 11px 5px;border-radius:16px;font-size:17px;font-weight:850;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#fff;background:#201c3c;box-shadow:0 0 0 2px #6e6796;transition:transform .4s var(--schwung),opacity .3s}
+.e-schilder b.jetzt{background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a));color:var(--akzent-text,#2a1a00);box-shadow:0 0 0 2.5px #fff3c8;transform:translate(-50%,-50%) scale(1.18)}.e-schilder b.da,.e-schilder b.hier{opacity:0}
+.abend .e-schilder b{opacity:0}
+.en-hud{position:absolute;left:50%;bottom:12px;transform:translate(-50%,80px);display:flex;align-items:baseline;gap:8px;white-space:nowrap;background:#1b1433;border-radius:16px;padding:5px 16px 6px;box-shadow:0 0 0 2px #ffd45a66;transition:transform .45s var(--schwung);z-index:5}.en-hud.an{transform:translate(-50%,0)}.en-hud span{font-size:13.5px;font-weight:650;opacity:.8}.en-hud b{font-size:23px;font-weight:850;letter-spacing:-.03em;color:#ffe59a;font-variant-numeric:tabular-nums}
+/* ---------- Frieda ---------- */
+.ente{left:0;top:0;will-change:transform;pointer-events:none;transform-origin:50% 80%}.e-h,.e-q{position:absolute;inset:0;will-change:transform}.e-q{transform-origin:50% 94%}
+.e-q i{position:absolute;inset:0}.e-q svg{display:block;width:100%;height:100%;overflow:visible}.e-h.links .e-q>*{scale:-1 1}.e-q>*{transform-origin:50% 50%}
+.e-sch{left:20%;width:60%;top:87%;height:13%;position:absolute;border-radius:50%;background:#0c0a20;opacity:.45}
+.e-q .f-kopf{transform-origin:62% 46%}.f-fluegel{transform-origin:30% 57%}.f-schwanz{transform-origin:28% 58%}.f-fuss.f-h{transform-origin:43% 76%}.f-fuss.f-v{transform-origin:56% 76%}.f-zipfel{transform-origin:55% 54%}.f-unten{transform-origin:79% 35%}.f-rumpf{transform-origin:48% 84%}
+.f-lid,.a-w,.a-f,.a-s{opacity:0}
+.f-rumpf{animation:f-atem 1.5s ease-in-out infinite alternate}.f-lid{animation:f-blink 4.700s linear infinite}.f-schwanz{animation:f-wedel 5.300s ease-in-out infinite}.f-kopf{animation:f-schau 7.100s ease-in-out infinite}
+@keyframes f-atem{to{transform:scale(1.015,.975)}}@keyframes f-blink{0%,46%,49%,92%,95%,100%{opacity:0}47%,48%,93%,94%{opacity:1}}
+@keyframes f-wedel{0%,62%,100%{transform:none}66%,74%{transform:rotate(15deg)}70%,78%{transform:rotate(-9deg)}}
+@keyframes f-schau{0%,30%,56%,100%{transform:none}34%,46%{transform:rotate(-9deg) translateX(-2%)}62%,78%{transform:rotate(7deg) translate(1%,1%)}}
+.lauf .f-h{animation:f-schritt .19s ease-in-out infinite alternate}.lauf .f-v{animation:f-schritt .19s ease-in-out infinite alternate-reverse}.lauf .f-kopf{animation:f-nick .19s ease-in-out infinite alternate}.lauf .f-fluegel{animation:f-heb .19s ease-in-out infinite alternate}.lauf .f-zipfel{animation:f-weh .15s ease-in-out infinite alternate}
+@keyframes f-schritt{from{transform:rotate(-32deg)}to{transform:rotate(32deg) translateY(-3%)}}@keyframes f-nick{from{transform:translateX(-1.5%)}to{transform:translate(2.5%,1%) rotate(3deg)}}@keyframes f-heb{from{transform:none}to{transform:rotate(24deg) scaleY(1.06)}}@keyframes f-weh{from{transform:rotate(4deg)}to{transform:rotate(-20deg)}}
+.froh .f-fluegel{animation:f-schlag .13s ease-in-out infinite alternate}@keyframes f-schlag{from{transform:rotate(-6deg)}to{transform:rotate(74deg) scaleY(1.2)}}.froh .a-n,.froh .f-lid,.froh.ente .f-lid{opacity:0;animation:none}.froh .a-f{opacity:1}.froh .f-unten{transform:rotate(9deg)}.froh .f-kopf{animation:f-nick .26s ease-in-out infinite alternate}
+.schreck .f-fluegel{animation:f-schlag .08s linear infinite alternate}.schreck .a-n,.schreck .f-lid{opacity:0;animation:none}.schreck .a-w{opacity:1}.schreck .f-unten{transform:rotate(20deg)}.schreck .f-kopf{animation:none;transform:rotate(-12deg) translate(-2%,-2%)}.schreck .f-h{animation:f-schritt .1s linear infinite alternate}.schreck .f-v{animation:f-schritt .1s linear infinite alternate-reverse}.schreck .f-schwanz{animation:none;transform:rotate(20deg)}
+.schwimmt .f-fuss,.schwimmt .e-sch{visibility:hidden}.wasser .e-q{clip-path:inset(-40% -30% 23% -30%)}.wasser .f-fluegel{animation:f-heb .5s ease-in-out infinite alternate}.wasser .f-kopf{animation:f-nick .5s ease-in-out infinite alternate}
+.wasser::after{content:"";position:absolute;left:4%;width:92%;top:71%;height:13%;border-radius:50%;border:2.5px solid #ffe3c4;border-top-color:transparent;opacity:.75}
+/* schlafen: alles still */
+.schlaeft i{animation:none!important}.schlaeft .f-rumpf{transform:translateY(9%)}.schlaeft .f-fuss{opacity:0}.schlaeft .f-kopf{transform:rotate(11deg) translate(-3%,6%)}.schlaeft .a-n,.schlaeft .f-lid{opacity:0}.schlaeft .a-s{opacity:1}
+.e-q i,.f-auge g,.f-auge path{transition:transform .35s ease,opacity .12s}.lauf .e-q i,.ente.froh .e-q i,.ente.schreck .e-q i{transition:none}
+.e-zz{position:absolute;left:84%;top:-22%;opacity:0;transition:opacity .6s}.e-zz em{font-style:normal;font-weight:850;color:#fff6d0;position:absolute;left:0;top:10px;font-size:13px}.e-zz em:nth-child(2){left:11px;top:-3px;font-size:17px}.e-zz em:nth-child(3){left:25px;top:-20px;font-size:22px}.schlaeft .e-zz{opacity:.9}
+.e-teil{pointer-events:none;will-change:transform}.e-teil svg{display:block;width:100%;height:100%;overflow:visible}
+/* ---------- Teich ---------- --t ist eine gemalte Einheit */
+.e-kueken{left:50%}.e-kueken i{position:absolute;width:calc(var(--t)*44);left:calc(var(--t)*-22);top:calc(var(--t)*-170);opacity:0}.e-kueken svg{display:block;width:100%}
+.abend .e-kueken i{opacity:1;transform:translate(calc(var(--t)*128),calc(var(--t)*-34)) scale(.72)}.abend .e-kueken i:nth-child(2){transform:translate(calc(var(--t)*156),calc(var(--t)*-22)) scale(.72)}.abend .e-kueken i:nth-child(3){transform:translate(calc(var(--t)*168),calc(var(--t)*-44)) scale(.72)}
+.schwarm .e-kueken i{transition:transform 2.6s cubic-bezier(.4,0,.3,1);transform:translate(calc(var(--t)*-62),calc(var(--t)*8)) scale(.84)!important}.schwarm .e-kueken i:nth-child(2){transition-delay:.14s;transform:translate(calc(var(--t)*-102),calc(var(--t)*-6)) scale(.8)!important}.schwarm .e-kueken i:nth-child(3){transition-delay:.3s;transform:translate(calc(var(--t)*-138),calc(var(--t)*10)) scale(.84)!important}
+.teich .e-wurm{position:absolute;left:12%;top:62%;width:16px;height:16px;border-radius:50%;background:radial-gradient(#fff6c0 0 14%,#ffe27a88 26%,transparent 70%);opacity:0}.teich .e-wurm:nth-of-type(2){left:28%;top:74%}.teich .e-wurm:nth-of-type(3){left:80%;top:58%}.teich .e-wurm:nth-of-type(4){left:68%;top:78%}.teich .e-wurm:nth-of-type(5){left:90%;top:70%}.teich .e-wurm:nth-of-type(6){left:6%;top:80%}
+.abend .e-wurm{animation:e-wurm 2.400s ease-in-out infinite alternate}.abend .e-wurm:nth-of-type(2n){animation-duration:3.100s;animation-delay:-1.400s}.abend .e-wurm:nth-of-type(3n){animation-duration:2.700s;animation-delay:-.6s}@keyframes e-wurm{0%{opacity:0;transform:none}30%{opacity:1}70%{opacity:1}100%{opacity:.1;transform:translate(26px,-34px)}}
+@media (prefers-reduced-motion:reduce){.ente i,.e-wurm{animation:none!important}.abend .e-wurm{opacity:1}}
+.spar .f-schwanz,.spar .f-rumpf{animation:none}
+.e-welle{left:0;top:0;border-radius:50%;border:3px solid #ffe7a8;transform:scale(0);pointer-events:none}

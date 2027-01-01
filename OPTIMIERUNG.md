@@ -18,8 +18,8 @@ Selbst messen: eine Seite mit `?messen=1` öffnen, aus mit `?messen=0`.
 - [ ] Bretter: Flickenland, Monopoly, Kiezkampf, Poker, Elbland
 - [ ] Startseite: Dauerbewegungen, Seitenwechsel
 - [ ] /cleanup-Plan erstellen und umsetzen
-- [ ] Casino-Titelbilder im Menü angleichen
-- [ ] Entenmarsch neu gestalten
+- [x] Casino-Titelbilder im Hausstil neu gezeichnet, ohne Dauerbewegung; Startseite jetzt 40 KB
+- [x] Entenmarsch neu (`enten-bilder.js`, `enten.css`): 82 auf 5 bis 7 Aussetzer, nach 16 s ohne Tipp steht alles still
 - [ ] Jedes Spiel durchspielen, online und ohne Internet, alles neu messen
 
 Nach Änderungen an weich.js, team.js, party.js, tisch.js oder sw.js: auch `nah.html` mit zwei Handys testen, vom Scannen bis in die Partie.
