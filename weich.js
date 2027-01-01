@@ -4,6 +4,8 @@ try{if(window.parent!==window&&parent.Nah){window.NAH=parent.Nah;window.supabase
 /* Seiten, die thema.js nicht selbst einbinden, bekommen es hier noch vor dem ersten Bild */
 if(!window.Thema&&document.readyState==='loading')document.write('<script src="thema.js?v=1"><\/script>');
 var Weich=(function(){
+/* Echte Uhr und echter Takt: das Casino ersetzt beide später durch seine eigene */
+var takt=window.requestAnimationFrame.bind(window),uhr=performance.now.bind(performance);
 var RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),R=document.documentElement;
 function klemme(x,a,b){return x<a?a:x>b?b:x}
 /* Feder exakt ausgerechnet: Start a, Ziel z, Tempo v (pro Sekunde), r = Reaktionszeit, d = Dämpfung (1 = kein Nachschwingen) */
@@ -17,6 +19,37 @@ var EASE=window.CSS&&CSS.supports&&CSS.supports('transition-timing-function','li
 function kurve(name){if(EASE)return EASE;return getComputedStyle(R).getPropertyValue(name||'--feder').trim()||'ease-out'}
 
 if(R.classList.contains('app'))document.addEventListener('DOMContentLoaded',function(){var k=document.createElement('div');k.id='wkopf';k.setAttribute('aria-hidden','true');document.body.appendChild(k)});
+/* ---------- Sparen ----------
+   Nach dem Öffnen und nach einem Tipp wird kurz mitgezählt, ob Bilder fehlen. Kommt ein Handy öfter nicht mit, steigt die Sparstufe:
+   1 = Dauerbewegungen im Hintergrund stehen, weniger Funken, 2 = dazu keine weichen Schatten an Bewegtem. Das Spiel selbst bleibt gleich.
+   30 gleichmäßige Bilder (Energiesparmodus) sind kein Aussetzer. Die Stufe gilt einen Tag, dann wird neu geprüft. */
+var spar=0,schlecht=0,zaehlt=false,ab=0;
+try{var sp=JSON.parse(localStorage.getItem('spar')||'null');if(sp&&Date.now()-sp.t<864e5)spar=sp.s===2?2:sp.s===1?1:0}catch(e){}
+function stufe(){R.classList.toggle('spar',spar>0);R.classList.toggle('spar2',spar>1)}stufe();
+function zaehle(){
+  if(zaehlt||spar>1||document.hidden)return;zaehlt=true;var l=[],alt=0;
+  takt(function f(t){
+    if(alt)l.push(t-alt);alt=t;if(l.length<70&&!document.hidden){takt(f);return}
+    zaehlt=false;if(l.length<70)return;
+    var m=l.slice().sort(function(a,b){return a-b})[35],weg=l.filter(function(x){return x>m*1.6&&x<400}).length;
+    if(weg>8||m>45)schlecht++;else if(schlecht)schlecht-=.5;
+    if(schlecht>=3){schlecht=0;spar++;stufe();try{localStorage.setItem('spar',JSON.stringify({s:spar,t:Date.now()}))}catch(e){}}
+  });
+}
+document.addEventListener('pointerdown',function(){var n=uhr();if(n-ab>4000){ab=n;zaehle()}},{capture:true,passive:true});
+/* ---------- Ruhe ----------
+   Fasst eine Weile niemand das Handy an, halten Dauerbewegungen an (Startseite und Casino) und der Bildschirm kostet nichts mehr. */
+var ruhT=0,ruhend=[];
+function wach(){
+  clearTimeout(ruhT);if(ruhend.length){ruhend.forEach(function(a){try{if(a.playState==='paused')a.play()}catch(e){}});ruhend=[]}
+  if(document.getAnimations&&!document.hidden&&document.querySelector('.fan,.cas'))ruhT=setTimeout(function(){
+    ruhend=document.getAnimations().filter(function(a){return a.playState==='running'&&a.effect&&a.effect.getComputedTiming().iterations===Infinity});ruhend.forEach(function(a){a.pause()});
+  },20000);
+}
+document.addEventListener('pointerdown',wach,{capture:true,passive:true});window.addEventListener('pageshow',wach);document.addEventListener('visibilitychange',wach);
+/* ?messen=1 zeigt Bilder pro Sekunde und Aussetzer, auch auf den nächsten Seiten, bis ?messen=0 */
+try{var ms=/[?&]messen=([01])/.exec(location.search);if(ms){if(ms[1]==='1')sessionStorage.setItem('messen','1');else sessionStorage.removeItem('messen')}
+  if(sessionStorage.getItem('messen')&&window.top===window)window.addEventListener('load',function(){var j=document.createElement('script');j.src='messen.js?v=1';document.body.appendChild(j)})}catch(e){}
 /* ---------- Drücken ---------- */
 var letzter=null,letzteZeit=0,gedr=null;
 function los(sofort){
@@ -287,5 +320,5 @@ window.addEventListener('pageshow',function(e){geht=false;R.classList.remove('w-
 document.addEventListener('click',function(e){
   var a=e.target.closest&&e.target.closest('a.pill');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey)return;e.preventDefault();gehe(a.href);
 });
-return{feder:feder,auf:auf,zu:zu,weg:weg,binde:binde,hochziehen:hochziehen,wachse:wachse,blende:blende,fort:fort,breite:breite,umbau:umbau,szene:szene,kurve:kurve,gehe:gehe,zurueck:!!(VT&&vorher&&vorher!=='index.html'),RM:RM};
+return{feder:feder,auf:auf,zu:zu,weg:weg,binde:binde,hochziehen:hochziehen,wachse:wachse,blende:blende,fort:fort,breite:breite,umbau:umbau,szene:szene,kurve:kurve,gehe:gehe,takt:takt,uhr:uhr,get spar(){return spar},zurueck:!!(VT&&vorher&&vorher!=='index.html'),RM:RM};
 })();
