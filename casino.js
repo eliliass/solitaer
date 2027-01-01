@@ -7,6 +7,8 @@ function lies(k,s){try{var v=JSON.parse(localStorage.getItem('casino_'+k));retur
 function schreib(k,v){try{if(v===null)localStorage.removeItem('casino_'+k);else localStorage.setItem('casino_'+k,JSON.stringify(v))}catch(e){}}
 C.lies=lies;C.schreib=schreib;
 function z(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,'.')}C.zahl=z;
+/* kurz für kleine Chips: 950, 12,5k, 1M */
+function kurz(n){function k(x){return String(Math.floor(x*10)/10).replace('.',',')}return n<1000?String(n):n<1e6?k(n/1000)+'k':k(n/1e6)+'M'}C.kurz=kurz;
 function mal(q){return'×'+(q<10?q.toFixed(2):q.toFixed(1)).replace('.',',')}C.mal=mal;
 /* ---------- Uhr ----------
    Alle Casinospiele laufen nach dieser Uhr. gang 1 = normal, höher = schneller: so lässt sich jede Animation überspringen,
@@ -36,20 +38,22 @@ C.warte=function(ms){return new Promise(function(ok){setTimeout(ok,RM?Math.min(m
 
 /* ---------- Chips ---------- */
 /* Farben: Rand dunkel, Rand hell, Mitte hell, Mitte dunkel */
-var FARBEN={20:['#17478f','#3f86e6','#2f6fce','#1d4f9e'],100:['#8d1527','#ea4a5c','#cf2f43','#9c1c2e'],200:['#0e5a3a','#2fae76','#1f8f5d','#136a43'],500:['#43207e','#8f5fe0','#6f42bd','#4e2a92'],1000:['#0c0c10','#4a4a57','#2c2c36','#15151b']};
+var FARBEN={20:['#17478f','#3f86e6','#2f6fce','#1d4f9e'],100:['#8d1527','#ea4a5c','#cf2f43','#9c1c2e'],200:['#0e5a3a','#2fae76','#1f8f5d','#136a43'],500:['#43207e','#8f5fe0','#6f42bd','#4e2a92'],1000:['#0c0c10','#4a4a57','#2c2c36','#15151b'],mehr:['#8a5210','#ffe08a','#d79a2b','#8f5a12']};
 var DEFS='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>';
-WERTE.forEach(function(w){var f=FARBEN[w];
+WERTE.concat('mehr').forEach(function(w){var f=FARBEN[w];
   DEFS+='<radialGradient id="cr'+w+'" cx=".38" cy=".28" r=".85"><stop offset="0" stop-color="'+f[1]+'"/><stop offset="1" stop-color="'+f[0]+'"/></radialGradient><linearGradient id="cm'+w+'" x2=".5" y2="1"><stop offset="0" stop-color="'+f[2]+'"/><stop offset="1" stop-color="'+f[3]+'"/></linearGradient>';
   var i,k='';for(i=0;i<8;i++)k+='<path d="M27.600 1.300A31 31 0 0 1 36.400 1.300L34.900 11.200A21 21 0 0 0 29.100 11.200Z" transform="rotate('+i*45+' 32 32)"/>';
   DEFS+='<symbol id="chip'+w+'" viewBox="0 0 64 68"><ellipse cx="32" cy="36.500" rx="31" ry="31" fill="'+f[0]+'"/><path d="M1.300 38a31 31 0 0 0 61.400 0v-2H1.300Z" fill="#000" opacity=".28"/>'+
     '<g fill="#fff7e6" opacity=".55"><path d="M27.500 63.500h9v4h-9ZM8 53l6 6-2 2.500-6-6ZM56 53l-6 6 2 2.500 6-6Z"/></g>'+
     '<circle cx="32" cy="32" r="31" fill="url(#cr'+w+')"/><g fill="#fff7e6">'+k+'</g><circle cx="32" cy="32" r="30.400" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.200"/>'+
     '<circle cx="32" cy="32" r="21.500" fill="#0004"/><circle cx="32" cy="32" r="20.500" fill="url(#cm'+w+')"/><circle cx="32" cy="32" r="18" fill="none" stroke="#ffe3a0" stroke-width="1.100" stroke-dasharray="2.200 1.570" opacity=".85"/>'+
-    '<path d="M13 27a20 20 0 0 1 38 0q-19-8-38 0Z" fill="#fff" opacity=".16"/><text x="32" y="'+(w>999?36.600:37.600)+'" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif" font-weight="800" letter-spacing="-.6" font-size="'+(w>999?13.500:w>99?15.500:18)+'" fill="#fff">'+w+'</text></symbol>';
+    '<path d="M13 27a20 20 0 0 1 38 0q-19-8-38 0Z" fill="#fff" opacity=".16"/><text x="32" y="'+(w>999?36.600:37.600)+'" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif" font-weight="800" letter-spacing="-.6" font-size="'+(w>999?13.500:w>99?15.500:18)+'" fill="#fff">'+(w==='mehr'?'':w)+'</text></symbol>';
 });
 DEFS+='</defs></svg>';
 function chip(w,kl){return'<svg class="chip '+(kl||'')+'" viewBox="0 0 64 68" aria-hidden="true"><use href="#chip'+w+'"/></svg>'}
 C.chip=chip;
+/* goldener Chip mit eigener Aufschrift */
+function chipMehr(t){return'<svg class="chip" viewBox="0 0 64 68" aria-hidden="true"><use href="#chipmehr"/><text x="32" y="'+(t.length>4?36.3:37)+'" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif" font-weight="800" letter-spacing="-.6" font-size="'+(t.length>4?12:t.length>3?14:17)+'" fill="#fff" stroke="#5a3206" stroke-width="2.500" paint-order="stroke" stroke-linejoin="round">'+t+'</text></svg>'}
 /* Betrag als Stapel aus höchstens fünf Chips, große unten */
 C.stapel=function(n,ohne){
   var a=[],r=n,i;for(i=WERTE.length-1;i>=0;i--)while(r>=WERTE[i]&&a.length<5){a.push(WERTE[i]);r-=WERTE[i]}
@@ -72,7 +76,12 @@ C.zeige=function(){anzeige(geld()-Kasse.geplatzt());titel();clearTimeout(tiT);ti
 var tiT;
 /* der Titel wird kleiner statt abgeschnitten, wenn viele Chips daneben stehen */
 function titel(){var h=app&&app.querySelector('.ctitel');if(!h)return;h.style.fontSize='';var f=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth&&f>11){f-=.5;h.style.fontSize=f+'px'}}
-C.einsatz=function(){var c=lies('chip',100),g=geld();if(WERTE.indexOf(c)<0)c=100;while(c>g&&c>WERTE[0])c=WERTE[WERTE.indexOf(c)-1];return c};
+/* eigener Einsatz: ganze Zehner, damit alle Quoten glatt aufgehen */
+var MAX=1000000;
+C.einsatz=function(){
+  var c=lies('chip',100),g=geld(),i=WERTE.length-1;if(WERTE.indexOf(c)<0&&!(c>=20&&c<=MAX&&c%10===0))c=100;
+  if(c>g){while(i>0&&(WERTE[i]>g||WERTE[i]>c))i--;c=WERTE[i]}return c;
+};
 
 /* ---------- Seite ---------- */
 var SYM='<svg class="fz" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.200a3.100 3.100 0 1 1 4.600 2.700c-1.100.6-1.600 1.300-1.600 2.400M12 17.600v.1" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg>';
@@ -146,20 +155,46 @@ C.fuss=function(oben,unten){
   }
   o.className='coben'+(leiste?' leiste'+(oben==='zu'||pleite?' zu':''):' n'+oben.length);
   if(leiste){
-    if(o.dataset.l!=='1'){o.innerHTML=(opt.auto?'<button class="cauto" aria-label="Schnellmodus">'+PFEILE+'<small>Auto</small></button>':'')+WERTE.map(function(w){return'<button class="cwahl" data-w="'+w+'" aria-label="Chip '+w+'">'+chip(w)+'</button>'}).join('');o.dataset.l='1';
+    if(o.dataset.l!=='1'){o.innerHTML=(opt.auto?'<button class="cauto" aria-label="Schnellmodus">'+PFEILE+'<small>Auto</small></button>':'')+WERTE.map(function(w){return'<button class="cwahl" data-w="'+w+'" aria-label="Chip '+w+'">'+chip(w)+'</button>'}).join('')+'<button class="cwahl cmehr"></button>';o.dataset.l='1';
       var ca=o.querySelector('.cauto');if(ca)ca.onclick=function(){if(auto){autoAus();return}Ton.spiel('cwahl',{hoch:1.3});auto={n:0};if(letzt)C.fuss(letzt[0],letzt[1])};
-      o.querySelectorAll('.cwahl').forEach(function(b){b.onclick=function(){schreib('chip',+b.dataset.w);marke();Ton.spiel('cwahl');if(opt.gewaehlt)opt.gewaehlt(+b.dataset.w)}})}
+      o.querySelector('.cmehr').onclick=function(){eigen(function(n){schreib('chip',n);marke();Ton.spiel('cwahl');if(opt.gewaehlt)opt.gewaehlt(n)})};
+      o.querySelectorAll('.cwahl[data-w]').forEach(function(b){b.onclick=function(){schreib('chip',+b.dataset.w);marke();Ton.spiel('cwahl');if(opt.gewaehlt)opt.gewaehlt(+b.dataset.w)}})}
     marke();
   }else{o.dataset.l='';o.innerHTML=oben.map(knopf).join('');binde(o,oben)}
-  function marke(){var c=C.einsatz(),ca=o.querySelector('.cauto');if(ca){ca.classList.toggle('an',!!auto);ca.setAttribute('aria-pressed',!!auto);ca.disabled=!auto&&(oben==='zu'||pleite)}o.querySelectorAll('.cwahl').forEach(function(b){var w=+b.dataset.w;b.classList.toggle('an',w===c&&!pleite);b.setAttribute('aria-pressed',w===c);b.disabled=oben==='zu'||pleite||w>g})}
+  function marke(){var c=C.einsatz(),ca=o.querySelector('.cauto');if(ca){ca.classList.toggle('an',!!auto);ca.setAttribute('aria-pressed',!!auto);ca.disabled=!auto&&(oben==='zu'||pleite)}
+    var m=o.querySelector('.cmehr'),e=WERTE.indexOf(c)<0;m.innerHTML=chipMehr(e?kurz(c):'Mehr');m.setAttribute('aria-label',e?'Eigener Einsatz '+z(c)+', ändern':'Eigener Einsatz');m.classList.toggle('an',e&&!pleite);m.setAttribute('aria-pressed',e);m.disabled=oben==='zu'||pleite;
+    o.querySelectorAll('.cwahl[data-w]').forEach(function(b){var w=+b.dataset.w;b.classList.toggle('an',w===c&&!pleite);b.setAttribute('aria-pressed',w===c);b.disabled=oben==='zu'||pleite||w>g})}
   u.className='cunten n'+unten.length;u.innerHTML=unten.map(knopf).join('');binde(u,unten);
 };
+
+/* ---------- Eigener Einsatz ---------- Zahlenfeld statt Tastatur, die würde auf dem Handy das Blatt verdecken */
+function eigen(f){
+  if(document.getElementById('ceigen'))return;
+  var g=geld(),max=Math.min(MAX,Math.floor(g/10)*10),c=C.einsatz(),n=WERTE.indexOf(c)<0?c:0,frisch=true,d=document.createElement('div');d.id='ceigen';
+  d.innerHTML='<div class="cblatt"><h2>Dein Einsatz</h2><output></output><small></small><div class="cschnell"><button data-m=".5">Hälfte</button><button data-m="1">'+(max<MAX?'Alles':'Höchster')+'</button></div><div class="ctasten">'+['1','2','3','4','5','6','7','8','9','000','0','weg'].map(function(t){return'<button data-t="'+t+'"'+(t==='weg'?' aria-label="Letzte Ziffer löschen"':'')+'>'+(t==='weg'?'<svg viewBox="0 0 28 20" aria-hidden="true"><path d="M9 1.500H24a2.500 2.500 0 0 1 2.500 2.500V16a2.500 2.500 0 0 1-2.500 2.500H9L1.500 10ZM13 6.500l7 7M20 6.500l-7 7" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>':t)+'</button>'}).join('')+'</div><button class="go">Übernehmen</button></div>';
+  document.body.appendChild(d);var o=d.querySelector('output'),h=d.querySelector('small'),go=d.querySelector('.go');
+  function zehner(){return Math.floor(n/10)*10}
+  function male(zuviel){
+    o.textContent=z(n);o.classList.toggle('leer',!n);go.disabled=zehner()<20;
+    h.textContent=zuviel?(max<MAX?'Mehr hast du nicht':'Höchstens '+z(MAX)):n>=20&&n%10?'Wird auf '+z(zehner())+' abgerundet':'Du hast '+z(g)+' Chips';h.classList.toggle('zuviel',!!zuviel);
+    if(zuviel&&o.animate&&!RM)o.animate([0,-7,6,-4,0].map(function(x){return{transform:'translateX('+x+'px)'}}),{duration:260});
+  }
+  function taste(t){var s=t==='weg'?String(n).slice(0,-1):(frisch?'':String(n||''))+t;frisch=false;n=+s||0;var viel=n>max;if(viel)n=max;male(viel);Ton.spiel('gib',{hoch:1.6,laut:.4})}
+  function weg(){document.removeEventListener('keydown',tipp,true);Weich.weg(d)}
+  function fertig(){if(go.disabled)return;weg();f(zehner())}
+  function tipp(e){if(/^\d$/.test(e.key))taste(e.key);else if(e.key==='Backspace')taste('weg');else if(e.key==='Enter')fertig();else if(e.key==='Escape')weg();else return;e.preventDefault();e.stopPropagation()}
+  d.onclick=function(e){
+    if(e.target===d)return weg();var b=e.target.closest('button');if(!b)return;
+    if(b===go)fertig();else if(b.dataset.t)taste(b.dataset.t);else{n=Math.max(20,Math.floor(max*b.dataset.m/10)*10);frisch=true;male();Ton.spiel('cwahl')}
+  };
+  document.addEventListener('keydown',tipp,true);male();Weich.auf(d,'blatt',{zu:weg});
+}
 
 /* ---------- Regeln ---------- */
 function regeln(){
   if(document.getElementById('cregeln'))return;
   var d=document.createElement('div');d.id='cregeln';
-  d.innerHTML='<div class="cblatt"><h2>'+opt.name+'</h2><ul>'+opt.regeln.map(function(r){return'<li>'+r+'</li>'}).join('')+'</ul><h3>Gewinne</h3><table>'+opt.gewinne.map(function(g){return'<tr><td>'+g[0]+'</td><td>'+g[1]+'</td></tr>'}).join('')+'</table><p>'+opt.ehrlich+'</p><h3>Jackpot</h3><p>Alle Casinospiele füllen denselben Topf: 1 % von jedem Einsatz wandert hinein, 2.000 legt das Haus vor. Er kann bei jeder Runde platzen. Mit 100 Chips passiert das im Schnitt einmal in 1.500 Runden, mit 1.000 Chips einmal in 150. Auf Dauer bringt der Topf gut 2 % vom Einsatz zusätzlich zurück.</p><p>Gespielt wird nur mit Spielchips, nie mit Geld.</p><button class="go">Alles klar</button></div>';
+  d.innerHTML='<div class="cblatt"><h2>'+opt.name+'</h2><ul>'+opt.regeln.map(function(r){return'<li>'+r+'</li>'}).join('')+'</ul><h3>Gewinne</h3><table>'+opt.gewinne.map(function(g){return'<tr><td>'+g[0]+'</td><td>'+g[1]+'</td></tr>'}).join('')+'</table><p>'+opt.ehrlich+'</p><h3>Jackpot</h3><p>Alle Casinospiele füllen denselben Topf: 1 % von jedem Einsatz wandert hinein, 2.000 legt das Haus vor. Er kann bei jeder Runde platzen. Mit 100 Chips passiert das im Schnitt einmal in 1.500 Runden, mit 1.000 Chips einmal in 150, öfter als einmal in 10 nie. Auf Dauer bringt der Topf gut 2 % vom Einsatz zusätzlich zurück.</p><p>Gespielt wird nur mit Spielchips, nie mit Geld.</p><button class="go">Alles klar</button></div>';
   document.body.appendChild(d);function weg(){Weich.weg(d)}
   d.onclick=function(e){if(e.target===d)weg()};d.querySelector('.go').onclick=weg;Weich.auf(d,'blatt',{zu:weg});
 }

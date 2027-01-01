@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Baccarat – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=8"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=9"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=10"></script></head><body><div id="app"></div>
-<script src="ton.js?v=8"></script><script src="fx.js?v=3"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=6"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=8"></script><script src="glueck.js?v=2"></script>
+<script src="ton.js?v=8"></script><script src="fx.js?v=3"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=7"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=9"></script>
 <script>
 (function(){
 var C=Casino,BA=CR.BA,E={},busy=false,L=[],W,H,M={},R=null,ALT=C.lies('ba_alt',[]);if(!Array.isArray(ALT))ALT=[];
@@ -64,7 +64,7 @@ function bereit(){
 }
 async function geben(){
   if(busy)return;var s=summe();if(!s||!C.ab(s))return;busy=true;var alt=!!R;if(R)raeume();
-  R=BA.spiel(null,E);var z=BA.auszahlung(E,R.sieger);C.dazu(z);ALT.push(R.sieger[0]);ALT=ALT.slice(-240);C.schreib('ba_alt',ALT);
+  R=BA.spiel();var z=BA.auszahlung(E,R.sieger);C.dazu(z);ALT.push(R.sieger[0]);ALT=ALT.slice(-240);C.schreib('ba_alt',ALT);
   ART.forEach(function(a){Q(a).disabled=true});C.fuss('zu',[{t:'Leeren',kl:'schmal',aus:true},{t:'Geben',kl:'go',aus:true}]);C.text('');if(alt)await C.warte(260);
   function karte(seite,nr,w,zu){var c=(seite?R.b:R.p)[nr],k=B.add(C.gesicht(c),{x:M.sx,y:M.sy,r:-30,f:180,s:.5});k.seite=seite;k.nr=nr;L.push(k);var t=ziel(k);t.f=zu?180:0;B.to(k,t,{R:.5,z:.85,wait:w,zi:10+nr});Ton.spiel('gib',{nach:w+.05,links:seite?.3:-.3});return k}
   /* die dritte Karte entscheidet: erst verdeckt hinlegen, dann langsam aufdecken */

@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Abflug – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=8"><link rel="stylesheet" href="casino-schnell.css?v=6"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=9"><link rel="stylesheet" href="casino-schnell.css?v=6"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=10"></script></head><body><div id="app"></div>
-<script src="ton.js?v=8"></script><script src="fx.js?v=3"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=6"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=8"></script><script src="casino-schnell.js?v=2"></script><script src="glueck.js?v=2"></script>
+<script src="ton.js?v=8"></script><script src="fx.js?v=3"></script><script src="casino-regeln.js?v=1"></script><script src="kasse.js?v=7"></script><script src="casino-ton.js?v=1"></script><script src="casino.js?v=9"></script><script src="casino-schnell.js?v=3"></script>
 <script>
 (function(){
 var C=Casino,AB=CS.AB,F=null,W=0,H=0,D=1,busy=false,mit=[],alt=C.lies('ab_alt',[]),auto=C.lies('ab_auto',0);
@@ -90,7 +90,7 @@ function verlauf(){q('.verlauf').innerHTML=alt.map(function(m){return'<i class="
 var stand=null; /* {e,x:Platzen,t0,raus,ende} */
 function bereit(){busy=false;q('.ab-auto').classList.remove('zu');C.text('Wähle deinen Einsatz');C.fuss('chips',[{t:'Start',kl:'go',f:los}])}
 function los(){
-  if(busy)return;var e=C.einsatz();if(!C.ab(e))return;busy=true;stand={e:e,x:AB.neu(),t0:Date.now()+(C.RM?0:500),auto:auto||(Glueck.an()?1000:0)};C.schreib('ab',stand);starte();
+  if(busy)return;var e=C.einsatz();if(!C.ab(e))return;busy=true;stand={e:e,x:AB.neu(),t0:Date.now()+(C.RM?0:500),auto:auto};C.schreib('ab',stand);starte();
 }
 function starte(){
   busy=true;q('.ab-auto').classList.add('zu');teile=[];kipp=0;mz.className='ab-m an';ms.textContent='';flug={t0:stand.t0,stop:AB.zeit(stand.x),aus:false,raus:0};

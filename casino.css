@@ -187,3 +187,16 @@
 @media(min-width:700px) and (min-height:700px){.cjack{height:42px;border-radius:14px;font-size:14px;padding:0 20px;gap:13px}.cjack b{font-size:25px;line-height:32px}.cjack i{height:32px;width:16px}.cserie{top:122px;font-size:17px}.cauto{width:66px}.cfuss .cauto svg{width:38px;height:38px}.cauto small{font-size:13px!important}}
 @media(max-height:500px) and (orientation:landscape){#app.cas .top>.pill,#app.cas .ctitel{height:40px;line-height:normal;font-size:16px;border-radius:12px;padding:0 12px;min-width:40px}#app.cas .ctitel{line-height:40px}#app.cas>.cjack{position:absolute;left:50%;top:max(6px,env(safe-area-inset-top));margin:5px 0 0;transform:translateX(-50%);z-index:3}.platzt .cjack{animation:none}.cserie{top:52px}#app.cas .cauto{width:42px;height:54px}#app.cas .cfuss .cauto svg{width:26px;height:26px}}
 .platzt .cfuss,.platzt .cfeld{pointer-events:none}
+/* ---------- Eigener Einsatz ---------- */
+.coben.leiste .cwahl{min-width:0}.coben.leiste{grid-auto-columns:minmax(0,1fr)}.coben.leiste .cwahl{width:100%}
+@media(max-width:389px){.cfuss .cwahl svg{width:40px;height:43px}.coben.leiste{padding:0 3px}}
+#ceigen{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;--sch:#000a;color:#fff;padding:calc(var(--kopf) + 6px) 12px calc(env(safe-area-inset-bottom) + 12px)}
+#ceigen .cblatt{width:min(400px,100%);max-height:100%;overflow:auto;box-sizing:border-box;text-align:center}
+#ceigen h2{margin:0;font-size:16px;font-weight:650;opacity:.75}
+#ceigen output{display:block;font:850 46px/1.15 -apple-system,system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--akzent,#f3c545);margin-top:2px}#ceigen output.leer{opacity:.35}
+#ceigen small{display:block;font-size:14px;opacity:.75;margin-bottom:12px}#ceigen small.zuviel{color:#ff9aa6;opacity:1}
+#ceigen button{display:grid;place-items:center;width:100%;margin:0;padding:0;border:0;border-radius:14px;height:50px;font:700 21px -apple-system,system-ui,sans-serif;color:#fff;background:#ffffff14;box-shadow:none;cursor:pointer}
+#ceigen .cschnell{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}#ceigen .cschnell button{height:42px;font-size:16px;color:var(--akzent,#f3c545)}
+#ceigen .ctasten{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}#ceigen svg{width:28px;height:20px}
+#ceigen button.go{height:54px;font-size:19px;color:var(--akzent-text,#2a1a00);background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a))}#ceigen button.go:disabled{opacity:.35}
+@media(max-height:500px) and (orientation:landscape){#ceigen .cblatt{display:grid;grid-template:auto auto auto 1fr/1fr 1.2fr;gap:6px 16px;width:min(640px,100%);padding-top:14px;padding-bottom:14px}#ceigen .ctasten{grid-area:1/2/5/3;margin:0}#ceigen .ctasten button{height:44px}#ceigen .cblatt>.go{align-self:end}#ceigen small,#ceigen .cschnell{margin:0}}
