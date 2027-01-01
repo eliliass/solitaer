@@ -36,7 +36,7 @@ var SPIEL={name:'Lügner',kanal:'luegner',pre:'lue_',teams:false,
     botT=setTimeout(function(){var p=G.turn;
       act(G,p,botDoubts(G,p)?{t:'doubt',id:G.last.id}:G.phase==='final'?{t:'accept'}:botAct(G,p));publish()},G.phase==='final'?2600:!G.last?(G.moved?1900:3400):1500);
   }};
-</script><script src="zahl.js?v=6"></script><script src="tisch.js?v=18"></script><script>
+</script><script src="zahl.js?v=7"></script><script src="tisch.js?v=18"></script><script>
 /* ---------- Spieltisch: wird einmal aufgebaut und danach nur noch bewegt ---------- */
 function werte(k){return VIELE[k]||k+'er'}
 function kurz(k){return {1:'A',11:'J',12:'Q',13:'K'}[k]||k}
@@ -213,4 +213,4 @@ function render(){
 window.addEventListener('resize',function(){if(!T)return;measure();if(T.busy||!view.G)return;var i=0;
   if(view.G.phase!=='reveal')for(var k in T.pile){var q=platz(k,i++);T.S.to(T.pile[k],{x:q.x,y:q.y})}if(T.pan)T.pan.style.top=T.cy+'px';layHand(view.G)});
 los();
-</script><script src="team.js?v=23"></script></body></html>
+</script><script src="team.js?v=24"></script></body></html>

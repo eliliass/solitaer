@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Craps – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=10"><style>
+.cr{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:17px;gap:8px;z-index:1}
+.cr-bahn{position:relative;min-height:0;perspective:760px;perspective-origin:50% 20%;touch-action:manipulation}
+.cr-alt{position:absolute;left:0;right:0;top:0;display:flex;gap:5px;justify-content:center;height:26px;overflow:hidden;z-index:3}
+.cr-alt i{font-style:normal;flex:none;min-width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:800;background:#0006;opacity:.7}.cr-alt i.s7{background:#b3192e}.cr-alt i.pu{background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a));color:var(--akzent-text,#2a1a00)}.cr-alt i:first-child{opacity:1}
+.cr-szene{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(26deg);pointer-events:none}
+.cr-sch{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,#000a,#0000);width:calc(var(--w)*1.7);height:calc(var(--w)*1.5);margin:calc(var(--w)*-.75) 0 0 calc(var(--w)*-.85)}
+.cr-w{position:absolute;left:0;top:0;width:var(--w);height:var(--w);margin:calc(var(--w)*-.5) 0 0 calc(var(--w)*-.5);transform-style:preserve-3d}
+.cr-w i{position:absolute;inset:0;border-radius:17%;background:linear-gradient(135deg,#f2485d,#c41f37 55%,#9a1126);box-shadow:inset 0 0 0 1px #ffffff2b,inset 0 0 calc(var(--w)*.16) #5c0614;backface-visibility:hidden}
+.cr-w i.kern{border-radius:10%;background:#8c0f22;box-shadow:none;backface-visibility:visible}
+.cr-w svg{position:absolute;inset:0;width:100%;height:100%}
+.cr-summe{position:absolute;right:6px;top:60%;transform:translateY(-50%);font-size:clamp(34px,calc(var(--w)*.8),84px);font-weight:900;letter-spacing:-.04em;line-height:1;text-shadow:0 3px 14px #000b;z-index:3;pointer-events:none;color:#fff7e6}.cr-summe.gut{color:#ffd766}.cr-summe.aus{color:#ff97a3}
+.cr-tuch{position:relative;display:grid;grid-template-columns:repeat(30,1fr);grid-auto-rows:var(--rh);border:2px solid #f3e3b8cc;border-radius:12px;overflow:clip;touch-action:manipulation}
+.cr-tuch>button{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;cursor:pointer;color:#fff7e6;box-shadow:0 0 0 1px #f3e3b899;font-weight:800;line-height:1.05;-webkit-tap-highlight-color:transparent;transition:background .25s,opacity .3s}
+.cr-tuch>button:active{background:#fff2}.cr-tuch>button:focus-visible{outline:3px solid var(--akzent,#f3c545);outline-offset:-4px}
+.cr-tuch b{font-size:var(--fz)}.cr-tuch small{font-size:calc(var(--fz)*.66);font-weight:600;opacity:.8}
+.cr-tuch .zahl b{font-size:calc(var(--fz)*1.5);color:#ffd766}.cr-tuch .gross{align-items:flex-start;padding-left:10px}.cr-tuch .gross b{font-size:calc(var(--fz)*.9)}.cr-tuch .gross .wette{top:58%}.cr-tuch .pass{background:#0b4d3366}.cr-tuch .dont{background:#5c142466}.cr-tuch .rot b{color:#ff8d9b}
+.cr-tuch .zu{opacity:.55}.cr-tuch .punkt{background:#ffd7662e}
+.cr-tuch .sieg{animation:crs .5s ease-in-out 4 alternate}@keyframes crs{to{background:#ffd76699}}
+.cr-tuch .pasch{display:flex;gap:3px}.cr-tuch .pasch svg{width:calc(var(--fz)*1.25);height:calc(var(--fz)*1.25)}
+.cr-tuch .wette{left:auto;right:3px;top:50%;position:absolute;pointer-events:none;transform:translateY(-50%)}
+.cr-tuch .zahl .wette,.cr-tuch .hart .wette{--chg:calc(var(--rh)*.5);right:50%;top:auto;bottom:2px;transform:translateX(50%)}.cr-tuch .zahl:has(.wette) b,.cr-tuch .hart:has(.wette) .pasch{translate:0 -35%}.cr-tuch .zahl .wette b{translate:none}.cr-tuch .wette.neu{filter:drop-shadow(0 0 5px #ffd766)}
+.cr-tuch .wette .stapel{--cg:var(--chg)}.cr-tuch .wette .chip{width:var(--chg)}.cr-tuch .wette .stapel b{position:absolute;left:50%;top:auto;bottom:-3px;transform:translateX(-50%);margin:0;padding:1px 5px;border-radius:7px;font-size:11px;line-height:1.25;background:#1a0509e6;color:#ffe08a}
+.cr-puck{position:absolute;z-index:4;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;background:radial-gradient(circle at 35% 28%,#fff,#e7dfcc);color:#17181d;box-shadow:0 0 0 2.5px #17181d,0 0 0 4px #fff7e6,0 6px 12px #0009;transition:transform .6s cubic-bezier(.3,.9,.3,1.1),opacity .3s;pointer-events:none}
+.cr-puck.aus{background:radial-gradient(circle at 35% 28%,#4a4650,#17151c);color:#fff}
+@media(min-width:700px){.cr-tuch .gross{padding-left:20px}.cr-tuch .wette .stapel b{font-size:14px}.cr{padding:28px;gap:16px}.cr-alt,.cr-alt i{height:38px}.cr-alt i{min-width:40px;font-size:18px}.cr-puck{width:50px;height:50px;margin:-25px 0 0 -25px;font-size:16px}}
+@media(min-width:860px) and (orientation:landscape){.cr{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,.8fr) minmax(0,1fr);align-items:stretch}.cr-tuch{align-self:center}}
+</style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=10"></script></head><body><div id="app"></div>
+<script src="ton.js?v=8"></script><script src="fx.js?v=3"></script><script src="casino-regeln.js?v=2"></script><script src="kasse.js?v=7"></script><script src="casino-ton.js?v=2"></script><script src="casino.js?v=11"></script>
+<script>
+(function(){
+/* Craps: zwei Würfel, ein Punkt, und die 7 ist mal Freund und mal Feind */
+var C=Casino,CP=CR.CP,S=C.lies('cr',null),busy=false,neu={},folge=[],W,H;
+if(!S||!S.fest||typeof S.punkt!=='number')S={fest:{},punkt:0,w:[3,4],alt:[]};
+var NAME={pass:'Werfer gewinnt',dont:'Werfer verliert',feld:'Feld',sieben:'Sieben',p4:'4 vor der 7',p5:'5 vor der 7',p6:'6 vor der 7',p8:'8 vor der 7',p9:'9 vor der 7',p10:'10 vor der 7',h4:'Pasch 2',h6:'Pasch 3',h8:'Pasch 4',h10:'Pasch 5'};
+C.los({id:'cr',name:'Craps',neu:bereit,liegt:function(){return summe(S.fest)>0},gewaehlt:function(){if(!busy)bereit()},
+  regeln:['Wähle unten einen Chip, tippe auf ein Feld und würfle.','<b>Werfer gewinnt:</b> Beim ersten Wurf gewinnen 7 und 11, es verlieren 2, 3 und 12. Jede andere Zahl wird der <b>Punkt</b>. Jetzt muss der Punkt noch einmal kommen, bevor eine 7 fällt.','<b>Werfer verliert</b> ist das Gegenteil. Nur bei der 12 im ersten Wurf passiert nichts.','<b>4, 5, 6, 8, 9, 10:</b> Die Zahl muss vor der 7 kommen.','<b>Pasch:</b> Die Zahl muss als Pasch kommen, bevor sie gemischt oder eine 7 fällt.','<b>Feld</b> und <b>Sieben</b> gelten nur für den nächsten Wurf.','Bei einem Gewinn bleibt dein Einsatz liegen. Mit <b>Abräumen</b> holst du ihn zurück. Nur „Werfer gewinnt“ muss liegen bleiben, solange ein Punkt steht.'],
+  gewinne:[['Werfer gewinnt, Werfer verliert','1 zu 1'],['Feld 3, 4, 9, 10, 11','1 zu 1'],['Feld 2','2 zu 1'],['Feld 12','3 zu 1'],['6 oder 8 vor der 7','7 zu 6'],['5 oder 9 vor der 7','7 zu 5'],['4 oder 10 vor der 7','9 zu 5'],['Sieben','4 zu 1'],['Pasch 2, Pasch 5','7 zu 1'],['Pasch 3, Pasch 4','9 zu 1']],
+  ehrlich:'Zwei faire Würfel, jeder Wurf unabhängig. Vorteil der Bank: Werfer 1,4 %, 6 und 8 1,5 %, Feld 2,8 %, 5 und 9 4 %, 4 und 10 6,7 %, Pasch 9 bis 11 %, Sieben 16,7 %.'});
+var PIPS={1:[[50,50]],2:[[27,27],[73,73]],3:[[26,26],[50,50],[74,74]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[27,27],[73,27],[50,50],[27,73],[73,73]],6:[[28,24],[28,50],[28,76],[72,24],[72,50],[72,76]]};
+function augen(n){return'<svg viewBox="0 0 100 100" aria-hidden="true">'+PIPS[n].map(function(p){return'<circle cx="'+p[0]+'" cy="'+(p[1]+1.5)+'" r="10" fill="#6d0a1a"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="9.500" fill="#fffaf0"/>'}).join('')+'</svg>'}
+function klein(n){return'<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="3" y="3" width="94" height="94" rx="20" fill="#d12c44"/>'+PIPS[n].map(function(p){return'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="10" fill="#fffaf0"/>'}).join('')+'</svg>'}
+/* welche Drehung bringt die Zahl nach vorn */
+var SEITE={1:[0,0],2:[0,-90],3:[90,0],4:[-90,0],5:[0,90],6:[0,180]};
+function wuerfel(){return'<div class="cr-w">'+['','rotateY(90deg)','rotateX(90deg)'].map(function(t){return'<i class="kern" style="transform:'+t+'"></i>'}).join('')+[[1,''],[2,'rotateY(90deg)'],[3,'rotateX(-90deg)'],[4,'rotateX(90deg)'],[5,'rotateY(-90deg)'],[6,'rotateY(180deg)']].map(function(f){return'<i style="transform:'+f[1]+' translateZ(calc(var(--w)*.5))">'+augen(f[0])+'</i>'}).join('')+'</div>'}
+function b(w,sp,h,kl,a){return'<button data-w="'+w+'" class="'+(kl||'')+'" style="grid-column:span '+sp+';grid-row:span '+(a||1)+'" aria-label="'+NAME[w]+'">'+h+'</button>'}
+var tuch=[4,5,6,8,9,10].map(function(n){var q={4:'9:5',5:'7:5',6:'7:6',8:'7:6',9:'7:5',10:'9:5'}[n];return b('p'+n,5,'<b>'+n+'</b><small>'+q+'</small>','zahl')}).join('')+
+  b('feld',20,'<b>Feld</b><small>2 · 3 · 4 · 9 · 10 · 11 · 12</small>')+b('sieben',10,'<b>Sieben</b><small>4:1</small>','rot')+
+  [4,6,8,10].map(function(n){return b('h'+n,n===4||n===8?8:7,'<span class="pasch">'+klein(n/2)+klein(n/2)+'</span><small>'+(n===4||n===10?'7:1':'9:1')+'</small>','hart')}).join('')+
+  b('pass',15,'<b>Werfer gewinnt</b><small>1:1</small>','pass gross')+b('dont',15,'<b>Werfer verliert</b><small>1:1</small>','dont gross');
+C.feld.innerHTML='<div class="filz"></div><div class="cr"><div class="cr-bahn"><div class="cr-alt" aria-label="Letzte Würfe"></div><div class="cr-szene"><div class="cr-sch"></div><div class="cr-sch"></div>'+wuerfel()+wuerfel()+'</div><div class="cr-summe" aria-live="polite"></div></div><div class="cr-tuch">'+tuch+'</div><div class="cr-puck">AUS</div></div>';
+var q=function(s){return C.feld.querySelector(s)},T=q('.cr-tuch'),bahn=q('.cr-bahn'),WF=[].slice.call(C.feld.querySelectorAll('.cr-w')),SF=[].slice.call(C.feld.querySelectorAll('.cr-sch')),g=40,BW,BH,lage=[[0,0],[0,0]];
+function mass(){
+  W=C.feld.clientWidth;H=C.feld.clientHeight;var quer=W>=860&&W>H,gr=W>=700,s=C.feld.style,tw=T.offsetWidth;
+  s.setProperty('--rh',Math.round(quer?Math.min(118,(H-70)/4):Math.min(gr?112:62,H*.136))+'px');
+  s.setProperty('--fz',Math.round(Math.max(13,Math.min(quer?26:gr?28:18,tw*.046)))+'px');s.setProperty('--chg',(gr?48:33)+'px');
+  BW=bahn.clientWidth;BH=bahn.clientHeight;g=Math.round(Math.min(gr?112:76,BH*.36,BW*.2));s.setProperty('--w',g+'px');
+  ruhe(S.w);puck();wetten();
+}
+/* wo die Würfel liegen bleiben */
+function plaetze(){var r=[[-.82,.02,-13],[.82,-.06,17]];return r.map(function(p){return{x:BW*.46+p[0]*g*(1+Math.random()*.18),y:BH*.6+p[1]*g,z:p[2]+Math.random()*16-8}})}
+function stelle(i,x,y,h,rx,ry,rz){
+  WF[i].style.transform='translate3d('+x+'px,'+y+'px,'+(g/2+h)+'px) rotateZ('+rz+'deg) rotateX('+rx+'deg) rotateY('+ry+'deg)';
+  SF[i].style.transform='translate3d('+(x+h*.35)+'px,'+(y+g*.12+h*.3)+'px,0) scale('+(1+h/g*.25)+')';SF[i].style.opacity=Math.max(.25,1-h/g*.3);
+}
+function ruhe(w){lage=plaetze();w.forEach(function(n,i){var s=SEITE[n],p=lage[i];stelle(i,p.x,p.y,0,s[0],s[1],p.z)})}
+/* Die Augen stehen vorher fest. Die Würfel fliegen gegen die Bande, prallen ab und kullern aus */
+function wirf(w){return new Promise(function(ok){
+  lage=plaetze();if(C.RM){ruhe(w);return setTimeout(ok,200)}
+  var D=1650,t0=performance.now(),wand=.34,alt=[0,0],dr=w.map(function(n,i){return{x:(3+i)*360,y:(2+(Math.random()<.5?1:0))*360,z:(i?-1:1)*(200+Math.random()*160)}});
+  requestAnimationFrame(function f(t){
+    var u=Math.min(1,Math.max(0,(t-t0)/D));
+    w.forEach(function(n,i){
+      var v=Math.min(1,Math.max(0,u*1.08-i*.05)),p=lage[i],s=SEITE[n],sx=BW*(i?.35:.1),sy=BH*1.5,wx=BW*(i?.86:.62),wy=BH*.34,x,y,h,e=1-Math.pow(1-v,2.6);
+      if(v<wand){var k=v/wand;x=sx+(wx-sx)*k;y=sy+(wy-sy)*k;h=Math.sin(Math.PI*Math.min(1,k*1.05))*g*1.5}
+      else{var m=(v-wand)/(1-wand),c=1-Math.pow(1-m,2.4);x=wx+(p.x-wx)*c;y=wy+(p.y-wy)*c;h=Math.abs(Math.cos(Math.PI*(m*2.5+.5)))*g*1.05*Math.pow(1-m,1.9)}
+      var st=v<wand?0:1+Math.floor(((v-wand)/(1-wand))*2.5);if(st>alt[i]){alt[i]=st;if(st<4){Ton.spiel('cwuerfel',{laut:.8/st,hoch:1+i*.12});C.ruettel(st<2?22:8)}}
+      stelle(i,x,y,Math.max(0,h),s[0]+dr[i].x*(1-e),s[1]+dr[i].y*(1-e),p.z+dr[i].z*(1-e));
+    });
+    if(u<1)requestAnimationFrame(f);else ok();
+  });
+})}
+function summe(o){var s=0;for(var w in o)s+=o[w];return s}
+function alle(){var o={},w;for(w in S.fest)o[w]=S.fest[w];for(w in neu)o[w]=(o[w]||0)+neu[w];return o}
+function merke(){C.schreib('cr',S)}
+function gesperrt(w){return S.punkt>0&&(w==='pass'||w==='dont')}
+T.addEventListener('click',function(e){
+  var el=e.target.closest('[data-w]');if(!el||busy)return;var w=el.dataset.w,c=C.einsatz();
+  if(gesperrt(w)){C.text('Erst wieder, wenn der Punkt entschieden ist','aus');return}
+  if(C.geld()<20)return;if(summe(neu)+c>C.geld()){C.text('So viele Chips hast du nicht','aus');return}
+  neu[w]=(neu[w]||0)+c;folge.push([w,c]);Ton.spiel('cchip');zeigeSumme('');wetten(w);bereit();
+});
+function wetten(frisch){
+  T.querySelectorAll('.wette').forEach(function(x){x.remove()});var a=alle();
+  T.querySelectorAll('[data-w]').forEach(function(el){
+    var w=el.dataset.w;el.classList.toggle('zu',gesperrt(w)&&!a[w]);el.classList.toggle('punkt',S.punkt>0&&w==='p'+S.punkt);if(!a[w])return;
+    var e=document.createElement('div');e.className='wette'+(neu[w]?' neu':'');e.innerHTML=C.stapel(a[w],C.WERTE.indexOf(a[w])>=0).replace(/<b>.*<\/b>/,'<b>'+C.kurz(a[w])+'</b>');el.appendChild(e);
+    if(w===frisch&&e.firstChild.animate&&!C.RM)e.firstChild.animate([{transform:'translateY(-60px) scale(1.5)',opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.3,.7,.4,1)'});
+  });
+}
+/* der Knopf AN liegt auf der Zahl, die jetzt zählt */
+function puck(){
+  var e=q('.cr-puck'),r=q('.cr').getBoundingClientRect(),an=S.punkt>0,z=an?T.querySelector('[data-w="p'+S.punkt+'"]').getBoundingClientRect():T.getBoundingClientRect(),h=e.offsetHeight/2;
+  e.textContent=an?'AN':'AUS';e.classList.toggle('aus',!an);
+  e.style.transform='translate('+(z.left-r.left+(an?z.width/2:h+4))+'px,'+(z.top-r.top-h*(an?.62:1.15))+'px)';
+}
+function zeigeSumme(t,art){var e=q('.cr-summe');e.textContent=t;e.className='cr-summe '+(art||'');if(t&&e.animate&&!C.RM)e.animate([{transform:'translateY(-50%) scale(.4)',opacity:0},{transform:'translateY(-50%) scale(1.15)',opacity:1,offset:.6},{transform:'translateY(-50%)',opacity:1}],{duration:380,easing:'ease-out'})}
+function letzte(){q('.cr-alt').innerHTML=S.alt.slice(-9).reverse().map(function(a){return'<i class="'+(a[0]===7?'s7':a[1]?'pu':'')+'">'+a[0]+'</i>'}).join('')}
+function frage(){return S.punkt?'Der Punkt ist '+S.punkt+'. Kommt '+(S.punkt===8?'sie':'die '+S.punkt)+' vor der 7?':''}
+function raeumbar(){var n=0;for(var w in S.fest)if(!(w==='pass'&&S.punkt))n+=S.fest[w];return n}
+function bereit(text){
+  if(busy)return;if(summe(neu)>C.geld()){neu={};folge=[];wetten()}
+  var n=summe(neu),s=n+summe(S.fest),links=n?{t:'Zurück',kl:'schmal',f:function(){var l=folge.pop();neu[l[0]]-=l[1];if(!neu[l[0]])delete neu[l[0]];Ton.spiel('gib');wetten();bereit()}}:
+    {t:'Abräumen',kl:'schmal',aus:!raeumbar(),f:function(){var z=raeumbar();for(var w in S.fest)if(!(w==='pass'&&S.punkt))delete S.fest[w];merke();C.dazu(z);C.zeige();Ton.spiel('cchip');wetten();bereit();C.text('+'+C.zahl(z)+' zurück')}};
+  if(text!==false)C.text(n?'Einsatz '+C.zahl(s):frage()||(s?'Einsatz '+C.zahl(s):'Tippe auf ein Feld'));
+  C.fuss('chips',[links,{t:'Würfeln',kl:'go',aus:!s,f:los}]);
+}
+async function los(){
+  var n=summe(neu),w;if(busy||!n&&!summe(S.fest))return;if(n&&!C.ab(n))return;
+  busy=true;for(w in neu)S.fest[w]=(S.fest[w]||0)+neu[w];neu={};folge=[];
+  /* Ergebnis steht fest und ist gebucht, bevor etwas rollt */
+  var wu=CP.wurf(),vor=S.punkt,war={},r=CP.werte(S.fest,vor,wu[0],wu[1]);for(w in S.fest)war[w]=S.fest[w];
+  r.weg.forEach(function(x){delete S.fest[x]});S.w=wu;S.punkt=r.punkt;S.alt=S.alt.concat([[r.summe,vor&&r.summe===vor?1:0]]).slice(-12);merke();if(r.gewinn)C.dazu(r.gewinn);
+  var nachher=S.fest;S.fest=war;S.punkt=vor;wetten();zeigeSumme('');C.fuss('zu',[{t:'Würfeln',kl:'go',aus:true}]);C.text('');
+  await wirf(wu);S.fest=nachher;S.punkt=r.punkt;
+  var gut=r.gewinn>0,schlecht=!gut&&r.verloren>0;zeigeSumme(r.summe,gut?'gut':schlecht?'aus':'');letzte();puck();
+  for(w in r.sieger)T.querySelector('[data-w="'+w+'"]').classList.add('sieg');
+  r.weg.forEach(function(x){var e=T.querySelector('[data-w="'+x+'"] .wette');if(e&&e.animate&&!C.RM)e.animate([{opacity:1},{opacity:0,translate:'0 -70px',scale:.6}],{duration:420,easing:'ease-in',fill:'forwards'})});
+  if(gut){C.text(vor&&r.summe===vor?'Punkt getroffen! +'+C.zahl(r.gewinn):'Gewonnen +'+C.zahl(r.gewinn),'gut');await C.warte(200);await C.gewinn(T.querySelector('[data-w="'+Object.keys(r.sieger)[0]+'"]'),r.gewinn,r.einsatz);await C.warte(650)}
+  else if(schlecht){C.pech();C.text(r.summe===7&&vor?'Die 7. Der Punkt ist weg':wu[0]+' und '+wu[1]+', verloren','aus');await C.warte(900)}
+  else{C.text(r.punkt&&!vor?'Der Punkt ist jetzt '+r.punkt:wu[0]+' und '+wu[1]+', nichts passiert');await C.warte(r.punkt&&!vor?800:450)}
+  T.querySelectorAll('.sieg').forEach(function(x){x.classList.remove('sieg')});C.zeige();wetten();busy=false;bereit(S.punkt?undefined:false);
+}
+C.beiGroesse(mass);mass();letzte();bereit();
+})();
+</script></body></html>

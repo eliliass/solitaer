@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Durak – Spieleabend</title>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=11"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>
+.seat.greift .av{box-shadow:inset 0 0 0 2px var(--t),0 0 0 3px #ff4d6288,0 4px 12px #0006}
+.seat.wehrt .av{box-shadow:inset 0 0 0 2px var(--t),0 0 0 3px #37d0ca99,0 4px 12px #0006}
+.rest{position:absolute;width:60px;margin-left:-30px;text-align:center;font-size:12px;font-weight:700;text-shadow:0 1px 5px #000c}
+.seat.raus{opacity:.55}
+.zeig{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:600;opacity:.85;text-shadow:0 1px 6px #000a}
+@media(min-width:700px) and (min-height:700px){.zeig{font-size:17px}.rest{font-size:15px}}
+.bub{font-size:14px;padding:4px 9px}
+</style><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=10"></script></head><body><div id="app"></div>
+<script src="ton.js?v=8"></script><script src="konto.js?v=19"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="durak-regeln.js?v=1"></script>
+<script>
+/* Durak: Angriffe und Abwehr in der Mitte, links unten der Stapel mit der offenen Trumpfkarte */
+var SPIEL={name:'Durak',kanal:'durak',pre:'dur_',teams:false,cfg:{schieben:false},
+  farbe:function(s){return FARBE[s]},
+  lobby:function(v,opt){return '<ul class="regeln"><li>36 Karten von 6 bis Ass, jeder hat sechs. Die offene Karte unter dem Stapel zeigt den Trumpf.</li><li>Du greifst deinen linken Nachbarn mit einer Karte an. Er schlägt sie mit einer höheren Karte derselben Farbe oder mit Trumpf.</li><li>Alle anderen dürfen nachlegen, aber nur Karten, deren Zahl oder Bild schon auf dem Tisch liegt. Höchstens sechs Angriffe.</li><li>Ist alles geschlagen, kommen die Karten weg und der Verteidiger greift an. Kann oder will er nicht, nimmt er alles auf und setzt aus.</li><li>Danach ziehen alle wieder auf sechs Karten.</li><li>Ist der Stapel leer, willst du deine Karten loswerden. Wer als Letzter noch welche hat, ist der <b>Durak</b>, der Dummkopf.</li></ul>'+(isHost?'<label>Angriff weiterschieben</label><div class="row">'+opt('schieben',true,'Ja')+opt('schieben',false,'Nein')+'</div>':'')},
+  plan:function(G){
+    if(G.phase!=='play')return;
+    if(G.st==='aus'){botT=setTimeout(function(){act(G,0,{t:'clear'});publish()},G.nimmt?1000:1250);return}
+    if(botDran(G))botZug(G,G.zuege===1&&!G.tisch.length?3800:G.st==='an'?1500:G.st==='zu'?750:1150);
+  },
+  frisch:function(G){return G.zuege===1&&!G.tisch.length},
+  stapel:function(){return{x:12+T.cw*.43,y:T.unten-T.ch*.2}},
+  ablage:function(){return{x:T.W-22-T.cw*.5,y:T.unten-T.ch*.2}},
+  /* Platz für Angriff i von n */
+  feld:function(i,n){
+    var breit=T.W>=700,g=n<3?1.02:breit?.95:.74,sp=n<=3?n:n===4?2:3,zl=Math.ceil(n/sp),z=Math.floor(i/sp),inz=z===zl-1?n-z*sp:sp,dx=T.cw*g*(n<3?1.5:1.34),dy=T.ch*g*1.2;
+    return{x:T.cx+(i%sp-(inz-1)/2)*dx-T.cw*g*.1,y:T.cy-T.ch*.1+(z-(zl-1)/2)*dy,s:g};
+  },
+  karten:function(G,mine){
+    var Z={},h=G.hands[mine],D=this.stapel(),A=this.ablage(),dran=G.phase==='play'&&G.turn===mine&&G.st!=='aus'&&!T.sent,i,n=G.tisch.length,ich=this;
+    if(G.stapel.length){Z[key(G.stapel[0])]={x:D.x+T.cw*.44,y:D.y,r:90,s:.86,f:0,z:5};for(i=0;i<Math.min(3,Math.ceil((G.stapel.length-1)/4));i++)Z['d'+i]={x:D.x-i*1.3,y:D.y-i*2.1,r:0,s:.86,f:180,z:10+i}}
+    for(i=0;i<Math.min(4,Math.ceil(G.weg/6));i++)Z['dw'+i]={x:A.x+wob('w'+i)*9,y:A.y+wob('v'+i)*9,r:wob('u'+i)*28,s:.66,f:180,z:3+i};
+    G.tisch.forEach(function(x,j){
+      var q=ich.feld(j,n),k=key(x.a);Z[k]={x:q.x,y:q.y,r:wob(k)*6-3,s:q.s,f:0,z:30+j*3};
+      if(x.b){k=key(x.b);Z[k]={x:q.x+T.cw*q.s*.27,y:q.y+T.ch*q.s*.16,r:wob(k)*6+9,s:q.s,f:0,z:31+j*3}}
+    });
+    h.forEach(function(c,i){var z=platzHand(i,h.length),k=key(c);if(dran){if(geht(G,mine,c)){z.kl+=' ok';if(G.st!=='an')z.y-=T.ch*.1}else z.kl+=' dim'}if(T.wahl[k]){z.y-=T.ch*.1;z.kl+=' sel'}Z[k]=z});
+    return Z;
+  },
+  her:function(k){
+    var G=view.G,m=view.seats.indexOf(me),D=this.stapel(),i,x,p=null;
+    for(i=0;i<G.tisch.length;i++){x=G.tisch[i];if(key(x.a)===k)p=x.p;else if(x.b&&key(x.b)===k)p=G.ab}
+    if(k.slice(0,2)==='dw')return{x:T.cx,y:T.cy,s:.7};
+    if(p!==null&&p!==m){var q=T.pos[relZu(p,m)];return{x:q.x,y:q.y,s:.4,r:-60}}
+    return{x:D.x,y:D.y,s:.86};
+  },
+  hin:function(k){
+    var G=view.G,m=view.seats.indexOf(me),p,q;
+    if(k[0]==='d')return null;
+    for(p=0;p<4;p++)if(p!==m&&G.hands[p].some(function(c){return key(c)===k})){q=T.pos[relZu(p,m)];return{x:q.x,y:q.y,s:.32}}
+    q=this.ablage();return{x:q.x,y:q.y,s:.66,r:wob(k)*40};
+  },
+  gueltig:function(G,m,k){return G.turn===m&&G.st==='ab'&&G.hands[m].some(function(c){return key(c)===k})},
+  tipp:function(k,c){
+    var G=view.G,m=view.seats.indexOf(me),x;if(k[0]==='d')return;x=vonKey(k);
+    if(!G.hands[m].some(function(y){return gleich(y,x)}))return;
+    if(!geht(G,m,x)){nein(c);if(G.turn===m&&G.st==='zu')sage('Diese Zahl liegt nicht auf dem Tisch');return}
+    if(G.st!=='ab'){tu({t:'lege',c:x});return}
+    var ziel=offene(G).filter(function(y){return schlaegt(G,x,y.a)}),sch=darfSchieben(G,m,x);
+    /* mehrere Ziele: zuerst das, was keine andere Handkarte schafft */
+    ziel.sort(function(a,b){function n(y){return G.hands[m].filter(function(h){return schlaegt(G,h,y.a)}).length}return n(a)-n(b)});
+    function schlag(){tu({t:'schlag',c:x,i:G.tisch.indexOf(ziel[0])})}
+    if(!sch){schlag();return}if(!ziel.length){tu({t:'schieb',c:x});return}
+    T.wahl={};T.wahl[k]=1;ordne(this.karten(G,m));closePanel();
+    openPanel('tun'+k,'Schlagen oder weiterschieben?<div class="row"><button class="go" id="schl">Schlagen</button><button class="go" id="schb">Schieben</button><button id="doch">Zurück</button></div>');
+    on('schl',schlag);on('schb',function(){tu({t:'schieb',c:x})});on('doch',function(){T.wahl={};closePanel();ordne(SPIEL.karten(view.G,m))});
+  },
+  sitz:function(G,s,mine){
+    var n=G.hands[s].length,pl=G.platz.indexOf(s),e=T.seats[relZu(s,mine)],an=G.phase==='play'&&!T.busy;
+    e.classList.toggle('greift',an&&s===G.an);e.classList.toggle('wehrt',an&&s===G.ab);
+    return{t:pl>=0?(pl?'gerettet':'Erster!'):n===1?'nur noch 1!':n+' Karten',knapp:pl<0&&n<3&&!G.stapel.length,raus:pl>=0,
+      dran:G.st==='an'?'Du greifst an':G.st==='ab'?'Wehr dich':G.nimmt?'Noch was mitgeben?':'Nachlegen?',marke:G.wins[s]?'★'+G.wins[s]:''};
+  },
+  tafelText:function(G){return '<span>Trumpf</span><i class="'+(isRed(G.trumpf.s)?'red':'')+'">'+glyph(G.trumpf.s)+'</i>'},
+  knoepfe:function(G,mine){
+    if(G.st==='ab'){var kann=offene(G).every(function(x){return G.hands[mine].some(function(c){return schlaegt(G,c,x.a)})});return[{id:'nimm',t:G.tisch.length===1&&!G.tisch[0].b?'Karte nehmen':'Alles nehmen',kl:kann?'':'go',f:function(){tu({t:'nimm'})}}]}
+    if(G.st==='zu')return[{id:'pass',t:G.nimmt?'Nichts mitgeben':'Fertig',kl:'go',f:function(){tu({t:'pass'})}}];
+    return[];
+  },
+  nachher:function(G,mine,v){
+    var l=G.last;if(!l)return;var rel=relZu(l.p,mine),ich=this,S=T.S;
+    this.rest(G);
+    if(l.t==='an'||l.t==='ab'||l.t==='schieb'){
+      var i=-1;G.tisch.forEach(function(x,j){if(gleich(x.a,l.c)||x.b&&gleich(x.b,l.c))i=j});if(i<0)return;var q=this.feld(i,G.tisch.length),tr=l.c.s===G.trumpf.s;
+      later(rel?230:120,function(){Ton.spiel('karte',{laut:.8});S.ring(q.x,q.y,T.cw*.4,T.cw*1.1,l.t==='ab'?(tr?GOLD:TEAL):l.t==='schieb'?'#a98bff':'#ff4d62',{al:.6,lw:tr?5:3});if(l.t==='ab'&&tr)S.sparks(q.x,q.y,18,GOLD,420)});
+      if(l.t==='schieb')puls(relZu(G.ab,mine),'#a98bff');
+    }
+    if(l.t==='nimm'){Ton.spiel(rel?'ruf':'schade',{laut:.5});puls(rel,'#ff4d62')}
+    if(l.t==='weg'){Ton.spiel('stich',{laut:.6});puls(rel,TEAL)}
+    if(l.t==='nahm'){sage((rel?esc(nameOf(v,l.p,mine))+' nimmt ':'Du nimmst ')+l.n+(l.n===1?' Karte':' Karten'));$('.says:not(.geht)').style.top=(T.oben+6)+'px';kick(4)}
+    if(l.zog){var D=this.stapel();l.zog.forEach(function(n,p){var r=relZu(p,mine);if(r&&n)schick(Math.min(n,3),D,T.pos[r])});if(l.zog[mine])Ton.spiel('gib',{nach:.15,laut:.6})}
+  },
+  /* Zahl unter dem Stapel */
+  rest:function(G){
+    var e=$('.rest'),D=this.stapel();if(!G.stapel.length||T.busy){if(e)e.remove();return}
+    if(!e){e=document.createElement('div');e.className='rest';$('.table').appendChild(e)}
+    text(e,'noch '+G.stapel.length);e.style.left=D.x+'px';e.style.top=(D.y-T.top+T.ch*.46)+'px';
+  },
+  ende:function(v,G,mine){
+    if(T.zeigt===G.round)return;T.zeigt=G.round;this.rest(G);var d=G.durak,ich=G.winner===mine,o=G.platz.slice();if(d!==null)o.push(d);
+    if(d!==null&&!T.fresh)later(300,function(){wucht('DURAK!',d===mine?'#ff4d62':GOLD)});
+    later(T.fresh?0:1500,function(){tafel(G,{titel:d===mine?'Du bist der Durak':ich?'Als Erster fertig!':d===null?'Kein Durak':'Du bist gerettet',unter:d===null?'Die letzten beiden wurden gleichzeitig fertig.':d===mine?'In der nächsten Runde geht es zuerst auf dich.':esc(nameOf(v,d,mine))+' sitzt auf den Karten.',
+      zeilen:o.map(function(p,i){return '<div class="'+(p===mine?'s1':'')+'"><span>'+(p===d?'':(i+1)+'. ')+esc(nameOf(v,p,mine))+'</span><b>'+(p===d?'Durak':'★'+G.wins[p])+'</b></div>'}),knopf:'Nächste Runde',sieg:ich,ton:ich?'sieg':d===mine?'schade':'frei',punkte:250,zaehlt:true})});
+  }};
+</script><script src="zahl.js?v=7"></script><script src="tisch.js?v=18"></script><script src="brett.js?v=7"></script><script src="team.js?v=24"></script></body></html>

@@ -163,6 +163,33 @@ var HT={
     S.k.push(b);if(ok)S.topf=Math.round(S.topf*q);else{S.topf=0;S.ende=true}return ok;
   }
 };
-return{zufall:zufall,ziehe:ziehe,stapel:stapel,rang:rang,farbe:farbe,BJ:BJ,RO:RO,SL:SL,VP:VP,BA:BA,HT:HT};
+/* ---------- Craps ----------
+   liegt: {feld: einsatz}. punkt: 0 vor dem ersten Wurf, sonst die Zahl, die vor der 7 kommen muss.
+   pass = Werfer gewinnt, dont = Werfer verliert, feld = nur dieser Wurf, sieben = nur dieser Wurf,
+   p4 bis p10 = Zahl kommt vor der 7, h4 h6 h8 h10 = als Pasch, bevor sie gemischt oder die 7 kommt. */
+var CP={
+  QUOTE:{pass:1,dont:1,feld:1,sieben:4,p4:9/5,p5:7/5,p6:7/6,p8:7/6,p9:7/5,p10:9/5,h4:7,h6:9,h8:9,h10:7},
+  FELD:[2,3,4,9,10,11,12],
+  wurf:function(){return[1+zufall(6),1+zufall(6)]},
+  /* was passiert mit einem Feld: null bleibt liegen, 0 zurück, -1 verloren, sonst die Quote */
+  ergebnis:function(w,punkt,a,b){
+    var s=a+b,n=+w.slice(1);
+    if(w==='pass'||w==='dont'){
+      var g=punkt?(s===punkt?1:s===7?-1:null):(s===7||s===11?1:s===2||s===3||s===12?-1:null);
+      if(g===null||w==='pass')return g;return!punkt&&s===12?0:-g;
+    }
+    if(w==='feld')return CP.FELD.indexOf(s)<0?-1:s===2?2:s===12?3:1;
+    if(w==='sieben')return s===7?4:-1;
+    if(w[0]==='p')return s===n?CP.QUOTE[w]:s===7?-1:null;
+    return s===n&&a===b?CP.QUOTE[w]:s===n||s===7?-1:null;
+  },
+  /* rechnet einen Wurf ab. Der Einsatz bleibt bei Gewinn liegen, ausgezahlt wird nur der Gewinn */
+  werte:function(liegt,punkt,a,b){
+    var s=a+b,r={summe:s,gewinn:0,sieger:{},weg:[],einsatz:0,verloren:0,punkt:punkt?(s===punkt||s===7?0:punkt):[4,5,6,8,9,10].indexOf(s)<0?0:s};
+    for(var w in liegt){var q=CP.ergebnis(w,punkt,a,b);if(q===-1){r.weg.push(w);r.verloren+=liegt[w]}else if(q>0){r.sieger[w]=Math.floor(liegt[w]*q+1e-9);r.gewinn+=r.sieger[w];r.einsatz+=liegt[w]}}
+    return r;
+  }
+};
+return{CP:CP,zufall:zufall,ziehe:ziehe,stapel:stapel,rang:rang,farbe:farbe,BJ:BJ,RO:RO,SL:SL,VP:VP,BA:BA,HT:HT};
 })();
 if(typeof module!=='undefined')module.exports=CR;

@@ -71,4 +71,4 @@ var SPIEL={name:'Schwimmen',kanal:'schwimmen',pre:'schw_',teams:false,gross:1.28
       zeilen:o.map(function(p){return '<div class="'+(G.verl.indexOf(p)>=0?'die':'wir')+'"><span>'+esc(nameOf(v,p,mine))+(G.hands[p]&&G.hands[p].length?'<u class="mk">'+G.hands[p].map(mini).join('')+'</u>':'')+'</span><b>'+(G.werte[p]===null?'':zahl(G.werte[p]))+'</b><b class="'+(G.leben[p]<=0?'schlecht':'herz')+'">'+herzen(G.leben[p])+'</b></div>'}),
       knopf:G.winner!==null?'Neues Spiel':'Nächste Runde',sieg:ich,ton:ich?'sieg':G.winner!==null||G.leben[mine]<0?'schade':verl?'':'frei',punkte:400,zaehlt:G.winner!==null})});
   }};
-</script><script src="zahl.js?v=6"></script><script src="tisch.js?v=18"></script><script src="brett.js?v=7"></script><script src="team.js?v=23"></script></body></html>
+</script><script src="zahl.js?v=7"></script><script src="tisch.js?v=18"></script><script src="brett.js?v=7"></script><script src="team.js?v=24"></script></body></html>

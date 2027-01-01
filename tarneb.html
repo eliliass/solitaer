@@ -17,7 +17,7 @@ var SPIEL={name:'Tarneb 41',kanal:'tarneb41',pre:'t41_',teams:true,cfg:{target:4
     botT=setTimeout(function(){act(G,G.turn,botAct(G,G.turn));publish()},
       G.phase==='bid'?(G.bids.some(function(b){return b!==null})?1000:5200):850);
   }};
-</script><script src="zahl.js?v=6"></script><script src="tisch.js?v=18"></script><script>
+</script><script src="zahl.js?v=7"></script><script src="tisch.js?v=18"></script><script>
 /* ---------- Spieltisch: wird einmal aufgebaut und danach nur noch bewegt ---------- */
 function buildTable(){
   app.className='';
@@ -223,4 +223,4 @@ window.addEventListener('resize',function(){if(!T)return;measure();if(T.busy||!v
   for(var k in T.trick){var c=T.trick[k],q=spot(c.rel);T.S.to(c,{x:q.x,y:q.y})}if(T.pan)T.pan.style.top=T.cy+'px';layHand(view.G)});
 
 los();
-</script><script src="team.js?v=23"></script></body></html>
+</script><script src="team.js?v=24"></script></body></html>

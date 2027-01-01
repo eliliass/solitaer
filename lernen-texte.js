@@ -67,6 +67,32 @@ return{
   b:uno(56,74,'',B)+ci(56,74,13,'none','stroke="#fff" stroke-width="4"')+M.li('M47 83L65 65','#fff',4)+uno(124,74,'',GR)+M.li('M115 82V66l-6 6M133 66V82l6 -6','#fff',3.5)+uno(192,74,'+2',RO)+uno(260,74,'','#222')+re(247,58,13,15,3,RO)+re(261,58,13,15,3,B)+re(247,74,13,15,3,GE)+re(261,74,13,15,3,GR)+[[56,'aussetzen'],[124,'umdrehen'],[192,'zwei mehr'],[260,'wünschen']].map(function(a){return tx(a[0],134,a[1],11.5)}).join('')},
  {t:'Uno!',x:'Legst du deine vorletzte Karte, musst du <b>Uno rufen</b>. Vergisst du es und jemand merkt es, ziehst du zwei. Wer zuerst keine Karten mehr hat, gewinnt.',
   b:ko(110,110,RO,'Du')+sp(168,54,'Uno!',{f:GE,c:'#3d2200',b:84})+uno(224,112,'5',B,{r:8})}],
+'durak.html':[
+ {t:'Werde deine Karten los',x:'Jeder hat sechs Karten. Wer am Ende als Einziger noch Karten hat, verliert und ist der <b>Durak</b>, der Dummkopf. Einen Sieger gibt es eigentlich nicht.',
+  b:ko(48,70,GR,'fertig')+ko(120,70,B,'fertig')+ko(192,70,GE,'fertig')+ko(268,70,RO,'Durak')+bl(268,152,'9h Kd 7c',{ab:18,k:.5})+[48,120,192].map(function(x){return ja(x+20,42)}).join('')},
+ {t:'Angreifen und schlagen',x:'Du greifst deinen Nachbarn mit einer Karte an. Er schlägt sie mit einer <b>höheren Karte derselben Farbe</b> oder mit Trumpf.',
+  b:k(52,84,'8','h')+k(92,92,'J','h',{r:9})+ja(112,56)+tx(74,158,'höher',13)+k(176,84,'K','h')+k(216,92,'6','c',{r:9})+ja(236,56)+tx(198,158,'Trumpf',13,'#ffd766')+punkt(282,30,'Trumpf')+z('c',282,62,30,'#fff')},
+ {t:'Alle legen nach',x:'Jetzt dürfen auch die anderen angreifen, aber nur mit <b>Zahlen, die schon auf dem Tisch liegen</b>. Hier geht jede 8 und jeder Bube.',
+  b:k(48,82,'8','h',{k:.9})+k(86,88,'J','h',{k:.9,r:9})+pf(132,86,166,86)+k(204,86,'8','p',{k:.9,hell:1})+k(258,86,'J','d',{k:.9,hell:1})+tx(231,150,'passt',13,gruen)+tx(68,150,'auf dem Tisch',13)},
+ {t:'Geschafft oder aufnehmen',x:'Alles geschlagen? Dann kommen die Karten weg und <b>du greifst als Nächster an</b>. Schaffst du es nicht, nimmst du alles auf die Hand und setzt aus.',
+  b:ko(60,66,GR)+ja(82,40)+tx(60,118,'Karten weg,',13)+tx(60,136,'du greifst an',13)+M.li('M160 28V152','#fff4',2)+ko(212,66,RO)+ne(234,40)+bl(272,72,'9h Qd 9c Ap',{ab:12,k:.55})+tx(240,118,'Karten auf die Hand,',13)+tx(240,136,'einmal aussetzen',13)},
+ {t:'Nachziehen und sparen',x:'Nach jedem Angriff ziehen alle wieder auf sechs Karten. Ist der Stapel leer, wird es ernst. Heb dir <b>Trümpfe und hohe Karten</b> für den Schluss auf.',
+  b:k(108,92,'6','c',{r:90})+ru(78,92)+punkt(92,152,'Stapel mit Trumpf')+bl(232,88,'Kc Ac Ad',{ab:34})+sc(232,152,'aufheben')}],
+'doko.html':[
+ {t:'Wer gehört zu wem?',x:'Jede Karte gibt es doppelt. Die beiden mit einer <b>Kreuz-Dame</b> sind Re, die anderen zwei sind Kontra. Am Anfang weiß das keiner vom anderen.',
+  b:ko(50,64,GE,'Re')+ko(122,64,GE,'Re')+ko(200,64,B,'Kontra')+ko(272,64,B,'Kontra')+k(50,138,'Q','c',{k:.68})+k(122,138,'Q','c',{k:.68})+ru(200,138,{k:.68})+ru(272,138,{k:.68})},
+ {t:'Das sind die Trümpfe',x:'Oben steht die <b>Herz-Zehn</b>. Dann alle Damen, alle Buben und der Rest vom Karo. Bei Damen und Buben gilt: Kreuz, Pik, Herz, Karo.',
+  b:bl(160,38,'10h+ Qc Qp Qh Qd',{ab:52,glatt:1,k:.62})+bl(160,92,'Jc Jp Jh Jd',{ab:52,glatt:1,k:.62})+bl(160,146,'Ad 10d Kd 9d',{ab:52,glatt:1,k:.62})+tx(24,44,'1.',14)+tx(24,98,'2.',14)+tx(24,152,'3.',14)},
+ {t:'Bedienen und stechen',x:'Die angespielte Farbe musst du bedienen. Alle Trümpfe zählen dabei als <b>eine eigene Farbe</b>. Von zwei gleichen Karten sticht die erste.',
+  b:stich(['Ac','9c','Jd','Kc'],2)+tx(270,92,'Trumpf sticht',12,'#ffd766')+tx(54,92,'Kreuz',13)+tx(54,108,'angespielt',13)},
+ {t:'240 Augen',x:'Ass 11, Zehn 10, König 4, Dame 3, Bube 2. Re braucht <b>121</b>, Kontra reichen <b>120</b>. Mit Partner zählt ihr eure Stiche zusammen.',
+  b:['A','10','K','Q','J'].map(function(w,i){return k(44+i*58,58,w,['p','h','c','d','p'][i],{k:.85})+tx(44+i*58,112,[11,10,4,3,2][i],18,'#ffd766')}).join('')+re(40,134,240,16,8,B)+re(40,134,121,16,8,G)+tx(100,168,'Re 121',13)+tx(222,168,'Kontra 120',13)},
+ {t:'Partner helfen',x:'Gewinnt dein Partner den Stich, gib ihm <b>viele Augen</b>, also Asse und Zehnen. Liegt ein Gegner vorn, gib ihm möglichst wenig.',
+  b:ko(64,62,GE,'Partner')+pf(122,112,90,84)+bl(150,128,'10p Ac',{ab:34,k:.75})+ja(190,104)+ko(262,62,B,'Gegner')+k(262,140,'9','p',{k:.68})+tx(214,146,'nur 0',13)},
+ {t:'Hochzeit und Solo',x:'Hast du <b>beide Kreuz-Damen</b>, sagst du Hochzeit: Wer den ersten fremden Stich holt, wird dein Partner. Mit sehr starken Karten spielst du ein Solo gegen alle drei.',
+  b:bl(82,84,'Qc+ Qc+',{ab:34})+tx(82,150,'Hochzeit',14)+M.li('M160 28V152','#fff4',2)+ko(200,84,GE,'Solo')+ko(246,52,B,'',{k:.7})+ko(282,84,B,'',{k:.7})+ko(246,122,B,'',{k:.7})},
+ {t:'Re, Kontra und Extrapunkte',x:'Mit einer starken Hand sagst du Re oder Kontra an: 2 Punkte mehr. Extra zählen ein gefangener <b>Fuchs</b> (Karo-Ass), ein Stich ab 40 Augen und der Kreuz-Bube im letzten Stich.',
+  b:ko(48,104,GE)+sp(62,50,'Re!',{b:58})+k(138,82,'A','d',{k:.9,hell:1})+tx(138,142,'Fuchs',13)+tx(204,92,'40+',28,'#ffd766')+tx(204,142,'Doppelkopf',12)+k(282,82,'J','c',{k:.9,hell:1})+tx(282,142,'Karlchen',13)}],
 'maumau.html':[
  {t:'Farbe oder Wert',x:'Leg eine Karte mit gleicher <b>Farbe</b> oder gleichem <b>Wert</b>. Geht nichts, ziehst du eine. Wer zuerst keine Karten mehr hat, gewinnt.',
   b:k(160,58,'9','h',{k:1.1})+bl(160,138,'Kh+ 9p+ 10c Qd',{ab:54,glatt:1})+ja(106,102)+ja(160,102)},
@@ -437,6 +463,8 @@ Lernen.buch(function(M){
 var k=M.karte,bl=M.blatt,tx=M.tx,pf=M.pfeil,bo=M.bogen,ja=M.ja,ne=M.nein,sc=M.schild,sp=M.blase,re=M.re,ci=M.ci,li=M.li,pfd=M.pfad,ch=M.chip,z=M.z,T=M.T,R=M.R,G=M.G,B=M.BLAU,GR=M.GRUEN,GE=M.GELB,RO=M.ROT,LI=M.LILA,HE='#fffaf0';
 function rakete(x,y,r,g){return M.g(x,y,r,pfd('M-7 20L0 40L7 20Z','#ff9a3a')+pfd('M-4 20L0 31L4 20Z','#ffe28a')+pfd('M-12 20V0C-12 -14 -5 -24 0 -30C5 -24 12 -14 12 0V20Z',HE)+pfd('M-12 6L-21 22H-12ZM12 6L21 22H12Z',RO)+pfd('M-8.500 -15C-6 -22 -3 -27 0 -30C3 -27 6 -22 8.500 -15Z',RO)+ci(0,-4,5.5,B,'stroke="#15161b" stroke-width="2"'),g||1)}
 function kirsch(x,y,g){return M.g(x,y,0,li('M-7 8C-5 -4 2 -12 8 -15C8 -5 9 2 8 8','#2c9c5e',3)+ci(-8,11,8,R)+ci(8,11,8,R)+ci(-10,8,2,'#fff8')+ci(6,8,2,'#fff8'),g||1)}
+/* roter Spielwürfel */
+function wf(x,y,n){return re(x-20,y-17,40,40,9,'#0005')+re(x-20,y-20,40,40,9,'#d12c44')+({1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]})[n].map(function(i){return ci(x-10.500+i%3*10.500,y-10.500+(i/3|0)*10.500,4,HE)}).join('')}
 function dia(x,y,g){return M.g(x,y,0,pfd('M-14 -4L-7 -13H7L14 -4L0 15Z','#5fd0e8')+pfd('M-14 -4H14L7 -13H-7Z','#a8ecf8')+pfd('M-5 -4H5L0 15Z','#d2f7fd'),g||1)}
 function mine(x,y,g){return M.g(x,y,0,li('M0 -13V13M-13 0H13M-9 -9L9 9M9 -9L-9 9','#15161b',3.5)+ci(0,0,9,'#15161b')+ci(-3,-3,2.4,'#fffc'),g||1)}
 function ente(x,y,g){return M.g(x,y,0,ci(0,6,15,GE)+pfd('M-15 4L-25 -5L-10 -4Z',GE)+ci(12,-9,9.500,GE)+pfd('M20 -10L31 -7L20 -4Z',M.ORANGE)+ci(14,-11,2,T)+pfd('M-7 4Q2 14 8 3Z','#d89a10'),g||1)}
@@ -495,6 +523,15 @@ return{
   b:[['17',T,'35 : 1','eine Zahl'],['1. Dutzend','#2a6b45','2 : 1','zwölf Zahlen'],['Rot',R,'1 : 1','18 Zahlen']].map(function(a,i){return re(24,26+i*46,100,38,7,a[1],'stroke="#fff6"')+tx(74,51+i*46,a[0],16)+tx(172,52+i*46,a[2],20,'#ffd766')+tx(256,51+i*46,a[3],13)}).join('')},
  {t:'Die Null',x:'Bei <b>0</b> verlieren alle Felder außen, also Farben, Gerade, Dutzende. Genau dadurch verdient die Bank auf Dauer.',
   b:ci(160,86,62,'#4a2b16')+ci(160,86,54,'#1a6b3f')+ci(160,86,34,'#4a2b16')+tx(160,46,'0',20)+ci(178,38,7,HE)+ne(52,90)+tx(52,120,'Rot, Gerade',12)+ja(268,90)+tx(268,120,'nur die 0',12)}],
+'craps.html':[
+ {t:'Der erste Wurf',x:'Setz auf <b>Werfer gewinnt</b> und würfle. Bei 7 oder 11 gewinnst du sofort, bei 2, 3 oder 12 verlierst du. Jede andere Zahl wird der Punkt.',
+  b:wf(132,54,4)+wf(188,54,3)+[['7  11','gewonnen','#2a6b45'],['2  3  12','verloren',R],['der Rest','wird der Punkt','#3a2a2e']].map(function(a,i){return re(22+i*95,104,86,30,8,a[2],'stroke="#fff5"')+tx(65+i*95,125,a[0],14)+tx(65+i*95,152,a[1],12)}).join('')},
+ {t:'Der Punkt',x:'Der Knopf AN zeigt den Punkt, hier die 8. Jetzt würfelst du weiter: Kommt <b>noch einmal die 8</b>, gewinnst du. Kommt vorher die 7, ist der Einsatz weg.',
+  b:[4,5,6,8,9,10].map(function(n,i){return re(28+i*44,46,44,44,0,n===8?'#5a7a3a':'#1d6b4b','stroke="#f3e3b8" stroke-width="1.500"')+tx(50+i*44,76,n,20,'#ffd766')}).join('')+ci(182,40,14,HE,'stroke="#15161b" stroke-width="2.500"')+tx(182,44,'AN',10.5,T)+tx(100,128,'8',26,'#ffd766')+ja(124,119)+tx(104,152,'gewonnen',13)+tx(214,128,'7',26,'#ff9aa0')+ne(238,119)+tx(220,152,'verloren',13)},
+ {t:'Auf eine Zahl setzen',x:'Du kannst auch direkt auf <b>4, 5, 6, 8, 9 oder 10</b> tippen. Die Zahl muss vor der 7 kommen. Die 6 und die 8 kommen am häufigsten.',
+  b:[[4,3],[5,4],[6,5],[7,6],[8,5],[9,4],[10,3]].map(function(a,i){return re(38+i*36,130-a[1]*15,28,a[1]*15,5,a[0]===7?RO:a[0]===6||a[0]===8?G:B)+tx(52+i*36,150,a[0],15)}).join('')+tx(160,172,'so oft kommt jede Summe',11.5)},
+ {t:'Nur für einen Wurf',x:'<b>Feld</b> und <b>Sieben</b> gelten nur für den nächsten Wurf. Das Feld gewinnt bei 2, 3, 4, 9, 10, 11 und 12. Bei einem <b>Pasch</b> müssen beide Würfel gleich sein.',
+  b:re(24,34,150,44,8,'#1d6b4b','stroke="#f3e3b8"')+tx(99,53,'Feld',15)+tx(99,69,'2 3 4 9 10 11 12',11)+re(190,34,106,44,8,'#1d6b4b','stroke="#f3e3b8"')+tx(243,62,'Sieben 4:1',15,'#ff9aa0')+wf(80,124,4)+wf(128,124,4)+pf(164,124,196,124)+tx(244,130,'Pasch 9:1',16,'#ffd766')}],
 'automat.html':[
  {t:'Drei Gleiche',x:'Wähle deinen Einsatz und drehe. <b>Drei gleiche</b> Symbole auf einer Linie gewinnen. Zwei Kirschen ganz links reichen auch.',
   b:re(62,24,196,132,16,RO)+re(74,36,172,108,8,HE)+li('M131 36V144M189 36V144','#d8c9a8',3)+dia(102,54,.9)+kirsch(160,54,.85)+tx(218,62,'7',26,R)+kirsch(102,90,1)+kirsch(160,90,1)+kirsch(218,90,1)+li('M66 90H78M242 90H254',G,6)+tx(102,136,'7',26,R)+dia(160,128,.9)+kirsch(218,128,.85)},

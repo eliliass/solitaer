@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Doppelkopf – Spieleabend</title>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=11"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>
+.siege{white-space:nowrap;font-size:10px}.stand.doko .s1 em,.stand.doko .s1 b{color:inherit!important;opacity:1}.c.win .fa{box-shadow:0 0 0 3px var(--gold),0 0 30px 3px var(--gold)}
+.bh{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:600;opacity:.85;text-shadow:0 1px 6px #000a}
+.solos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.solos button{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 6px;font-size:15px;background:linear-gradient(#ffffff2e,#ffffff14)}
+.solos button small{font-weight:500;opacity:.75;font-size:12px}.solos .breit{grid-column:1/-1}.solos .su{margin:0;width:1em;height:1em}.solos .red{color:#ff7a8a!important}
+.pkt{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:10px 0 4px}.pkt i{font-style:normal;font-size:12.5px;font-weight:600;background:#fff1;border-radius:9px;padding:4px 8px;white-space:nowrap}.pkt i b{color:var(--gold);margin-left:4px}.pkt i.ab b{color:#ff97a3}
+.panel .stand.doko{margin-top:8px}.stand.doko div{display:grid;grid-template-columns:1fr 48px 52px;text-align:right;padding:6px 12px}.stand.doko span{text-align:left}.stand.doko em{font-style:normal;font-size:11px;font-weight:700;opacity:.7;margin-left:6px}.stand.doko .plus{color:#8fe3b4}.stand.doko .minus{color:#ff97a3}
+@media(min-width:700px) and (min-height:700px){.bh{font-size:17px}.stand.doko div{grid-template-columns:1fr 70px 76px}}
+</style><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=1"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=10"></script></head><body><div id="app"></div>
+<script src="ton.js?v=8"></script><script src="konto.js?v=19"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="doko-regeln.js?v=1"></script>
+<script>
+/* Doppelkopf: vier Spieler, zwei geheime Parteien. Wer eine Kreuz-Dame hat, ist Re */
+[0,1,2,3].forEach(function(s){for(var r=1;r<14;r++)CARD_FACES[s+'_'+(r+20)]=CARD_FACES[s+'_'+r]});
+var REF='#f3c545',KOF='#37b9b4';
+function hinweis(t){
+  var e=$('.bh');if(!t){if(e)e.remove();return}
+  if(!e){e=document.createElement('div');e.className='bh';$('#ui').appendChild(e)}
+  text(e,t);e.style.top=(T.cy-9)+'px';
+}
+function platz(rel){var dx=T.cw*.78,dy=T.ch*.5;return{x:T.cx+[0,dx,0,-dx][rel],y:T.cy+[dy,0,-dy,0][rel]}}
+function plus(n){return n>0?'+'+n:n<0?'−'+-n:'0'}
+/* darf ich wissen, wohin s gehört? */
+function bekannt(G,s,mine){return s===mine||G.offen[s]||freund(G,mine,s)!==null}
+var SPIEL={name:'Doppelkopf',kanal:'doko',pre:'dok_',teams:false,cfg:{target:8,neunen:true,zweite:false},
+  farbe:function(s){if(!view||!view.G)return FARBE[s];var G=view.G,m=view.seats.indexOf(me);return G.st==='vor'||!bekannt(G,s,m)?'#ffffff8c':istRe(G,s)?REF:KOF},
+  lobby:function(v,opt){return '<ul class="regeln"><li>Jede Karte gibt es doppelt. Wer eine <b>Kreuz-Dame</b> hat, spielt Re, die anderen beiden sind Kontra. Am Anfang weiß keiner, wer zusammengehört.</li><li><b>Trumpf</b> von oben: Herz-Zehn, alle Damen, alle Buben (je Kreuz, Pik, Herz, Karo), dann Karo Ass, Zehn, König, Neun. Sonst gilt Ass, Zehn, König, Neun.</li><li>Bedienen ist Pflicht. Von zwei gleichen Karten sticht die erste.</li><li><b>Augen:</b> Ass 11, Zehn 10, König 4, Dame 3, Bube 2. Re braucht 121 von 240, Kontra 120.</li><li><b>Hochzeit:</b> Du hast beide Kreuz-Damen. Wer in den ersten drei Stichen den ersten fremden holt, wird dein Partner. Sagst du nichts, spielst du heimlich allein.</li><li><b>Re</b> oder <b>Kontra</b> ansagen: 2 Punkte mehr für den Sieger. Danach geht keine 90, keine 60, keine 30, schwarz: je 1 mehr.</li><li><b>Extrapunkte:</b> Gegen die Alten, Fuchs gefangen (Karo-Ass des Gegners), Doppelkopf (Stich ab 40 Augen), Karlchen (Kreuz-Bube macht den letzten Stich).</li><li><b>Solo:</b> einer gegen drei, zählt für ihn dreifach, ohne Extrapunkte.</li></ul>'+
+    (isHost?'<label>Runden</label><div class="row">'+opt('target',4,'4')+opt('target',8,'8')+opt('target',12,'12')+'</div><label>Neunen</label><div class="row">'+opt('neunen',true,'Mit')+opt('neunen',false,'Ohne')+'</div><label>Zwei Herz-Zehnen im Stich</label><div class="row">'+opt('zweite',false,'Erste sticht')+opt('zweite',true,'Zweite sticht')+'</div>':'')},
+  plan:function(G){
+    if(G.phase!=='play')return;
+    if(G.st==='trick'){botT=setTimeout(function(){act(G,0,{t:'clear'});publish()},1700);return}
+    if(botDran(G))botZug(G,G.st==='vor'?(G.vor.length?800:4200):G.last&&G.last.t==='los'?2300:G.last&&G.last.t==='ansage'?1700:1050);
+  },
+  frisch:function(G){hinweis('');return G.st==='vor'&&!G.vor.length},
+  karten:function(G,mine){
+    var Z={},h=G.hands[mine],dran=G.st==='play'&&G.turn===mine&&!T.sent,ok=dran?legal(G,mine):[],b=G.st==='trick'?sieger(G,G.trick):null;
+    hinweis(G.st==='vor'?(G.turn===mine?'Spielst du normal mit?':'Wer spielt etwas Besonderes?'):G.st==='play'&&!G.trick.length&&!G.ntr?(G.turn===mine?'Du kommst raus':esc(nameOf(view,G.turn,mine))+' kommt raus'):'');
+    G.trick.forEach(function(x,i){var k=key(x.c),q=platz(relZu(x.p,mine)),w=b&&x===b;Z[k]={x:q.x+wob(k)*5,y:q.y,r:wob(k)*10,s:w?1.16:1.06,f:0,z:40+i,kl:w?'win':''}});
+    h.forEach(function(c,i){var z=platzHand(i,h.length),k=key(c);if(dran){if(ok.some(function(y){return gleich(y,c)})){z.kl+=' ok';if(ok.length<h.length)z.y-=T.ch*.08}else z.kl+=' dim'}Z[k]=z});
+    return Z;
+  },
+  her:function(k){var G=view.G,m=view.seats.indexOf(me),i;for(i=0;i<G.trick.length;i++)if(key(G.trick[i].c)===k&&G.trick[i].p!==m){var p=T.pos[relZu(G.trick[i].p,m)];return{x:p.x,y:p.y,s:.4,r:-70}}return{x:T.cx,y:T.cy,s:.9}},
+  hin:function(k){var G=view.G,m=view.seats.indexOf(me);if(k[0]==='d'||G.lastWinner===null)return{x:T.cx,y:T.cy,s:.4,R:.3};var p=T.pos[relZu(G.lastWinner,m)];return{x:p.x,y:p.y,s:.3}},
+  gueltig:function(){return false},
+  tipp:function(k,c){
+    var G=view.G,m=view.seats.indexOf(me),x=vonKey(k);if(!G.hands[m].some(function(y){return gleich(y,x)}))return;
+    if(G.st!=='play'||G.turn!==m){nein(c);return}
+    if(!legal(G,m).some(function(y){return gleich(y,x)})){nein(c);var a=art(G.spiel,G.trick[0].c);sage(a==='T'?'Du musst Trumpf bedienen':'Du musst '+NAMES[a]+' bedienen');return}
+    tu({t:'card',s:x.s,r:x.r});
+  },
+  sitz:function(G,s,mine){
+    var n=G.stiche[s],w=G.st==='vor'||!bekannt(G,s,mine);
+    return{t:G.st==='vor'?(s===G.dealer?'Geber':plus(G.total[s])+(Math.abs(G.total[s])===1?' Punkt':' Punkte')):n+(n===1?' Stich':' Stiche'),dran:G.st==='vor'?'Was spielst du?':'Du bist dran',marke:w?'':istRe(G,s)?'RE':'KONTRA'};
+  },
+  tafelText:function(G,mine){return '<b class="wir">'+plus(G.total[mine])+'</b><span>'+(Math.abs(G.total[mine])===1?'Punkt':'Punkte')+' · '+(G.spiel!=='normal'?SOLO[G.spiel]:G.hochzeit?'Hochzeit':Math.min(G.runden,(G.nr||0)+(G.phase==='end'?0:1))+'/'+G.runden)+'</span>'},
+  ansage:function(G,mine){
+    var n=naechsteAnsage(G,mine);if(!n)return[];
+    return[{id:'ansage',t:n.t+' ansagen',f:function(){
+      var re=istRe(G,mine),t=n.s?(n.s===4?'Die anderen machen keinen einzigen Stich.':'Die anderen bleiben unter '+GRENZE[n.s]+' Augen.')+' Klappt es, gibt es 1 Punkt mehr. Klappt es nicht, habt ihr verloren.':'Du sagst, dass deine Partei gewinnt. Der Sieger bekommt 2 Punkte mehr.'+(G.offen[mine]?'':' Alle sehen dann, dass du '+(re?'Re':'Kontra')+' bist.');
+      if(!openPanel('ansage'+n.s,'<h2>'+n.t+'</h2><p>'+t+'</p><div class="row"><button id="doch">Zurück</button><button class="go" id="sag">Ansagen</button></div>'))return;
+      on('doch',closePanel);on('sag',function(){tu({t:'ansage',s:n.s})});
+    }}];
+  },
+  knoepfe:function(G,mine){
+    if(G.st!=='vor')return this.ansage(G,mine);
+    var l=[{id:'solo',t:'Solo',f:function(){
+      if(!openPanel('solo','<h2>Welches Solo?</h2><p>Du spielst allein gegen alle drei.</p><div class="solos"><button data-w="dame">Damen<small>Trumpf</small></button><button data-w="bube">Buben<small>Trumpf</small></button>'+[3,0,1,2].map(function(s){return '<button data-w="f'+s+'" class="'+(isRed(s)?'red':'')+'">'+glyph(s)+'<span style="color:#fff">'+NAMES[s]+'</span></button>'}).join('')+'<button class="breit" data-w="ass">Fleischlos<small>ganz ohne Trumpf</small></button></div><div class="row"><button id="doch">Zurück</button></div>'))return;
+      T.pan.querySelectorAll('[data-w]').forEach(function(b){b.onclick=function(){tu({t:'vor',w:b.dataset.w})}});on('doch',closePanel);
+    }}];
+    if(G.hoch===mine)l.push({id:'still',t:'Heimlich allein',f:function(){tu({t:'vor',w:'gesund'})}},{id:'hz',t:'Hochzeit',kl:'go',f:function(){tu({t:'vor',w:'hochzeit'})}});
+    else l.push({id:'gesund',t:'Normal spielen',kl:'go',f:function(){tu({t:'vor',w:'gesund'})}});
+    return l;
+  },
+  nebenbei:function(G,mine){return G.st==='vor'?[]:this.ansage(G,mine)},
+  nachher:function(G,mine,v){
+    var l=G.last;if(!l)return;var rel=relZu(l.p,mine),S=T.S;
+    if(T.panel.indexOf('ansage')===0&&!naechsteAnsage(G,mine))closePanel();
+    if(l.t==='vor')Ton.spiel('ruf',{laut:.4});
+    else if(l.t==='los'){
+      var re=istRe(G,mine);
+      if(G.spiel!=='normal')wucht(SOLO[G.spiel].toUpperCase(),REF);else if(G.hochzeit)wucht('HOCHZEIT',REF);
+      later(G.spiel!=='normal'||G.hochzeit?1300:0,function(){sage(G.solist===mine?(G.hochzeit?'Der erste fremde Stich wird dein Partner':'Du spielst allein gegen alle'):re?'Du bist Re: Wer hat die andere Kreuz-Dame?':'Du bist Kontra')});
+    }
+    else if(l.t==='ansage'){wucht(l.w.toUpperCase()+'!',istRe(G,l.p)?REF:KOF);Ton.spiel('ruf',{laut:.7});puls(rel,istRe(G,l.p)?REF:KOF)}
+    else if(l.t==='card'){
+      if(rel)later(230,function(){Ton.spiel('karte',{laut:.8})});else Ton.spiel('karte',{laut:.6});
+      if(trumpf(G.spiel,l.c)===30){var q=platz(rel);later(260,function(){S.sparks(q.x,q.y,22,GOLD,460);kick(5)})}
+      if(l.zeigt)puls(rel,REF);
+    }
+    else if(l.t==='trick'){
+      var p=T.pos[rel],wir=freund(G,mine,l.p);if(wir)Ton.spiel('stich',{laut:.6});S.ring(p.x,p.y,18,64,wir?GOLD:TEAL,{lw:5,wait:.35});S.sparks(p.x,p.y,l.pt>29?26:12,wir?GOLD:TEAL,340,.35);
+      l.sagt.forEach(function(t,i){later(300+i*900,function(){if(t==='Doppelkopf!')wucht('DOPPELKOPF!',GOLD);else sage(t==='Partner gefunden'?(l.p===mine?'Du bist jetzt Re':esc(nameOf(v,l.p,mine))+' ist jetzt Re'):t)})});
+    }
+  },
+  ende:function(v,G,mine){
+    if(T.zeigt===G.round)return;T.zeigt=G.round;hinweis('');
+    var r=G.res,fertig=G.winner!==null,m=Math.max.apply(null,G.total),sieg=fertig&&G.total[mine]===m;
+    var o=[0,1,2,3];if(fertig)o.sort(function(a,b){return G.total[b]-G.total[a]});
+    var bekam=r.score[mine]>0;
+    later(T.fresh?0:1100,function(){tafel(G,{kl:'doko',
+      titel:fertig?(sieg?'Du hast gewonnen!':esc(nameOf(v,G.winner,mine))+' gewinnt'):(r.sieg?'Kontra':'Re')+' gewinnt',
+      unter:'Re '+r.augen[0]+' Augen, Kontra '+r.augen[1]+(r.allein?'<br>'+(G.spiel!=='normal'?SOLO[G.spiel]:'Allein gespielt')+': zählt für '+(G.re[0]===mine?'dich':esc(nameOf(v,G.re[0],mine)))+' dreifach':''),
+      zeilen:['<p class="pkt">'+r.zeilen.map(function(z){return '<i class="'+(z[1]<0?'ab':'')+'">'+z[0]+'<b>'+plus(z[1])+'</b></i>'}).join('')+'</p>'].concat(o.map(function(p){var s=r.score[p];return '<div class="'+((fertig?G.total[p]===m:p===mine)?'s1':'')+'"><span>'+esc(nameOf(v,p,mine))+'<em style="color:'+(istRe(G,p)?REF:KOF)+'">'+(istRe(G,p)?'Re':'Kontra')+'</em></span><b class="'+(s<0?'minus':'plus')+'">'+plus(s)+'</b><b>'+plus(G.total[p])+'</b></div>'})),
+      knopf:fertig?'Neues Spiel':'Nächste Runde',sieg:sieg,ton:fertig?(sieg?'sieg':'schade'):bekam?'frei':'',punkte:400,zaehlt:fertig})});
+  }};
+</script><script src="zahl.js?v=7"></script><script src="tisch.js?v=18"></script><script src="brett.js?v=7"></script><script src="team.js?v=24"></script></body></html>

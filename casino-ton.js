@@ -28,6 +28,7 @@ function regen(s,von,bis,n,laut){for(var i=0;i<n;i++)muenze(s,von+(bis-von)*(i+M
 
 var B={
   /* Chip auf den Tisch: Keramik */
+  cwuerfel:function(){var s=new Spur(.24);ton(s,0,1320,.7,.013);ton(s,0,2210,.45,.01);ton(s,.032,1160,.38,.013);ton(s,.07,1490,.2,.01);s.papier(0,.6,.006,3200,900);return s.ende(.42)},
   cchip:function(){var s=new Spur(.28);ton(s,0,2180,.7,.016);ton(s,0,3420,.5,.012);ton(s,.028,2460,.45,.02);ton(s,.028,3900,.25,.012);s.papier(0,.7,.004,7000,1500);return s.ende(.32)},
   cwahl:function(){var s=new Spur(.4);glocke(s,0,E6,.6,.06);glocke(s,.05,A6,.6,.09);return s.ende(.2)},
   /* Hebel: Ratsche und ein Aufschwung */
