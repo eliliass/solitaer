@@ -123,7 +123,9 @@ function bild(d,lebt){
 function gueltig(l){return Array.isArray(l)&&l.length===3&&l.every(function(d,i){return typeof d==='string'&&L.hasOwnProperty(d)&&l.indexOf(d)===i})}
 function lies(){try{var l=JSON.parse(localStorage.getItem(SCHLUESSEL)||'null');if(gueltig(l))return l}catch(e){}return STANDARD.slice()}
 var wahl=lies();
-function merke(){try{if(wahl.join()===STANDARD.join())localStorage.removeItem(SCHLUESSEL);else localStorage.setItem(SCHLUESSEL,JSON.stringify(wahl))}catch(e){}}
+function merke(){try{if(wahl.join()===STANDARD.join())localStorage.removeItem(SCHLUESSEL);else localStorage.setItem(SCHLUESSEL,JSON.stringify(wahl))}catch(e){}try{window.dispatchEvent(new Event('einst'))}catch(e){}}
+/* ein anderes Gerät hat andere Startspiele gewählt */
+window.addEventListener('mit',function(){var n=lies();if(n.join()===wahl.join())return;wahl=n;zeige();if(seite){plaetze();markiere()}var p=document.querySelector('#pblatt .pstn');if(p)p.textContent=Startwahl.namen()});
 function kacheln(){return document.querySelectorAll('#app>a')}
 function passe(b){
   /* lange Namen werden etwas kleiner statt abgeschnitten */

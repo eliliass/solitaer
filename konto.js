@@ -100,6 +100,65 @@ window.addEventListener('online',abgleich);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)abgleich()});
 setTimeout(abgleich,300);
 
+/* ---------- Startspiele, Rekorde und Einstellungen gehören zum Konto ----------
+   Der Schatten merkt, was zuletzt auf dem Server stand. Was davon abweicht, wurde hier geändert und geht hoch. Hat inzwischen
+   ein anderes Gerät geschrieben, wird erst zusammengeführt: Rekorde behalten den besseren Wert, sonst gilt die Änderung von hier.
+   Geholt wird nur auf der Startseite, die Spiele lesen ihre Werte beim Öffnen. */
+var MIT=/^(startspiele|sol_v2|rom_sort|konk_sort|skt_tipp|spd_wahl|gip_rekord|wrt_best|paa_best_\w+|auf_\w+|casino_(chip|ku_art|mi_m|ab_auto|en_w)|rt_\w+_(best_\w+|serie|tag|stufe))$/;
+var mitLaeuft=false,mitUhr=0,START=!!document.querySelector('#app .fan');
+function roh(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function mitLokal(){var o={},i,k;try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(MIT.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return o}
+function mitSchatten(){var s=json('mit_stand');return s&&s.d?s:{wer:'',ver:0,d:{}}}
+function besser(k,hier,dort,erst){
+  if(hier===null||hier===undefined)return erst?dort:hier;if(dort===null||dort===undefined)return erst&&dort===null?dort:hier;
+  try{
+    var a=JSON.parse(hier),b=JSON.parse(dort);
+    if(k==='sol_v2'){
+      var n=(+a.t||0)>=(+b.t||0)?a:b,x=a.stats||{},y=b.stats||{},s={};
+      ['games','wins','bestScore','bank'].forEach(function(f){s[f]=Math.max(+x[f]||0,+y[f]||0)});s.bestSecs=Math.min(+x.bestSecs||1e9,+y.bestSecs||1e9);if(s.bestSecs===1e9)s.bestSecs=0;
+      n.stats=Object.assign({},n.stats,s);return JSON.stringify(n);
+    }
+    if(/_(serie|tag)$/.test(k))return String(a.t)>String(b.t)||a.t===b.t&&(a.n||0)>=(b.n||0)?hier:dort;
+    if(/^(gip_rekord|wrt_best)$|^rt_(2048|roehren)_(best|stufe)/.test(k))return +a>=+b?hier:dort;
+    if(/^paa_best_|^rt_\w+_best_/.test(k))return +a<=+b?hier:dort;
+  }catch(e){}
+  return erst?dort:hier;
+}
+function mit(versuch){
+  clearTimeout(mitUhr);mitUhr=0;if(!ich||mitLaeuft)return;var wer=ich.name,S=mitSchatten(),L;
+  if(S.wer!==wer){
+    /* vorher war hier ein anderes Konto angemeldet: dessen Sachen gehören nicht in dieses */
+    if(S.wer)Object.keys(mitLokal()).forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
+    S={wer:wer,ver:0,d:{},erst:true};set('mit_stand',S);if(S.wer)sagMit();
+  }
+  L=mitLokal();var ziel=Object.assign({},S.d),anders=false;
+  Object.keys(S.d).forEach(function(k){if(!(k in L)&&S.d[k]!==null){ziel[k]=null;anders=true}});
+  Object.keys(L).forEach(function(k){if(S.d[k]!==L[k]){ziel[k]=L[k];anders=true}});
+  if(!START&&!anders)return;
+  mitLaeuft=true;
+  rpc('spiel_einst',{p_name:wer,p_token:ich.token,p_ver:S.erst?-1:S.ver,p_d:anders&&!S.erst?ziel:null}).then(function(r){
+    mitLaeuft=false;if(r.fehler||!ich||ich.name!==wer)return;
+    if(r.ok){set('mit_stand',{wer:wer,ver:r.ver,d:ziel});return}
+    if(!r.d)return;
+    if(!START)return;
+    var jetzt=mitLokal(),neu=[];
+    Object.keys(Object.assign({},r.d,jetzt)).forEach(function(k){
+      if(!MIT.test(k))return;var h=k in jetzt?jetzt[k]:null,da=k in r.d,d=da?r.d[k]:null,b=k in S.d?S.d[k]:null;
+      if(h===d||!da&&b===null)return;
+      var z=!S.erst&&h===b?d:besser(k,h,d,S.erst);if(z===h)return;
+      try{if(z===null||z===undefined)localStorage.removeItem(k);else localStorage.setItem(k,z);neu.push(k)}catch(e){}
+    });
+    set('mit_stand',{wer:wer,ver:r.ver,d:r.d});if(neu.length)sagMit();
+    if((versuch||0)<4)mit((versuch||0)+1);
+  }).catch(function(){mitLaeuft=false});
+}
+function sagMit(){try{window.dispatchEvent(new Event('mit'))}catch(e){}}
+function mitBald(){clearTimeout(mitUhr);mitUhr=setTimeout(mit,500)}
+window.addEventListener('einst',mitBald);window.addEventListener('online',function(){mit()});
+window.addEventListener('pageshow',function(e){if(e.persisted)mit()});window.addEventListener('pagehide',function(){mit()});
+document.addEventListener('visibilitychange',function(){mit()});
+if(START)setTimeout(mit,350);
+
 /* ---------- Benachrichtigungen bei Einladungen ---------- */
 var FN='https://vunklfxqbhqsrdhwxoam.supabase.co/functions/v1/spiel-push';
 var kannPush='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
@@ -270,7 +329,7 @@ function profil(){
       '<button class="gold" id="fein">Ins Team einladen</button><div class="gruppe"><button class="zeile rot mitte" id="fweg">Freund entfernen</button></div><p class="hinw" id="fh"></p></section></div>';
   }
   /* Startspiele aussuchen (startwahl.js), auch ohne Konto erreichbar */
-  function startZeile(){return window.Startwahl?'<button class="zeile" id="pstart">Startspiele<span style="margin-left:auto;font-weight:500;opacity:.6;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+Startwahl.namen()+'</span>'+PFEIL+'</button>':''}
+  function startZeile(){return window.Startwahl?'<button class="zeile" id="pstart">Startspiele<span style="margin-left:auto;font-weight:500;opacity:.6;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" class="pstn">'+Startwahl.namen()+'</span>'+PFEIL+'</button>':''}
   function anmeldeHtml(){
     return '<div><section class="ps"><h3>Dein Profil</h3><p class="sub">Sammle Punkte und lade Freunde direkt ein.</p><div class="wahlk" id="pwahl" role="tablist"><u></u><button role="tab" aria-selected="true" data-n="0">Anmelden</button><button role="tab" aria-selected="false" data-n="1">Neues Konto</button></div>'+
       '<div class="gruppe"><label class="zeile"><span>Name</span><input type="text" id="pname" maxlength="12" autocomplete="username" autocapitalize="off" autocorrect="off" enterkeyhint="next"></label><label class="zeile"><span>PIN</span><input id="ppin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="4 bis 6 Ziffern"></label></div><p class="hinw" id="pf"></p><button class="gold" id="pin">Anmelden</button>'+(window.Startwahl?'<div class="titel">Einstellungen</div><div class="gruppe">'+startZeile()+'</div>':'')+'</section></div>';
@@ -292,7 +351,7 @@ function profil(){
         rpc('spiel_konto',{p_name:el('pname').value,p_pin:el('ppin').value,p_neu:neuesKonto}).then(function(r){
           kn.disabled=false;if(r.fehler){pf(r.fehler);return}
           ich=r;set('konto',r);try{localStorage.setItem('sol_nick',r.name)}catch(e){}
-          neu();zu();senden();bildHolen();abgleich();if(window.Kasse)Kasse.abgleich();
+          neu();zu();senden();bildHolen();abgleich();if(window.Kasse)Kasse.abgleich();mit();
         }).catch(function(){kn.disabled=false;pf('Keine Verbindung')});
       };
       return;
@@ -408,7 +467,7 @@ function profil(){
       });
     };
     pushKnopf(el('ppush'),el('pph'));rang();
-    function raus(weg){if(!weg&&window.Kasse)Kasse.abgleich();hochladen();pushAus();set('thema_offen',null);uebernimm(JSON.parse(STD_THEMA));ich=null;set('konto',null);set('konto_offen',null);if(weg&&window.Kasse)Kasse.behalte();neu();zu();sagAllen()}
+    function raus(weg){if(!weg){if(window.Kasse)Kasse.abgleich();mit()}hochladen();pushAus();set('thema_offen',null);uebernimm(JSON.parse(STD_THEMA));ich=null;set('konto',null);set('konto_offen',null);if(weg){set('mit_stand',null);if(window.Kasse)Kasse.behalte()}neu();zu();sagAllen()}
     el('pab').onclick=function(){raus()};
     el('pweg').onclick=function(){
       var k=this;if(!k.dataset.j){k.dataset.j=1;k.textContent='Wirklich? Alle Punkte sind dann weg';setTimeout(function(){delete k.dataset.j;k.textContent='Konto löschen'},4000);return}
