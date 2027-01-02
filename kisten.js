@@ -62,6 +62,6 @@ R.level({id:'kisten',name:'Kistenschieber',satz:'Schieb jede Kiste auf ein Ziel.
   male:function(st,p){KI.forEach(function(g,i){g.style.transform=ort(st.k[i]);g.classList.toggle('da',p.ziel.indexOf(st.k[i])>=0)});mann.style.transform=ort(st.s)},
   fertig:function(p,st){return st.k.every(function(x){return p.ziel.indexOf(x)>=0})},
   info:function(st,p,S){return[['Kisten',st.k.filter(function(x){return p.ziel.indexOf(x)>=0}).length+'/'+st.k.length],['Schübe',S.z]]},werte:function(st,p,S){return[['Schübe',S.z]]},
-  tipp:function(p,st){clearInterval(lauf);R.sage('Ich denke nach …');setTimeout(function(){var l=K.loese(p,st.s,st.k,500000);if(!l){R.sage('Von hier geht es nicht mehr auf. Geh zurück',true);return}var m=l[0];R.sage('So geht es weiter');geh(weg(K.wege(p,st.s,st.k),m[0]-m[1]),function(){var e=m[1];schritt(Math.abs(e)===1?e:0,Math.abs(e)===1?0:e/p.b)})},60)}
+  tipp:function(p,st){clearInterval(lauf);R.sage('Ich denke nach …');setTimeout(function(){if(G.p!==p||!G.darf())return;var l=K.loese(p,st.s,st.k,500000);if(!l){R.sage('Von hier geht es nicht mehr auf. Geh zurück',true);return}var m=l[0];R.sage('So geht es weiter');geh(weg(K.wege(p,st.s,st.k),m[0]-m[1]),function(){var e=m[1];schritt(Math.abs(e)===1?e:0,Math.abs(e)===1?0:e/p.b)})},60)}
 });
 })();

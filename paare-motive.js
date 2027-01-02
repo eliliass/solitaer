@@ -72,6 +72,12 @@ var MOTIVE=(function(){
   /* 38 Picknickkorb */ {n:'Picknickkorb',svg:schatten(89,42,6)+p('M4 84L30 70H86L96 84L70 94H20Z',g('rot'))+s('M18 77H90M10 82H94M40 70L30 94M60 70L56 94M76 70L80 90','#fff',2,' opacity=".55"')+s('M28 46Q30 12 50 12Q70 12 72 46',g('holz'),6)+r(58,24,9,28,4.500,g('teig'),' transform="rotate(24 62 38)"')+c(36,42,9,g('rot'))+c(48,40,9,g('gruen'))+s('M36 33q1-4 4-5M48 31q1-4 4-5','#5d3415',2)+p('M20 46H80L72 82H28Z',g('holz'))+r(17,43,66,8,4,g('teig'))+s('M25 58H75M27 68H73M29 76H71','#ffdf9a',2,' opacity=".7"')+s('M36 52L40 80M50 52V80M64 52L60 80','#5d3415',2.400)},
   /* 39 Sternbrücke */ {n:'Sternbrücke',svg:p('M50 4l4 10l11 1l-8.500 7l3 10.500L50 27l-9.500 5.500l3-10.500L35 15l11-1Z',g('gold'))+s('M10 62Q50 16 90 62',g('blau'),7)+[22,32,42,50,58,68,78].map(function(x){var y=62-46*(1-Math.pow((x-50)/40,2))*.99+3;return s('M'+x+' '+Math.min(62,y).toFixed(1)+'V62','#2f5a78',1.800)}).join('')+r(2,61,96,7,2,g('stein'))+r(8,68,9,16,1,g('stein'))+r(83,68,9,16,1,g('stein'))+s('M4 58H96','#4c5a6a',1.400)+wellen(78)+c(12,46,7,g('gruen'))+c(88,46,7,g('gruen'))}
   ];
-  return{DEFS:DEFS,M:M,bild:function(i){return '<svg viewBox="0 0 100 100" aria-hidden="true">'+M[i].svg+'</svg>'},ABEND:20};
+  /* Jedes Motiv als ein fertiges Bild: sonst lägen über tausend Zeichenteile auf dem Tisch, die nach jedem Zug neu gerechnet werden */
+  var B={};
+  function bild(i){
+    if(!B[i])B[i]='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 100 100" font-family="-apple-system,system-ui,sans-serif">'+DEFS.replace(/^<svg[^>]*>|<\/svg>$/g,'')+M[i].svg+'</svg>').replace(/'/g,'%27');
+    return'<img src="'+B[i]+'" alt="" draggable="false">';
+  }
+  return{DEFS:DEFS,M:M,bild:bild,ABEND:20};
 })();
 if(typeof module!=='undefined')module.exports=MOTIVE;

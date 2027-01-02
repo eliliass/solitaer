@@ -35,7 +35,7 @@ function merke(pre,neu){var g=lies('auf_'+pre)||{},k;for(k in neu)g[k]=neu[k];g.
 var SYMBOL='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-4 3.4-6 7-6s6.4 2 7 6"/></svg>';
 if(typeof document!=='undefined'&&document.head)document.head.insertAdjacentHTML('beforeend','<style>'+
 '@media(max-width:345px){.top{gap:5px}.top .pill{padding-left:9px!important;padding-right:9px!important;font-size:13px}}'+
-'.auftakt .amehr.breit{position:sticky;bottom:2px;z-index:3;background:var(--blatt-hoch,#2a0a12)!important}.auftakt .amehr.breit::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:20px;pointer-events:none;background:linear-gradient(#0000,var(--tisch,#581a28))}'+
+'.auftakt button.amehr.amehr.breit{position:sticky;bottom:0;z-index:3;background:var(--blatt-hoch,#2a0a12)!important;box-shadow:inset 0 0 0 1.5px #ffffff40,0 14px 0 var(--tisch,#581a28)!important}.auftakt .amehr.breit::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:20px;pointer-events:none;background:linear-gradient(#0000,var(--tisch,#581a28))}'+
 '.zknopf{display:inline-flex;align-items:center;gap:4px;font:700 13px -apple-system,system-ui,sans-serif}.zknopf svg{width:17px;height:17px}'+
 '.zreihe{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.zreihe button{width:auto!important;min-width:44px;padding:10px 12px!important}'+
 '.zreihe button.on{box-shadow:inset 0 0 0 2px var(--akzent,#f3c545)}.zreihe button:disabled{opacity:.3}'+
@@ -75,8 +75,12 @@ function sitzHtml(l){
 /* Erklärung mit Bildern aus lernen.js, lädt erst beim Antippen */
 function lernen(f){
   if(window.Lernen){f();return}
-  var s=document.createElement('script');s.src='lernen.js?v=7';s.onload=f;document.head.appendChild(s);
+  var s=document.createElement('script');s.src='lernen.js?v=8';s.onload=f;document.head.appendChild(s);
 }
+/* Fragezeichen in der laufenden Partie: dieselbe Erklärung wie in der Lobby */
+var regeln=null;
+function frage(){return'<button class="pill zfrage" aria-label="So geht’s">?</button>'}
+if(typeof document!=='undefined')document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.zfrage'))lernen(function(){if(regeln)Lernen.merke(regeln.l,regeln.t);Lernen.zeige()})});
 /* ---------- Auftakt ----------
    Startbildschirm eines Spiels: oben groß sein Menübild mit dem Namen, unten fest die Knöpfe, dazwischen die Einstellungen.
    Passen sie nicht alle hin, wandert der Rest hinter „Mehr Einstellungen“. Bilder: auftakt/NAME.webp */
@@ -113,7 +117,11 @@ function passt2(){
     /* Gruppen: je eine Überschrift mit allem, was bis zur nächsten dazugehört */
     var g=[],kn;[].forEach.call(wahl.children,function(e){if(e.classList.contains('amehr'))return;if(e.tagName==='LABEL'||!g.length)g.push([]);g[g.length-1].push(e)});
     kn=knopf('Mehr Einstellungen',wahl,um(true));kn.classList.add('breit');
-    for(var i=g.length-1;i>0&&voll();i--)g[i].forEach(function(e){e.classList.add('aweg')});
+    /* einmal messen und ausrechnen, wie viele weg müssen. Danach nur noch nachprüfen */
+    var oben=g.map(function(l){return l[0].offsetTop}).concat(kn.offsetTop),zuViel=r.scrollHeight-r.clientHeight-2,i=g.length-1,weg=[];
+    for(;i>0&&zuViel>0;i--){zuViel-=oben[i+1]-oben[i];weg=weg.concat(g[i])}
+    weg.forEach(function(e){e.classList.add('aweg')});
+    for(;i>0&&voll();i--)g[i].forEach(function(e){e.classList.add('aweg')});
   }
   rand();
 }
@@ -122,6 +130,7 @@ function regelnKnopf(box,titel){
   var h=box&&box.querySelector('h1');if(!h)return;
   var ul=box.querySelector('ul.regeln'),punkte=null,neu=false;
   if(ul){punkte=[].map.call(ul.children,function(li){return li.innerHTML});ul.remove()}
+  regeln={l:punkte,t:titel};
   try{neu=!localStorage.getItem('gelernt_'+location.pathname.split('/').pop().replace('.html',''))}catch(e){}
   var k=document.createElement('button');k.type='button';k.className='zregel'+(neu?' neu':'');k.innerHTML='<i>?</i>'+(neu?'Neu hier? So geht’s':'So geht’s');
   h.parentNode.insertBefore(k,h.nextSibling);
@@ -130,6 +139,7 @@ function regelnKnopf(box,titel){
 }
 if(typeof document!=='undefined'&&document.head)document.head.insertAdjacentHTML('beforeend','<style>'+
 '.lobby h1{margin-bottom:0}'+
+'.top .pill.zfrage{min-width:36px;padding-left:0;padding-right:0;justify-content:center;text-align:center;font-weight:800}'+
 '.zsitze{display:flex;justify-content:center;gap:8px;margin:18px 0 6px}'+
 '.lobby .zs{flex:1;min-width:0;max-width:104px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 10px;margin:0;border:0;border-radius:18px;background:#0003;color:#fff;font:inherit;box-shadow:none}'+
 '.zs i{position:relative;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:700 22px/1 -apple-system,system-ui,sans-serif;font-style:normal;background:#0005;box-shadow:inset 0 0 0 2px var(--t)}'+
@@ -158,6 +168,6 @@ if(typeof document!=='undefined'&&document.head)document.head.insertAdjacentHTML
 '@media(min-width:700px) and (min-height:700px){.lobby.auftakt{width:420px}}'+
 '@media(orientation:landscape) and (max-height:520px){.lobby.auftakt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:minmax(0,1fr) auto;gap:0 14px;width:min(780px,100%);height:100%}.auftakt .aheld{grid-area:1/1;max-height:none;min-height:0}.auftakt .aroll{grid-area:1/2/3/3}.auftakt .afuss{grid-area:2/1}.auftakt .afuss>p{display:none}}'+
 '</style>');
-return{sitzHtml:sitzHtml,regelnKnopf:regelnKnopf,lernen:lernen,SPIELE:SPIELE,STUFEN:STUFEN,SYMBOL:SYMBOL,wahl:wahl,waehle:waehle,passt:passt,stand:stand,merke:merke,blattHtml:blattHtml,blattBinde:blattBinde,klemme:klemme};
+return{frage:frage,sitzHtml:sitzHtml,regelnKnopf:regelnKnopf,lernen:lernen,SPIELE:SPIELE,STUFEN:STUFEN,SYMBOL:SYMBOL,wahl:wahl,waehle:waehle,passt:passt,stand:stand,merke:merke,blattHtml:blattHtml,blattBinde:blattBinde,klemme:klemme};
 })();
 if(typeof module!=='undefined')module.exports=Zahl;

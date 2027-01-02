@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Wellenlänge – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="party.css?v=5"><link rel="stylesheet" href="welle.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=14"></script></head><body><div id="app"></div>
-<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="welle-worte.js?v=1"></script><script src="welle-regeln.js?v=1"></script>
+<link rel="stylesheet" href="tisch.css?v=12"><link rel="stylesheet" href="party.css?v=6"><link rel="stylesheet" href="welle.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="weich.css?v=6"><script src="weich.js?v=15"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="welle-worte.js?v=1"></script><script src="welle-regeln.js?v=1"></script>
 <script>
 /* Wellenlänge: einer kennt das Ziel auf der Skala und gibt einen Hinweis, die anderen stellen den Zeiger */
 var POLE=[['#5fd3ff','#ff8a5c'],['#7ef0b0','#c79bff'],['#ffd35c','#ff7fb0'],['#8fb4ff','#ffe07a'],['#ff9d8a','#73e6dd'],['#b6ea6a','#ff8fd0']],stelle=50,gesendet=null,offenN=null;
@@ -88,7 +88,7 @@ var SPIEL={name:'Wellenlänge',kanal:'welle',pre:'wl_',min:1,cfg:{mal:2,karten:7
     if(p==='raten'){
       if(k.classList.contains('frei'))zeiger(k,G);
       on('ab',abgeben);
-      var u=s.querySelector('.uhr i'),r=Math.max(0,frist-Date.now());if(frist&&u&&u.animate)u.animate([{transform:'scaleX('+Math.min(1,r/(G.sek*1000))+')'},{transform:'scaleX(0)',background:'#ff5a6c'}],{duration:Math.max(1,r),fill:'both'});
+      var u=s.querySelector('.uhr i'),r=Math.max(0,frist-Date.now());if(frist&&u&&u.animate)zeitleiste(u,Math.min(1,r/(G.sek*1000)),r,true);
       if(frist&&k.classList.contains('frei'))later(Math.max(0,r-1200),abgeben);if(!spaet)Ton.spiel('start',{laut:.5});
     }
     if(p==='loesung')this.aufdecken(G,s,k,spaet);
@@ -133,4 +133,4 @@ function zeiger(k,G){
   ['pointerup','pointercancel'].forEach(function(t){svg.addEventListener(t,function(e){if(e.pointerId===id)id=null})});
 }
 document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT'||!darf())return;var d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){stelle=Math.max(0,Math.min(100,stelle+d));var n=$('.szene:not(.geht) .nadel');if(n)dreh(n,stelle);e.preventDefault()}else if(e.key==='Enter')abgeben()});
-</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=14"></script><script src="party.js?v=10"></script><script src="team.js?v=25"></script><script>los()</script></body></html>
+</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=15"></script><script src="party.js?v=11"></script><script src="team.js?v=26"></script><script>los()</script></body></html>

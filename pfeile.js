@@ -29,7 +29,7 @@ function rutsch(k,weite,ms,zur){var a=G.p.P[k],g=PF[k],L=(a.w.length-1)*Z;if(R.R
   g.querySelector('.kw').animate(zur?[{transform:kopf(a,0)},{transform:kopf(a,weite)},{transform:kopf(a,0)}]:[{transform:kopf(a,0)},{transform:kopf(a,weite)}],{duration:ms,easing:zur?'ease-in-out':'cubic-bezier(.5,0,.9,.6)',fill:zur?'none':'forwards'})}
 function zeichne(k){var a=G.p.P[k],c=F[k%F.length];PF[k].innerHTML='<path class="tr" d="'+weg(a)+'" fill="none" stroke="#fff" stroke-opacity="0" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><path class="li" d="'+weg(a)+'" fill="none" stroke="'+c+'" stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round"/><g class="kw" style="transform:'+kopf(a,0)+'"><path class="ko" d="M-3.500 -7.500L8.500 0L-3.500 7.500Z" fill="'+c+'" stroke="'+c+'" stroke-width="2" stroke-linejoin="round"/></g>'}
 function los(k){var p=G.p,st=G.st,f=X.frei(p,st.da,k);
-  if(f[0]<0){Ton.spiel('zisch',{laut:.35});var a=p.P[k];rutsch(k,(f[1]+1)*Z+a.w.length*Z,260+a.w.length*25+f[1]*14);PF[k].raus=true;setTimeout(function(){PF[k].raus=false;PF[k].classList.add('weg')},240+a.w.length*25+f[1]*14);G.zug(function(s){s.da[k]=0});return}
+  if(f[0]<0){Ton.spiel('zisch',{laut:.35});var a=p.P[k];rutsch(k,(f[1]+1)*Z+a.w.length*Z,260+a.w.length*25+f[1]*14);var ge=PF[k];ge.raus=true;setTimeout(function(){if(ge.raus){ge.raus=false;ge.classList.add('weg')}},240+a.w.length*25+f[1]*14);G.zug(function(s){s.da[k]=0});return}
   Ton.spiel('schade',{laut:.5});R.brumm(40);rutsch(k,f[1]*Z+5,260,true);var g=PF[k],h=PF[f[0]];g.classList.add('rot');R.bewege(h,[{transform:'none'},{transform:'translate('+D[p.P[k].d][0]*3+'px,'+D[p.P[k].d][1]*3+'px)'},{transform:'none'}],200,{delay:110});setTimeout(function(){g.classList.remove('rot')},650);
   st.h--;G.S.z++;G.knoepfe();G.sicher();if(!st.h)G.aus('Keine Herzen mehr','Schau vor dem Antippen, ob die Bahn bis zum Rand frei ist.')}
 R.level({id:'pfeile',name:'Pfeilflucht',satz:'Tippe die Pfeile in der richtigen Reihenfolge an. Jeder braucht freie Bahn bis zum Rand.',
@@ -42,6 +42,6 @@ R.level({id:'pfeile',name:'Pfeilflucht',satz:'Tippe die Pfeile in der richtigen 
   male:function(st){PF.forEach(function(g,k){var w=!st.da[k];g.setAttribute('class','pf'+(w&&!(g.raus&&!R.RM)?' weg':''))})},
   fertig:function(p,st){return st.da.every(function(v){return!v})},
   info:function(st,p){var h='';for(var i=0;i<3;i++)h+='<svg class="'+(i<st.h?'':'leer')+'" viewBox="0 0 100 100"><path d="M50 94C20 68 4 50 4 31C4 16 16 6 29 6C39 6 47 12 50 21C53 12 61 6 71 6C84 6 96 16 96 31C96 50 80 68 50 94Z"/></svg>';return[['Pfeile',st.da.filter(Boolean).length],['','<i class="pherz">'+h+'</i>']]},werte:function(st){return[['Herzen übrig',st.h]]},
-  tipp:function(p,st){for(var k=0;k<st.da.length;k++)if(st.da[k]&&X.frei(p,st.da,k)[0]<0){R.sage('Dieser hat freie Bahn');var g=PF[k];G.busy=true;R.bewege(g,[{opacity:1},{opacity:.2},{opacity:1},{opacity:.2},{opacity:1}],700);setTimeout(function(){G.busy=false;if(G.darf())los(k)},700);return}}
+  tipp:function(p,st){for(var k=0;k<st.da.length;k++)if(st.da[k]&&X.frei(p,st.da,k)[0]<0){R.sage('Dieser hat freie Bahn');var g=PF[k];G.busy=true;R.bewege(g,[{opacity:1},{opacity:.2},{opacity:1},{opacity:.2},{opacity:1}],700);setTimeout(function(){if(G.p!==p)return;G.busy=false;if(G.darf())los(k)},700);return}}
 });
 })();

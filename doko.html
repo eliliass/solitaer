@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Doppelkopf – Spieleabend</title>
-<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=11"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=12"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>
 .siege{white-space:nowrap;font-size:10px}.stand.doko .s1 em,.stand.doko .s1 b{color:inherit!important;opacity:1}.c.win .fa{box-shadow:0 0 0 3px var(--gold),0 0 30px 3px var(--gold)}
 .bh{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:600;opacity:.85;text-shadow:0 1px 6px #000a}
 .solos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.solos button{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 6px;font-size:15px;background:linear-gradient(#ffffff2e,#ffffff14)}
@@ -12,8 +12,8 @@
 .panel .stand.doko{margin-top:8px}.stand.doko div{display:grid;grid-template-columns:1fr 48px 52px;text-align:right;padding:6px 12px}.stand.doko span{text-align:left}.stand.doko em{font-style:normal;font-size:11px;font-weight:700;opacity:.7;margin-left:6px}.stand.doko .plus{color:#8fe3b4}.stand.doko .minus{color:#ff97a3}
 @media(min-width:700px) and (min-height:700px){.bh{font-size:17px}.stand.doko div{grid-template-columns:1fr 70px 76px}}
 </style><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=5"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=14"></script></head><body><div id="app"></div>
-<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="doko-regeln.js?v=1"></script>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=6"><script src="weich.js?v=15"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="doko-regeln.js?v=1"></script>
 <script>
 /* Doppelkopf: vier Spieler, zwei geheime Parteien. Wer eine Kreuz-Dame hat, ist Re */
 [0,1,2,3].forEach(function(s){for(var r=1;r<14;r++)CARD_FACES[s+'_'+(r+20)]=CARD_FACES[s+'_'+r]});
@@ -108,4 +108,4 @@ var SPIEL={name:'Doppelkopf',kanal:'doko',pre:'dok_',teams:false,cfg:{target:8,n
       zeilen:['<p class="pkt">'+r.zeilen.map(function(z){return '<i class="'+(z[1]<0?'ab':'')+'">'+z[0]+'<b>'+plus(z[1])+'</b></i>'}).join('')+'</p>'].concat(o.map(function(p){var s=r.score[p];return '<div class="'+((fertig?G.total[p]===m:p===mine)?'s1':'')+'"><span>'+esc(nameOf(v,p,mine))+'<em style="color:'+(istRe(G,p)?REF:KOF)+'">'+(istRe(G,p)?'Re':'Kontra')+'</em></span><b class="'+(s<0?'minus':'plus')+'">'+plus(s)+'</b><b>'+plus(G.total[p])+'</b></div>'})),
       knopf:fertig?'Neues Spiel':'Nächste Runde',sieg:sieg,ton:fertig?(sieg?'sieg':'schade'):bekam?'frei':'',punkte:400,zaehlt:fertig})});
   }};
-</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=14"></script><script src="tisch.js?v=20"></script><script src="brett.js?v=8"></script><script src="team.js?v=25"></script></body></html>
+</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=15"></script><script src="tisch.js?v=21"></script><script src="brett.js?v=9"></script><script src="team.js?v=26"></script></body></html>

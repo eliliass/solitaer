@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Domino – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=11"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><link rel="stylesheet" href="domino.css?v=1"><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=5"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=14"></script></head><body><div id="app"></div>
-<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=14"></script><script src="domino-regeln.js?v=2"></script>
+<link rel="stylesheet" href="tisch.css?v=12"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><link rel="stylesheet" href="domino.css?v=1"><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=6"><script src="weich.js?v=15"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=15"></script><script src="domino-regeln.js?v=2"></script>
 <script>
 /* Domino: die Kette liegt in Schlangenlinien und wird immer so verkleinert, dass sie ganz zu sehen ist. */
 /* wer mitspielt, hängt davon ab, wer gerade am Tisch sitzt */
@@ -34,7 +34,7 @@ var SPIEL={name:'Domino',kanal:'domino',pre:'dom_',teams:false,cfg:{n:2,zieh:tru
     if(G.phase!=='play')return;var id=H.seats[G.turn];if(id&&present(id))return;
     botT=setTimeout(function(){act(G,G.turn,botAct(G,G.turn));publish()},G.last&&G.last.t==='zieh'?650:G.kette.length?1250:1900);
   }};
-</script><script src="tisch.js?v=20"></script>
+</script><script src="tisch.js?v=21"></script>
 <script>
 var U=40;/* Kantenlänge eines halben Steins auf dem Brett, bevor verkleinert wird */
 var PUNKTE=[[],[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
@@ -82,7 +82,7 @@ function breite2(W,Hh){
 function gross(){return app.clientWidth>=700&&app.clientHeight>=700}
 function bauen(){
   app.className='';
-  app.innerHTML='<div class="top"><a class="pill" href="index.html" aria-label="Alle Spiele">‹</a><div class="pill badge"></div><span class="luft"></span><button class="pill zknopf" id="zahl" aria-label="Mitspieler">'+Zahl.SYMBOL+'<span></span></button>'+leaveBtn()+'</div>'+
+  app.innerHTML='<div class="top"><a class="pill" href="index.html" aria-label="Alle Spiele">‹</a><div class="pill badge"></div><span class="luft"></span><button class="pill zknopf" id="zahl" aria-label="Mitspieler">'+Zahl.SYMBOL+'<span></span></button>'+Zahl.frage()+leaveBtn()+'</div>'+
     '<div class="gegner"></div><div class="table"><div class="kette"></div></div><div class="lage" aria-live="polite"></div>'+
     '<div class="ich"><div class="wer"><div class="av"><span></span></div><div><b>&nbsp;</b><small>&nbsp;</small></div></div><div class="tun"></div></div>'+
     '<div class="handr"><div class="hand"></div></div><div id="layer"></div><canvas id="fx"></canvas><div id="ui"></div>';
@@ -252,7 +252,7 @@ function render(){
   var mit=G.aktiv.indexOf(m)>=0,dran=mit&&G.phase==='play'&&G.turn===m&&!T.sent;
   if(T.wahl&&(!dran||!G.hands[m].some(function(s){return skey(s)===T.wahl})||seiten(G,T.wahl.split('-').map(Number)).length<2))T.wahl=null;
   var neuEv=!T.fresh&&T.ev!==G.id;T.ev=G.id;
-  text($('.badge'),'Runde '+G.round+' · bis '+G.o.target);text($('#zahl span'),String(v.seats.filter(Boolean).length));
+  text($('.badge'),'Runde '+G.round+(innerWidth<351?'':' · bis '+G.o.target));text($('#zahl span'),String(v.seats.filter(Boolean).length));
   leute(v,G,m);
   var ich=$('.ich .wer');ich.style.setProperty('--t',FARBE[m]);ich.classList.toggle('turn',dran);gesicht(ich,v,m,m);
   text(ich.querySelector('b'),'Du');text(ich.querySelector('small'),G.punkte[m]+(G.punkte[m]===1?' Punkt':' Punkte'));
@@ -272,4 +272,4 @@ function render(){
   T.fresh=false;
 }
 window.addEventListener('resize',function(){if(!T)return;messen();if(view&&view.G){T.fresh=true;render();if(T.pan)T.pan.style.top=T.cy+'px'}});
-</script><script src="team.js?v=25"></script><script>los()</script></body></html>
+</script><script src="team.js?v=26"></script><script>los()</script></body></html>

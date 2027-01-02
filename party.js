@@ -210,7 +210,7 @@ function halten(el,f){
   el.addEventListener('pointerdown',auf);el.addEventListener('keydown',auf);['pointerup','pointercancel','keyup','blur','contextmenu'].forEach(function(n){el.addEventListener(n,function(e){if(n==='contextmenu')e.preventDefault();else zu()})});
 }
 /* ---------- Vorraum ---------- */
-var warDa=null;
+var warDa=null,lobbyAlt='';
 function opt(k,val,t){return '<button data-k="'+k+'" data-v="'+val+'" class="'+(String(view.cfg[k])===String(val)?'on':'')+'">'+t+'</button>'}
 function lobbyBauen(){
   if(T){T.timers.forEach(clearTimeout);T.S.clear();T=null}
@@ -218,11 +218,15 @@ function lobbyBauen(){
   app.querySelectorAll('[data-k]').forEach(function(b){war[b.dataset.k+b.dataset.v]=b.classList.contains('on')});
   var auf=SPIEL.sofort&&isHost&&v,o=auf?{pre:SPIEL.pre,sitze:SPIEL.sitze,fern:fern().length,extra:SPIEL.optionen?SPIEL.optionen(v):''}:null;
   var leute='';if(auf){leute=Zahl.sitzHtml(aufSitze())+Zahl.blattHtml(o)}else if(v){leute='<div class="leute">'+da.map(function(i){var n=warDa&&warDa.indexOf(i)<0;if(n)neuer=true;return kopf(i,{kl:(n?'neu ':'')+(v.weg[i]?'weg':'')})}).join('');for(var f=0;f<Math.max(fehlt,da.length<MAX?1:0);f++)leute+='<button class="kopf frei" aria-label="Freund einladen"><div class="av">+</div><b>Einladen</b></button>';leute+='</div>'}
-  app.className=warDa?'':'fresh';if(v)warDa=da.slice();
-  app.innerHTML='<div class="top"><a class="pill" href="index.html">‹ Spiele</a><span class="luft"></span>'+leaveBtn()+'</div><div class="lobby"><h1>'+SPIEL.name+'</h1><div>'+(!online?'':live?(v?'':'Warte auf den Gastgeber …'):'Verbinde …')+'</div>'+
+  var html='<div class="top"><a class="pill" href="index.html">‹ Spiele</a><span class="luft"></span>'+leaveBtn()+'</div><div class="lobby"><h1>'+SPIEL.name+'</h1><div>'+(!online?'':live?(v?'':'Warte auf den Gastgeber …'):'Verbinde …')+'</div>'+
     leute+(v&&!auf?'<div class="zwahl">'+SPIEL.lobby(v,isHost)+'</div>':'')+
     '<div class="row"><button id="inv">Freunde einladen</button>'+(isHost?'<button class="go" id="start"'+(fehlt?' disabled':'')+'>Los geht’s</button>':'')+'</div>'+
     '<p style="font-size:12px;opacity:.7">'+(fehlt?'Es '+(fehlt===1?'fehlt noch einer':'fehlen noch '+fehlt)+'. ':'')+(isHost?'Du bist Gastgeber, lass die Seite offen.':v?nameVon(v.spieler[0])+' startet das Spiel.':'')+'</p></div>';
+  /* nur eine Einstellung gewechselt: den Knopf umfärben statt den ganzen Vorraum neu zu bauen */
+  var muster=/data-k="[^"]*" data-v="[^"]*" class="(on)?"/g,wahl=html.match(muster)||[],rest=html.replace(muster,'#'),kn=app.querySelectorAll('[data-k]');
+  if(rest===lobbyAlt&&$('.lobby')&&kn.length===wahl.length){[].forEach.call(kn,function(b,i){b.classList.toggle('on',/"on"$/.test(wahl[i]))});return}
+  lobbyAlt=rest;app.className=warDa?'':'fresh';if(v)warDa=da.slice();
+  app.innerHTML=html;
   $('.lobby').scrollTop=roll;Zahl.regelnKnopf($('.lobby'),SPIEL.name);
   if(auf){Zahl.blattBinde($('.lobby'),o,lobbyBauen);app.querySelectorAll('[data-ein]').forEach(function(b){b.onclick=function(){einladen(document.getElementById('inv'))}})}
   app.querySelectorAll('[data-k]').forEach(function(b){var w=war[b.dataset.k+b.dataset.v],j=b.classList.contains('on');if(w!==undefined&&w!==j){b.classList.toggle('on',w);void b.offsetWidth;b.classList.toggle('on',j)}
@@ -245,14 +249,15 @@ function aufSitze(){
 /* ---------- Spielfläche ---------- */
 function flaeche(){
   app.className='';
-  app.innerHTML='<div class="top"><a class="pill" href="index.html" aria-label="Alle Spiele">‹</a><div class="pill badge"></div><span class="luft"></span>'+(SPIEL.sofort?'<button class="pill zknopf" id="zahl" aria-label="Mitspieler">'+Zahl.SYMBOL+'<span></span></button>':'')+leaveBtn()+'</div><div class="buehne"></div><div id="layer"></div><canvas id="fx"></canvas>';
+  app.innerHTML='<div class="top"><a class="pill" href="index.html" aria-label="Alle Spiele">‹</a><div class="pill badge"></div><span class="luft"></span>'+(SPIEL.sofort?'<button class="pill zknopf" id="zahl" aria-label="Mitspieler">'+Zahl.SYMBOL+'<span></span></button>':'')+Zahl.frage()+leaveBtn()+'</div><div class="buehne"></div><div id="layer"></div><canvas id="fx"></canvas>';
   T={timers:[],key:null};T.S=Stage($('#layer'),$('#fx'));on('leave',leave);on('zahl',aufstellBlatt);
 }
 function wechsel(html){
   var b=$('.buehne'),alt=b.querySelector('.szene:not(.geht)'),n=document.createElement('div');n.className='szene';n.innerHTML=html;
   T.timers.forEach(clearTimeout);T.timers=[];
   if(alt){alt.classList.add('geht');alt.querySelectorAll('[id]').forEach(function(e){e.removeAttribute('id')});var a=spring(alt,[{opacity:1,scale:1},{opacity:0,scale:REDUCE?1:.96}],220,{e:'ease-out'});if(a)a.onfinish=function(){alt.remove()};else alt.remove()}
-  b.appendChild(n);[].forEach.call(n.children,function(k,i){k.animate&&k.animate([{opacity:0,translate:REDUCE?'none':'0 22px'},{opacity:getComputedStyle(k).opacity,translate:'none'}],{duration:620,delay:(alt?90:0)+i*45,easing:Weich.kurve(),fill:'backwards'})});
+  /* erst alles lesen, dann bewegen: abwechselnd müsste das Handy die Seite für jedes Teil neu ausrechnen */
+  b.appendChild(n);var hell=[].map.call(n.children,function(k){return getComputedStyle(k).opacity});[].forEach.call(n.children,function(k,i){k.animate&&k.animate([{opacity:0,translate:REDUCE?'none':'0 22px'},{opacity:hell[i],translate:'none'}],{duration:620,delay:(alt?90:0)+i*45,easing:Weich.kurve(),fill:'backwards'})});
 }
 function render(){
   if(gone)return;var v=view,G=v&&v.G;
@@ -268,6 +273,11 @@ function render(){
   var key=G.runde+'-'+G.n;
   if(T.key!==key){var erst=T.key===null;T.key=key;wechsel(SPIEL.bau(G,v));if(SPIEL.nach)SPIEL.nach(G,v,erst&&v.rest<(SPIEL.ruhig||0))}
   SPIEL.stand(G,v);if(SPIEL.sofort&&$('#zahl span')){text($('#zahl span'),String(SPIEL.koepfe?SPIEL.koepfe(G):v.spieler.length));if(SPIEL.nachStand)SPIEL.nachStand(G,v)}uhr();
+}
+/* Ablaufende Zeit: nur Strecken und Blenden, das macht der Grafikchip allein. Eine wandernde Farbe müsste bei jedem Bild neu gemalt werden */
+function zeitleiste(u,anteil,ms,rot){
+  var o={duration:Math.max(1,ms),fill:'both'};u.animate([{transform:'scaleX('+anteil+')'},{transform:'scaleX(0)'}],o);
+  if(rot){var r=document.createElement('b');u.appendChild(r);r.animate([{opacity:1-anteil},{opacity:1}],o)}
 }
 function uhr(){if(!T||!view||!view.G)return;var b=$('.badge');if(b){var r=frist?Math.max(0,Math.ceil((frist-Date.now())/1000)):0;text(b,SPIEL.badge(view.G,r));b.classList.toggle('eng',!!(frist&&SPIEL.zeigUhr&&SPIEL.zeigUhr(view.G)&&r<=10))}}
 setInterval(uhr,250);

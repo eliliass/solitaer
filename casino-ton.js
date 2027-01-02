@@ -9,6 +9,12 @@ var C5=523.25,D5=587.33,E5=659.25,G5=783.99,A5=880,C6=1046.5,D6=1174.66,E6=1318.
 /* ein ausklingender Teilton, wahlweise mit gleitender Höhe */
 function ton(s,t,f,laut,ab,an,bis){
   var a=s.a,i0=Math.floor(t*SR),n=Math.min(s.n-i0,Math.floor(ab*6*SR)),ph=0,i,A=Math.max(1,(an||.002)*SR);
+  /* fester Ton: ausklingender Schwinger, zwei Malnehmen pro Wert statt Sinus und Exponent */
+  if(!bis){
+    var w=TAU*f/SR,r=Math.exp(-1/(ab*SR)),c=2*r*Math.cos(w),q=r*r,y1=0,y2=-laut*Math.sin(w)/r,y;
+    for(i=0;i<n;i++){y=c*y1-q*y2;y2=y1;y1=y;a[i0+i]+=i<A?y*i/A:y}
+    return s;
+  }
   for(i=0;i<n;i++){ph+=TAU*(bis?f+(bis-f)*i/n:f)/SR;a[i0+i]+=Math.sin(ph)*laut*Math.exp(-i/(ab*SR))*(i<A?i/A:1)}
   return s;
 }
@@ -16,11 +22,13 @@ function ton(s,t,f,laut,ab,an,bis){
 function glocke(s,t,f,laut,ab){ton(s,t,f,laut,ab);ton(s,t,f*1.003,laut*.5,ab);ton(s,t,f*2.76,laut*.32,ab*.4);ton(s,t,f*5.4,laut*.14,ab*.18);return s}
 /* Münze: zwei sehr helle Töne kurz nacheinander */
 function muenze(s,t,laut,hoch){var f=2350*(hoch||1);ton(s,t,f,laut*.6,.03);ton(s,t,f*1.51,laut*.35,.025);ton(s,t+.045,f*1.335,laut,.11);ton(s,t+.045,f*2.01,laut*.4,.06);return s}
+var TEIL=[0,1,1/2,1/3,1/6.4,1/8,1/9.6];
 /* Blech für Fanfaren: viele Obertöne, weicher Einsatz */
 function blech(s,t,f,laut,lang){
-  var a=s.a,i0=Math.floor(t*SR),n=Math.min(s.n-i0,Math.floor((lang+.12)*SR)),i,k,v,p;
+  var a=s.a,i0=Math.floor(t*SR),n=Math.min(s.n-i0,Math.floor((lang+.12)*SR)),i,k,v,p,c,o,o1,o2;
   for(i=0;i<n;i++){var x=i/SR,e=Math.min(1,x/.025)*(x<lang?1-.3*x/lang:.7*Math.max(0,1-(x-lang)/.12));
-    p=TAU*f*x+(x>.18?Math.sin(TAU*5.5*x)*.35:0);v=0;for(k=1;k<=6;k++)v+=Math.sin(p*k)/(k*(k>3?1.6:1));a[i0+i]+=v*laut*e*.55}
+    p=TAU*f*x+(x>.18?Math.sin(TAU*5.5*x)*.35:0);c=2*Math.cos(p);o1=Math.sin(p);o2=0;v=o1;
+    for(k=2;k<=6;k++){o=c*o1-o2;o2=o1;o1=o;v+=o*TEIL[k]}a[i0+i]+=v*laut*e*.55}
   return s;
 }
 function pauke(s,t,laut){ton(s,t,120,laut,.1,.003,55);s.papier(t,laut*.5,.02,900,60);return s}

@@ -29,7 +29,7 @@
 @media(orientation:landscape) and (max-height:480px) and (min-width:560px){
   body.brettseite::after{display:none!important}
   .brettseite #app{max-width:none;padding:6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left))}
-  .brettseite #app:has(.br-spiel)>.top{position:absolute;right:max(12px,env(safe-area-inset-right));top:6px;width:var(--spalte,256px);z-index:7}.brettseite #app:has(.br-spiel) .top{gap:5px}.brettseite #app:has(.br-spiel) .top .pill{padding:8px;font-size:12.5px;min-height:36px;height:36px;display:inline-flex;align-items:center}.brettseite #app:has(.br-spiel) .top a.pill{min-width:36px}
+  .brettseite #app:has(.br-spiel)>.top{position:absolute;right:max(12px,env(safe-area-inset-right));top:6px;width:var(--spalte,256px);z-index:7}.brettseite #app:has(.br-spiel) .top{gap:3px}.brettseite #app:has(.br-spiel) .top .pill{padding:8px 6px!important;font-size:12px;letter-spacing:-.03em;min-height:36px;height:36px;min-width:0;display:inline-flex;align-items:center;justify-content:center}.brettseite #app:has(.br-spiel) .top :is(a.pill,.zfrage){min-width:32px}
   .brettseite .szene:has(>.br-spiel){padding:0}
   .szene>.br-spiel{display:grid;grid-template-columns:minmax(0,1fr) var(--spalte,256px);grid-template-rows:44px auto minmax(0,1fr) auto;grid-template-areas:"feld ." "feld leute" "feld info" "feld fuss";column-gap:14px;row-gap:8px;align-items:center;height:100%}
   .br-spiel>.br-feld{grid-area:feld;height:100%;align-self:stretch}.br-spiel>.br-leute{grid-area:leute;flex-wrap:wrap}.br-spiel>.br-leute .br-wer{flex:1 1 40%}

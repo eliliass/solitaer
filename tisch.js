@@ -266,9 +266,12 @@ function werten(key,punkte,sieg){if(isHost&&lokale(H.seats))return;if(!key||ls('
 function find(el){for(var k in T.hand)if(T.hand[k].el===el)return T.hand[k]}
 /* Das iPad meldet nach dem Wiederöffnen manchmal erst eine falsche Größe und sagt dann nicht Bescheid:
    dann lägen die Handkarten unter dem Bildschirm. Deshalb selbst nachmessen. */
+var passtT=0,passtBis=0;
 function passt(){if(T&&!document.hidden&&T.mass!==app.clientWidth+'x'+app.clientHeight)window.dispatchEvent(new Event('resize'))}
-['visibilitychange','pageshow','focus'].forEach(function(e){window.addEventListener(e,passt,true)});
-document.addEventListener('visibilitychange',passt);setInterval(passt,400);
+/* kurz nach dem Öffnen oft nachmessen, danach nur noch ab und zu: das kostet sonst dauernd Akku */
+function passtOft(){passtBis=Date.now()+6000;clearTimeout(passtT);(function f(){passt();if(!document.hidden)passtT=setTimeout(f,Date.now()<passtBis?400:3000)})()}
+['pageshow','focus'].forEach(function(e){window.addEventListener(e,passtOft,true)});
+document.addEventListener('visibilitychange',passtOft);passtOft();
 function los(){
   if(isHost&&SPIEL.sofort&&H.G&&(SPIEL.frisch(H.G)||H.G.phase==='end'&&H.G.winner!==null))H.G=null;
   if(isHost)view=snapshot();render();verbinde();if(isHost){if(SPIEL.sofort&&H.G)publish();else schedule()}}

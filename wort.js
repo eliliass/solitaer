@@ -28,16 +28,19 @@ function bau(s,a){
   T={};R.leiste.querySelectorAll('button').forEach(function(k){T[k.dataset.c]=k});
   R.leiste.onclick=function(e){var k=e.target.closest('button');if(k)druck(k.dataset.c)};
   S.t.forEach(function(w,i){faerbe(i,w,true)});info();
+  /* beim letzten Wort weggewischt: das Ergebnis jetzt nachholen */
+  var wo=S;if(S.t.length&&(S.t.length===6||S.t[S.t.length-1]===S.w)){busy=true;setTimeout(function(){if(S===wo&&!A.fertig)schluss()},500)}
 }
 function info(){R.info([['Versuch',Math.min(6,S.t.length+1)+' von 6']])}
 function schreib(){var z=Z[S.t.length];if(!z)return;for(var i=0;i<5;i++){z[i].textContent=akt[i]||'';z[i].className=akt[i]?'da':''}}
 function faerbe(i,w,sofort){
+  var wo=S;
   var f=Wort.werte(w,S.w),z=Z[i];
   function eins(j){z[j].textContent=w[j];z[j].className='f'+f[j];z[j].setAttribute('aria-label',w[j].toUpperCase()+[', kommt nicht vor',', falscher Platz',', richtig'][f[j]])}
   function tasten(){for(var j=0;j<5;j++){var k=T[w[j]],a=+(k.dataset.f||-1);if(f[j]>a){k.dataset.f=f[j];k.className='f'+f[j]}}}
   if(sofort||R.RM){for(var j=0;j<5;j++)eins(j);tasten();return 0}
   for(j=0;j<5;j++)(function(j){R.bewege(z[j],[{transform:'rotateX(0)'},{transform:'rotateX(90deg)'},{transform:'rotateX(0)'}],460,{delay:j*230,easing:'ease-in-out'});setTimeout(function(){eins(j);Ton.spiel(f[j]===2?'gut':f[j]?'stempel':'tick')},j*230+230)})(j);
-  setTimeout(tasten,1450);return 1500;
+  setTimeout(function(){if(S===wo)tasten()},1450);return 1500;
 }
 function druck(c){
   if(busy||!S||A.fertig||A.vor)return;
@@ -51,10 +54,12 @@ function pruefe(){
   if(!gibt(akt)){wackel('Dieses Wort kenne ich nicht');return}
   if(S.t.indexOf(akt)>=0){wackel('Das hattest du schon');return}
   var w=akt,i=S.t.length;S.t.push(w);akt='';busy=true;R.sichern();var ms=faerbe(i,w);
-  setTimeout(function(){busy=false;
+  var wo=S;setTimeout(function(){if(S===wo)schluss()},ms);
+}
+function schluss(){
+  busy=false;var i=S.t.length-1,w=S.t[i];
     if(w===S.w){for(var j=0;j<5;j++)R.bewege(Z[i][j],[{transform:'none'},{transform:'translateY(-18px)'},{transform:'none'}],420,{delay:j*80});R.jubel();R.ende({sieg:true,wert:i+1,titel:['Unfassbar!','Genial!','Stark!','Gut gemacht!','Geschafft!','Puh, knapp!'][i],text:'Gesucht war „'+M(S.w)+'“.',werte:[['Versuche',(i+1)+' von 6']],punkte:[250,200,160,130,100,80][i],warte:1200})}
     else if(S.t.length===6)R.ende({sieg:false,titel:'Leider nicht',text:'Gesucht war „'+M(S.w)+'“.',warte:700});else info();
-  },ms);
 }
 document.addEventListener('keydown',function(e){if(e.ctrlKey||e.metaKey||e.altKey||document.getElementById('rblatt')||document.getElementById('lernen'))return;var c=e.key.toLowerCase();if(c==='enter'){e.preventDefault();druck('ok')}else if(c==='backspace')druck('weg');else if(/^[a-zäöü]$/.test(c))druck(c)});
 })();

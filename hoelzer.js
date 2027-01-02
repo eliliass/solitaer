@@ -30,7 +30,7 @@ function auftrag(p){return{u1:'Leg ein Holz um',u2:'Leg zwei Hölzer um',w1:'Nim
 function tippe(i,k){
   var p=G.p,st=G.st,da=st.m[i]>>k&1,urs=p.v[i]>>k&1,d=diff(p,st.m);
   if(da){if(p.a==='d1'&&urs){R.sage('Hier wird nur dazugelegt');return}if(p.a[0]==='u'&&st.h){R.sage('Leg erst das Holz in deiner Hand ab');return}
-    if(urs&&d[0]>=p.n){R.sage(p.a==='w1'?'Nur ein Holz darf weg. Geh zurück':'Mehr Hölzer darfst du nicht bewegen. Geh zurück');HO[i+'_'+k].classList.add('wackel');setTimeout(function(){HO[i+'_'+k].classList.remove('wackel')},340);return}
+    if(urs&&d[0]>=p.n){R.sage(p.a==='w1'?'Nur ein Holz darf weg. Geh zurück':'Mehr Hölzer darfst du nicht bewegen. Geh zurück');HO[i+'_'+k].classList.add('wackel');var ho=HO[i+'_'+k];setTimeout(function(){ho.classList.remove('wackel')},340);return}
     G.zug(function(s){s.m[i]&=~(1<<k);if(p.a!=='w1')s.h++});Ton.spiel('tick',{laut:.6})}
   else{if(!st.h){if(p.a!=='w1'||urs)R.sage(p.a==='w1'?'Hier wird nur weggenommen':'Nimm erst ein Holz');return}
     G.zug(function(s){s.m[i]|=1<<k;s.h--});Ton.spiel('plopp',{laut:.5})}

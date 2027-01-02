@@ -35,8 +35,8 @@ button.rw-w{width:104px;height:104px;padding:15px;border-radius:28px}.rw-w i{wid
 @media(orientation:landscape) and (max-height:480px) and (min-width:560px){
   body.brettseite::after{display:none!important}
   .brettseite #app{max-width:none;padding:6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left))}
-  .brettseite #app:has(.rw-feld)>.top{position:absolute;right:max(12px,env(safe-area-inset-right));top:6px;width:256px;gap:5px;z-index:7}
-  .brettseite #app:has(.rw-feld) .top .pill{padding:8px;font-size:12.5px;height:36px;min-height:36px;display:inline-flex;align-items:center}.brettseite #app:has(.rw-feld) .top a.pill{min-width:36px}
+  .brettseite #app:has(.rw-feld)>.top{position:absolute;right:max(12px,env(safe-area-inset-right));top:6px;width:256px;gap:3px;z-index:7}
+  .brettseite #app:has(.rw-feld) .top .pill{padding:8px 6px!important;font-size:12px;letter-spacing:-.03em;height:36px;min-height:36px;min-width:0;display:inline-flex;align-items:center;justify-content:center}.brettseite #app:has(.rw-feld) .top :is(a.pill,.zfrage){min-width:32px}
   .szene:has(.rw-feld){display:grid;grid-template-columns:minmax(0,1fr) 256px;grid-template-rows:38px auto minmax(0,1fr);grid-template-areas:"feld ." "feld leute" "feld fuss";column-gap:14px;row-gap:8px;padding:0}
   .rw-feld{grid-area:feld;height:100%}.rw-leute{grid-area:leute;grid-auto-flow:row;grid-template-columns:1fr 1fr}.rw-fuss{grid-area:fuss;flex-direction:column;gap:12px}
   button.rw-w{width:84px;height:84px;padding:12px;border-radius:22px}.rw-w i{width:14px;height:14px}.rw-info{width:100%;text-align:center}

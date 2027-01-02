@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Uno – Spieleabend</title>
-<link rel="preload" as="image" href="uno.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=11"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>
+<link rel="preload" as="image" href="uno.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=12"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>
 .c .fa i.e{background-image:url(uno.webp);background-size:1300% 500%;box-shadow:none}
 .c.f0 .fa{box-shadow:0 0 0 4px #ea5160,0 0 30px 3px #ea5160}.c.f1 .fa{box-shadow:0 0 0 4px #fbbb3c,0 0 30px 3px #fbbb3c}.c.f2 .fa{box-shadow:0 0 0 4px #3cb57f,0 0 30px 3px #3cb57f}.c.f3 .fa{box-shadow:0 0 0 4px #4a8fe8,0 0 30px 3px #4a8fe8}
 .c.ok .fa{box-shadow:0 0 0 2.5px var(--akzent,#f3c545)}
@@ -14,8 +14,8 @@
 .weg svg{display:block;width:100%;height:100%;overflow:visible;opacity:.28;animation:weg 3.6s ease-in-out infinite;will-change:opacity}
 @keyframes weg{0%,46%,100%{opacity:.28}16%{opacity:.95}}
 </style><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=5"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=14"></script></head><body><div id="app"></div>
-<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="eins-regeln.js?v=2"></script>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=6"><script src="weich.js?v=15"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="eins-regeln.js?v=2"></script>
 <script>
 /* Uno: Ablage in der Mitte, daneben der Stapel. Die Karten sind ein eigenes Blatt aus uno.webp. */
 (function(){for(var s=0;s<5;s++)for(var r=0;r<80;r++){var w=r%20;if(w>14||(s===4)!==(w>12))continue;CARD_FACES[s+'_'+r]='<i class="e" style="background-position:'+((s===4?w-13:w)/12*100).toFixed(3)+'% '+(s*25)+'%"></i>'}})();
@@ -97,4 +97,4 @@ var SPIEL={name:'Uno',kanal:'eins',pre:'eins_',teams:false,cfg:{stapel:true},
     if(T.zeigt===G.round)return;T.zeigt=G.round;var o=[0,1,2,3].sort(function(a,b){return G.wins[b]-G.wins[a]||G.hands[a].length-G.hands[b].length}),ich=G.winner===mine;
     later(T.fresh?0:850,function(){tafel(G,{titel:ich?'Du hast gewonnen!':esc(nameOf(v,G.winner,mine))+' hat gewonnen',zeilen:o.map(function(p){return '<div class="'+(p===G.winner?'s1':'')+'"><span>'+esc(nameOf(v,p,mine))+'</span><b>'+(p===G.winner?'fertig':G.hands[p].length+(G.hands[p].length===1?' Karte':' Karten'))+' · ★'+G.wins[p]+'</b></div>'}),knopf:'Nächste Runde',sieg:ich,ton:ich?'sieg':'schade',punkte:200,zaehlt:true})});
   }};
-</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=14"></script><script src="tisch.js?v=20"></script><script src="brett.js?v=8"></script><script src="team.js?v=25"></script></body></html>
+</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=15"></script><script src="tisch.js?v=21"></script><script src="brett.js?v=9"></script><script src="team.js?v=26"></script></body></html>

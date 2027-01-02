@@ -82,7 +82,7 @@ function ring(i){if(!(S.z[i]>0))return;var f=N[i].filter(function(k){return S.f[
 function bumm(i){
   Ton.spiel('knall');R.brumm([60,40,90]);
   R.bewege(K[i].parentNode,[{transform:'none'},{transform:'translate(-7px,4px)'},{transform:'translate(6px,-5px)'},{transform:'translate(-3px,2px)'},{transform:'none'}],380);
-  S.z.forEach(function(z,j){if(z<0&&!S.f[j]){var d=j===i?0:120+Math.hypot(j%S.B-i%S.B,(j/S.B|0)-(i/S.B|0))*60;setTimeout(function(){K[j].classList.remove('zu');K[j].innerHTML=MINE;R.bewege(K[j].firstChild,[{transform:'scale(0)'},{transform:'scale(1.2)'},{transform:'none'}],260)},R.RM?0:d)}else if(z>=0&&S.f[j])K[j].classList.add('irr')});
+  S.z.forEach(function(z,j){if(z<0&&!S.f[j]){var d=j===i?0:120+Math.hypot(j%S.B-i%S.B,(j/S.B|0)-(i/S.B|0))*60;var kk=K[j];setTimeout(function(){if(kk!==K[j])return;K[j].classList.remove('zu');K[j].innerHTML=MINE;R.bewege(K[j].firstChild,[{transform:'scale(0)'},{transform:'scale(1.2)'},{transform:'none'}],260)},R.RM?0:d)}else if(z>=0&&S.f[j])K[j].classList.add('irr')});
   K[i].classList.add('bumm');var offen=S.o.reduce(function(a,b){return a+b},0);
   R.ende({sieg:false,titel:'Bumm!',text:'Das war eine Mine.',werte:[['Aufgedeckt',Math.round(offen/(S.z.length-S.M)*100)+' %']],warte:1500});
 }

@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Bombe – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="party.css?v=5"><link rel="stylesheet" href="bombe.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=5"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=14"></script></head><body><div id="app"></div>
-<script src="ton.js?v=9"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=14"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="bombe-worte.js?v=1"></script><script src="bombe-regeln.js?v=2"></script><script src="bombe-ton.js?v=1"></script>
+<link rel="stylesheet" href="tisch.css?v=12"><link rel="stylesheet" href="party.css?v=6"><link rel="stylesheet" href="bombe.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=6"><script src="weich.js?v=15"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=15"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="bombe-worte.js?v=1"></script><script src="bombe-regeln.js?v=2"></script><script src="bombe-ton.js?v=1"></script>
 <script>
 /* Bombe: die Zündschnur brennt unsichtbar lang. Wer dran ist, sagt etwas Passendes und gibt weiter. */
 var boSperre=0,boStand=null,boMitte=null,boLetzteZ=0,boVon=null;
@@ -119,11 +119,17 @@ function boNerv(G){
 }
 function boLauf(el){
   var koerper=el.querySelector('.bo-koerper'),hitze=el.querySelector('.bo-hitze'),risse=el.querySelector('.bo-risse'),funke=el.querySelector('.bo-fu');
-  var letzt=performance.now(),bisTick=250,puls=0,gerade=false,phase=0,funkT=0;
+  var letzt=performance.now(),bisTick=250,puls=0,gerade=false,phase=0,funkT=0,mass=null,massT=0;
   (function schritt(t){
     if(!el.isConnected||el.closest('.geht')||!view||!view.G||view.G.phase!=='brennt')return;
     var G=view.G,dt=Math.max(0,Math.min(50,t-letzt)),n=boNerv(G);letzt=t;
     var haelt=G.virtuell?isHost:G.reihe[G.dran]===me;
+    /* messen, bevor etwas bewegt wird: andersherum müsste das Handy die Seite zweimal rechnen */
+    funkT+=dt;var spritzt=funkT>90-n*55&&T&&T.S,f,x,y;
+    if(spritzt){
+      if(!mass||t-massT>900){mass={a:app.getBoundingClientRect(),r:el.getBoundingClientRect()};massT=t;boMitte={x:mass.r.left-mass.a.left+mass.r.width/2,y:mass.r.top-mass.a.top+mass.r.height*.6,w:mass.r.width}}
+      f=funke.getBoundingClientRect();x=f.left+f.width/2-mass.a.left;y=f.top+f.height/2-mass.a.top;
+    }
     bisTick-=dt;puls*=Math.pow(.987,dt);
     if(bisTick<=0){
       bisTick=1000-860*Math.pow(n,1.25);puls=1;gerade=!gerade;
@@ -138,12 +144,7 @@ function boLauf(el){
     hitze.style.opacity=(n*n*.8*(.7+puls*.3)).toFixed(3);
     risse.style.opacity=(Math.max(0,Math.min(1,(n-.55)/.35))*(.75+puls*.25)).toFixed(3);
     boSchnur(el,n);
-    funkT+=dt;
-    if(funkT>90-n*55&&T&&T.S){
-      funkT=0;var f=funke.getBoundingClientRect(),a=app.getBoundingClientRect(),x=f.left+f.width/2-a.left,y=f.top+f.height/2-a.top;
-      T.S.sparks(x,y,2+Math.round(n*3),Math.random()<.5?'#ffd566':'#ff8a2a',150+n*260);
-      var r=el.getBoundingClientRect();boMitte={x:r.left-a.left+r.width/2,y:r.top-a.top+r.height*.6,w:r.width};
-    }
+    if(spritzt){funkT=0;T.S.sparks(x,y,2+Math.round(n*3),Math.random()<.5?'#ffd566':'#ff8a2a',150+n*260)}
     requestAnimationFrame(schritt);
   })(letzt);
 }
@@ -304,6 +305,6 @@ function boWeiter(){
 }
 /* Namen fürs Spiel an einem Handy: beim Tippen merken, ohne den Vorraum neu zu bauen */
 app.addEventListener('input',function(e){if(e.target.id!=='namen')return;H.cfg.namen=view.cfg.namen=e.target.value;ls(SPIEL.pre+'state_'+room,JSON.stringify(H))});
-</script><script src="party.js?v=10"></script><script src="team.js?v=25"></script><script>los();
+</script><script src="party.js?v=11"></script><script src="team.js?v=26"></script><script>los();
 /* allein und noch ohne Netz zeigt view sonst auf dieselben Objekte wie H, dann wird die erste Änderung nicht gezeichnet */
 if(view)view=JSON.parse(JSON.stringify(view));</script></body></html>

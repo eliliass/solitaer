@@ -75,7 +75,7 @@ C.dazu=function(n){Kasse.dazu(n)};
 C.zeige=function(){anzeige(geld()-Kasse.geplatzt());titel();clearTimeout(tiT);tiT=setTimeout(titel,900)};
 var tiT;
 /* der Titel wird kleiner statt abgeschnitten, wenn viele Chips daneben stehen */
-function titel(){var h=app&&app.querySelector('.ctitel');if(!h)return;h.style.fontSize='';var f=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth&&f>11){f-=.5;h.style.fontSize=f+'px'}}
+function titel(){var h=app&&app.querySelector('.ctitel');if(!h)return;h.style.fontSize='';var f=parseFloat(getComputedStyle(h).fontSize);for(var n=0;n<4&&f>11;n++){var b=h.scrollWidth,p=h.clientWidth;if(b<=p)break;f=Math.max(11,Math.min(f-.5,Math.floor(f*p/b*2)/2));h.style.fontSize=f-.4+'px'}}
 /* eigener Einsatz: ganze Zehner, damit alle Quoten glatt aufgehen */
 var MAX=1000000;
 C.einsatz=function(){
@@ -197,7 +197,7 @@ function regeln(){
   d.innerHTML='<div class="cblatt"><h2>'+opt.name+'</h2><button class="clern">Mit Bildern erklärt</button><ul>'+opt.regeln.map(function(r){return'<li>'+r+'</li>'}).join('')+'</ul><h3>Gewinne</h3><table>'+opt.gewinne.map(function(g){return'<tr><td>'+g[0]+'</td><td>'+g[1]+'</td></tr>'}).join('')+'</table><p>'+opt.ehrlich+'</p><h3>Jackpot</h3><p>Alle Casinospiele füllen denselben Topf: 1 % von jedem Einsatz wandert hinein, 2.000 legt das Haus vor. Er kann bei jeder Runde platzen. Mit 100 Chips passiert das im Schnitt einmal in 1.500 Runden, mit 1.000 Chips einmal in 150, öfter als einmal in 10 nie. Auf Dauer bringt der Topf gut 2 % vom Einsatz zusätzlich zurück.</p><p>Gespielt wird nur mit Spielchips, nie mit Geld.</p><button class="go">Alles klar</button></div>';
   document.body.appendChild(d);function weg(){Weich.weg(d)}
   d.onclick=function(e){if(e.target===d)weg()};d.querySelector('.go').onclick=weg;
-  d.querySelector('.clern').onclick=function(){function f(){Lernen.merke(null,opt.name);Lernen.zeige()}if(window.Lernen){f();return}var s=document.createElement('script');s.src='lernen.js?v=7';s.onload=f;document.head.appendChild(s)};Weich.auf(d,'blatt',{zu:weg});
+  d.querySelector('.clern').onclick=function(){function f(){Lernen.merke(null,opt.name);Lernen.zeige()}if(window.Lernen){f();return}var s=document.createElement('script');s.src='lernen.js?v=8';s.onload=f;document.head.appendChild(s)};Weich.auf(d,'blatt',{zu:weg});
 }
 
 /* ---------- Gewinn ---------- */

@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Tarneb 41 – Spieleabend</title>
-<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=11"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=5"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=14"></script></head><body><div id="app"></div>
-<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="tarneb-regeln.js?v=2"></script>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=12"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=6"><script src="weich.js?v=15"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="tarneb-regeln.js?v=2"></script>
 <script>
 var SPIEL={name:'Tarneb 41',kanal:'tarneb41',pre:'t41_',teams:true,cfg:{target:41},
   farbe:function(s){return s%2?'var(--teal)':'var(--gold)'},
@@ -17,11 +17,11 @@ var SPIEL={name:'Tarneb 41',kanal:'tarneb41',pre:'t41_',teams:true,cfg:{target:4
     botT=setTimeout(function(){act(G,G.turn,botAct(G,G.turn));publish()},
       G.phase==='bid'?(G.bids.some(function(b){return b!==null})?1000:5200):850);
   }};
-</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=14"></script><script src="tisch.js?v=20"></script><script>
+</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=15"></script><script src="tisch.js?v=21"></script><script>
 /* ---------- Spieltisch: wird einmal aufgebaut und danach nur noch bewegt ---------- */
 function buildTable(){
   app.className='';
-  app.innerHTML='<div class="top"><a class="pill" href="index.html" aria-label="Alle Spiele">‹</a><div class="pill runde"></div><div class="pill badge"></div><span class="luft"></span>'+leaveBtn()+'</div>'+
+  app.innerHTML='<div class="top"><a class="pill" href="index.html" aria-label="Alle Spiele">‹</a><div class="pill runde"></div><div class="pill badge"></div><span class="luft"></span>'+Zahl.frage()+leaveBtn()+'</div>'+
     '<div class="table"><div class="light"></div>'+
     '<svg class="star" viewBox="-100 -100 200 200" fill="none" stroke="#ffe2a8" stroke-width="1.6"><rect x="-62" y="-62" width="124" height="124"/><rect x="-62" y="-62" width="124" height="124" transform="rotate(45)"/><circle r="96"/><circle r="47"/><rect x="-33" y="-33" width="66" height="66"/><rect x="-33" y="-33" width="66" height="66" transform="rotate(45)"/></svg>'+
     [0,1,2,3].map(function(r){return '<div class="seat r'+r+(r%2?'':' we')+'"><div class="av"><span></span><div class="dots"><i></i><i></i><i></i></div><div class="siege"></div></div><div><b></b><small></small></div><div class="bub"></div></div>'}).join('')+
@@ -113,7 +113,7 @@ function slam(s){
     spring($('.star'),[{opacity:.75,transform:'scale(1.12) rotate(0deg)'},{opacity:.13,transform:'scale(1) rotate(45deg)'}],1300,{e:'ease-out',f:'none'})});
   later(1640,function(){m.remove();badge(s);stups($('.badge'),1.1);var x=b.left-a.left+b.width/2,y=b.top-a.top+b.height/2;T.S.sparks(x,y,18,GOLD,260)});
 }
-function badge(s){var h=s===null?'?':'<i class="'+(isRed(s)?'red':'')+'">'+glyph(s)+'</i>';if(T.badge!==h){T.badge=h;$('.badge').innerHTML=h}}
+function badge(s){var h=s===null?'<small>Trumpf</small>':'<i class="'+(isRed(s)?'red':'')+'">'+glyph(s)+'</i>';if(T.badge!==h){T.badge=h;$('.badge').innerHTML=h}}
 /* ---- Fenster in der Mitte ---- */
 function result(G,my){
   var mine=view.seats.indexOf(me),d=G.result.d,ende=G.winner!==null,good=ende?G.winner===my:d[mine]>0;
@@ -199,7 +199,7 @@ function render(){
     bub.classList.toggle('on',!!said);
     if(active)$('.light').style.transform='translate('+(T.pos[i].x*.85+T.cx*.15-8)+'px,'+((T.pos[i].y*.8+T.cy*.2)-T.top)+'px)';
   }
-  text($('.runde'),'Runde '+G.round+' · bis '+G.o.target);
+  text($('.runde'),'Runde '+G.round+(innerWidth<351?'':' · bis '+G.o.target));
   if(!T.busy){
     /* Stich weggeräumt, bevor die Animation durch war: jetzt nachholen */
     if(T.take&&G.phase!=='trickdone')takeTrick();
@@ -224,4 +224,4 @@ window.addEventListener('resize',function(){if(!T)return;measure();if(T.busy||!v
   for(var k in T.trick){var c=T.trick[k],q=spot(c.rel);T.S.to(c,{x:q.x,y:q.y})}if(T.pan)T.pan.style.top=T.cy+'px';layHand(view.G)});
 
 los();
-</script><script src="team.js?v=25"></script></body></html>
+</script><script src="team.js?v=26"></script></body></html>

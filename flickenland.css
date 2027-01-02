@@ -60,3 +60,5 @@
 .br-flickenland .br-fuss{flex-wrap:nowrap;height:50px;margin-top:0}
 .br-flickenland .br-fuss button{min-width:88px}
 @media(min-width:700px){.br-flickenland .br-leute.n3 .br-wer,.br-flickenland .br-leute.n4 .br-wer{flex-direction:row;justify-content:space-between;text-align:left;gap:6px;padding:6px 8px}.br-flickenland .br-leute.n3 .br-wer>span.fli-vorrat,.br-flickenland .br-leute.n4 .br-wer>span.fli-vorrat{margin:0 0 0 auto}}
+
+@media(orientation:landscape) and (max-height:480px) and (min-width:560px){.br-flickenland .br-leute .br-wer{padding:4px 5px;gap:4px}.br-flickenland .br-leute .br-wer>span.fli-vorrat{padding:2px 4px 2px 1px;gap:0}}

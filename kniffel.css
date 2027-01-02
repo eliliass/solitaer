@@ -61,3 +61,5 @@
   .kn-kopf{flex-basis:34px}.kn-kopf>span[data-kopf]{font-size:16px}.kn-zeile>span{font-size:22px}.kn-zeile>span.blass{font-size:18px}
   .kn-summe span{font-size:19px}.kn-summe b{font-size:26px}
 }
+
+@media(max-width:350px){.kn-zeile>.kn-name{font-size:10.5px;gap:3px;padding-left:4px;letter-spacing:-.02em}.kn-name svg{width:15px;height:15px}}

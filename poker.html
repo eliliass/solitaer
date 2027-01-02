@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Poker – Spieleabend</title>
-<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="party.css?v=5"><link rel="stylesheet" href="brett-runde.css?v=5"><link rel="stylesheet" href="poker.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=5"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=14"></script></head><body><div id="app"></div>
-<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=14"></script><script src="poker-regeln.js?v=1"></script>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=12"><link rel="stylesheet" href="party.css?v=6"><link rel="stylesheet" href="brett-runde.css?v=6"><link rel="stylesheet" href="poker.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=6"><script src="weich.js?v=15"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=15"></script><script src="poker-regeln.js?v=1"></script>
 <script>
 /* Poker: nur die Anzeige. Die Regeln stehen in poker-regeln.js. */
 var BRETT=(function(){
@@ -54,7 +54,7 @@ function bau(feld){
 var ORT={2:['u','o'],3:['u','lh','rh'],4:['u','lh','o','rh'],5:['u','lt','lh','rh','rt'],6:['u','lt','lh','o','rh','rt']};
 function masse(n){
   var W=P.raum.clientWidth,H=P.raum.clientHeight;P.W=W;P.H=H;
-  var breit=W>H*1.1,cw=Math.round(Math.min(W*(breit?.075:.14),H*(breit?.125:.102),88)),pw=Math.round(Math.max(104,Math.min(160,W*(breit?.17:.27)))),ph=H>600?48:40;
+  var breit=W>H*1.1,cw=Math.round(Math.min(W*(breit?.075:.14),H*(breit?.125:.102),88)),pw=Math.round(Math.min(breit?160:W/3-3,Math.max(104,Math.min(160,W*(breit?.17:.27))))),ph=H>600?48:40;
   var ow=cw*(n>2?.74:.85),oh=ow*1.42,ew=cw*1.32,eh=ew*1.42,xl=Math.max(pw/2+2,W*(breit?.14:.135));
   var by=H*(breit?.45:.455),ch=cw*1.42;
   return{W:W,H:H,cw:cw,ch:ch,pw:pw,ph:ph,ow:ow,oh:oh,ew:ew,eh:eh,by:by,breit:breit,
@@ -338,4 +338,4 @@ return{
 };
 })();
 </script>
-<script src="brett-runde.js?v=10"></script><script src="party.js?v=10"></script><script src="team.js?v=25"></script><script>los()</script></body></html>
+<script src="brett-runde.js?v=10"></script><script src="party.js?v=11"></script><script src="team.js?v=26"></script><script>los()</script></body></html>

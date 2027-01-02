@@ -186,6 +186,8 @@ function blatt(){
   d.onclick=function(e){if(e.target===d||e.target.tagName==='BUTTON')weg()};
   if(window.Weich)Weich.auf(d,'blatt',{zu:weg});
 }
+/* die Regeln für das Blatt schon in Ruhe einsetzen: beim Tippen müsste sonst die ganze Seite neu gerechnet werden */
+window.addEventListener('load',function(){setTimeout(stil,700)});
 /* Startseite: Kontostand oben im Casino-Reiter */
 function banner(){
   var g=document.querySelector('#mehr .gi[data-s="3"]');if(!g)return;stil();

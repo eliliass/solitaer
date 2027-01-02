@@ -7,7 +7,8 @@ function lin(c,x1,y1,x2,y2,f){var g=c.createLinearGradient(x1,y1,x2,y2);f.forEac
 var GOLD=['#fff3c4','#e2ae45','#8a5616','#f0c860','#7a4a12'];
 /* die bemalten Scheiben (SVG) einmal als Bild */
 function lade(s,i){var b=new Image();b.onload=function(){var c=blatt(T,T);c.getContext('2d').drawImage(b,0,0,T,T);B['s'+i]=c;if(API.fertig)API.fertig()};b.src='data:image/svg+xml,'+encodeURIComponent(s.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="'+T+'" height="'+T+'" '))}
-seiten.forEach(lade);
+/* das goldene Gratisrad kommt nach, sobald die Seite steht */
+seiten.forEach(function(s,i){if(i)setTimeout(function(){lade(s,i)},900);else lade(s,i)});
 function licht(){ /* Glanz und Randschatten, bleiben im Raum stehen */
   var c=blatt(600,600),x=c.getContext('2d'),g=x.createRadialGradient(190,130,20,230,220,420);x.beginPath();x.arc(300,300,279,0,7);x.clip();
   g.addColorStop(0,'rgba(255,255,255,.34)');g.addColorStop(.4,'rgba(255,255,255,.05)');g.addColorStop(.7,'rgba(0,0,0,.03)');g.addColorStop(1,'rgba(0,0,0,.34)');x.fillStyle=g;x.fillRect(0,0,600,600);

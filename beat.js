@@ -612,8 +612,9 @@ $("pTipp").addEventListener("pointerdown", e => {
 function meldung(text, fehler = false) {
   $("status").hidden = !text; $("status").textContent = text || ""; $("status").classList.toggle("fehler", fehler);
 }
-/* Nur der Teil vor dem ersten Unterstrich ist der Titel. Der volle Dateiname bleibt gespeichert. */
-const titel = name => name.split("_")[0].trim() || name;
+/* "Ein Lied_Künstler_320k": nur der Teil vor dem ersten Unterstrich ist der Titel. Stehen Unterstriche statt Leerzeichen da ("Mein_Lied"), gehören sie zum Titel.
+   Der volle Dateiname bleibt gespeichert. */
+const titel = name => (/\s/.test(name) ? name.split("_")[0] : name.replace(/_+/g, " ")).trim() || name;
 function listeZeigen() {
   songs.sort((a, b) => !!a.fest - !!b.fest || b.datum - a.datum); const meine = eigene();
   if (!songs.some(s => s.id === einst.song)) einst.song = songs.length ? songs[0].id : null;

@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Pferderennen – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=12"><link rel="stylesheet" href="casino-schnell.css?v=8"><link rel="stylesheet" href="pferde.css?v=4"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=5"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=14"></script></head><body><div id="app"></div>
-<script src="ton.js?v=9"></script><script src="fx.js?v=3"></script><script src="casino-regeln.js?v=2"></script><script src="kasse.js?v=7"></script><script src="casino-ton.js?v=3"></script><script src="casino.js?v=15"></script><script src="pferde-regeln.js?v=1"></script>
+<link rel="stylesheet" href="tisch.css?v=12"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=12"><link rel="stylesheet" href="casino-schnell.css?v=9"><link rel="stylesheet" href="pferde.css?v=5"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=6"><script src="weich.js?v=15"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="fx.js?v=3"></script><script src="casino-regeln.js?v=2"></script><script src="kasse.js?v=8"></script><script src="casino-ton.js?v=4"></script><script src="casino.js?v=16"></script><script src="pferde-regeln.js?v=1"></script>
 <script>
 /* Pferderennen: Wettzettel, Rennbahn und Siegerehrung. Ergebnis und Quoten stehen in pferde-regeln.js. */
 (function(){
@@ -122,7 +122,7 @@ function mass(){
   var lage={wolken:[0,hor*.5],berge:[hor*.26,hor*.6],tribuene:[hor*.4,hor*.56],hecke:[hor*.86,hor*.2],rasen:[hor,H-hor],zaun:[H-Math.min(40,H*.1),Math.min(40,H*.1)]};
   EBENEN.forEach(function(e){var k=KU[e[0]],l=lage[e[0]],h=Math.ceil(l[1])+1,p=e[0]==='rasen'?160:Math.max(20,Math.round(k[1]*h/k[2])),d=EB[e[0]];d._p=p;
     d.style.cssText='top:'+Math.floor(l[0])+'px;height:'+h+'px;width:'+(W+p)+'px;background-image:'+k[0]+';background-size:'+p+'px '+h+'px'});
-  var sw=Math.round(Math.max(64,Math.min(W*.36,M.bahnH*.62,250)));M.sw=sw;M.sh=sw*BH/BB;
+  var sw=Math.round(Math.max(44,Math.min(W*.36,M.bahnH*(M.bahnH<70?.95:.62),250)));M.sw=sw;M.sh=sw*BH/BB;
   var oben=hor+6,unten=H-6;M.spur=[];
   for(var i=0;i<6;i++){var u=i/5,gr=.8+.2*u,fuss=oben+M.sh*.62+u*(unten-oben-M.sh*.62);M.spur.push({y:fuss,g:gr})}
   TIER.forEach(function(t,i){var g=M.spur[i].g,w=sw*g;t.w=w;t.f=-1;t.e.style.width=w+'px';t.e.style.height=w*BH/BB+'px';t.img.style.width=w*BILDER+'px'});
@@ -141,7 +141,7 @@ function setz(i,x,f){
   if(t.f!==f){t.f=f;t.img.style.transform='translate3d('+(-f*w)+'px,0,0)'}
 }
 function stehen(){
-  if(!M.sw)return;var x=Math.max(M.sw*.98,W*.3);kamera(-x);for(var i=0;i<6;i++)setz(i,x-4-(5-i)*2,2);start.classList.remove('auf');
+  if(!M.sw)return;var x=Math.max(M.sw*.98,W*(M.bahnH<100?.45:.3));kamera(-x);for(var i=0;i<6;i++)setz(i,x-4-(M.bahnH<100?i*M.sw*.26:(5-i)*2),2);start.classList.remove('auf');
 }
 function staub(x,y,g,fahrt){
   if(C.RM)return;var d=STAUB[sn++%STAUB.length],s=(M.sw*.13)*g;

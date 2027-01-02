@@ -20,8 +20,8 @@ function los(dx,dy){
   G.busy=true;var ms=R.RM?1:90+r.l.length*42,von=st.a,m0=st.m;Ton.spiel('zisch',{laut:.18});G.merk();
   var an=pin.animate([{transform:ort(von)},{transform:ort(r.e)}],{duration:ms,easing:r.ziel?'linear':'cubic-bezier(.3,.2,.6,1)',fill:'forwards'});
   pin.querySelector('.pk').style.transform='rotate('+dx*10+'deg)';
-  r.l.forEach(function(i,n){var k=p.fi.indexOf(i);if(k>=0&&!(m0>>k&1))setTimeout(function(){fisch[k].classList.add('fort');Ton.spiel('gut',{laut:.5})},ms*n/r.l.length)});
-  setTimeout(function(){st.a=r.e;st.m=r.m;st.z=r.ziel;pin.style.transform=ort(r.e);an.cancel();pin.querySelector('.pk').style.transform='';G.busy=false;G.nach()},ms);
+  r.l.forEach(function(i,n){var k=p.fi.indexOf(i);if(k>=0&&!(m0>>k&1))setTimeout(function(){if(G.p!==p)return;fisch[k].classList.add('fort');Ton.spiel('gut',{laut:.5})},ms*n/r.l.length)});
+  setTimeout(function(){if(G.p!==p||G.st!==st)return;st.a=r.e;st.m=r.m;st.z=r.ziel;pin.style.transform=ort(r.e);an.cancel();pin.querySelector('.pk').style.transform='';G.busy=false;G.nach()},ms);
 }
 R.level({id:'eisweg',name:'Eisrutsche',satz:'Der Pinguin rutscht, bis ihn etwas aufhält. Bring ihn ins Eisloch.',
   neu:function(n){return E.lies(R.zeile(LEVEL,n))},start:function(p){return{a:p.s,m:0,z:false}},

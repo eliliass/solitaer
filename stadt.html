@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Stadt Land Fluss – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="party.css?v=5"><link rel="stylesheet" href="stadt.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=14"></script></head><body><div id="app"></div>
-<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="stadt-regeln.js?v=1"></script>
+<link rel="stylesheet" href="tisch.css?v=12"><link rel="stylesheet" href="party.css?v=6"><link rel="stylesheet" href="stadt.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="weich.css?v=6"><script src="weich.js?v=15"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="stadt-regeln.js?v=1"></script>
 <script>
 /* Stadt Land Fluss: ein Buchstabe, alle schreiben, wer fertig ist ruft Stopp */
 /* ---------- Mein Zettel: bleibt bis zum Stopp nur auf diesem Gerät ---------- */
@@ -90,7 +90,7 @@ var SPIEL={name:'Stadt Land Fluss',kanal:'stadt',pre:'slf_',min:2,cfg:CFG,ruhig:
       later(350,abgeben);later(2000,abgeben);
     }
     if(p==='pruefen'){
-      var u=s.querySelector('.uhr i'),r=Math.max(0,frist-Date.now());if(u&&u.animate&&frist)u.animate([{transform:'scaleX('+Math.min(1,r/60000)+')'},{transform:'scaleX(0)'}],{duration:Math.max(1,r),fill:'both'});
+      var u=s.querySelector('.uhr i'),r=Math.max(0,frist-Date.now());if(u&&u.animate&&frist)zeitleiste(u,Math.min(1,r/60000),r,false);
       s.querySelector('.antw').onclick=function(e){
         var b=e.target.closest('button');if(!b||b.disabled)return;var G=view.G;if(G.phase!=='pruefen')return;
         tu({t:'veto',w:b.dataset.id,an:!(G.veto[b.dataset.id]&&G.veto[b.dataset.id][me]),s:Date.now()});
@@ -166,4 +166,4 @@ function tasten(){
   app.style.top=auf?vv.offsetTop+'px':'';app.style.height=auf?vv.height+'px':'';app.style.bottom=auf?'auto':'';
 }
 if(vv){vv.addEventListener('resize',tasten);vv.addEventListener('scroll',tasten)}
-</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=14"></script><script src="party.js?v=10"></script><script src="team.js?v=25"></script><script>los()</script></body></html>
+</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=15"></script><script src="party.js?v=11"></script><script src="team.js?v=26"></script><script>los()</script></body></html>

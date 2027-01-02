@@ -75,18 +75,18 @@ function tippe(i){
 }
 /* Röhre fliegt hin, kippt, der Strahl fließt, dann zurück */
 function giess(a,b){
-  busy=true;wahl=-1;S.h.push(kopie());if(S.h.length>300)S.h.splice(1,1);var f=S.r[a][S.r[a].length-1],n=X.giess(S.r,a,b),von=T[a],nach=T[b];R.sichern();
+  var wo=S;busy=true;wahl=-1;S.h.push(kopie());if(S.h.length>300)S.h.splice(1,1);var f=S.r[a][S.r[a].length-1],n=X.giess(S.r,a,b),von=T[a],nach=T[b];R.sichern();
   var p=von.getBoundingClientRect(),q=nach.getBoundingClientRect(),br=q.width,rechts=p.left<=q.left,dx=q.left-p.left+(rechts?-1:1)*br*.98,dy=q.top-p.top-br*1.15,w=rechts?58:-58;
   if(R.RM){fuelle(a);fuelle(b);zuende();return}
   T.forEach(function(t){t.classList.remove('hoch')});von.style.zIndex=20;
   var hin='translate('+dx+'px,'+dy+'px) rotate('+w+'deg)',an=von.animate([{transform:'translateY('+(-br*.3)+'px)'},{transform:'translate('+dx+'px,'+dy+'px) rotate('+w*.35+'deg)',offset:.62},{transform:hin}],{duration:360,easing:'ease-in-out',fill:'forwards'});
-  setTimeout(function(){
+  setTimeout(function(){if(S!==wo)return;
     Ton.spiel('plopp',{laut:.6});var s=document.createElement('div');s.className='strahl';var x=q.left+q.width/2-3,y=q.top-br*.16;s.style.cssText='left:'+x+'px;top:'+y+'px;width:6px;height:'+(q.height*.98-(S.r[b].length-n)*q.height*.225)+'px;background:'+F[f][1];document.body.appendChild(s);
     R.bewege(s,[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],110);
     fuelle(a);fuelle(b);var l=nach.querySelectorAll('i');for(var i=l.length-n;i<l.length;i++)R.bewege(l[i],[{transform:'scaleY(0)'},{transform:'none'}],70+n*55,{delay:80,fill:'backwards',easing:'linear'});
     setTimeout(function(){s.remove();var z=von.animate([{transform:hin},{transform:'none'}],{duration:300,easing:'ease-in-out'});an.cancel();z.onfinish=function(){von.style.zIndex=''};zuende()},170+n*55);
   },340);
-  function zuende(){busy=false;knoepfe();
+  function zuende(){if(S!==wo)return;busy=false;knoepfe();
     if(voll(S.r[b])){Ton.spiel('gut');R.brumm(15);R.bewege(nach,[{transform:'none'},{transform:'scale(1.1)'},{transform:'none'}],340)}
     if(X.fertig(S.r))sieg();else if(!kann())R.sage(S.plus?'Festgefahren. Geh ein paar Züge zurück':'Festgefahren. Zurück oder eine Röhre dazu?')}
 }

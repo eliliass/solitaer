@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Monopoly – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="party.css?v=5"><link rel="stylesheet" href="brett-runde.css?v=5"><link rel="stylesheet" href="monopoly.css?v=7"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=5"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=14"></script></head><body><div id="app"></div>
-<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=14"></script><script src="monopoly-regeln.js?v=3"></script><script src="monopoly-bilder.js?v=1"></script>
+<link rel="stylesheet" href="tisch.css?v=12"><link rel="stylesheet" href="party.css?v=6"><link rel="stylesheet" href="brett-runde.css?v=6"><link rel="stylesheet" href="monopoly.css?v=8"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=6"><script src="weich.js?v=15"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=15"></script><script src="monopoly-regeln.js?v=3"></script><script src="monopoly-bilder.js?v=1"></script>
 <script>
 /* Monopoly: nur die Anzeige. Die Regeln stehen in monopoly-regeln.js, die Zeichnungen in monopoly-bilder.js */
 var BRETT=(function(){
@@ -205,9 +205,9 @@ var BRETT=(function(){
   function zettel(){var e=q('.mo-urk');e.classList.toggle('doppelt',F[M.feld].a==='karte');setz(e,urkunde(M.ctx,M.feld));passe()}
   /* reicht der Platz nicht, weicht zuerst die Farbübersicht, dann die Mietliste. Abgeschnitten wird nichts */
   function passe(){
-    var t=q('.mo-tafel'),u=q('.mo-urk');t.classList.remove('eng','enger');
+    var t=q('.mo-tafel'),u=q('.mo-urk');t.classList.remove('eng','enger','engst');
     function knapp(){return u.scrollHeight>u.clientHeight+2||t.scrollHeight>t.clientHeight+2}
-    if(knapp()){t.classList.add('eng');if(knapp())t.classList.add('enger')}
+    if(knapp()){t.classList.add('eng');if(knapp()){t.classList.add('enger');if(knapp())t.classList.add('engst')}}
   }
   /* über Start: das Feld leuchtet kurz auf */
   function funke(){var e=q('.mo-f[data-f="0"]');e.animate([{filter:'brightness(1)'},{filter:'brightness(1.7)'},{filter:'brightness(1)'}],{duration:600})}
@@ -494,7 +494,7 @@ var BRETT=(function(){
   };
 })();
 </script>
-<script src="brett-runde.js?v=10"></script><script src="party.js?v=10"></script><script src="team.js?v=25"></script><script>
+<script src="brett-runde.js?v=10"></script><script src="party.js?v=11"></script><script src="team.js?v=26"></script><script>
 /* oben steht die Runde (im kurzen Spiel die Restzeit) statt der Partienummer */
 SPIEL.badge=function(G){return G.S.kurz?'Noch '+Math.max(0,Math.ceil((REGELN.KURZZEIT-G.S.zeit)/60000))+' Min':'Runde '+G.S.runde};
 los()</script></body></html>

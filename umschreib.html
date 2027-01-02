@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Tabu – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="party.css?v=5"><link rel="stylesheet" href="umschreib.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=5"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=14"></script></head><body><div id="app"></div>
-<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="umschreib-worte.js?v=1"></script><script src="umschreib-regeln.js?v=1"></script>
+<link rel="stylesheet" href="tisch.css?v=12"><link rel="stylesheet" href="party.css?v=6"><link rel="stylesheet" href="umschreib.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=6"><script src="weich.js?v=15"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="umschreib-worte.js?v=1"></script><script src="umschreib-regeln.js?v=1"></script>
 <script>
 /* Drumherum: Begriffe erklären, ohne die verbotenen Wörter zu sagen */
 var TEAM=['Gold','Türkis'];
@@ -63,7 +63,7 @@ var SPIEL={name:'Tabu',kanal:'umschreib',pre:'drum_',min:4,cfg:{sek:60,runden:4,
     })});
     if(p==='zug'){
       logN=G.log.length;sperre=performance.now()+400;
-      var u=s.querySelector('.uhr i'),rest=Math.max(0,frist-Date.now());if(u&&u.animate)u.animate([{transform:'scaleX('+Math.min(1,rest/(G.sek*1000))+')'},{transform:'scaleX(0)',background:'#ff5a6c'}],{duration:Math.max(1,rest),fill:'both'});
+      var u=s.querySelector('.uhr i'),rest=Math.max(0,frist-Date.now());if(u&&u.animate)zeitleiste(u,Math.min(1,rest/(G.sek*1000)),rest,true);
       if(!spaet)Ton.spiel('start',{laut:.7});
     }
     if(p==='bilanz'&&!spaet){Ton.spiel('ruf');kick(5)}
@@ -105,7 +105,7 @@ var SPIEL={name:'Tabu',kanal:'umschreib',pre:'drum_',min:4,cfg:{sek:60,runden:4,
       }
     }
   }};
-</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=14"></script><script src="party.js?v=10"></script><script src="team.js?v=25"></script><script>
+</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=15"></script><script src="party.js?v=11"></script><script src="team.js?v=26"></script><script>
 /* Der Gastgeber setzt jemanden ins andere Team: alle Zuordnungen festhalten, dann diese eine drehen */
 app.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-tausch]');if(!b||!isHost||!view||view.G)return;

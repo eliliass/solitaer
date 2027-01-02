@@ -1,7 +1,7 @@
 /* So geht's: jedes Spiel in wenigen Seiten mit Bild erklärt. Die Texte stehen in lernen-texte.js und laden erst, wenn sie gebraucht werden.
    Lernen.zeige() öffnet das Blatt, Lernen.erst() öffnet es beim allerersten Besuch von selbst. */
 var Lernen=(function(){
-var DATEI='lernen-texte.js?v=5',SEITE=(typeof location!=='undefined'?location.pathname.split('/').pop():'')||'index.html',BUCH={},laedt=null,offen=null;
+var DATEI='lernen-texte.js?v=6',SEITE=(typeof location!=='undefined'?location.pathname.split('/').pop():'')||'index.html',BUCH={},laedt=null,offen=null;
 if(!/\.html$/.test(SEITE))SEITE+='.html';
 function hol(){return laedt||(laedt=new Promise(function(ok,nein){var s=document.createElement('script');s.src=DATEI;s.onload=ok;s.onerror=function(){laedt=null;nein()};document.head.appendChild(s)}))}
 /* ---------- Zeichnen ---------- Fläche 320 x 180 */
@@ -44,7 +44,7 @@ var M={
   nein:function(x,y){return M.ci(x,y,11,'#c4293f')+M.li('M'+(x-4)+' '+(y-4)+'l8 8M'+(x+4)+' '+(y-4)+'l-8 8','#fff',3)},
   schild:function(x,y,t,f,c){var b=String(t).length*8+22;return M.re(x-b/2,y-14,b,28,14,f||'#0006')+M.tx(x,y+5,t,14,c||'#fff')}
 };
-function buch(f){var b=f(M);for(var k in b)BUCH[k]=b[k]}
+function buch(f){var b=f(M);Object.keys(b).forEach(function(k){Object.defineProperty(BUCH,k,{configurable:true,enumerable:true,get:function(){var w=b[k];Object.defineProperty(BUCH,k,{value:w,enumerable:true,configurable:true});return w}})})}
 /* ---------- Blatt ---------- */
 function stil(){if(document.getElementById('lstil'))return;document.head.insertAdjacentHTML('beforeend','<style id="lstil">'+
 '#lernen{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;--sch:#000c;color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 10px calc(env(safe-area-inset-bottom) + 10px);font-family:-apple-system,system-ui,sans-serif;touch-action:none}'+
@@ -70,10 +70,8 @@ function verlaufRein(zu){zuBlatt=zu;merkeVerlauf();
 function verlaufRaus(){zuBlatt=null;if(wache){var w=wache;wache=null;w.onclose=null;w.destroy()}if(drin){drin=false;wartet=true;history.back()}}
 if(typeof window!=='undefined'&&window.addEventListener){
   window.addEventListener('popstate',function(){if(wartet){wartet=false;if(zuBlatt)merkeVerlauf();return}if(drin){drin=false;if(zuBlatt)zuBlatt()}});
-  /* mit offenem Blatt neu geladen: der alte Eintrag muss weg, sonst täte Zurück einmal nichts */
-  if(history.state&&history.state.lernen){wartet=true;history.back()}
 }
-function da(){return hol().then(function(){return!!BUCH[SEITE]},function(){return false})}
+function da(){return hol().then(function(){return SEITE in BUCH},function(){return false})}
 function zeige(){return hol().then(auf,function(){auf()})}
 function auf(){
   if(offen)return;var s=(BUCH[SEITE]||[]).slice(),n,i=0;

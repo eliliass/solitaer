@@ -5,6 +5,8 @@ var P=RoPhysik,G=P.G,KY=.82,KZ=Math.sqrt(1-.82*.82),X=canvas.getContext('2d'),m=
 function blatt(w,h){var c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);return c}
 function verlauf(c,x1,y1,x2,y2,f){var g=c.createLinearGradient(x1,y1,x2,y2);f.forEach(function(q,i){g.addColorStop(f.length>1?i/(f.length-1):0,q)});return g}
 function oval(c,r,z){c.beginPath();c.ellipse(0,-z*KZ,r,r*KY,0,0,7)}
+/* nur der sichtbare Rand einer Schicht: innen liegt ohnehin gleich die nächste drauf. Voll gemalt dauerte der Kessel auf alten Handys Sekunden */
+function reif(c,r,z,b){oval(c,r,z);c.moveTo(r-b,-z*KZ);c.ellipse(0,-z*KZ,r-b,(r-b)*KY,0,0,7)}
 function misch(a,b,t){return'rgb('+a.map(function(v,i){return Math.round(v+(b[i]-v)*t)}).join()+')'}
 /* ---------- Stillstehende Teile ---------- */
 function fest(q){
@@ -13,17 +15,17 @@ function fest(q){
   var s=x.createRadialGradient(0,0,150,0,0,216);s.addColorStop(0,'rgba(0,0,0,.75)');s.addColorStop(.86,'rgba(0,0,0,.42)');s.addColorStop(1,'rgba(0,0,0,0)');
   x.save();x.translate(0,20);x.scale(1,KY);x.fillStyle=s;x.fillRect(-220,-225,440,450);x.restore();
   /* Außenwand */
-  for(i=-12;i<=15;i+=.6){oval(x,196+Math.sin((i+12)/27*3.1)*3,i);x.fillStyle=verlauf(x,-199,0,199,0,[misch([70,32,14],[30,12,5],.2),misch([128,66,32],[60,28,12],1-(i+12)/27),'#2a1107']);x.fill()}
+  for(i=-12;i<=15;i+=1.2){reif(x,196+Math.sin((i+12)/27*3.1)*3,i,14);x.fillStyle=verlauf(x,-199,0,199,0,[misch([70,32,14],[30,12,5],.2),misch([128,66,32],[60,28,12],1-(i+12)/27),'#2a1107']);x.fill('evenodd')}
   oval(x,199,16);x.fillStyle=verlauf(x,-150,-150,150,150,['#d08a50','#a05a2c','#6b3517','#8a4a23']);x.fill();
   /* feine Maserung auf dem Rand */
   x.save();x.translate(0,-16*KZ);x.scale(1,KY);for(i=0;i<70;i++){x.beginPath();var a=i*.61803*6.283;x.arc(0,0,192.5+(i*7%13)/2,a,a+.35+(i%5)*.12);x.strokeStyle=i%2?'rgba(40,14,4,.16)':'rgba(255,210,160,.10)';x.lineWidth=.6;x.stroke()}x.restore();
   oval(x,198.6,16);x.strokeStyle=verlauf(x,-199,-120,199,120,GOLD);x.lineWidth=1.8;x.stroke();
   oval(x,191.6,16);x.strokeStyle=verlauf(x,-190,-120,190,120,['#7d4c12','#e9bf5e','#fff3c4']);x.lineWidth=1.6;x.stroke();
   /* Innen: Wand, Kugelbahn, Hang. Innen liegt das Licht unten rechts, weil die Fläche nach innen kippt */
-  for(r=191;r>=151;r-=.5){
+  for(r=191;r>=151;r-=r>189?.5:1){
     var z=r>190?16-(191-r)*6:P.boden(r)+.4,t,h,d;
     if(r>190){h=[120,62,30];d=[38,15,6]}else if(r>177.5){t=1-Math.abs(r-184)/7;h=[96+70*t,46+44*t,22+26*t];d=[34,14,6]}else{t=(r-151)/26;h=[176-22*t,98-18*t,50-12*t];d=[78,36,16]}
-    oval(x,r,z);x.fillStyle=verlauf(x,-120,-150,130,150,[misch(d,h,.05),misch(d,h,.42),misch(d,h,1)]);x.fill();
+    if(r>151)reif(x,r,z,9);else oval(x,r,z);x.fillStyle=verlauf(x,-120,-150,130,150,[misch(d,h,.05),misch(d,h,.42),misch(d,h,1)]);x.fill('evenodd');
   }
   [[177.5,'rgba(20,6,2,.75)',1.4],[176.4,'rgba(255,214,150,.38)',.8],[190,'rgba(10,3,1,.55)',1.2],[152.5,'rgba(20,6,2,.6)',1.6]].forEach(function(l){oval(x,l[0],P.boden(l[0]));x.strokeStyle=l[1];x.lineWidth=l[2];x.stroke()});
   /* spiegelnder Lack */
@@ -46,7 +48,7 @@ function ring(q){
   ZAHLEN.forEach(function(n,i){keil(x,149,118.5,i*G,G/2+.002);x.fillStyle=strahl(x,112,150,F[farbe(n)]);x.fill()});
   x.strokeStyle='#e9c06a';x.lineWidth=1.3;x.beginPath();for(var i=0;i<37;i++){var g=(i+.5)*G-Math.PI/2;x.moveTo(Math.cos(g)*119,Math.sin(g)*119);x.lineTo(Math.cos(g)*149,Math.sin(g)*149)}x.stroke();
   x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='800 16px -apple-system,system-ui,sans-serif';
-  ZAHLEN.forEach(function(n,i){x.save();x.rotate(i*G);x.translate(0,-134);x.scale(n>9?.9:1,1/KY*.96);x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=q*1.5;x.shadowOffsetY=q*.6;x.fillText(n,0,.6);x.restore()});
+  ZAHLEN.forEach(function(n,i){x.save();x.rotate(i*G);x.translate(0,-134);x.scale(n>9?.9:1,1/KY*.96);/* Schatten als dunkle Kopien: ein weicher Schatten je Zahl kostete über eine Sekunde */x.fillStyle='rgba(0,0,0,.2)';[[0,1.2],[-.5,1],[.5,1],[0,1.7]].forEach(function(v){x.fillText(n,v[0],.6+v[1])});x.fillStyle='#fff';x.fillText(n,0,.6);x.restore()});
   x.lineWidth=2.6;x.strokeStyle=verlauf(x,-150,-150,150,150,GOLD);x.beginPath();x.arc(0,0,149.6,0,7);x.stroke();x.lineWidth=1.8;x.beginPath();x.arc(0,0,119,0,7);x.stroke();
   return c;
 }
@@ -67,7 +69,7 @@ function turm(q){
 }
 /* ---------- Größe ---------- o: w,h (CSS-Pixel), cx,cy Mitte, s Pixel je Einheit */
 function mass(o){
-  var d=Math.min(window.devicePixelRatio||1,3);while(o.w*o.h*d*d>2.2e6)d*=.92;
+  var d=Math.min(window.devicePixelRatio||1,3);while(o.w*o.h*d*d>(window.Weich&&Weich.spar?1.1e6:2.2e6))d*=.92;
   canvas.width=Math.round(o.w*d);canvas.height=Math.round(o.h*d);canvas.style.width=o.w+'px';canvas.style.height=o.h+'px';
   var q=Math.min(3.4,Math.max(1,o.s*d*1.75));if(!m||Math.abs(q-B.q)>.04)B={q:q,fest:fest(q),ring:ring(q),fach:faecher(q),turm:turm(q),
     kugel:kugelbild(q*1.3,[[0,'#ffffff'],[.35,'#fbf8ef'],[.72,'#d3ccba'],[1,'#7c7460']]),knauf:kugelbild(q*1.3,[[0,'#fffbe6'],[.3,'#f3cf78'],[.7,'#b87c26'],[1,'#5c360b']])};

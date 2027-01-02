@@ -101,7 +101,7 @@ function helfer(){
   if(arbeiter||ohne)return arbeiter;
   try{
     var d=[].map.call(document.querySelectorAll('script[src*="ton.js"]'),function(s){return s.getAttribute('src')}).filter(function(x){return/^(casino-)?ton\.js/.test(x)});
-    arbeiter=new Worker('ton-arbeiter.js?v=2',{name:d.join(',')});
+    arbeiter=new Worker('ton-arbeiter.js?v=3',{name:d.join(',')});
     arbeiter.onmessage=function(e){var n=e.data.n,f=offen[n]||[];delete offen[n];if(e.data.a)fertigRoh[n]=e.data;f.forEach(function(x){x()});weiter()};
     arbeiter.onerror=function(){ohne=true;arbeiter=null;var o=offen;offen={};Object.keys(o).forEach(function(n){o[n].forEach(function(x){x()})})};
   }catch(e){ohne=true;arbeiter=null}
@@ -116,9 +116,18 @@ function hole(n,dann){
 }
 /* in ruhigen Momenten alles vorbereiten, damit beim ersten Mal nichts hakt */
 var warte=null;
-function weiter(){var n;while(warte&&(n=warte.shift()))if(!fertig[n]&&!fertigRoh[n]&&!offen[n]){hole(n);return}}
+/* Zuerst kommt, was diese Seite beim letzten Mal gebraucht hat. Der Rest folgt einzeln mit Pausen, das schont schwache Handys */
+var KENN='ton_'+(typeof location==='undefined'?'':(location.pathname.split('/').pop()||'index').replace('.html','')),kennt=[],eilig=0,restT=0;
+try{kennt=JSON.parse(localStorage.getItem(KENN)||'[]')}catch(e){kennt=[]}
+function merke(n){if(kennt.indexOf(n)>=0)return;kennt.push(n);try{localStorage.setItem(KENN,JSON.stringify(kennt))}catch(e){}}
+function weiter(){
+  if(eilig-->0){naechster();return}
+  clearTimeout(restT);restT=setTimeout(naechster,350);
+}
+function naechster(){var n;while(warte&&(n=warte.shift()))if(!fertig[n]&&!fertigRoh[n]&&!offen[n]){hole(n);return}}
 function vorbereiten(){
-  if(warte)return;warte=Object.keys(BAU);if(helfer()){weiter();return}
+  if(warte)return;var vorn=kennt.filter(function(n){return BAU[n]});eilig=vorn.length;
+  warte=vorn.concat(Object.keys(BAU).filter(function(n){return vorn.indexOf(n)<0}));if(helfer()){weiter();return}
   if(!ctx){warte=null;return}
   (function eins(){var n=warte.shift();if(!n)return;hole(n);setTimeout(eins,30)})();
 }
@@ -136,7 +145,7 @@ function spiel(n,o){
   schlaeft=false;
   var jetzt=performance.now()+(o.nach||0)*1000;if(zuletzt[n]&&Math.abs(jetzt-zuletzt[n])<14)return;
   try{
-    var b=hole(n,spaeter);if(!b)return;zuletzt[n]=jetzt;muede(20+(o.nach||0)+b.duration);var q=ctx.createBufferSource(),g=ctx.createGain();q.buffer=b;
+    merke(n);var b=hole(n,spaeter);if(!b)return;zuletzt[n]=jetzt;muede(20+(o.nach||0)+b.duration);var q=ctx.createBufferSource(),g=ctx.createGain();q.buffer=b;
     q.playbackRate.value=(o.hoch||1)*(/^(karte|gib)$/.test(n)?.93+Math.random()*.14:1);
     g.gain.value=(o.laut===undefined?1:o.laut);q.connect(g);var ziel=BAU[n].hell?klar:raus;
     if(o.links&&ctx.createStereoPanner){var p=ctx.createStereoPanner();p.pan.value=Math.max(-.6,Math.min(.6,o.links));g.connect(p);p.connect(ziel)}else g.connect(ziel);
@@ -151,7 +160,7 @@ function schleife(n,o){
     if(q||weg||document.hidden||Date.now()-da>1500||!auf())return;
     if(ctx.state!=='running'){setTimeout(los,60);return}
     try{
-      var b=hole(n,los);if(!b)return;q=ctx.createBufferSource();g=ctx.createGain();q.buffer=b;q.loop=true;q.playbackRate.value=r0||o.hoch||1;
+      merke(n);var b=hole(n,los);if(!b)return;q=ctx.createBufferSource();g=ctx.createGain();q.buffer=b;q.loop=true;q.playbackRate.value=r0||o.hoch||1;
       g.gain.value=l0!==undefined?l0:o.laut===undefined?1:o.laut;q.connect(g);g.connect(BAU[n].hell?klar:raus);q.start();klingt++;
     }catch(e){weg=true}
   }

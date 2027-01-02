@@ -181,7 +181,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '@media(orientation:landscape) and (max-height:480px) and (min-width:560px){body::after{content:"Dreh dein Handy hochkant";position:fixed;inset:0;z-index:5000;display:grid;place-items:center;background:var(--tisch-tief,#3e101b);color:#fff;font:700 21px -apple-system,system-ui,sans-serif}}'+
 /* Als App bleibt auf dem iPhone unten ein Streifen: er bekommt immer die Farbe der Seite, auch wenn ein Fenster sie abdunkelt */
 'html.app,html.app body{background-color:var(--hb,#49141f)!important;transition:background-color .35s}'+
-'html.app:has(#mehr.auf,#tblatt:not(.geht),#pblatt:not(.geht)),html.app:has(#mehr.auf,#tblatt:not(.geht),#pblatt:not(.geht)) body{background-color:var(--blatt,#220911)!important}html.app:has(.modal.on),html.app:has(.modal.on) body{background-color:var(--blatt-tief,#1d080c)!important}html.app:has(#pschnitt:not(.geht)),html.app:has(#pschnitt:not(.geht)) body{background-color:var(--blatt-tief,#14040a)!important}'+
+'html.app.f-blatt,html.app.f-blatt body{background-color:var(--blatt,#220911)!important}html.app.f-modal,html.app.f-modal body{background-color:var(--blatt-tief,#1d080c)!important}html.app.f-schnitt,html.app.f-schnitt body{background-color:var(--blatt-tief,#14040a)!important}'+
 '#ttoast{position:fixed;left:50%;top:calc(var(--kopf) + 46px);transform:translateX(-50%);z-index:30;background:color-mix(in srgb,var(--blatt,#24070f) 95%,transparent);color:#fff;font:600 14px -apple-system,system-ui,sans-serif;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px #0008,inset 0 0 0 1px color-mix(in srgb,var(--akzent,#f3c545) 40%,transparent);white-space:nowrap}'+
 '</style>');
 /* Seiten auf dem Gerät behalten: öffnet sofort und Solitär geht auch ohne Netz */

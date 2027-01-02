@@ -92,3 +92,6 @@
 @media(prefers-reduced-motion:reduce){.wo-laden span{animation:none}.wo-gitter,.wo-marke,.br-wortwerk button.wo-platz .wo-st{transition:none}}
 /* schmale Handys: die Steine bekommen die ganze Breite, die Zahl im Beutel steht in der Zeile darunter */
 @media(max-width:420px){.br-wortwerk .br-feld{--rh:min(46px,calc((var(--w) - 16px)/8))}.wo-beutel{width:0;height:44px;visibility:hidden}.wo-unten{gap:0}.br-wortwerk .wo-bank{gap:1px;padding-inline:3px}.br-wortwerk button.wo-platz{padding:1px}}
+
+@media(max-width:350px){.br-wortwerk .br-fuss{gap:5px}.br-wortwerk .br-fuss button{padding:11px 9px;font-size:14px}}
+@media(orientation:landscape) and (max-height:480px){.br-wortwerk .br-fuss{flex-wrap:wrap}.br-wortwerk .br-fuss button{padding:10px 6px;font-size:14px}.br-wortwerk .br-fuss button:not(.wo-lk){flex:1 1 27%;min-width:max-content}.br-wortwerk .br-fuss button.wo-lk{flex:none;width:44px;height:44px;min-width:44px;padding:0;border-radius:50%}}

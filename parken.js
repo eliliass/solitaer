@@ -34,6 +34,6 @@ R.level({id:'parken',name:'Ausparken',satz:'Das rote Auto will raus. Schieb die 
       hoch:function(){if(!griff)return;var g=griff,n=Math.round(g.n);griff=null;W[g.k].classList.remove('zieh');if(n!==g.o)fahr(g.k,n);else stell(g.k,g.o)}})},
   male:function(st){st.forEach(function(o,k){W[k].classList.remove('raus');stell(k,o)})},
   fertig:function(p,st){return st[0]===4},jubel:function(){setTimeout(function(){W[0].classList.add('raus');W[0].style.transform='translate('+11*Z+'px,'+2*Z+'px)';Ton.spiel('zisch',{laut:.5})},160)},
-  tipp:function(p,st){var l=P.loese(p,st);if(!l)return;R.sage(l.length===1?'Gleich ist es draußen':'Noch '+l.length+' Züge bis raus');W[l[0][0]].classList.add('tip');G.busy=true;setTimeout(function(){G.busy=false;W[l[0][0]].classList.remove('tip');if(G.darf())fahr(l[0][0],l[0][1])},500)}
+  tipp:function(p,st){var l=P.loese(p,st);if(!l)return;R.sage(l.length===1?'Gleich ist es draußen':'Noch '+l.length+' Züge bis raus');W[l[0][0]].classList.add('tip');G.busy=true;setTimeout(function(){if(G.p!==p)return;G.busy=false;W[l[0][0]].classList.remove('tip');if(G.darf())fahr(l[0][0],l[0][1])},500)}
 });
 })();

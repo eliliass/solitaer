@@ -17,7 +17,7 @@ body{--t1:#1c7d4c;--t2:#0a3b25;--t3:#06261a;background:radial-gradient(circle at
 <style>.g.t:not(.w):not(.sp) .bar{max-width:680px}@media (min-width:700px) and (min-height:1000px){.g.t:not(.sp) .board{margin-top:6vh}}</style>
 <style>.g.t:not(.sp) .opp{padding:4px 18px}.g.t:not(.sp) .opp.on{display:flex;align-items:center;gap:18px}.g.t:not(.sp) .opkt{gap:22px}.g.t:not(.sp) .opkt div{display:flex;align-items:baseline;gap:8px}.g.t:not(.sp) .opkt b{font-size:38px}.g.t:not(.sp) .ozeit{font-size:22px}
 @media (max-width:760px){.g.t:not(.sp) .opp.on{display:block}}</style>
-<script src="thema.js?v=5"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=14"></script></head>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=6"><script src="weich.js?v=15"></script></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="s0" viewBox="0 0 100 100"><path d="M50 3C50 3 7 38 7 62C7 76 18 85 30 85C38 85 44 81 47 75C46 87 42 93 33 97L67 97C58 93 54 87 53 75C56 81 62 85 70 85C82 85 93 76 93 62C93 38 50 3 50 3Z"/></symbol>
@@ -415,7 +415,7 @@ button:disabled{opacity:.35}
   <div class="row"><button id="sClose">Fertig</button></div>
 </div></div>
 
-<script src="lernen.js?v=7"></script><script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script>
+<script src="lernen.js?v=8"></script><script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script>
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)};
@@ -530,6 +530,20 @@ function klSolve(seed,draw,budget,wantMoves,init){
     return out.reverse();
   }
   return over?null:false;
+}
+/* der Löser in einem eigenen Faden. Liefert false, wenn das Handy das nicht kann */
+var klArb=null,klRuf=null,klNaechst=null;
+function klDaneben(draw,stand,ruf){
+  if(klArb===false||!window.Worker||!window.Blob)return false;
+  try{
+    if(!klArb){
+      klArb=new Worker(URL.createObjectURL(new Blob(['var klNodes=0;'+klSolve+';onmessage=function(e){var r=null;try{r=klSolve(0,e.data.d,15000,true,e.data.s)}catch(x){}postMessage(r)}'],{type:'text/javascript'})));
+      klArb.onmessage=function(e){var f=klRuf,n=klNaechst;klRuf=klNaechst=null;/* inzwischen anders gelegt: gleich die neue Lage rechnen */if(n){klRuf=n[1];klArb.postMessage(n[0]);return}if(f)f(e.data)};
+      klArb.onerror=function(){klArb=false;var f=klNaechst?klNaechst[1]:klRuf;klRuf=klNaechst=null;if(f)f(null)};
+    }
+    var auftrag={d:draw,s:stand};if(klRuf){klNaechst=[auftrag,ruf];return true}
+    klRuf=ruf;klArb.postMessage(auftrag);return true;
+  }catch(e){klArb=false;return false}
 }
 function findSolvable(draw,cb){
   var tries=0,best=null,bestN=1e9,found=0,t0=Date.now();
@@ -940,21 +954,27 @@ function mkGame(root,opts){
     if(m.to[0]==='f')s.f[+m.to[1]]++;else Array.prototype.push.apply(s.t[+m.to[1]],cs);
   }
   /* Tipp aus dem Loeser: gewinnender Weg wird einmal berechnet und gemerkt, bei Abweichung/Zurueck neu */
-  function solverHint(){
+  function solverHint(spaeter){
     var s=hState(),k=hKey(s);
     if(hp&&hp.map[k]!==undefined)return hp.map[k];
     hp=null;
-    var r=klSolve(0,G.draw,15000,true,hState());
+    /* die Suche kann auf schwachen Handys eine halbe Sekunde dauern: sie läuft daneben, das Spiel bleibt flüssig */
+    if(spaeter&&klDaneben(G.draw,hState(),function(r){if(hKey(hState())!==k||hp)return;hp={map:{}};weg(r,k);spaeter()}))return 'warte';
+    return weg(klSolve(0,G.draw,15000,true,hState()),k);
+  }
+  function weg(r,k){
+    if(r===false){hp={map:{}};hp.map[k]='lost';return 'lost'}
     if(r===false)return 'lost';
-    if(!Array.isArray(r))return null;
+    if(!Array.isArray(r)){hp={map:{}};hp.map[k]=null;return null}
     var map={},c=hState();
     for(var i=0;i<r.length;i++){map[hKey(c)]=r[i];hApply(c,r[i])}
     hp={map:map};
     return map[k];
   }
-  function findHint(){
+  function findHint(spaeter){
     var h=null;hintLost=false;
-    try{h=solverHint()}catch(e){h=null}
+    try{h=solverHint(spaeter)}catch(e){h=null}
+    if(h==='warte')return h;
     if(h==='lost'){hintLost=true;return null}
     if(h&&typeof h==='object'){
       if(h.d)return{draw:true};
@@ -985,7 +1005,8 @@ function mkGame(root,opts){
   }
   function showHint(){
     if(blocked())return;
-    var h=findHint(),els=[],i;
+    var h=findHint(showHint),els=[],i;
+    if(h==='warte')return;
     if(hintLost){banner('Von hier kaum noch zu gewinnen','Geh ein paar Züge zurück');return}
     if(!h){banner('Kein Zug mehr möglich');return}
     if(h.draw){
@@ -2142,5 +2163,5 @@ document.addEventListener('visibilitychange',function(){if(split.on||!solo)retur
 window.__dbg={solve:klSolve,solo:function(){return solo},split:function(){return split},face:function(c,th){return faceSvg(c,th)},themes:THEMES};
 })();
 </script>
-<script src="team.js?v=25"></script></body>
+<script src="team.js?v=26"></script></body>
 </html>

@@ -67,7 +67,7 @@ input{font:inherit;font-size:16px;width:100%;padding:11px;margin-top:4px;border-
 .seat small.fertig{color:#7ff0a8;opacity:1;font-weight:700}
 
 /* kleine Handys */
-@media(max-width:350px){.top{gap:4px}.top .pill,.top button.pill,.badge{min-width:36px}.top a.pill{padding:8px 10px}}
+@media(max-width:350px){.top{gap:4px}.top .pill,.top button.pill,.badge{min-width:34px}.top .pill:not(.zfrage),.top button.pill:not(.zfrage){font-size:12.5px;padding-left:8px;padding-right:8px;letter-spacing:-.02em}}
 /* iPad: alles eine Nummer größer */
 @media(min-width:700px) and (min-height:700px){
 .top,.top .pill,.top button.pill{font-size:16px}.top .pill,.top button.pill{padding:11px 15px}.badge{height:43px}

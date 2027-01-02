@@ -57,7 +57,7 @@ html.w-alt body{animation:wein .3s ease-out both}html.w-alt.w-raus body{opacity:
 html.app{--kopf:calc(env(safe-area-inset-top) + 10px + min(34px,env(safe-area-inset-top)*9));min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}
 html.app body{height:100lvh!important}
 #wkopf{position:fixed;left:0;right:0;top:0;height:12px;z-index:5001;pointer-events:none;background-color:var(--ob,#631f2d);-webkit-background-clip:text;background-clip:text;transition:background-color .35s}
-html:has(#mehr.auf,#tblatt:not(.geht),#pblatt:not(.geht)) #wkopf{background-color:var(--blatt,#2f0f16)}html:has(.modal.on) #wkopf{background-color:var(--blatt-tief,#270c12)}html:has(#pschnitt:not(.geht)) #wkopf{background-color:var(--blatt-tief,#14040a)}
+html.f-blatt #wkopf{background-color:var(--blatt,#2f0f16)}html.f-modal #wkopf{background-color:var(--blatt-tief,#270c12)}html.f-schnitt #wkopf{background-color:var(--blatt-tief,#14040a)}
 html.app #pblatt,html.app #tblatt,html.app .modal{padding-top:var(--kopf)!important;padding-bottom:calc(env(safe-area-inset-bottom) + 12px)!important}
 html.app .modal .dlg{max-height:100%;overflow:auto}
 
@@ -65,7 +65,11 @@ html.app .modal .dlg{max-height:100%;overflow:auto}
 *{scrollbar-width:none}
 ::-webkit-scrollbar{display:none;width:0;height:0}
 
+/* Milchglas kostet auf schwachen Handys bei jedem Bild: dort reicht die Farbe darunter */
+.spar *,.spar ::before,.spar ::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* Sparstufe (weich.js): Zierde hält an, das Spiel selbst bleibt gleich. Stufe 2 nimmt bewegten Karten den weichen Schatten */
 .spar :is(.star,.mini *,#plus svg,.kb *,.kk-glanz,.kk-boot,.kk-tuch,.elb-glitzer i,.fli-tuch,.fli-rad canvas,.weg svg,.bo-koerper,.cstrahlen){animation-play-state:paused!important}
 .spar .cregen i:nth-child(2n){display:none}
 .spar2 .card:not(.sel),.spar2 .rk .vo{box-shadow:0 1px 1px #0005}
+/* Winzige Handys quer (iPhone SE der ersten Art): diese Tische passen dort nicht mehr sinnvoll hin */
+@media(orientation:landscape) and (max-height:350px) and (max-width:640px){body:has(:is(.cas.cas-ba,.cas.cas-blackjack,.cas.cas-mi,.cas.cas-ru,.cas.cas-ku,.cas.cas-vp,.cas.cas-au,.cas.cas-ht,.br-spiel.br-kniffel,.br-spiel.br-romme))::after{content:"Dreh dein Handy hochkant"!important;position:fixed!important;inset:0!important;z-index:5000!important;display:grid!important;place-items:center;background:var(--tisch-tief,#3e101b)!important;color:#fff;font:700 21px -apple-system,system-ui,sans-serif;width:auto!important;height:auto!important;opacity:1!important;transform:none!important}}

@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Speed – Spieleabend</title>
-<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="speed.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=5"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=14"></script></head><body><div id="app"></div>
-<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=14"></script><script src="speed-regeln.js?v=1"></script>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="tisch.css?v=12"><link rel="stylesheet" href="speed.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=6"><script src="weich.js?v=15"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=15"></script><script src="speed-regeln.js?v=1"></script>
 <script>
 /* Speed: Echtzeit für zwei an einem Gerät. Die Regeln stehen in speed-regeln.js, hier sind Uhr, Computer und Anzeige.
    Spieler 0 sitzt unten, Spieler 1 oben (Computer oder zweiter Mensch, dann steht alles auf dem Kopf). */
@@ -27,7 +27,7 @@ function start(){
     '<ul class="regeln"><li>Kein Warten: Beide spielen gleichzeitig, wer schneller ist, gewinnt.</li><li>Tipp auf eine Handkarte, die <b>eins höher oder tiefer</b> ist als eine Karte in der Mitte. König und Ass passen zusammen.</li><li>Die Hand füllt sich sofort aus deinem Stapel wieder auf.</li><li>Kann keiner, zählt ihr 3, 2, 1 und es kommen neue Mittelkarten.</li><li>Mehrere Treffer hintereinander geben eine Serie.</li><li>Wer zuerst alle 21 Karten los ist, gewinnt.</li></ul>'+
     '<div class="row"><button class="go" id="start">Los geht’s</button></div></div>';
   Zahl.regelnKnopf(app.querySelector('.lobby'),'Speed');
-  app.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){WAHL[b.dataset.k]=b.dataset.k==='t'?+b.dataset.v:b.dataset.v;schreib('spd_wahl',WAHL);start()}});
+  app.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){WAHL[b.dataset.k]=b.dataset.k==='t'?+b.dataset.v:b.dataset.v;schreib('spd_wahl',WAHL);if(b.dataset.k==='g')start();else b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)})}});
   document.getElementById('start').onclick=function(){neu()};
 }
 /* ---------- Partie ---------- */
@@ -104,15 +104,16 @@ function zeichne(erst){
     S.hand[p].forEach(function(c,i){if(!c)return;var o=handOrt(p,i);Z[c.s+'_'+c.r]={c:c,x:o.x,y:o.y,s:1,r:o.r,z:200+i,p:p,i:i,tipp:M.laeuft&&(p===0||M.g==='zwei'),zu:p===1&&M.g==='bot'}});
   }
   var k;
+  /* neue Karten erst alle hinlegen (aus dem Stapel des Spielers oder dem Vorrat), dann einmal messen, dann alle losschicken */
+  var frisch=[];
+  for(k in Z)if(!M.k[k]){
+    var z=Z[k],e=M.k[k]=document.createElement('div');e.innerHTML=gesicht(z.c);e.setAttribute('role','button');
+    var von=z.p!==undefined?stapelOrt(z.p):z;
+    e.style.transition='none';e.className='sk'+(z.p!==undefined?' zu':'')+(z.zu?' zu':'');setze(e,z.p!==undefined?{x:von.x,y:von.y,s:von.s,r:z.r}:z);M.lage.appendChild(e);frisch.push(e);
+  }
+  if(frisch.length){void M.lage.offsetWidth;frisch.forEach(function(e){e.style.transition=''})}
   for(k in Z){
-    var z=Z[k],e=M.k[k];
-    if(!e){
-      e=M.k[k]=document.createElement('div');e.innerHTML=gesicht(z.c);e.setAttribute('role','button');
-      M.lage.appendChild(e);
-      /* neue Karten kommen aus dem Stapel des Spielers oder aus dem Vorrat */
-      var von=z.p!==undefined?stapelOrt(z.p):z;
-      e.style.transition='none';e.className='sk'+(z.p!==undefined?' zu':'')+(z.zu?' zu':'');setze(e,z.p!==undefined?{x:von.x,y:von.y,s:von.s,r:z.r}:z);void e.offsetWidth;e.style.transition='';
-    }
+    z=Z[k];e=M.k[k];
     e.className='sk'+(z.c.s===1||z.c.s===2?' rot':'')+(z.zu?' zu':'')+(z.tipp?' tipp':'');
     if(z.p!==undefined){e.dataset.p=z.p;e.dataset.i=z.i}
     e.style.zIndex=z.z;setze(e,z);
@@ -232,4 +233,4 @@ if(alt&&alt.S&&alt.S.sieger===null)neu(alt);else start();
 window.SPD={get M(){return M}};
 })();
 </script>
-<script src="team.js?v=25"></script></body></html>
+<script src="team.js?v=26"></script></body></html>

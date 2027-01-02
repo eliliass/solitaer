@@ -2,7 +2,7 @@
 /* Ohne Internet läuft die Seite im Rahmen von nah.html: dann gehen alle Nachrichten direkt von Handy zu Handy (nah.js) */
 try{if(window.parent!==window&&parent.Nah){window.NAH=parent.Nah;window.supabase=NAH.fuer(window)}}catch(e){}
 /* Seiten, die thema.js nicht selbst einbinden, bekommen es hier noch vor dem ersten Bild */
-if(!window.Thema&&document.readyState==='loading')document.write('<script src="thema.js?v=5"><\/script>');
+if(!window.Thema&&document.readyState==='loading')document.write('<script src="thema.js?v=6"><\/script>');
 var Weich=(function(){
 /* Echte Uhr und echter Takt: das Casino ersetzt beide später durch seine eigene */
 var takt=window.requestAnimationFrame.bind(window),uhr=performance.now.bind(performance);
@@ -16,15 +16,20 @@ function feder(a,z,v,r,d){
   return function(t){var e=Math.exp(-d*w*t),c=Math.cos(q*t),s=Math.sin(q*t),x=A*c+B*s;return[z+x*e,e*(q*(B*c-A*s)-d*w*x)]};
 }
 var EASE=window.CSS&&CSS.supports&&CSS.supports('transition-timing-function','linear(0,1)')?null:'cubic-bezier(.2,.9,.25,1)';
-function kurve(name){if(EASE)return EASE;return getComputedStyle(R).getPropertyValue(name||'--feder').trim()||'ease-out'}
+var KURV={};
+function kurve(name){if(EASE)return EASE;name=name||'--feder';return KURV[name]||(KURV[name]=getComputedStyle(R).getPropertyValue(name).trim())||'ease-out'}
 
 if(R.classList.contains('app'))document.addEventListener('DOMContentLoaded',function(){var k=document.createElement('div');k.id='wkopf';k.setAttribute('aria-hidden','true');document.body.appendChild(k)});
+/* mit offener Anleitung neu geladen: ihr alter Eintrag im Verlauf muss weg, sonst täte Zurück einmal nichts */
+try{if(history.state&&history.state.lernen)history.back()}catch(e){}
 /* ---------- Sparen ----------
    Nach dem Öffnen und nach einem Tipp wird kurz mitgezählt, ob Bilder fehlen. Kommt ein Handy öfter nicht mit, steigt die Sparstufe:
    1 = Dauerbewegungen im Hintergrund stehen, weniger Funken, 2 = dazu keine weichen Schatten an Bewegtem. Das Spiel selbst bleibt gleich.
    30 gleichmäßige Bilder (Energiesparmodus) sind kein Aussetzer. Die Stufe gilt einen Tag, dann wird neu geprüft. */
 var spar=0,schlecht=0,zaehlt=false,ab=0;
-try{var sp=JSON.parse(localStorage.getItem('spar')||'null');if(sp&&Date.now()-sp.t<864e5)spar=sp.s===2?2:sp.s===1?1:0}catch(e){}
+try{var sp=JSON.parse(localStorage.getItem('spar')||'null');if(sp&&Date.now()-sp.t<864e5)spar=sp.s===2?2:sp.s===1?1:0;
+  /* sehr schwache Handys fangen gleich sparsam an */
+  else if(navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2)spar=1}catch(e){}
 function stufe(){R.classList.toggle('spar',spar>0);R.classList.toggle('spar2',spar>1)}stufe();
 function zaehle(){
   if(zaehlt||spar>1||document.hidden)return;zaehlt=true;var l=[],alt=0;
@@ -32,19 +37,23 @@ function zaehle(){
     if(alt)l.push(t-alt);alt=t;if(l.length<70&&!document.hidden){takt(f);return}
     zaehlt=false;if(l.length<70)return;
     var m=l.slice().sort(function(a,b){return a-b})[35],weg=l.filter(function(x){return x>m*1.6&&x<400}).length;
-    if(weg>8||m>45)schlecht++;else if(schlecht)schlecht-=.5;
+    if(weg>8||m>45)schlecht+=weg>25||m>60?2:1;else if(schlecht)schlecht-=.5;
     if(schlecht>=3){schlecht=0;spar++;stufe();try{localStorage.setItem('spar',JSON.stringify({s:spar,t:Date.now()}))}catch(e){}}
   });
 }
 document.addEventListener('pointerdown',function(){var n=uhr();if(n-ab>4000){ab=n;zaehle()}},{capture:true,passive:true});
 /* ---------- Ruhe ----------
-   Fasst eine Weile niemand das Handy an, halten Dauerbewegungen an (Startseite und Casino) und der Bildschirm kostet nichts mehr. */
+   Fasst eine Weile niemand das Handy an, halten Dauerbewegungen an und der Bildschirm kostet nichts mehr. */
 var ruhT=0,ruhend=[];
+function ruhe(){
+  if(document.hidden)return;
+  document.getAnimations().forEach(function(a){if(a.playState==='running'&&a.effect&&a.effect.getComputedTiming().iterations===Infinity){a.pause();ruhend.push(a)}});
+  /* der Zug eines anderen kann neue Dauerbewegungen bringen */
+  ruhT=setTimeout(ruhe,15000);
+}
 function wach(){
   clearTimeout(ruhT);if(ruhend.length){ruhend.forEach(function(a){try{if(a.playState==='paused')a.play()}catch(e){}});ruhend=[]}
-  if(document.getAnimations&&!document.hidden&&document.querySelector('.fan,.cas'))ruhT=setTimeout(function(){
-    ruhend=document.getAnimations().filter(function(a){return a.playState==='running'&&a.effect&&a.effect.getComputedTiming().iterations===Infinity});ruhend.forEach(function(a){a.pause()});
-  },20000);
+  if(document.getAnimations&&!document.hidden)ruhT=setTimeout(ruhe,20000);
 }
 document.addEventListener('pointerdown',wach,{capture:true,passive:true});window.addEventListener('pageshow',wach);document.addEventListener('visibilitychange',wach);
 /* ?messen=1 zeigt Bilder pro Sekunde und Aussetzer, auch auf den nächsten Seiten, bis ?messen=0 */
@@ -127,7 +136,16 @@ function bewege(w,ziel,r,d,fertig,durch){
   loese(w);w.an=neu;w.f=f;w.ziel=ziel;
   neu[0].onfinish=function(){if(w.an!==neu)return;w.p=ziel;w.v=0;stopp(w);if(fertig)fertig()};
 }
+/* Welches Blatt offen ist, steht als Klasse an <html>: daran hängen die Farben hinter der Statusleiste.
+   Vorher suchte das CSS selbst danach (:has), dann prüfte das Handy bei jeder kleinen Änderung die ganze Seite */
+var OFFEN={mehr:['f-blatt','f-mehr'],tblatt:['f-blatt'],pblatt:['f-blatt'],pschnitt:['f-schnitt'],thblatt:['f-tief'],modal:['f-modal']},offenL=[];
+function merkeOffen(el,an){
+  var k=OFFEN[el.id]||(el.classList.contains('modal')?OFFEN.modal:null);if(!k)return;
+  offenL=offenL.filter(function(x){return x[0]!==el&&x[0].isConnected});if(an)offenL.push([el,k]);
+  ['f-blatt','f-mehr','f-schnitt','f-tief','f-modal'].forEach(function(c){R.classList.toggle(c,offenL.some(function(x){return x[1].indexOf(c)>=0}))});
+}
 function auf(el,art,o){
+  merkeOffen(el,true);
   var w=hole(el,art,o);el.classList.remove('geht');if(w.ziel===1&&(w.p===1||w.f))return w;
   if(!w.f)messen(w);w.weg=null;
   bewege(w,1,art==='blatt'?.42:art==='blende'?.32:art==='menue'?.32:.38,art==='menue'||art==='blatt'?.9:1);
@@ -135,6 +153,7 @@ function auf(el,art,o){
   return w;
 }
 function zu(el,fertig){
+  merkeOffen(el,false);
   var w=W.get(el);if(!w){if(fertig)fertig();return}
   if(el.classList.contains('geht'))return;
   function ende(){el.classList.remove('geht');if(fertig)fertig()}
@@ -159,6 +178,7 @@ function binde(el,klasse,art,o){
 }
 /* Fenster steht sofort da, ohne hereinzufahren (zurück aus einem Spiel) */
 function offen(el,klasse,art,o){
+  merkeOffen(el,true);
   el.classList.remove('geht');el.classList.add(klasse);el.style.display='';
   var w=hole(el,art,o);stopp(w);loese(w);messen(w);w.weg=null;w.ziel=1;setze(w,1);if(art==='blatt')hinten(true);
 }

@@ -1,11 +1,14 @@
 /* Aussehen: Tischfarbe, Kartenrücken und Akzent. Gilt auf allen Seiten.
-   Einbinden: <script src="thema.js?v=3"></script> im <head> (weich.js lädt es notfalls selbst nach).
+   Einbinden: <script src="thema.js?v=6"></script> im <head> (weich.js lädt es notfalls selbst nach).
    Im CSS nur die Variablen benutzen, mit dem alten Wert als Rückfall:
      --tisch-hell --tisch --tisch-tief --tisch-grund --tisch-kante   der Tisch (Verlauf von hell nach tief)
      --blatt --blatt-hoch --blatt-tief                               Fenster, Blätter, Bildkreise
      --akzent --akzent-hell --akzent-a --akzent-b --akzent-text      Knöpfe und Hervorhebungen (--gold = --akzent)
      --rueck (Bild für background)  --rueck-farbe                    Kartenrücken
    In JavaScript (Canvas, Funken): Thema.akzent, Thema.hell. Änderungen meldet window.addEventListener('thema',...). */
+/* Zahlen mit Punkten: der eingebaute Weg braucht auf schwachen Handys beim ersten Mal über 50 ms */
+(function(){var alt=Number.prototype.toLocaleString;Number.prototype.toLocaleString=function(l,o){var n=+this;
+  return l==='de-DE'&&!o&&n%1===0&&Math.abs(n)<1e15?String(n).replace(/\B(?=(\d{3})+$)/g,'.'):alt.call(this,l,o)}})();
 var Thema=window.Thema||(function(){
 var SCHLUESSEL='thema',R=document.documentElement;
 var STANDARD={tisch:'wein',rueck:'petrol',muster:'gitter',akzent:'gold'};
@@ -147,7 +150,7 @@ function blattStil(){
   '#thblatt .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;margin-top:8px;border-radius:14px;background:#0004}#thblatt .seg button{font:600 14px -apple-system,system-ui,sans-serif;color:#fff;border:0;margin:0;padding:9px;border-radius:11px;background:none;opacity:.6;box-shadow:none}#thblatt .seg button[aria-pressed=true]{background:#ffffff26;opacity:1}'+
   '#thblatt small{font-size:12px;font-weight:400;opacity:.6;text-align:center;line-height:1.35}'+
   '#thblatt .unten{display:flex;gap:8px;flex:none}#thblatt .unten button{flex:1;font:600 16px -apple-system,system-ui,sans-serif;border:0;margin:0;border-radius:14px;padding:13px;background:#ffffff14;color:#fff;box-shadow:none}#thblatt .unten .fertig{background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a));color:var(--akzent-text,#2a1a00)}'+
-  'html.app:has(#thblatt:not(.geht)) body{background-color:var(--blatt-tief,#220911)!important}';
+  'html.app.f-tief body{background-color:var(--blatt-tief,#220911)!important}';
   document.head.appendChild(s);
 }
 function zu(){var b=document.querySelector('#thblatt:not(.geht)');if(!b)return;if(window.Weich)Weich.weg(b);else b.remove()}
