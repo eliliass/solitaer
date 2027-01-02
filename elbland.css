@@ -124,3 +124,6 @@ button.elb-bauz:disabled{opacity:.42}
   .br-elbland .br-leute{flex-wrap:nowrap}.br-elbland .br-leute .br-wer{flex:1 1 0;padding:4px 3px}.br-elbland .br-info{align-self:center}
   .elb-ansage{right:270px}
 }
+
+@media(max-width:350px){.br-elbland .br-leute{gap:3px}.br-elbland .br-leute.n4 .br-wer{min-width:0;padding-left:1px;padding-right:1px}.br-elbland .br-leute.n4 .elb-st{gap:2px;font-size:10px;letter-spacing:-.05em}.br-elbland .br-leute.n4 .elb-st svg{width:11px;height:11px}.br-elbland .br-leute.n4 .elb-st b{font-size:12px}}
+.br-spiel:has(.br-decke) .br-leute{visibility:hidden}

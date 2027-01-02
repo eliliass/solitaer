@@ -38,3 +38,7 @@
   .rt-code .cp{flex-wrap:wrap;--s:min(46px,11dvh)}
   .rt.vorab h1{font-size:14px;letter-spacing:-.04em}.rt.vorab .top{gap:4px}.rt.vorab .top .pill{padding:0 9px}.rt.vorab .top .rfrage{width:34px}
 }
+@media(orientation:landscape) and (max-height:519px){
+  .rt-code .rsage,.rt-sudoku .rsage{bottom:auto;top:max(8px,env(safe-area-inset-top));font-size:14px;padding:8px 16px}
+  #rblatt:not(.still){padding-top:6px;padding-bottom:6px}#rblatt:not(.still) .rbl{padding:12px 16px 8px}#rblatt:not(.still) .rmed{width:56px;height:56px;margin:0 auto 4px}#rblatt:not(.still) .rmed svg{width:32px;height:32px}#rblatt:not(.still) .rbl h2{font-size:22px}#rblatt:not(.still) .rbl p{margin-bottom:8px}#rblatt:not(.still) .rbl .go{padding:12px}#rblatt:not(.still) .rbl button{margin-top:6px}#rblatt:not(.still) .rwerte span{padding:5px 4px}
+}
