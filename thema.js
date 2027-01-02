@@ -1,5 +1,5 @@
 /* Aussehen: Tischfarbe, Kartenrücken und Akzent. Gilt auf allen Seiten.
-   Einbinden: <script src="thema.js?v=1"></script> im <head> (weich.js lädt es notfalls selbst nach).
+   Einbinden: <script src="thema.js?v=2"></script> im <head> (weich.js lädt es notfalls selbst nach).
    Im CSS nur die Variablen benutzen, mit dem alten Wert als Rückfall:
      --tisch-hell --tisch --tisch-tief --tisch-grund --tisch-kante   der Tisch (Verlauf von hell nach tief)
      --blatt --blatt-hoch --blatt-tief                               Fenster, Blätter, Bildkreise
@@ -113,15 +113,13 @@ window.addEventListener('storage',function(e){if(e.key===SCHLUESSEL||e.key===nul
 window.addEventListener('pageshow',function(e){if(e.persisted)frisch()});
 anwenden();
 /* die theme-color steht oft erst hinter diesem Skript */
-document.addEventListener('DOMContentLoaded',function(){anwenden();knopf()});
+document.addEventListener('DOMContentLoaded',anwenden);
 
 /* ---------- Blatt zum Aussuchen ---------- */
-var PALETTE='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1.3 0 2-.9 2-1.9 0-1.3-1-1.5-1-2.6 0-.9.8-1.5 1.8-1.5H17a4 4 0 004-4c0-4.4-4-8-9-8z"/><circle cx="7.6" cy="11" r="1.1" fill="currentColor"/><circle cx="11" cy="7.4" r="1.1" fill="currentColor"/><circle cx="15.6" cy="8.4" r="1.1" fill="currentColor"/></svg>';
 var cssDa=false;
 function blattStil(){
   if(cssDa)return;cssDa=true;
   var s=document.createElement('style');s.textContent=
-  '#thknopf{position:fixed;z-index:6;top:var(--kopf,10px);left:14px;width:36px;height:36px;border:0;border-radius:50%;padding:7px;background:#0005;color:#fff}#thknopf svg{display:block;width:22px;height:22px}'+
   '#thblatt{position:fixed;inset:0;z-index:4000;display:flex;align-items:flex-end;justify-content:center;--sch:#0006;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);color:#fff;font:600 16px -apple-system,system-ui,sans-serif;box-sizing:border-box}'+
   'html.app #thblatt{padding-top:var(--kopf)}'+
   '#thblatt>div{position:relative;width:min(390px,100%);max-height:100%;box-sizing:border-box;background:var(--blatt,#24070f);border-radius:28px;padding:22px 14px 14px;box-shadow:0 24px 60px #000a,inset 0 1px #fff3;display:flex;flex-direction:column;gap:12px}'+
@@ -171,11 +169,6 @@ function oeffne(){
     var k=e.target.closest('button[data-k]');if(!k)return;var n={};n[k.parentElement.dataset.art]=k.dataset.k;setze(n);zeig();
   });
   b.addEventListener('input',function(e){if(e.target.type!=='color')return;var n={};n[e.target.closest('[data-art]').dataset.art]=e.target.value;setze(n);zeig()});
-}
-/* auf der Startseite ein kleiner Knopf oben links */
-function knopf(){
-  if(!document.querySelector('#app .fan')||document.getElementById('thknopf'))return;blattStil();
-  var k=document.createElement('button');k.id='thknopf';k.setAttribute('aria-label','Aussehen wählen');k.innerHTML=PALETTE;k.onclick=oeffne;document.body.appendChild(k);
 }
 aus.oeffne=oeffne;aus.setze=setze;aus.wahl=function(){return JSON.parse(JSON.stringify(wahl))};
 aus.name=function(){function n(v,l){return l[v]?l[v][0]:'Eigene'}return n(wahl.tisch,TISCHE)+', '+n(wahl.rueck,RUECKEN)};

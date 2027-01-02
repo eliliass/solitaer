@@ -286,7 +286,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '#wahl .wl button[data-d]{content-visibility:auto;contain-intrinsic-size:auto 122px}#wahl .wl em{position:absolute;right:8px;top:8px;width:22px;height:22px;border-radius:50%;display:none;place-items:center;font:800 13px -apple-system,system-ui,sans-serif;background:var(--akzent,#f3c545);color:var(--akzent-text,#2a1a00)}#wahl .wl .on em{display:grid}#wahl .wl .on{background:linear-gradient(160deg,#ffffff38,#ffffff1c)}'+
 '#wahl .wz{grid-column:1/-1;padding:14px!important;border-radius:14px!important;background:#0003!important;font-size:14px!important;font-weight:600!important;opacity:.8}'+
 'html.wahl #app *{animation-play-state:paused!important}'+
-'#thknopf,#pknopf{transition:opacity .25s}html.wahl #thknopf,html.wahl #pknopf{opacity:0!important;pointer-events:none}'+
+'#pknopf{transition:opacity .25s}html.wahl #pknopf{opacity:0!important;pointer-events:none}'+
 '@media(min-width:700px){#wahl .wl{grid-template-columns:repeat(4,1fr)}#wahl>*{max-width:680px}}'+
 '@media(max-height:600px){#wahl{gap:8px}#wahl .wp .mini{zoom:.6}#wahl .wp button{padding:6px 5px}#wahl .wp button b{height:27px;margin-top:2px;font-size:12px}#wahl p{display:none}#wahl .wl button b{font-size:12px}#wahl .wl{grid-template-columns:repeat(3,1fr)}}'+
 '</style>');

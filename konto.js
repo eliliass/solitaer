@@ -334,7 +334,7 @@ function profil(){
   function startZeile(){return window.Startwahl?'<button class="zeile" id="pstart">Startspiele<span style="margin-left:auto;font-weight:500;opacity:.6;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" class="pstn">'+Startwahl.namen()+'</span>'+PFEIL+'</button>':''}
   function anmeldeHtml(){
     return '<div><section class="ps"><h3>Dein Profil</h3><p class="sub">Sammle Punkte und lade Freunde direkt ein.</p><div class="wahlk" id="pwahl" role="tablist"><u></u><button role="tab" aria-selected="true" data-n="0">Anmelden</button><button role="tab" aria-selected="false" data-n="1">Neues Konto</button></div>'+
-      '<div class="gruppe"><label class="zeile"><span>Name</span><input type="text" id="pname" maxlength="12" autocomplete="username" autocapitalize="off" autocorrect="off" enterkeyhint="next"></label><label class="zeile"><span>PIN</span><input id="ppin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="4 bis 6 Ziffern"></label></div><p class="hinw" id="pf"></p><button class="gold" id="pin">Anmelden</button>'+(window.Startwahl?'<div class="titel">Einstellungen</div><div class="gruppe">'+startZeile()+'</div>':'')+'</section></div>';
+      '<div class="gruppe"><label class="zeile"><span>Name</span><input type="text" id="pname" maxlength="12" autocomplete="username" autocapitalize="off" autocorrect="off" enterkeyhint="next"></label><label class="zeile"><span>PIN</span><input id="ppin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="4 bis 6 Ziffern"></label></div><p class="hinw" id="pf"></p><button class="gold" id="pin">Anmelden</button>'+'<div class="titel">Einstellungen</div><div class="gruppe"><button class="zeile" id="athema">Aussehen'+PFEIL+'</button>'+startZeile()+'</div>'+'</section></div>';
   }
   k.onclick=function(){
     zu();var b=document.createElement('div');b.id='pblatt';b.innerHTML=ich?profilHtml():anmeldeHtml();
@@ -343,6 +343,7 @@ function profil(){
     function hin(i,t){if(el(i).textContent!==t)Weich.wachse(innen,function(){el(i).textContent=t})}
     function pf(t){hin('pf',t)}
     b.addEventListener('click',function(e){if(e.target===b)zu()});
+    if(el('athema'))el('athema').onclick=function(){zu();if(window.Thema)Thema.oeffne()};
     if(el('pstart'))el('pstart').onclick=function(){zu();Startwahl.oeffne()};
     if(!ich){
       var neuesKonto=false;
