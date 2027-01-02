@@ -56,3 +56,24 @@ Am weitesten zurück: Abflug, Minen, Monopoly, Elbland.
 | Roulette bis zum ersten Bild (später gemessen) | 1660 ms | 484 ms |
 
 Nicht besser: Tipp im Mittel (62 und 66 ms), normale Öffnungszeit (472 und 484 ms), Datenmenge, Speicher.
+
+## Dritte Runde, 02.01.2027: Ablauf auf dem iPhone
+Auslöser war eine Bildschirmaufnahme vom iPhone. Nachgestellt in WebKitGTK 2.52 (gleiche Engine wie Safari), nicht auf einem echten iPhone.
+- [x] Safari legt Animationen mit `linear(...)`-Kurven nicht auf die Grafikkarte. Alle Federn sind jetzt `cubic-bezier` (`weich.css`). Keine `linear()`-Kurven mehr einbauen
+- [x] Zurück aus dem Spiel: Startbild blitzt nicht mehr auf, das Spiel schrumpft in seine eigene Kachel. Die Startseite kommt möglichst fertig aus dem Speicher (`heim()` in `weich.js`)
+- [x] Anleitung, Austeilen bei Solitär, Roulette-Kessel und Pferde warten, bis der Übergang fertig ist (`Weich.bereit`)
+- [x] Reiter wechseln ohne leere Liste, keine leeren Kacheln beim Scrollen (kein `content-visibility` mehr), Kartenbilder im Menü sofort da
+- [x] Der Kessel liegt als `roulette-kessel.webp` bei. Wer `fest()` in `roulette-bild.js` ändert, muss das Bild neu erzeugen
+- [x] Menübilder sind fertige Bilder (`kacheln/`, 885 KB) statt 283 KB Vektorgrafik, die jeder Reiter neu malen musste. Quelle bleibt `menue-bilder.js`: wer dort ein Bild ändert, muss die Datei in `kacheln/` neu erzeugen. Kein `loading="lazy"` im Menü, Safari malt solche Bilder erst nach dem Übergang
+- [x] Der Übergang wartet auf seinem ersten Bild, bis die sichtbaren Bilder entpackt sind, höchstens 300 ms (`erstBilder` in `weich.js`)
+- [x] Alle 90 Spiele hin und zurück gemessen, kein Übergang mit falschem Startbild
+
+### Ergebnis (6-fach gedrosselt, Mittel aus 9 Spielen, längste Pause im Übergang)
+| | vorher | nachher |
+|---|---|---|
+| Spiel öffnen | 239 ms | 81 ms |
+| Zurück zum Menü | 239 ms | 85 ms |
+| Roulette öffnen | 798 ms | 72 ms |
+| Falsches Startbild beim Zurückgehen | 9 von 9 | 0 von 9 |
+
+Nicht besser: Bis der Übergang beginnt, dauert es hin gleich lang (406 und 429 ms) und zurück länger (223 auf 393 ms), weil erst die fertige Seite gezeigt wird. Kommt die Startseite aus dem Speicher, entfällt das.

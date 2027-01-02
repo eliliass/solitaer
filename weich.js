@@ -15,9 +15,8 @@ function feder(a,z,v,r,d){
   var q=w*Math.sqrt(1-d*d);B=(v+d*w*A)/q;
   return function(t){var e=Math.exp(-d*w*t),c=Math.cos(q*t),s=Math.sin(q*t),x=A*c+B*s;return[z+x*e,e*(q*(B*c-A*s)-d*w*x)]};
 }
-var EASE=window.CSS&&CSS.supports&&CSS.supports('transition-timing-function','linear(0,1)')?null:'cubic-bezier(.2,.9,.25,1)';
 var KURV={};
-function kurve(name){if(EASE)return EASE;name=name||'--feder';return KURV[name]||(KURV[name]=getComputedStyle(R).getPropertyValue(name).trim())||'ease-out'}
+function kurve(name){name=name||'--feder';return KURV[name]||(KURV[name]=getComputedStyle(R).getPropertyValue(name).trim())||'cubic-bezier(.27,.5,.1,1)'}
 
 if(R.classList.contains('app'))document.addEventListener('DOMContentLoaded',function(){var k=document.createElement('div');k.id='wkopf';k.setAttribute('aria-hidden','true');document.body.appendChild(k)});
 /* mit offener Anleitung neu geladen: ihr alter Eintrag im Verlauf muss weg, sonst täte Zurück einmal nichts */
@@ -330,10 +329,22 @@ if(!VT)R.classList.add('w-alt');
 var vorher='';try{vorher=sessionStorage.getItem('w_von')||''}catch(e){}
 function datei(u){try{return new URL(u,location.href).pathname.split('/').pop()||'index.html'}catch(e){return''}}
 function start(n){return n==='index.html'}
+/* Zurück zur Startseite, von der man kam: der Browser hat sie meist noch fertig im Speicher, dann steht sie sofort da.
+   Der Eintrag muss direkt vor diesem Spiel liegen, eigene Einträge für Fenster zählen nicht. */
+function heim(url){
+  try{
+    var n=window.navigation;if(!n||!n.traverseTo||datei(url)!=='index.html'||/[?#]/.test(url))return false;
+    var l=n.entries(),i=n.currentEntry.index,hier=datei(location.href);
+    while(i>=0&&datei(l[i].url)===hier)i--;
+    if(i<0||datei(l[i].url)!=='index.html'||/[?#]/.test(l[i].url))return false;
+    var r=n.traverseTo(l[i].key),weg=function(){if(!document.hidden)location.href=url};
+    r.committed.catch(weg);r.finished.catch(function(){});return true;
+  }catch(e){return false}
+}
 function gehe(url){
   if(geht)return;geht=true;setTimeout(function(){geht=false},1500);
   /* im Rahmen ohne Verlauf, sonst führt Zurückwischen aus der Runde */
-  function hin(){if(window.NAH)location.replace(url);else location.href=url}
+  function hin(){if(window.NAH)location.replace(url);else if(!heim(url))location.href=url}
   if(VT){hin();return}
   R.classList.add('w-raus');setTimeout(hin,150);
 }
@@ -346,23 +357,56 @@ function kachel(g){
   a=document.querySelector('#mehr a[href^="'+g+'"]');if(!a)return null;
   return document.querySelector('#mehr.auf')?a:document.getElementById('plus');
 }
-function nenne(el,vt){if(!el)return;el.style.viewTransitionName='spiel';if(vt)vt.finished.then(function(){el.style.viewTransitionName=''},function(){el.style.viewTransitionName=''})}
+/* Wo die Kachel liegt, gerechnet für eine Seite, die auf ihre Breite schrumpft */
+function platz(k){var r=k.getBoundingClientRect(),s=Math.max(.05,r.width/innerWidth);return[r.left.toFixed(1)+'px',r.top.toFixed(1)+'px',s.toFixed(4),(r.height/s).toFixed(1)+'px',((k.id==='plus'?22:20)/s).toFixed(1)+'px']}
+/* Als fertige Keyframes statt als Variablen an <html>: eine geänderte Variable dort ließe die ganze Seite neu rechnen */
+function setzePlatz(l,vor){
+  var k='{transform:translate('+l[0]+','+l[1]+') scale('+l[2]+')}',g='{transform:none}',e='{clip-path:inset(0 0 calc(100% - '+l[3]+') 0 round '+l[4]+')}',v='{clip-path:inset(0 0 0 0 round 0px)}';
+  var s=document.getElementById('wplatz')||document.createElement('style');s.id='wplatz';s.textContent=vor?'@keyframes wgross{from'+k+'to'+g+'}@keyframes wauf{from'+e+'to'+v+'}':'@keyframes wklein{from'+g+'to'+k+'}@keyframes wzu{from'+v+'to'+e+'}';document.head.appendChild(s);
+}
+/* Läuft gerade ein Seitenwechsel, warten eigene Auftritte (Anleitung, Austeilen), bis er fertig ist. Sonst rechnet beides gleichzeitig und es ruckelt. */
+var warten=null,innen=false;
+if(VT){
+  try{innen=!!sessionStorage.getItem('w_von')}catch(e){}
+  if(!start(datei(location.href)))R.style.viewTransitionName='spiel';
+  if(innen){
+    warten=[];setTimeout(frei,1500);
+    /* Das erste Bild kommt erst, wenn die Seite ganz gebaut ist: den Anker gibt es nicht, also wartet der Browser bis zum Ende des Dokuments */
+    if(document.readyState==='loading'&&!document.body)document.write('<link rel="expect" href="#w-ende" blocking="render">');
+  }
+}
+function frei(){var l=warten;warten=null;if(l)l.forEach(function(f){f()})}
+function bereit(f){if(warten)warten.push(f);else f()}
+if(ausSpiel){R.classList.add('w-menue');setTimeout(function(){R.classList.remove('w-menue')},3000)}
 window.addEventListener('pageswap',function(e){
   if(!e.viewTransition)return;var hier=datei(location.href),nach=e.activation&&e.activation.entry?datei(e.activation.entry.url):'';
-  try{sessionStorage.setItem('w_von',hier)}catch(x){}
-  nenne(start(hier)?kachel(nach):R,e.viewTransition);
+  try{sessionStorage.setItem('w_von',hier);var k=start(hier)&&kachel(nach);if(k)sessionStorage.setItem('w_platz',JSON.stringify(platz(k)));else sessionStorage.removeItem('w_platz')}catch(x){}
 });
+/* Sind sichtbare Bilder der neuen Seite noch nicht geladen oder entpackt, hält der Übergang auf seinem ersten Bild an, bis sie da sind, höchstens 300 ms */
+function erstBilder(vt){
+  var l=[].filter.call(document.images,function(i){if(!i.getAttribute('src'))return false;var r=i.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight});
+  if(!l.length||!l[0].decode||!document.getAnimations)return;
+  var a=[],da=false;
+  function weiter(){if(da)return;da=true;a.forEach(function(x){x.play()})}
+  Promise.all(l.map(function(i){return i.decode().catch(function(){})})).then(function(){requestAnimationFrame(function(){requestAnimationFrame(weiter)})});
+  vt.ready.then(function(){if(da)return;a=document.getAnimations().filter(function(x){return x.effect&&/view-transition/.test(x.effect.pseudoElement||'')});a.forEach(function(x){x.pause()});setTimeout(weiter,300)},weiter);
+}
 window.addEventListener('pagereveal',function(e){
-  var hier=datei(location.href),von='';try{von=sessionStorage.getItem('w_von')||'';sessionStorage.removeItem('w_von')}catch(x){}
-  if(!e.viewTransition||!von)return;
-  R.classList.add('w-da');if(start(hier)&&!start(von)){R.classList.add('w-zurueck');var k=kachel(von);if(k){R.style.setProperty('--wr',k.id==='plus'?'50%':'24px');nenne(k,e.viewTransition)}}
-  else{nenne(R,e.viewTransition);if(start(von))R.classList.add('w-hin')}
-  function klar(){R.classList.remove('w-zurueck','w-hin')}e.viewTransition.finished.then(klar,klar);
+  var hier=datei(location.href),von='',pl=null;try{von=sessionStorage.getItem('w_von')||'';sessionStorage.removeItem('w_von');pl=JSON.parse(sessionStorage.getItem('w_platz')||'null');sessionStorage.removeItem('w_platz')}catch(x){}
+  if(!e.viewTransition||!von){frei();return}
+  R.classList.add('w-da');
+  if(start(hier)&&!start(von)){
+    /* ältere Browser können hier zu früh dran sein: dann lieber gar kein Übergang als einer aus dem falschen Bild */
+    if(R.classList.contains('w-menue')){e.viewTransition.skipTransition();frei();return}
+    var k=kachel(von);if(k){setzePlatz(platz(k),false);R.classList.add('w-zurueck')}
+  }else if(start(von)&&pl){setzePlatz(pl,true);R.classList.add('w-hin')}
+  erstBilder(e.viewTransition);
+  function klar(){R.classList.remove('w-zurueck','w-hin');frei()}e.viewTransition.finished.then(klar,klar);
 });
 window.addEventListener('pageshow',function(e){geht=false;R.classList.remove('w-raus');if(e.persisted)document.querySelectorAll('.druck').forEach(function(x){x.classList.remove('druck')})});
 /* einfache Links zwischen den Seiten */
 document.addEventListener('click',function(e){
   var a=e.target.closest&&e.target.closest('a.pill');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey)return;e.preventDefault();gehe(a.href);
 });
-return{feder:feder,auf:auf,offen:offen,ausSpiel:ausSpiel,zu:zu,weg:weg,binde:binde,hochziehen:hochziehen,wachse:wachse,blende:blende,fort:fort,breite:breite,umbau:umbau,szene:szene,kurve:kurve,gehe:gehe,takt:takt,uhr:uhr,get spar(){return spar},zurueck:!!ausSpiel,RM:RM};
+return{bereit:bereit,wechselt:function(){return!!warten},feder:feder,auf:auf,offen:offen,ausSpiel:ausSpiel,zu:zu,weg:weg,binde:binde,hochziehen:hochziehen,wachse:wachse,blende:blende,fort:fort,breite:breite,umbau:umbau,szene:szene,kurve:kurve,gehe:gehe,takt:takt,uhr:uhr,get spar(){return spar},zurueck:!!ausSpiel,RM:RM};
 })();

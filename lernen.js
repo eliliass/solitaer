@@ -94,7 +94,7 @@ function auf(){
 var WAR='gelernt_'+SEITE.replace('.html','');
 function gesehen(){try{localStorage.setItem(WAR,'1')}catch(x){}}
 function war(){try{return!!localStorage.getItem(WAR)}catch(x){return true}}
-function erst(){if(!war())da().then(function(j){if(j)setTimeout(auf,250)})}
+function erst(){if(!war())da().then(function(j){if(j){if(window.Weich&&Weich.bereit)Weich.bereit(function(){setTimeout(auf,120)});else setTimeout(auf,250)}})}
 return{zeige:zeige,erst:erst,war:war,merke:merke,da:da,buch:buch,M:M,BUCH:BUCH,auf:function(){return!!offen},verlauf:function(){return drin||wartet}};
 })();
 if(typeof module!=='undefined')module.exports=Lernen;

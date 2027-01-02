@@ -70,16 +70,21 @@ function turm(q){
 /* ---------- Größe ---------- o: w,h (CSS-Pixel), cx,cy Mitte, s Pixel je Einheit */
 /* Beim Öffnen steht erst die Seite da, dann entsteht der Kessel Teil für Teil zwischen den Bildern. So hängt auch ein altes Handy nicht */
 var bauNr=0,letztes=null;
+/* Der stillstehende Kessel ist der größte Brocken und liegt fertig gemalt als Bild bei (erzeugt mit fest(3.4)). Fehlt das Bild, wird er wie früher gezeichnet */
+var KES=new Image(),kesDa=false;KES.src='roulette-kessel.webp';var kesFertig=(KES.decode?KES.decode():Promise.reject()).then(function(){kesDa=true},function(){});
+function kessel(q){return kesDa?KES:fest(q)}
 function baue(q,nachher){
-  var nr=++bauNr,N={q:q},T=[['fest',fest],['ring',ring],['fach',faecher],['turm',turm],
+  var nr=++bauNr,N={q:q},T=[['fest',kessel],['ring',ring],['fach',faecher],['turm',turm],
     ['kugel',function(q){return kugelbild(q*1.3,[[0,'#ffffff'],[.35,'#fbf8ef'],[.72,'#d3ccba'],[1,'#7c7460']])}],['knauf',function(q){return kugelbild(q*1.3,[[0,'#fffbe6'],[.3,'#f3cf78'],[.7,'#b87c26'],[1,'#5c360b']])}]];
   if(!nachher){T.forEach(function(t){N[t[0]]=t[1](q)});B=N;return}
   canvas.style.opacity=0;
-  requestAnimationFrame(function eins(){setTimeout(function(){
+  function los(f){if(window.Weich&&Weich.bereit)Weich.bereit(f);else f()}
+  kesFertig.then(function(){los(function(){requestAnimationFrame(eins)})});
+  function eins(){setTimeout(function(){
     if(nr!==bauNr)return;var t=T.shift();
     if(t){N[t[0]]=t[1](q);/* ein Punkt daraus, dann malt der Browser das Teil gleich hier aus */X.setTransform(1,0,0,1,0,0);X.drawImage(N[t[0]],0,0,1,1,0,0,1,1);requestAnimationFrame(eins);return}
     B=N;if(letztes)male(letztes);canvas.style.transition='opacity .25s';canvas.style.opacity=1;
-  },0)});
+  },0)}
 }
 function mass(o){
   var d=Math.min(window.devicePixelRatio||1,3);while(o.w*o.h*d*d>(window.Weich&&Weich.spar?1.1e6:2.2e6))d*=.92;

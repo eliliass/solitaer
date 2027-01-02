@@ -75,7 +75,7 @@ function sitzHtml(l){
 /* Erklärung mit Bildern aus lernen.js, lädt erst beim Antippen */
 function lernen(f){
   if(window.Lernen){f();return}
-  var s=document.createElement('script');s.src='lernen.js?v=9';s.onload=f;document.head.appendChild(s);
+  var s=document.createElement('script');s.src='lernen.js?v=10';s.onload=f;document.head.appendChild(s);
 }
 /* Fragezeichen in der laufenden Partie: dieselbe Erklärung wie in der Lobby */
 var regeln=null;
@@ -87,7 +87,7 @@ if(typeof document!=='undefined')document.addEventListener('click',function(e){i
 var SEITE=typeof location==='undefined'?'':location.pathname.split('/').pop().replace('.html',''),KARTENBILD=/^(arsch|baloot|basra|doko|durak|eins|konkan|luegner|maumau|romme|schwimmen|skat|speed|tarneb|trix)$/.test(SEITE);
 var bildE=null,rollStand=0,mehrAuf=false,mehrK=null;
 function auftakt(box,h,frage){
-  if(!bildE){bildE=document.createElement('img');bildE.alt='';bildE.decoding='async';bildE.src='auftakt/'+SEITE+'.webp?v=1';bildE.onerror=function(){bildE.style.visibility='hidden'}}
+  if(!bildE){bildE=document.createElement('img');bildE.alt='';bildE.decoding='sync';bildE.src='auftakt/'+SEITE+'.webp?v=1';bildE.onerror=function(){bildE.style.visibility='hidden'}}
   var held=document.createElement('div'),roll=document.createElement('div'),fuss=document.createElement('div'),row=null,nach=[];
   held.className='aheld'+(KARTENBILD?' karten':'')+(h.textContent.length>15?' lang':'');roll.className='aroll';fuss.className='afuss';
   [].slice.call(box.children).forEach(function(e){if(e===h||e===frage)return;if(e.classList.contains('row')&&!row){row=e;return}(row?nach:[roll]).push(e);if(!row)roll.appendChild(e)});

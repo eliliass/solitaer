@@ -1,7 +1,7 @@
 /* Weiche Bewegung für alle Seiten. Die Kurven sind echte Federn, vorher ausgerechnet:
    --feder schwingt nicht nach (Fenster, Knöpfe), --schwung ein kleines bisschen (Sachen mit Tempo). */
-:root{--feder:cubic-bezier(.2,.9,.25,1);--schwung:cubic-bezier(.25,1.1,.4,1)}
-@supports(transition-timing-function:linear(0,1)){:root{--feder:linear(0,0.0596,0.186,0.3294,0.4656,0.584,0.6819,0.7601,0.821,0.8677,0.9029,0.9292,0.9487,0.963,0.9734,0.9809,0.9864,0.9903,0.9931,0.9951,0.9966,0.9976,0.9983,0.9988,1);--schwung:linear(0,0.0624,0.2017,0.3663,0.5257,0.6644,0.7763,0.8613,0.9223,0.9637,0.9898,1.0049,1.0124,1.015,1.0147,1.0129,1.0105,1.008,1.0057,1.0039,1.0025,1.0014,1.0007,1.0003,1)}}
+/* Bewusst cubic-bezier und nicht linear(0,...): Kurven mit Stützpunkten rechnet Safari auf dem Hauptprozessor, diese hier laufen auf dem Grafikchip */
+:root{--feder:cubic-bezier(.27,.5,.1,1);--schwung:cubic-bezier(.345,.822,.055,1.099)}
 
 /* Drücken: sofort da, weich zurück */
 button,a{-webkit-touch-callout:none;-webkit-user-drag:none;touch-action:manipulation;transition:scale .5s var(--feder),opacity .3s,background-color .25s,color .25s,box-shadow .3s}
@@ -15,31 +15,32 @@ button,a{-webkit-touch-callout:none;-webkit-user-drag:none;touch-action:manipula
 /* Von Seite zu Seite: die Kachel wächst zum Spiel, das Spiel schrumpft zurück in die Kachel */
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 ::view-transition{pointer-events:none;background:var(--tisch-tief,#3e101b)}
-::view-transition-group(*){animation-duration:.55s;animation-timing-function:var(--feder)}
+/* Nur transform und opacity: beides läuft auf dem Grafikchip weiter, auch wenn die neue Seite gerade noch rechnet.
+   Die Seite eines Spiels heißt immer „spiel“ (weich.js). */
+::view-transition-group(*){animation-duration:.42s;animation-timing-function:var(--feder)}
 ::view-transition-group(spiel){z-index:2}
 ::view-transition-old(*),::view-transition-new(*){mix-blend-mode:normal}
-::view-transition-old(root){animation:wraus .55s var(--feder) both}
-::view-transition-new(root){animation:wrein .55s var(--feder) both}
-@keyframes wraus{to{scale:.93;opacity:0}}
-@keyframes wrein{from{scale:.93;opacity:0}}
-/* der Hintergrund bleibt dabei zu sehen und tritt nur zurück */
+::view-transition-old(root){animation:wraus .42s var(--feder) both}
+::view-transition-new(root){animation:wrein .42s var(--feder) both}
+@keyframes wraus{to{transform:scale(.93);opacity:0}}
+@keyframes wrein{from{transform:scale(.93);opacity:0}}
 html.w-hin::view-transition-old(root){animation-name:whinten}
 html.w-zurueck::view-transition-new(root){animation-name:wvor}
-@keyframes whinten{to{scale:.93;opacity:.25}}
-@keyframes wvor{from{scale:.93;opacity:.55}}
-::view-transition-image-pair(spiel){overflow:clip;border-radius:0;animation:wecke .55s var(--feder) both}
-@keyframes wecke{from{border-radius:24px}to{border-radius:0}}
+@keyframes whinten{to{transform:scale(.93);opacity:.25}}
+@keyframes wvor{from{transform:scale(.93);opacity:.55}}
+::view-transition-image-pair(spiel){transform-origin:0 0}
 ::view-transition-old(spiel),::view-transition-new(spiel){height:100%;width:100%;object-fit:cover}
 ::view-transition-old(spiel){animation:wweg .2s ease-out both}
-::view-transition-new(spiel){animation:wda .24s ease-out both}
-html.w-hin::view-transition-old(spiel),html.w-zurueck::view-transition-new(spiel){object-fit:contain}
+::view-transition-new(spiel){animation:wda .2s ease-out both}
 @keyframes wweg{to{opacity:0}}
 @keyframes wda{from{opacity:0}}
-/* zurück: erst fliegt die ganze Seite klein, dann erscheint die Kachel */
-html.w-zurueck::view-transition-image-pair(spiel){animation-name:weckez}
-@keyframes weckez{from{border-radius:0}to{border-radius:var(--wr,24px)}}
-html.w-zurueck::view-transition-old(spiel){animation:wweg .26s .1s ease-in-out both}
-html.w-zurueck::view-transition-new(spiel){animation:wda .26s .1s ease-in-out both}
+html.w-hin::view-transition-image-pair(spiel){animation:wgross .42s var(--feder) both}
+html.w-hin::view-transition-new(spiel){animation:wda .16s ease-out both,wauf .42s var(--feder) both}
+html.w-zurueck::view-transition-image-pair(spiel){animation:wklein .42s var(--feder) both}
+html.w-zurueck::view-transition-old(spiel){animation:wweg .2s .12s ease-in-out both,wzu .42s var(--feder) both}
+/* wgross, wklein, wauf und wzu schreibt weich.js mit den Maßen der Kachel */
+/* zurück ins Spielmenü: bis das Menü steht, bleibt die Startseite dahinter verborgen und kann nicht aufblitzen */
+html.w-menue body>*{visibility:hidden}
 /* Nach einem weichen Seitenwechsel spielt die neue Seite ihren eigenen Auftritt nicht noch einmal */
 html.w-da #app>a,html.w-da #plus,html.w-da #team,html.w-da h1 span,html.w-da .fresh .lobby>*{animation:none!important}
 /* Browser ohne solche Übergänge: kurz aus- und einblenden */
