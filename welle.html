@@ -133,4 +133,4 @@ function zeiger(k,G){
   ['pointerup','pointercancel'].forEach(function(t){svg.addEventListener(t,function(e){if(e.pointerId===id)id=null})});
 }
 document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT'||!darf())return;var d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){stelle=Math.max(0,Math.min(100,stelle+d));var n=$('.szene:not(.geht) .nadel');if(n)dreh(n,stelle);e.preventDefault()}else if(e.key==='Enter')abgeben()});
-</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=13"></script><script src="party.js?v=10"></script><script src="team.js?v=25"></script><script>los()</script></body></html>
+</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=14"></script><script src="party.js?v=10"></script><script src="team.js?v=25"></script><script>los()</script></body></html>

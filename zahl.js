@@ -75,7 +75,7 @@ function sitzHtml(l){
 /* Erklärung mit Bildern aus lernen.js, lädt erst beim Antippen */
 function lernen(f){
   if(window.Lernen){f();return}
-  var s=document.createElement('script');s.src='lernen.js?v=6';s.onload=f;document.head.appendChild(s);
+  var s=document.createElement('script');s.src='lernen.js?v=7';s.onload=f;document.head.appendChild(s);
 }
 /* ---------- Auftakt ----------
    Startbildschirm eines Spiels: oben groß sein Menübild mit dem Namen, unten fest die Knöpfe, dazwischen die Einstellungen.

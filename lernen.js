@@ -61,6 +61,18 @@ var regeln=null;
 /* Liste aller Regeln, die ein Spiel selbst mitbringt (für die letzte Seite) */
 function merke(l,name){regeln=l&&l.length?l:regeln;if(name)titel=name}
 var titel='';
+/* Zurück-Taste und Wischen vom Rand schließen nur das Blatt: beim Öffnen kommt ein Eintrag in den Verlauf, beim Schließen wieder heraus */
+var zuBlatt=null,drin=false,wartet=false,wache=null;
+function merkeVerlauf(){if(wartet)return;try{history.pushState({lernen:1},'');drin=true}catch(x){}}
+function verlaufRein(zu){zuBlatt=zu;merkeVerlauf();
+  /* Android: fängt die Zurück-Geste auch ab, bevor jemand die Seite berührt hat */
+  if(window.CloseWatcher)try{wache=new CloseWatcher();wache.onclose=function(){wache=null;if(zuBlatt)zuBlatt()}}catch(x){wache=null}}
+function verlaufRaus(){zuBlatt=null;if(wache){var w=wache;wache=null;w.onclose=null;w.destroy()}if(drin){drin=false;wartet=true;history.back()}}
+if(typeof window!=='undefined'&&window.addEventListener){
+  window.addEventListener('popstate',function(){if(wartet){wartet=false;if(zuBlatt)merkeVerlauf();return}if(drin){drin=false;if(zuBlatt)zuBlatt()}});
+  /* mit offenem Blatt neu geladen: der alte Eintrag muss weg, sonst täte Zurück einmal nichts */
+  if(history.state&&history.state.lernen){wartet=true;history.back()}
+}
 function da(){return hol().then(function(){return!!BUCH[SEITE]},function(){return false})}
 function zeige(){return hol().then(auf,function(){auf()})}
 function auf(){
@@ -68,7 +80,7 @@ function auf(){
   if(regeln)s.push({t:'Alle Regeln',l:regeln});if(!s.length)return;n=s.length;stil();gesehen();
   var b=document.createElement('div');b.id='lernen';b.innerHTML='<div class="lbl" role="dialog" aria-modal="true" aria-label="So geht’s"><div class="lkopf"><b></b><button class="lzu">Schließen</button></div><div class="lin"></div><div class="lpu">'+s.map(function(){return'<i></i>'}).join('')+'</div><div class="lkn"><button class="lzur">Zurück</button><button class="lgo"></button></div></div>';
   b.querySelector('.lkopf b').textContent='So geht’s: '+(titel||document.title.split(' – ')[0]);document.body.appendChild(b);offen=b;
-  function zu(){if(!offen)return;offen=null;removeEventListener('keydown',taste,true);if(window.Weich)Weich.weg(b);else b.remove();try{window.dispatchEvent(new Event('gelernt'))}catch(x){}}
+  function zu(){if(!offen)return;offen=null;verlaufRaus();removeEventListener('keydown',taste,true);if(window.Weich)Weich.weg(b);else b.remove();try{window.dispatchEvent(new Event('gelernt'))}catch(x){}}
   function geh(d){var j=i+d;if(j>=n){zu();return}if(j<0)return;i=j;male(d)}
   function male(d){var x=s[i],l=b.querySelector('.lin');
     l.innerHTML=(x.b?'<div class="lb"><svg viewBox="0 0 320 180" aria-hidden="true">'+x.b+'</svg></div>':'')+'<div class="ls"><h3>'+x.t+'</h3>'+(x.l?'<ul>'+x.l.map(function(r){return'<li>'+r+'</li>'}).join('')+'</ul>':'<p>'+x.x+'</p>')+'</div>';
@@ -79,7 +91,7 @@ function auf(){
   b.onclick=function(ev){if(ev.target===b){zu();return}var k=ev.target.closest('button');if(!k)return;/* classList statt className: beim Drücken hängt Weich noch 'druck' an den Knopf */if(k.classList.contains('lzu'))zu();else geh(k.classList.contains('lgo')?1:-1)};
   /* wischen zum Blättern */
   var p=null;b.addEventListener('pointerdown',function(ev){p=[ev.clientX,ev.clientY]});b.addEventListener('pointerup',function(ev){if(!p)return;var x=ev.clientX-p[0],y=ev.clientY-p[1];p=null;if(Math.abs(x)>50&&Math.abs(x)>Math.abs(y)*1.6){if(x<0&&i===n-1)return;geh(x<0?1:-1)}});
-  male(0);if(window.Weich)Weich.auf(b,'blende',{zu:zu});
+  male(0);if(window.Weich)Weich.auf(b,'blende',{zu:zu});verlaufRein(zu);
 }
 var WAR='gelernt_'+SEITE.replace('.html','');
 function gesehen(){try{localStorage.setItem(WAR,'1')}catch(x){}}
