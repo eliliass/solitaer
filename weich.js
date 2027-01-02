@@ -144,9 +144,25 @@ function merkeOffen(el,an){
   offenL=offenL.filter(function(x){return x[0]!==el&&x[0].isConnected});if(an)offenL.push([el,k]);
   ['f-blatt','f-mehr','f-schnitt','f-tief','f-modal'].forEach(function(c){R.classList.toggle(c,offenL.some(function(x){return x[1].indexOf(c)>=0}))});
 }
+/* Zurück-Taste und Wischen vom Rand schließen das oberste Fenster statt das Spiel zu verlassen.
+   Im Verlauf liegt dafür ein einziger Eintrag auf Vorrat. Er bleibt nach dem Schließen liegen, sonst liefe das Herausnehmen mit einem Seitenwechsel um die Wette. */
+var offenZ=[],vorrat=false;try{vorrat=!!(history.state&&history.state.fenster)}catch(e){}
+function lernt(){return !!(window.Lernen&&Lernen.verlauf&&Lernen.verlauf())}
+function zRein(w,o){
+  if(!w.zu||w.art==='blende'||o&&o.haupt||offenZ.indexOf(w)>=0)return;offenZ.push(w);
+  if(window.CloseWatcher)try{w.cw=new CloseWatcher();w.cw.onclose=function(){w.cw=null;if(offenZ.indexOf(w)>=0)w.zu()}}catch(e){w.cw=null}
+  if(!vorrat)setTimeout(zEintrag,250);
+}
+function zEintrag(){if(vorrat||!offenZ.length)return;if(lernt()){setTimeout(zEintrag,400);return}try{history.pushState({fenster:1},'');vorrat=true}catch(e){}}
+function zRaus(w){var i=offenZ.indexOf(w),c=w.cw;if(i>=0)offenZ.splice(i,1);if(c){w.cw=null;c.onclose=null;c.destroy()}}
+window.addEventListener('popstate',function(e){
+  if(e.state&&e.state.fenster){vorrat=true;return}
+  if(!vorrat||lernt())return;vorrat=false;
+  var w=offenZ[offenZ.length-1];if(w){w.zu();if(offenZ.length)setTimeout(zEintrag,250)}else if(!window.NAH)history.back();
+});
 function auf(el,art,o){
   merkeOffen(el,true);
-  var w=hole(el,art,o);el.classList.remove('geht');if(w.ziel===1&&(w.p===1||w.f))return w;
+  var w=hole(el,art,o);zRein(w,o);el.classList.remove('geht');if(w.ziel===1&&(w.p===1||w.f))return w;
   if(!w.f)messen(w);w.weg=null;
   bewege(w,1,art==='blatt'?.42:art==='blende'?.32:art==='menue'?.32:.38,art==='menue'||art==='blatt'?.9:1);
   if(w.sch&&art==='blatt')hinten(true);
@@ -155,7 +171,7 @@ function auf(el,art,o){
 function zu(el,fertig){
   merkeOffen(el,false);
   var w=W.get(el);if(!w){if(fertig)fertig();return}
-  if(el.classList.contains('geht'))return;
+  zRaus(w);if(el.classList.contains('geht'))return;
   function ende(){el.classList.remove('geht');if(fertig)fertig()}
   el.classList.add('geht');
   if(w.art==='blatt'&&!RM){
@@ -180,7 +196,7 @@ function binde(el,klasse,art,o){
 function offen(el,klasse,art,o){
   merkeOffen(el,true);
   el.classList.remove('geht');el.classList.add(klasse);el.style.display='';
-  var w=hole(el,art,o);stopp(w);loese(w);messen(w);w.weg=null;w.ziel=1;setze(w,1);if(art==='blatt')hinten(true);
+  var w=hole(el,art,o);zRein(w,o);stopp(w);loese(w);messen(w);w.weg=null;w.ziel=1;setze(w,1);if(art==='blatt')hinten(true);
 }
 /* Die Startseite tritt einen Schritt zurück, solange ein Blatt davor liegt */
 var rueck=null;

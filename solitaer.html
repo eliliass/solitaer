@@ -17,7 +17,7 @@ body{--t1:#1c7d4c;--t2:#0a3b25;--t3:#06261a;background:radial-gradient(circle at
 <style>.g.t:not(.w):not(.sp) .bar{max-width:680px}@media (min-width:700px) and (min-height:1000px){.g.t:not(.sp) .board{margin-top:6vh}}</style>
 <style>.g.t:not(.sp) .opp{padding:4px 18px}.g.t:not(.sp) .opp.on{display:flex;align-items:center;gap:18px}.g.t:not(.sp) .opkt{gap:22px}.g.t:not(.sp) .opkt div{display:flex;align-items:baseline;gap:8px}.g.t:not(.sp) .opkt b{font-size:38px}.g.t:not(.sp) .ozeit{font-size:22px}
 @media (max-width:760px){.g.t:not(.sp) .opp.on{display:block}}</style>
-<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=6"><script src="weich.js?v=15"></script></head>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=6"><script src="weich.js?v=16"></script></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="s0" viewBox="0 0 100 100"><path d="M50 3C50 3 7 38 7 62C7 76 18 85 30 85C38 85 44 81 47 75C46 87 42 93 33 97L67 97C58 93 54 87 53 75C56 81 62 85 70 85C82 85 93 76 93 62C93 38 50 3 50 3Z"/></symbol>
@@ -415,7 +415,7 @@ button:disabled{opacity:.35}
   <div class="row"><button id="sClose">Fertig</button></div>
 </div></div>
 
-<script src="lernen.js?v=8"></script><script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script>
+<script src="lernen.js?v=9"></script><script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script>
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)};
@@ -1657,7 +1657,7 @@ function mkGame(root,opts){
   sicher(q('.bDraw'),'Neues Spiel?',function(){if(opts.onDraw)opts.onDraw();else{drawN=drawN===1?3:1;newGame()}});
   q('.bDuel').onclick=function(){if(opts.onDuel)opts.onDuel()};
   if(q('.bHome'))q('.bHome').onclick=function(){Weich.gehe('index.html')};
-  Weich.binde(q('.win'),'on','mitte');Weich.binde(q('.cd'),'on','blende');Weich.binde(q('.stuck'),'on','unten');Weich.binde(q('.fin'),'on','unten',{zeig:'inline-flex'});Weich.binde(q('.more'),'om','menue',{an:root});
+  Weich.binde(q('.win'),'on','mitte');Weich.binde(q('.cd'),'on','blende');Weich.binde(q('.stuck'),'on','unten');Weich.binde(q('.fin'),'on','unten',{zeig:'inline-flex'});Weich.binde(q('.more'),'om','menue',{an:root,zu:function(){root.classList.remove('om')}});
   q('.bSplit').onclick=function(){if(opts.onSplit)opts.onSplit()};
   q('.bHint').onclick=showHint;
   q('.fin').onclick=function(){q('.fin').classList.remove('on');autoAll()};
@@ -2136,7 +2136,7 @@ $('tMusic').onclick=function(){store.cfg.music=!store.cfg.music;saveStore();musi
 $('sCoach').onclick=function(){solo.coach()};
 /* daneben tippen schließt das Fenster */
 Weich.binde($('busy'),'on','unten',{zeig:'block'});
-Array.prototype.forEach.call(document.querySelectorAll('.modal'),function(m){Weich.binde(m,'on','mitte');m.addEventListener('click',function(e){if(e.target===m)closeModals()})});
+Array.prototype.forEach.call(document.querySelectorAll('.modal'),function(m){Weich.binde(m,'on','mitte',{zu:closeModals});m.addEventListener('click',function(e){if(e.target===m)closeModals()})});
 $('sClose').onclick=function(){$('mSet').classList.remove('on')};
 
 window.addEventListener('resize',function(){

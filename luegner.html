@@ -19,7 +19,7 @@
 @media(min-width:700px) and (min-height:700px){.akt{height:58px}.akt button{font-size:18px;padding:0 24px}.akt #lay{flex-basis:300px}.akt #lug{font-size:21px;padding:0 28px}.bub{font-size:19px}.bub.wut{font-size:24px}.stapel{font-size:16px}.frage{font-size:19px}.raenge button{font-size:23px;padding:15px 0}.stempel{font-size:56px}.stempel small{font-size:22px}}
 @media(max-width:350px){.akt{gap:5px}.akt button{padding:0 11px;font-size:14px}.akt #lay{flex-basis:150px}.akt #lug{padding:0 13px;font-size:15px}}
 </style><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=6"><script src="weich.js?v=15"></script></head><body><div id="app"></div>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=6"><script src="weich.js?v=16"></script></head><body><div id="app"></div>
 <script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="luegner-regeln.js?v=4"></script>
 <script>
 var FARBE=['#f3c545','#37b9b4','#ff7a8a','#a98bff'];
@@ -36,7 +36,7 @@ var SPIEL={name:'Lügner',kanal:'luegner',pre:'lue_',teams:false,
     botT=setTimeout(function(){var p=G.turn;
       act(G,p,botDoubts(G,p)?{t:'doubt',id:G.last.id}:G.phase==='final'?{t:'accept'}:botAct(G,p));publish()},G.phase==='final'?2600:!G.last?(G.moved?1900:3400):1500);
   }};
-</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=15"></script><script src="tisch.js?v=21"></script><script>
+</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=16"></script><script src="tisch.js?v=21"></script><script>
 /* ---------- Spieltisch: wird einmal aufgebaut und danach nur noch bewegt ---------- */
 function werte(k){return VIELE[k]||k+'er'}
 function kurz(k){return {1:'A',11:'J',12:'Q',13:'K'}[k]||k}

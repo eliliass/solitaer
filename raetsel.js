@@ -79,7 +79,7 @@ function blatt(zuGeht){
     if(k.dataset.s!==undefined){zu();neu(k.dataset.s,false);return}
     if(k.dataset.x!==undefined){zu();O.extraTipp(k.dataset.x)}
   };
-  if(window.Weich)Weich.auf(b,'blatt',{zu:zuGeht?zu:function(){Weich.gehe('index.html')}});
+  if(window.Weich)Weich.auf(b,'blatt',{zu:zuGeht?zu:function(){Weich.gehe('index.html')},haupt:!zuGeht});
 }
 R.blatt=blatt;
 /* ---------- Ende ---------- */

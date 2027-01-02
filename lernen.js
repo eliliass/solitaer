@@ -47,7 +47,7 @@ var M={
 function buch(f){var b=f(M);Object.keys(b).forEach(function(k){Object.defineProperty(BUCH,k,{configurable:true,enumerable:true,get:function(){var w=b[k];Object.defineProperty(BUCH,k,{value:w,enumerable:true,configurable:true});return w}})})}
 /* ---------- Blatt ---------- */
 function stil(){if(document.getElementById('lstil'))return;document.head.insertAdjacentHTML('beforeend','<style id="lstil">'+
-'#lernen{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;--sch:#000c;color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 10px calc(env(safe-area-inset-bottom) + 10px);font-family:-apple-system,system-ui,sans-serif;touch-action:none}'+
+'#lernen{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:#000c;color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 10px calc(env(safe-area-inset-bottom) + 10px);font-family:-apple-system,system-ui,sans-serif;touch-action:none}'+
 '#lernen .lbl{width:min(460px,100%);max-height:100%;overflow:auto;touch-action:pan-y;background:var(--blatt,#24070f);border-radius:28px;padding:14px;box-shadow:0 24px 60px #000a,inset 0 1px #fff3;box-sizing:border-box}'+
 '#lernen .lkopf{display:flex;align-items:center;gap:8px;margin:0 4px 10px}#lernen .lkopf b{flex:1;font-size:15px;opacity:.75;font-weight:650}#lernen button{border:0;color:#fff;font:700 16px -apple-system,system-ui,sans-serif;border-radius:16px;background:#ffffff17;padding:14px;margin:0;width:auto}#lernen .lzu{padding:8px 13px;font-size:14px;border-radius:12px}'+
 '#lernen .lb{border-radius:20px;overflow:hidden;background:radial-gradient(110% 90% at 50% 20%,var(--tisch-hell,#722635),var(--tisch,#581a28) 60%,var(--tisch-tief,#3e101b));box-shadow:inset 0 0 0 1px #ffffff1a}#lernen .lb svg{display:block;width:100%;height:auto;font-family:-apple-system,system-ui,sans-serif}'+
@@ -95,6 +95,6 @@ var WAR='gelernt_'+SEITE.replace('.html','');
 function gesehen(){try{localStorage.setItem(WAR,'1')}catch(x){}}
 function war(){try{return!!localStorage.getItem(WAR)}catch(x){return true}}
 function erst(){if(!war())da().then(function(j){if(j)setTimeout(auf,250)})}
-return{zeige:zeige,erst:erst,war:war,merke:merke,da:da,buch:buch,M:M,BUCH:BUCH,auf:function(){return!!offen}};
+return{zeige:zeige,erst:erst,war:war,merke:merke,da:da,buch:buch,M:M,BUCH:BUCH,auf:function(){return!!offen},verlauf:function(){return drin||wartet}};
 })();
 if(typeof module!=='undefined')module.exports=Lernen;
