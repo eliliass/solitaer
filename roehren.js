@@ -46,7 +46,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '</style>');
 function level(){return+R.lies('stufe',1)||1}
 R.los({id:'roehren',name:'Farbröhren',satz:'Gieß um, bis in jeder Röhre nur noch eine Farbe steckt.',uhr:false,tagStufe:'tag',
-  get stufen(){return[['l','Level '+level(),X.farben(level())+' Farben']]},titel:function(){return'Level '+S.nr},bestText:function(){return''},
+  get stufen(){return[['l','Level '+level(),X.farben(level())+' Farben']]},titel:function(a){return'Level '+(a&&a.S||S).nr},bestText:function(){return''},
   neu:function(o){if(o.tag)return{r:X.erzeuge(8,o.z),nr:0,h:[],plus:false};var n=level(),z=R.saat('roehren'+n);return{r:X.erzeuge(X.farben(n),z),nr:n,h:[],plus:false}},bau:bau});
 function bau(s,a){
   S=s;A=a;wahl=-1;busy=false;box=document.createElement('div');box.className='fbox';R.feld.innerHTML='';R.feld.appendChild(box);

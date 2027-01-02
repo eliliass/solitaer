@@ -84,7 +84,7 @@ function wahlblatt(){
   b.innerHTML='<div class="rbl rwahl" role="dialog" aria-label="Level wählen"><h2>Level wählen</h2><p>Hängst du fest, darfst du bis zu drei Level überspringen.</p><div class="rbd">'+[0,1,2,3,4].map(knopf).join('')+'</div><div class="rrs"><b>Reisen</b><small>je 100 Level, alle sofort offen</small></div><div class="rbd rbr">'+[5,6,7,8,9,10,11].map(knopf).join('')+'</div><div class="rgi"></div></div>';
   function zeig(){b.querySelector('.rgi').innerHTML=zahlen();b.querySelectorAll('.rbd button').forEach(function(k){k.classList.toggle('an',+k.dataset.b===w)})}
   zeig();document.body.appendChild(b);function zu(){if(window.Weich)Weich.weg(b);else b.remove()}
-  function raus(){zu();if(A&&A.vor)setTimeout(function(){R.blatt(false)},320)}
+  function raus(){zu();if(document.querySelector('#app.vorab'))setTimeout(function(){R.blatt(false)},320)}
   b.onclick=function(e){if(e.target===b){raus();return}var k=e.target.closest('button');if(!k)return;if(k.dataset.b){w=+k.dataset.b;zeig();if(window.Weich)Weich.blende(b.querySelector('.rgi'),{y:8});return}if(k.dataset.l){wunsch=+k.dataset.l;zu();R.neu('l')}};
   var j=b.querySelector('.jetzt'),l=b.firstChild;if(j){var d=j.getBoundingClientRect().bottom-l.getBoundingClientRect().bottom;if(d>-20)l.scrollTop+=d+90}
   if(window.Weich)Weich.auf(b,'blatt',{zu:raus});

@@ -27,3 +27,6 @@
 .rjubel{position:fixed;inset:0;z-index:58;pointer-events:none;overflow:hidden}.rjubel i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:rfall 2.3s cubic-bezier(.3,.3,.7,1) both}@keyframes rfall{to{transform:translate(var(--d),110vh) rotate(var(--r))}}
 @media(prefers-reduced-motion:reduce){.rmed{animation:none}}
 @media(max-width:345px){.rt h1{font-size:13px}}
+
+@media(orientation:landscape) and (max-height:519px){#rblatt.still{justify-content:flex-end;align-items:center}#rblatt.still .rbl{width:min(44vw,370px);margin:0}}
+@media(orientation:landscape) and (max-height:519px){.rwelt svg{filter:blur(7px) brightness(.8)}}

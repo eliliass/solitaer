@@ -10,7 +10,7 @@ var Thema=window.Thema||(function(){
 var SCHLUESSEL='thema',R=document.documentElement;
 var STANDARD={tisch:'wein',rueck:'petrol',muster:'gitter',akzent:'gold'};
 /* [Name, hell, mitte, tief] */
-var TISCHE={wein:['Weinrot','#722635','#581a28','#3e101b'],tanne:['Tanne','#1d6b47','#14523a','#0d3a29'],petrol:['Petrol','#17696b','#0f4f52','#093638'],blau:['Nachtblau','#274b85','#1b3666','#122547'],violett:['Violett','#53318c','#3a2068','#261346'],schoko:['Schokolade','#6a4128','#4f2f1c','#342012'],anthrazit:['Anthrazit','#343a46','#20242d','#12151b'],schwarz:['Schwarz','#1c1c1f','#0e0e10','#000000']};
+var TISCHE={wein:['Je Spiel','#722635','#581a28','#3e101b'],tanne:['Tanne','#1d6b47','#14523a','#0d3a29'],petrol:['Petrol','#17696b','#0f4f52','#093638'],blau:['Nachtblau','#274b85','#1b3666','#122547'],violett:['Violett','#53318c','#3a2068','#261346'],schoko:['Schokolade','#6a4128','#4f2f1c','#342012'],anthrazit:['Anthrazit','#343a46','#20242d','#12151b'],schwarz:['Schwarz','#1c1c1f','#0e0e10','#000000']};
 var RUECKEN={petrol:['Petrol','#12686b'],rot:['Rubin','#8e1f33'],blau:['Saphir','#1d3f8f'],gruen:['Smaragd','#14603a'],violett:['Amethyst','#4b2080'],rosa:['Beere','#a3355f'],schwarz:['Schwarz','#17181d'],elfenbein:['Elfenbein','#efe4c8']};
 var MUSTER={gitter:'Gitter',punkte:'Punkte',glatt:'Glatt'};
 var AKZENTE={gold:['Gold','#f3c545'],koralle:['Koralle','#ff8a70'],rose:['Rosé','#ff8fb8'],flieder:['Flieder','#bfa2ff'],himmel:['Himmel','#7cc4ff'],mint:['Mint','#7fe3a6'],silber:['Silber','#d9dee6']};
@@ -18,7 +18,7 @@ var AKZENTE={gold:['Gold','#f3c545'],koralle:['Koralle','#ff8a70'],rose:['Rosé'
 var SPIELFARBE={tarneb:'#14523a',luegner:'#4d1a52',eins:'#7c1f1a',maumau:'#0f4f5c',schwimmen:'#14527a',basra:'#6b3d14',trix:'#3d2170',konkan:'#4b4a15',arsch:'#74310f',baloot:'#0c5b4c',speed:'#7a1745',romme:'#2c3a80',skat:'#1f4d24',durak:'#284063',doko:'#553519',
   impostor:'#5c1426',fakt:'#115c55',stadt:'#1d3a6b',wolf:'#241d57',kritzel:'#11605c',eher:'#842a50',umschreib:'#47289a',funk:'#5a2418',schaetz:'#1b4f8f',werbin:'#8a4a10',bombe:'#5e1622',
   monopoly:'#1f2b5e',schach:'#1d4d43',dame:'#643317',muehle:'#1f5a80',reversi:'#125238',vier:'#1b4a9a',kniffel:'#3f2a8a',schiffe:'#14466e',halma:'#0f5a55',tawla:'#5c2a14',rauswurf:'#641a2a',domino:'#14544a',leitern:'#2c5a24',wortwerk:'#23503c',paare:'#145045',flickenland:'#2b4a63',kiezkampf:'#33461f',elbland:'#1e5140',poker:'#0f4a36',gipfel:'#234d75',
-  sudoku:'#0f5a58',wort:'#3a2a20',zwei:'#1d5596',minenfeld:'#6a2b4a',bilder:'#7d2c4c',roehren:'#5c1a33',kisten:'#7a4a12',parken:'#2a3a58',eisweg:'#1f5f8c',koenigin:'#4a2c8c',faeden:'#2b2850',strich:'#8a4a14',pfeile:'#274a7a',sonne:'#3a2f6e',bruecken:'#125a8a',leitung:'#0f5f66',hoelzer:'#124a35',zelte:'#1d4f38',rechnen:'#5c1f33',flaechen:'#6e2c44',zielzahl:'#452a90',code:'#5e2a20',lichter:'#221c55',schieben:'#0f5a5c',wortsuche:'#0d5a5e'};
+  sudoku:'#0f5a58',wort:'#3a2a20',zwei:'#1d5596',minenfeld:'#6a2b4a',bilder:'#7d2c4c',roehren:'#5c1a33',kisten:'#7a4a12',parken:'#2a3a58',eisweg:'#1f5f8c',koenigin:'#4a2c8c',faeden:'#2b2850',strich:'#8a4a14',pfeile:'#274a7a',sonne:'#3a2f6e',bruecken:'#125a8a',leitung:'#0f5f66',hoelzer:'#124a35',zelte:'#1d4f38',rechnen:'#1d4a3d',flaechen:'#2f5a2c',zielzahl:'#452a90',code:'#5e2a20',lichter:'#221c55',schieben:'#0f5a5c',wortsuche:'#0d5a5e'};
 var EIGEN=SPIELFARBE[location.pathname.split('/').pop().replace('.html','')]||null;
 var HEX=/^#[0-9a-f]{6}$/i;
 
@@ -47,9 +47,13 @@ function laden(){
   return w;
 }
 
+/* oben heller, aber nur so weit, dass weiße Schrift lesbar bleibt */
+function aufhellen(k){var h=mal(k,1.5);for(var i=0;i<20&&licht(h)>.15;i++)h=mal(h,.96);return h}
+var WEIN='#581a28'; /* 'wein' heißt: jedes Spiel in seiner Farbe. Wer Weinrot überall will, hat diesen Wert gespeichert */
 function tischFarben(k){
+  if(k===WEIN)k='wein';
   if(TISCHE[k]){var t=TISCHE[k];return{hell:t[1],mitte:t[2],tief:t[3]}}
-  if(k===EIGEN)return{hell:mal(k,1.5),mitte:k,tief:mal(k,.5)};
+  if(k===EIGEN)return{hell:aufhellen(k),mitte:k,tief:mal(k,.5)};
   /* eigene Farbe: so weit abdunkeln, dass weiße Schrift lesbar bleibt */
   var c=k;for(var i=0;i<40&&licht(c)>.075;i++)c=mal(c,.93);
   return{hell:mal(c,1.28),mitte:c,tief:mal(c,.7)};
@@ -151,22 +155,22 @@ function oeffne(){
   if(document.querySelector('#thblatt:not(.geht)'))return;blattStil();
   var b=document.createElement('div');b.id='thblatt';b.setAttribute('role','dialog');b.setAttribute('aria-label','Aussehen');
   function reihe(art,liste,titel,farbe){
-    return '<section><h4>'+titel+'</h4><div class="farben" data-art="'+art+'">'+Object.keys(liste).map(function(k){return '<button type="button" data-k="'+k+'" aria-label="'+titel+' '+liste[k][0]+'" style="background:'+farbe(liste[k])+'"></button>'}).join('')+
+    return '<section><h4>'+titel+'</h4><div class="farben" data-art="'+art+'">'+Object.keys(liste).map(function(k){return '<button type="button" data-k="'+k+'" aria-label="'+titel+' '+liste[k][0]+'" style="background:'+farbe(liste[k])+'"></button>'+(art==='tisch'&&k==='wein'?'<button type="button" data-k="'+WEIN+'" aria-label="Tisch Weinrot" style="background:linear-gradient(#722635,#3e101b)"></button>':'')}).join('')+
       '<label title="Eigene Farbe"><input type="color" aria-label="'+titel+': eigene Farbe"></label></div>'+
       (art==='rueck'?'<div class="seg" data-art="muster">'+Object.keys(MUSTER).map(function(k){return '<button type="button" data-k="'+k+'">'+MUSTER[k]+'</button>'}).join('')+'</div>':'')+'</section>';
   }
   b.innerHTML='<div><h3>Aussehen</h3><div class="vor" aria-hidden="true"><div class="kk"><i></i><i></i><i></i></div><span>Los geht\'s</span></div><div class="rolle">'+
-    reihe('tisch',TISCHE,'Tisch',function(t){return 'linear-gradient('+t[1]+','+t[3]+')'})+
+    reihe('tisch',TISCHE,'Tisch',function(t){return t===TISCHE.wein?'conic-gradient(#1d6b47 0 25%,#274b85 0 50%,#6a4128 0 75%,#7a1745 0)':'linear-gradient('+t[1]+','+t[3]+')'})+
     reihe('rueck',RUECKEN,'Kartenrücken',function(t){return t[1]})+
     reihe('akzent',AKZENTE,'Akzent',function(t){return t[1]})+
-    '<small>Eigene Farben werden bei Bedarf abgedunkelt oder aufgehellt, damit man alles lesen kann.</small></div><div class="unten"><button type="button" class="std">Standard</button><button type="button" class="fertig">Fertig</button></div></div>';
+    '<small>Der bunte Kreis beim Tisch heißt: jedes Spiel hat seine eigene Farbe. Eigene Farben werden bei Bedarf abgedunkelt oder aufgehellt, damit man alles lesen kann.</small></div><div class="unten"><button type="button" class="std">Standard</button><button type="button" class="fertig">Fertig</button></div></div>';
   function zeig(){
     [].forEach.call(b.querySelectorAll('[data-art]'),function(r){
       var art=r.dataset.art,v=wahl[art];
       [].forEach.call(r.querySelectorAll('button'),function(k){k.setAttribute('aria-pressed',String(k.dataset.k===v))});
-      var l=r.querySelector('label');if(!l)return;var eigen=HEX.test(v);l.classList.toggle('on',eigen);
+      var l=r.querySelector('label');if(!l)return;var eigen=HEX.test(v)&&!(art==='tisch'&&v===WEIN);l.classList.toggle('on',eigen);
       l.style.background=eigen?v:'';
-      var liste=art==='tisch'?TISCHE:art==='rueck'?RUECKEN:AKZENTE,i=l.firstChild;i.value=eigen?v:art==='tisch'?liste[v][2]:liste[v][1];
+      var liste=art==='tisch'?TISCHE:art==='rueck'?RUECKEN:AKZENTE,i=l.firstChild;i.value=eigen?v:art==='tisch'?(liste[v]||['','',WEIN])[2]:liste[v][1];
     });
   }
   document.body.appendChild(b);zeig();if(window.Weich)Weich.auf(b,'blatt',{zu:zu});
@@ -178,6 +182,6 @@ function oeffne(){
   b.addEventListener('input',function(e){if(e.target.type!=='color')return;var n={};n[e.target.closest('[data-art]').dataset.art]=e.target.value;setze(n);zeig()});
 }
 aus.oeffne=oeffne;aus.setze=setze;aus.wahl=function(){return JSON.parse(JSON.stringify(wahl))};
-aus.name=function(){function n(v,l){return l[v]?l[v][0]:'Eigene'}return n(wahl.tisch,TISCHE)+', '+n(wahl.rueck,RUECKEN)};
+aus.name=function(){function n(v,l){return l===TISCHE&&v===WEIN?'Weinrot':l[v]?l[v][0]:'Eigene'}return n(wahl.tisch,TISCHE)+', '+n(wahl.rueck,RUECKEN)};
 return aus;
 })();

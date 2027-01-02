@@ -40,7 +40,9 @@ function einer(w,e){
   return{b:b,tr:tr,t:an[R+1].t,f:summe[R]};
 }
 /* mehrere Würfe rechnen und einen nehmen, der nicht ewig auf den Nägeln tanzt */
-function wurf(w,e){var gut=null,t0=Date.now();for(var i=0;i<14;i++){var k=einer(w,e);if(k&&(!gut||k.t<gut.t))gut=k;if(gut&&(gut.t<3.3||Date.now()-t0>12))break}return gut}
+function wurf(w,e){var gut=null,t0=Date.now();for(var i=0;i<14;i++){var k=einer(w,e);if(k&&(!gut||k.t<gut.t))gut=k;if(gut&&(gut.t<3.3||Date.now()-t0>12))break}return gut||gerade(w,e)}
+/* Notweg, falls gar keine Bahn passt: von Lücke zu Lücke */
+function gerade(w,e){var x=0,t=0,b=[[0,OBEN,0,0]];w.forEach(function(r,i){b.push([x,i*e-KR-NR,i,t+=i?.16:.3]);x+=r-.5;b.push([x,(i+.5)*e,i+.5,t+=.08])});b.push([x,(w.length-1)*e+1.35,w.length,t+=.15]);return{b:b,tr:[],t:t,f:0}}
 return{wurf:wurf,KR:KR,NR:NR,OBEN:OBEN};
 })();
 if(typeof module!=='undefined')module.exports=KugelPhysik;

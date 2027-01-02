@@ -4,12 +4,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Tawla – Spieleabend</title>
 <link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="party.css?v=5"><link rel="stylesheet" href="tawla.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=3"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=12"></script></head><body><div id="app"></div>
-<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=10"></script><script src="tawla-regeln.js?v=2"></script>
+<script src="thema.js?v=4"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=13"></script></head><body><div id="app"></div>
+<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=11"></script><script src="tawla-regeln.js?v=2"></script>
 <script>
 /* Tawla: Anzeige. Das Brett steht, die Steine werden nur verschoben.
    Alles wird aus der Sicht dessen gezeichnet, der vor dem Handy sitzt: sein Haus ist unten rechts. */
-var COMPUTER='Karim';
+var COMPUTER='Yara';
 var ROBOTER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="16" height="11" rx="3.5"/><path d="M12 8V4.5M9 13v1M15 13v1"/><circle cx="12" cy="3.6" r="1" fill="currentColor"/></svg>';
 var GRAVUR='<svg viewBox="0 0 100 100"><rect x="25" y="25" width="50" height="50"/><rect x="25" y="25" width="50" height="50" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="47"/></svg>';
 var AUGEN=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
@@ -31,7 +31,7 @@ var SPIEL={name:'Tawla',kanal:'tawla',pre:'taw_',min:1,cfg:{ziel:1,stufe:3},
       '<li>Jeder Würfel ist ein Schritt, ein <b>Pasch</b> zählt viermal. Nutze so viele wie möglich, geht nur einer, dann den höheren.</li>'+
       '<li>Ein Feld mit zwei fremden Steinen ist zu. Ein einzelner kann <b>geschlagen</b> werden und muss von vorn herein.</li>'+
       '<li><b>Mars:</b> Hat der Verlierer noch keinen Stein draußen, zählt der Sieg doppelt.</li></ul>';
-    var z=v.cfg.ziel,s=v.cfg.stufe;
+    var z=v.cfg.ziel;function opt(k,w,t){return'<button data-k="'+k+'" data-v="'+w+'" class="'+(String(v.cfg[k])===String(w)?'on':'')+'">'+t+'</button>'}
     h+='<label>Match bis</label>'+(chef?'<div class="chips">'+opt('ziel',1,'1 Punkt')+opt('ziel',3,'3 Punkte')+opt('ziel',5,'5 Punkte')+'</div>':'<b style="font-size:19px">'+z+(z===1?' Punkt':' Punkte')+'</b>');
     return h;
   },

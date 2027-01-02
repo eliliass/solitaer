@@ -12,7 +12,7 @@
 .cfx,.cfxl{position:absolute!important;inset:0;pointer-events:none;z-index:9}
 .cflug{position:fixed;left:-17px;top:-18px;width:34px;z-index:60;pointer-events:none}
 .cstat{flex:none;height:44px;display:grid;place-items:center;text-align:center;font-size:16px;font-weight:600;white-space:nowrap}
-.cstat span{opacity:.85}.cstat.gut span{opacity:1;font-size:21px;font-weight:800;letter-spacing:-.02em;color:var(--akzent-text,#2a1a00);background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a));padding:5px 18px 6px;border-radius:20px;box-shadow:0 6px 22px #0006,inset 0 1px #fff8}
+.cstat{min-width:0}.cstat span{opacity:.85;max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis}@media(max-width:374px){#app .cstat span{font-size:15px}}.cstat.gut span{opacity:1;font-size:21px;font-weight:800;letter-spacing:-.02em;color:var(--akzent-text,#2a1a00);background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a));padding:5px 18px 6px;border-radius:20px;box-shadow:0 6px 22px #0006,inset 0 1px #fff8}
 .cstat.heiss span{opacity:1;font-size:19px;font-weight:800;color:#ffe08a;text-shadow:0 0 14px #ffb020;animation:kpuls .45s ease-in-out infinite alternate;display:inline-block}
 .cstat.aus span{opacity:1;font-size:18px;font-weight:700;background:#0006;padding:6px 16px;border-radius:18px}
 /* ---------- Saalstimmung ---------- */

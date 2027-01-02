@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Monopoly – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="party.css?v=5"><link rel="stylesheet" href="brett-runde.css?v=3"><link rel="stylesheet" href="monopoly.css?v=5"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=3"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=12"></script></head><body><div id="app"></div>
-<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=10"></script><script src="monopoly-regeln.js?v=3"></script><script src="monopoly-bilder.js?v=1"></script>
+<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="party.css?v=5"><link rel="stylesheet" href="brett-runde.css?v=4"><link rel="stylesheet" href="monopoly.css?v=5"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=4"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=13"></script></head><body><div id="app"></div>
+<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=11"></script><script src="monopoly-regeln.js?v=3"></script><script src="monopoly-bilder.js?v=1"></script>
 <script>
 /* Monopoly: nur die Anzeige. Die Regeln stehen in monopoly-regeln.js, die Zeichnungen in monopoly-bilder.js */
 var BRETT=(function(){
@@ -391,6 +391,7 @@ var BRETT=(function(){
       else if(nimmt.length===1&&gibt.length)gibt.forEach(function(x){scheine(k[x[0]],k[nimmt[0][0]],x[1],0)});
       else if(gibt.length+nimmt.length<=3){gibt.forEach(function(x){scheine(k[x[0]],M.sicht,x[1],0)});nimmt.forEach(function(x){scheine(M.sicht,k[x[0]],x[1],0)})}
     }
+    if(M.geld&&!M.nurzahl)S.geld.forEach(function(g,s){var d=g-M.geld[s];if(d&&k[s])Gesicht.laune(k[s],d<0?'s':'f',2200)});
     if(M.geld)S.geld.forEach(function(g,s){
       var d=g-M.geld[s];if(!d||!k[s])return;
       var e=document.createElement('span');e.className='mo-delta '+(d>0?'plus':'minus');e.textContent=(d>0?'+':'−')+eur(Math.abs(d));k[s].appendChild(e);

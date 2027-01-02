@@ -40,3 +40,5 @@
 .quer .ru-blatt{display:grid;grid-template:1fr auto 1fr/auto 1fr;column-gap:4%;justify-content:normal;padding:14px 5% 14px 14px}.quer .ru-f{grid-row:1/4}.quer .ru-kopf{grid-area:1/2;align-self:end;margin-bottom:12%}.quer .ru-kopf b{font-size:calc(var(--e)*8)}.quer .ru-p{grid-area:2/2;grid-template-columns:1fr 1fr;width:100%}.quer .ru-nr{grid-area:3/2;align-self:end}
 @media (max-height:500px) and (orientation:landscape){.cwahlr button{font-size:13px;padding:0 1px!important;letter-spacing:-.02em}.cwahlr button small{font-size:10.5px}}
 @media (max-height:500px) and (max-width:740px) and (orientation:landscape){.cwahlr button{font-size:11.5px}.mi-leiste b{font-size:12.5px}.mi-leiste{gap:4px}}
+
+.ku-wahl{transition:opacity .25s}.ku-wahl.zu{pointer-events:none;opacity:.45}

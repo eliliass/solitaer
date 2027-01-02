@@ -12,7 +12,7 @@
 @media(min-width:700px) and (min-height:700px){.zeig{font-size:17px}.rest{font-size:15px}}
 .bub{font-size:14px;padding:4px 9px}
 </style><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=3"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=12"></script></head><body><div id="app"></div>
+<script src="thema.js?v=4"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=13"></script></head><body><div id="app"></div>
 <script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="durak-regeln.js?v=1"></script>
 <script>
 /* Durak: Angriffe und Abwehr in der Mitte, links unten der Stapel mit der offenen Trumpfkarte */
@@ -108,4 +108,4 @@ var SPIEL={name:'Durak',kanal:'durak',pre:'dur_',teams:false,cfg:{schieben:false
     later(T.fresh?0:1500,function(){tafel(G,{titel:d===mine?'Du bist der Durak':ich?'Als Erster fertig!':d===null?'Kein Durak':'Du bist gerettet',unter:d===null?'Die letzten beiden wurden gleichzeitig fertig.':d===mine?'In der nächsten Runde geht es zuerst auf dich.':esc(nameOf(v,d,mine))+' sitzt auf den Karten.',
       zeilen:o.map(function(p,i){return '<div class="'+(p===mine?'s1':'')+'"><span>'+(p===d?'':(i+1)+'. ')+esc(nameOf(v,p,mine))+'</span><b>'+(p===d?'Durak':'★'+G.wins[p])+'</b></div>'}),knopf:'Nächste Runde',sieg:ich,ton:ich?'sieg':d===mine?'schade':'frei',punkte:250,zaehlt:true})});
   }};
-</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=10"></script><script src="tisch.js?v=19"></script><script src="brett.js?v=8"></script><script src="team.js?v=24"></script></body></html>
+</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=11"></script><script src="tisch.js?v=20"></script><script src="brett.js?v=8"></script><script src="team.js?v=24"></script></body></html>

@@ -37,8 +37,9 @@ R.los=function(o){
 /* Über dem Startblatt liegt schon ein Rätsel: das Feld bekommt genau den Platz, den das Blatt frei lässt */
 function platz(){
   var app=document.getElementById('app'),b=$('#rblatt.still .rbl'),h=b?b.offsetHeight:0;
-  app.classList.toggle('vorab',!!b);app.style.paddingBottom=b?h+26+'px':'';
-  feld.style.visibility=b&&innerHeight-h<190?'hidden':'';
+  var quer=b&&innerWidth>innerHeight&&innerHeight<520;
+  app.classList.toggle('vorab',!!b);app.style.paddingBottom=b&&!quer?h+26+'px':'';app.style.paddingRight=quer?b.offsetWidth+30+'px':'';
+  feld.style.visibility=b&&!quer&&innerHeight-h<190?'hidden':'';
 }
 function vorschau(){platz();A={S:O.neu({stufe:O.stufen?O.stufen[0][0]:'',z:Math.random,tag:false}),zeit:0,vor:true};O.bau(A.S,{});feld.classList.add('vor')}
 R.hilfe=function(){if(window.Lernen)Lernen.zeige()};
@@ -52,7 +53,7 @@ function neu(stufe,taeglich){
   sichern();bau();
 }
 R.neu=neu;
-function bau(){var app=document.getElementById('app');app.classList.remove('vorab');app.style.paddingBottom='';feld.style.visibility='';feld.classList.remove('vor');feld.innerHTML='';leiste.innerHTML='';zeigInfo();O.bau(A.S,A);if(window.Weich&&Weich.blende)Weich.blende(feld,{y:14})}
+function bau(){var app=document.getElementById('app');app.classList.remove('vorab');app.style.paddingBottom=app.style.paddingRight='';feld.style.visibility='';feld.classList.remove('vor');feld.innerHTML='';leiste.innerHTML='';zeigInfo();O.bau(A.S,A);if(window.Weich&&Weich.blende)Weich.blende(feld,{y:14})}
 var werte=[];
 R.info=function(l){werte=l;zeigInfo()};
 function zeigInfo(){

@@ -163,7 +163,7 @@ function leave(){
 /* ---------- Anzeige ---------- */
 /* Computer haben am Tisch einen Namen, das Robotergesicht zeigt, wer keiner ist */
 var BOTS=['Karim','Yara','Sami','Nour'];
-function nameOf(v,seat,mine){var id=v.seats[seat];if(!id)return BOTS[v.G&&v.ord?v.ord[seat]:seat];if(seat===mine&&!lokale(v.seats))return 'Du';return v.names[id]||'Spieler'}
+function nameOf(v,seat,mine){var id=v.seats[seat];if(!id&&v.G&&v.G.aktiv){var h=0,k=0;v.G.aktiv.forEach(function(p){if(v.seats[p])h++;else if(p<seat)k++});return BOTS[(h+k)%4]}if(!id)return BOTS[v.G&&v.ord?v.ord[seat]:seat];if(seat===mine&&!lokale(v.seats))return 'Du';return v.names[id]||'Spieler'}
 function esc(s){return String(s).replace(/[<>&"]/g,'')}
 /* Freundesliste aus team.js, zur Not der Link */
 function einladen(b){if(window.Team)Team.oeffnen();else invite(b)}

@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Kugelfall – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=11"><link rel="stylesheet" href="casino-schnell.css?v=7"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=3"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=12"></script></head><body><div id="app"></div>
-<script src="ton.js?v=9"></script><script src="fx.js?v=3"></script><script src="casino-regeln.js?v=2"></script><script src="kasse.js?v=7"></script><script src="casino-ton.js?v=3"></script><script src="casino.js?v=13"></script><script src="casino-schnell.js?v=3"></script><script src="kugel-physik.js?v=1"></script>
+<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=12"><link rel="stylesheet" href="casino-schnell.css?v=8"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=4"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=13"></script></head><body><div id="app"></div>
+<script src="ton.js?v=9"></script><script src="fx.js?v=3"></script><script src="casino-regeln.js?v=2"></script><script src="kasse.js?v=7"></script><script src="casino-ton.js?v=3"></script><script src="casino.js?v=13"></script><script src="casino-schnell.js?v=3"></script><script src="kugel-physik.js?v=2"></script>
 <script>
 (function(){
 var C=Casino,KU=CS.KU,art=C.lies('ku_art','normal'),W=0,H=0,D=1,R=KU.R,K=[],halt=null,serie=0,alt=[];if(!KU.FACH[art])art='normal';
@@ -72,7 +72,7 @@ function nagelreihe(r){
 function wurf(){
   var e=C.einsatz(),g0=C.geld();if(g0<20&&!K.length){bereit();return false}if(!C.ab(e)){return false}
   var w=KU.neu(),f=KU.fach(w),x=KU.FACH[art][f],n=Math.floor(e*x);C.dazu(n);C.zeigeOffen=true;offen+=n;anzeigen();
-  K.push({f:f,x:x,n:n,e:e,t:0,i:0,h:0,b:KugelPhysik.wurf(w,M.dy/M.dx),e0:M.dy/M.dx,c:Math.floor(Math.random()*4),s:[],art:art});fertig=false;Ton.spiel('plopp',{hoch:1.3,laut:.5});wecke();return true;
+  K.push({f:f,x:x,n:n,e:e,t:0,i:0,h:0,b:KugelPhysik.wurf(w,Math.max(.74,M.dy/M.dx)),e0:Math.max(.74,M.dy/M.dx),c:Math.floor(Math.random()*4),s:[],art:art});fertig=false;q('.ku-wahl').classList.add('zu');Ton.spiel('plopp',{hoch:1.3,laut:.5});wecke();return true;
 }
 /* der Gewinn ist schon sicher in der Kasse, gezeigt wird er erst bei der Landung */
 var offen=0,fertig=true;function anzeigen(){var b=document.querySelector('.cgeld b');b.textContent=C.zahl(C.geld()-offen)}
@@ -125,7 +125,7 @@ function lande(k){
   if(k.x>=2)C.text('Treffer +'+C.zahl(gew),'gut');else if(serie>=3)C.text(serie+' Gewinne in Folge','gut');
   if(C.geld()-offen>=C.WERTE[0]&&!K.length)bereit(true);
 }
-function ruhe(){if(!K.length){fertig=true;offen=0;bereit(true)}}
+function ruhe(){if(!K.length){fertig=true;q('.ku-wahl').classList.remove('zu');offen=0;bereit(true)}}
 function bereit(still){
   if(!still)C.text('Einsatz wählen und loslassen');C.fuss('chips',[{t:'Fallen lassen',kl:'go',f:function(){}}]);
   var b=document.querySelector('.cunten .go');if(!b||C.geld()<20)return;
