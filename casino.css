@@ -203,3 +203,6 @@
 /* Roulette am Handy: letzte Zahlen stehen in der freien Ecke neben dem runden Kessel, so wird das Rad größer */
 @media(max-width:699px){.ro:not(.flach){grid-template:"kessel" minmax(0,1fr) "tisch" auto "quoten" auto/minmax(0,1fr)}.ro:not(.flach) .ro-letzte{position:absolute;left:10px;top:0;width:28px;height:80px;flex-direction:column;justify-content:flex-start;gap:4px;z-index:2}.ro:not(.flach) .ro-letzte i{width:28px;height:24px;border-radius:8px;font-size:13px}}
 .ro.flach .kerg span{margin-bottom:calc(var(--ke)*-.35);margin-right:-70%}
+/* Minen: unter dem Kopf liegt gleich die Auswahl, dort stünde die Serie auf „10 Minen“ */
+#app.cas-mi .cserie{top:58px}@media(max-height:700px) and (orientation:portrait){#app.cas-mi .cserie{top:50px}}
+#app.cas .top.eng{gap:5px}#app.cas .top.eng .ctitel{padding-left:5px;padding-right:5px}#app.cas .top.eng .cgeld>:not(b){display:none}

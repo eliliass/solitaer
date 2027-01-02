@@ -139,7 +139,7 @@ button.mo-urk,.mo-urk{display:flex;flex-direction:column;width:100%;min-height:0
 /* ---------- quer: Brett links über die volle Höhe, rechts alles andere ---------- */
 @media(orientation:landscape){
   #app{max-width:none;padding:8px 12px 10px}
-  #app>.top{position:absolute;right:12px;top:8px;width:calc(100% - 100vh - 22px);min-width:260px;max-width:480px}
+  #app:has(.br-monopoly)>.top{position:absolute;right:12px;top:8px;width:calc(100% - 100vh - 22px);min-width:260px;max-width:480px}
   .szene:has(.br-monopoly){padding:0}
   .szene>.br-monopoly{grid-template:"feld ." 48px "feld leute" auto "feld tafel" minmax(0,1fr) "feld fuss" auto/auto minmax(0,1fr);gap:8px 16px;justify-items:stretch}
   .br-monopoly .br-feld{margin:0 0 0 2px}

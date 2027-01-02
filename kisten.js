@@ -40,7 +40,7 @@ function schritt(dx,dy){
   /* Laufen allein zählt nicht als Zug */
   st.s=n;G.male();G.sicher();return true;
 }
-function geh(l,dann){clearInterval(lauf);if(!l.length){if(dann)dann();return}lauf=setInterval(function(){var d=l.shift();if(!d||!G.darf()){clearInterval(lauf);if(!d&&dann)dann();return}G.st.s=d;G.male();if(!l.length){clearInterval(lauf);G.sicher();if(dann)dann()}},70)}
+function geh(l,dann){clearInterval(lauf);if(!l.length){if(dann)dann();return}var p=G.p;lauf=setInterval(function(){if(G.p!==p){clearInterval(lauf);return}var d=l.shift();if(!d||!G.darf()){clearInterval(lauf);if(!d&&dann)dann();return}G.st.s=d;G.male();if(!l.length){clearInterval(lauf);G.sicher();if(dann)dann()}},70)}
 function weg(v,z){var l=[];for(var a=z;v[a]!==-1;a=v[a])l.push(a);return l.reverse()}
 R.level({id:'kisten',name:'Kistenschieber',satz:'Schieb jede Kiste auf ein Ziel. Ziehen geht nicht, also denk voraus.',
   neu:function(n){return K.lies(R.zeile(LEVEL,n))},start:function(p){return{s:p.s,k:p.k.slice()}},

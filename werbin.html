@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Wer bin ich? – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=12"><link rel="stylesheet" href="party.css?v=6"><link rel="stylesheet" href="werbin.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=12"><link rel="stylesheet" href="party.css?v=6"><link rel="stylesheet" href="werbin.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <link rel="stylesheet" href="weich.css?v=6"><script src="weich.js?v=16"></script></head><body><div id="app"></div>
 <script src="ton.js?v=10"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=16"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="werbin-worte.js?v=1"></script><script src="werbin-regeln.js?v=1"></script>
 <script>
@@ -67,7 +67,7 @@ function tipp(t){if(Date.now()-wbTipp<500||!view.G)return;wbTipp=Date.now();tu({
 function blinkt(k){var s=document.getElementById('stirn');if(!s)return;s.classList.remove('gut','nein');void s.offsetWidth;s.classList.add(k)}
 var SPIEL={name:'Wer bin ich?',kanal:'werbin',pre:'wbi_',min:1,cfg:{modus:'frage',kat:'',sek:60,leute:(window.Zahl&&Zahl.wahl().n>1)?Math.min(8,Zahl.wahl().n):3,namen:''},ruhig:3000,
   lobby:function(v,chef){
-    document.body.classList.remove('wb-stirn');wbPhase='vorraum';
+    document.body.classList.remove('wb-stirn','wb-quer');wbPhase='vorraum';
     var m=v.cfg.modus,da=v.spieler.filter(function(i){return !v.weg[i]}).length,h='';
     if(chef)h+='<label>Spielart</label><div class="modi">'+Object.keys(MODI).map(function(k){return opt('modus',k,MODI[k][0])}).join('')+'</div>';else h+='<label>Spielart</label><b style="font-size:19px">'+MODI[m][0]+'</b>';
     h+='<p class="erklaer">'+MODI[m][1]+'</p>';
@@ -91,7 +91,7 @@ var SPIEL={name:'Wer bin ich?',kanal:'werbin',pre:'wbi_',min:1,cfg:{modus:'frage
     return G.modus==='frage'&&G.phase==='spiel'?G.dabei.filter(function(i){return G.fertig[i]>0}).length+' von '+G.dabei.length+' erraten':'Runde '+G.runde;
   },
   bau:function(G,v){
-    var p=G.phase,art=wbArt(G);document.body.classList.toggle('wb-stirn',art==='stirn');
+    var p=G.phase,art=wbArt(G);document.body.classList.toggle('wb-stirn',art==='stirn');document.body.classList.toggle('wb-quer',p==='gleich');
     if(G.dabei.indexOf(me)<0&&p!=='ende')return huelle(G,'<div><h2>Runde läuft schon</h2><p>Bei der nächsten bist du dabei.</p></div>'+koepfe(G.dabei));
     if(p==='gleich'){
       if(G.modus==='tempo'&&!halte(G))return huelle(G,'<div><h2>Gleich geht’s los</h2><p>'+wbName(G,amZug(G))+' nimmt das Handy an die Stirn.</p></div><div class="wb-zahl" id="wbzahl">4</div>');

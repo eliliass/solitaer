@@ -91,8 +91,9 @@ R.ende=function(o){
   if(A.tag){if(o.sieg){s=serie()+1;schreib('serie',{n:s,t:A.tag})}schreib('tag',{t:A.tag,g:!!o.sieg,z:O.uhr===false?0:A.zeit})}
   if(window.Konto)Konto.buchen(o.sieg?(o.punkte||100)+(A.tag?50:0):20,1,o.sieg?1:0);
   if(o.sieg)Ton.spiel('sieg');else Ton.spiel('schade');
-  setTimeout(function(){
-    if(A!==a)return;var b=document.createElement('div');b.id='rblatt';b.className='rende';
+  setTimeout(function zeig(){
+    if(A!==a)return;/* schon „Neu“ getippt: das Ergebnis wartet, bis das Blatt wieder zu ist */if($('#rblatt:not(.geht)')){setTimeout(zeig,400);return}
+    var b=document.createElement('div');b.id='rblatt';b.className='rende';
     b.innerHTML='<div class="rbl" role="dialog" aria-label="Ergebnis"><div class="rmed'+(o.sieg?'':' aus')+'">'+(o.bild||STERN)+'</div><h2>'+o.titel+'</h2><p>'+(o.text||'')+'</p><div class="rwerte">'+
       (O.uhr===false?'':'<span><small>Zeit</small><b>'+zeit(A.zeit)+'</b></span>')+(o.werte||[]).map(function(x){return'<span><small>'+x[0]+'</small><b>'+x[1]+'</b></span>'}).join('')+(s?'<span class="heiss"><small>Serie</small><b>'+FLAMME+s+'</b></span>':'')+'</div>'+(best?'<p class="rbest">Neue Bestmarke!</p>':'')+
       '<button class="go">'+(o.weiter?o.weiter[0]:'Nochmal')+'</button><button class="rzu">Ansehen</button><a class="rheim" href="index.html">Alle Spiele</a></div>';

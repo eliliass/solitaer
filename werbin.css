@@ -1,7 +1,7 @@
 /* Wer bin ich: der Begriff an der Stirn. Baut auf tisch.css und party.css auf */
 .wb{align-self:stretch;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:10px;min-height:0;width:100%}
 /* an der Stirn: ohne Kopfzeile, so groß wie möglich. Quer halten ist gewollt, der Hinweis von team.js bleibt weg */
-html body.wb-stirn::after{content:none}
+html body.wb-stirn::after,html body.wb-quer::after{content:none}
 body.wb-stirn #app{max-width:none;padding:6px}body.wb-stirn .top{display:none}body.wb-stirn .szene{padding:0}
 .stirn{position:absolute;inset:0;overflow:hidden}
 .quer{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:8px;padding:10px 14px 14px;border-radius:26px;background:linear-gradient(160deg,#fffefa,#ecdfc7);color:#24070f;box-shadow:0 14px 34px #0006;transition:box-shadow .2s}

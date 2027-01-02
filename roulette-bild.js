@@ -68,17 +68,29 @@ function turm(q){
   return c;
 }
 /* ---------- Größe ---------- o: w,h (CSS-Pixel), cx,cy Mitte, s Pixel je Einheit */
+/* Beim Öffnen steht erst die Seite da, dann entsteht der Kessel Teil für Teil zwischen den Bildern. So hängt auch ein altes Handy nicht */
+var bauNr=0,letztes=null;
+function baue(q,nachher){
+  var nr=++bauNr,N={q:q},T=[['fest',fest],['ring',ring],['fach',faecher],['turm',turm],
+    ['kugel',function(q){return kugelbild(q*1.3,[[0,'#ffffff'],[.35,'#fbf8ef'],[.72,'#d3ccba'],[1,'#7c7460']])}],['knauf',function(q){return kugelbild(q*1.3,[[0,'#fffbe6'],[.3,'#f3cf78'],[.7,'#b87c26'],[1,'#5c360b']])}]];
+  if(!nachher){T.forEach(function(t){N[t[0]]=t[1](q)});B=N;return}
+  canvas.style.opacity=0;
+  requestAnimationFrame(function eins(){setTimeout(function(){
+    if(nr!==bauNr)return;var t=T.shift();
+    if(t){N[t[0]]=t[1](q);/* ein Punkt daraus, dann malt der Browser das Teil gleich hier aus */X.setTransform(1,0,0,1,0,0);X.drawImage(N[t[0]],0,0,1,1,0,0,1,1);requestAnimationFrame(eins);return}
+    B=N;if(letztes)male(letztes);canvas.style.transition='opacity .25s';canvas.style.opacity=1;
+  },0)});
+}
 function mass(o){
   var d=Math.min(window.devicePixelRatio||1,3);while(o.w*o.h*d*d>(window.Weich&&Weich.spar?1.1e6:2.2e6))d*=.92;
   canvas.width=Math.round(o.w*d);canvas.height=Math.round(o.h*d);canvas.style.width=o.w+'px';canvas.style.height=o.h+'px';
-  var q=Math.min(3.4,Math.max(1,o.s*d*1.75));if(!m||Math.abs(q-B.q)>.04)B={q:q,fest:fest(q),ring:ring(q),fach:faecher(q),turm:turm(q),
-    kugel:kugelbild(q*1.3,[[0,'#ffffff'],[.35,'#fbf8ef'],[.72,'#d3ccba'],[1,'#7c7460']]),knauf:kugelbild(q*1.3,[[0,'#fffbe6'],[.3,'#f3cf78'],[.7,'#b87c26'],[1,'#5c360b']])};
+  var q=Math.min(3.4,Math.max(1,o.s*d*1.75)),neu=!m;if(!m||Math.abs(q-B.q)>.04)baue(q,neu);
   m={w:o.w,h:o.h,cx:o.cx,cy:o.cy,s:o.s,d:d};
 }
 function kugel(x,y,r,b,a){X.globalAlpha=a;X.drawImage(b,x-r,y-r,2*r,2*r);X.globalAlpha=1}
 /* ---------- Ein Bild ---------- o: rot, ball{th,r,z,a}, spur[{th,r,z}], zoom, fx, fy (worauf die Kamera schaut), setz[], treffer, puls */
 function male(o){
-  if(!m)return;var zoom=o.zoom||1,g=Math.min(1,(zoom-1)/.8),S=m.d*m.s*zoom,tx=(m.cx+(m.w/2-m.cx)*g)*m.d,ty=(m.cy+(m.h*.47-m.cy)*g)*m.d,ox=tx-(o.fx||0)*S,oy=ty-(o.fy||0)*S,rot=o.rot,i;
+  letztes=o;if(!m||!B.fest)return;var zoom=o.zoom||1,g=Math.min(1,(zoom-1)/.8),S=m.d*m.s*zoom,tx=(m.cx+(m.w/2-m.cx)*g)*m.d,ty=(m.cy+(m.h*.47-m.cy)*g)*m.d,ox=tx-(o.fx||0)*S,oy=ty-(o.fy||0)*S,rot=o.rot,i;
   X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,canvas.width,canvas.height);
   function gerade(){X.setTransform(S,0,0,S,ox,oy)}
   /* Ebene in Höhe z, um die Achse gedreht */

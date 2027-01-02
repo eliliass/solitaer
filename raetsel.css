@@ -35,7 +35,7 @@
   .rt-code .top,.rt-sudoku .top{grid-area:top}.rt-code:not(.vorab) .rfeld,.rt-sudoku:not(.vorab) .rfeld{grid-area:feld;height:100%;margin-top:4px;box-sizing:border-box}.rt-code .rinfo,.rt-sudoku .rinfo{grid-area:info;gap:6px;font-size:12px}.rt-code .rleiste,.rt-sudoku .rleiste{grid-area:leiste;align-self:center}
   .rt-sudoku .ziff{grid-template-columns:repeat(5,1fr)}.rt-sudoku .ziff button{height:min(52px,13dvh)}
   .rt-code .cp{flex-wrap:wrap;--s:min(46px,11dvh)}
-  .rt.vorab h1{font-size:14px;letter-spacing:-.04em}.rt.vorab .top{gap:4px}.rt.vorab .top .pill{padding:0 9px}.rt.vorab .top .rfrage{width:34px}
+  .rt.vorab h1{font-size:14px;letter-spacing:-.04em;flex:none;overflow:visible;text-overflow:clip}.rt.vorab .top{width:max-content;min-width:100%}.rt.vorab .top{gap:4px}.rt.vorab .top .pill{padding:0 9px}.rt.vorab .top .rfrage{width:34px}
 }
 @media(orientation:landscape) and (max-height:519px){
   .rt-code .rsage,.rt-sudoku .rsage{bottom:auto;top:max(8px,env(safe-area-inset-top));font-size:14px;padding:8px 16px}

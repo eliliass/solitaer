@@ -75,7 +75,8 @@ C.dazu=function(n){Kasse.dazu(n)};
 C.zeige=function(){anzeige(geld()-Kasse.geplatzt());titel();clearTimeout(tiT);tiT=setTimeout(titel,900)};
 var tiT;
 /* der Titel wird kleiner statt abgeschnitten, wenn viele Chips daneben stehen */
-function titel(){var h=app&&app.querySelector('.ctitel');if(!h)return;h.style.fontSize='';var f=parseFloat(getComputedStyle(h).fontSize);for(var n=0;n<4&&f>11;n++){var b=h.scrollWidth,p=h.clientWidth;if(b<=p)break;f=Math.max(11,Math.min(f-.5,Math.floor(f*p/b*2)/2));h.style.fontSize=f-.4+'px'}}
+function titel(){var h=app&&app.querySelector('.ctitel');if(!h)return;var o=h.parentNode,f;function passt(){h.style.fontSize='';f=parseFloat(getComputedStyle(h).fontSize);for(var n=0;n<4&&f>11;n++){var b=h.scrollWidth,p=h.clientWidth;if(b<=p)return true;f=Math.max(11,Math.min(f-.5,Math.floor(f*p/b*2)/2));h.style.fontSize=f-.4+'px'}return h.scrollWidth<=h.clientWidth}
+  /* reicht auch das nicht, rückt der Kopf zusammen und das Chipbild macht Platz */o.classList.remove('eng');if(!passt()){o.classList.add('eng');passt()}}
 /* eigener Einsatz: ganze Zehner, damit alle Quoten glatt aufgehen */
 var MAX=1000000;
 C.einsatz=function(){

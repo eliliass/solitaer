@@ -36,3 +36,23 @@ Nach Änderungen an weich.js, team.js, party.js, tisch.js oder sw.js: auch `nah.
 
 Nicht besser: Öffnen der Spiele, Speicher, Prozessorzeit beim Spielen. Abflug verpasst nicht weniger Bilder, hängt aber kürzer.
 Am weitesten zurück: Abflug, Minen, Monopoly, Elbland.
+
+## Zweite Runde, 02.01.2027
+- [x] Jedes Spiel, jede Größe (390x780, 320x568, 844x390, 568x320) angesehen, 90 Spiele blind durchgetippt, alle Rätselarten gelöst
+- [x] Anleitungen rechnet erst das geöffnete Spiel aus (21 auf 2,5 ms), keine `:has()`-Regeln mehr über die ganze Seite
+- [x] Solitär sucht den Hinweis im eigenen Faden (vorher bis 433 ms Stillstand), Roulette-Kessel zeichnet dreimal so schnell
+- [x] Zurück-Taste schließt das oberste Fenster (`weich.js`, ein Eintrag auf Vorrat im Verlauf)
+- [x] Gemerkte Seiten öffnen bei langsamem Netz nach 250 statt 500 ms
+
+### Ergebnis (91 Seiten, 6-fach gedrosselt, alt und neu gleichzeitig gemessen)
+| | vorher | nachher |
+|---|---|---|
+| Blockierte Zeit, alle Seiten | 6067 ms | 3763 ms |
+| Seiten mit Hängern über 100 ms | 23 | 11 |
+| Längster Hänger | 383 ms | 250 ms |
+| Längste Reaktion auf einen Tipp | 493 ms | 248 ms |
+| Langsamste Seite bis zum Bild | 3328 ms | 1576 ms |
+| Verpasste Bilder | 1489 | 1305 |
+| Roulette bis zum ersten Bild (später gemessen) | 1660 ms | 484 ms |
+
+Nicht besser: Tipp im Mittel (62 und 66 ms), normale Öffnungszeit (472 und 484 ms), Datenmenge, Speicher.
