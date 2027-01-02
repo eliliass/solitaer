@@ -68,6 +68,9 @@ var B={
   },
   /* Kugel schlägt an einen Steg: Elfenbein auf Messing */
   ckugel:function(){var s=new Spur(.3);ton(s,0,2900,.8,.012);ton(s,0,1420,.6,.02);ton(s,0,4700,.3,.02);ton(s,0,430,.5,.018);s.papier(0,.6,.003,9000,2000);return s.raum(.16).ende(.34)},
+  /* Kugel trifft eine Messingraute: hell und mit Nachklang. Und: Kugel fällt auf Holz */
+  craute:function(){var s=new Spur(.7);ton(s,0,3380,.6,.05);ton(s,0,5120,.35,.03);ton(s,0,2230,.5,.08);ton(s,0,620,.5,.02);s.papier(0,.7,.004,9000,2200);return s.raum(.22).ende(.4)},
+  cholz:function(){var s=new Spur(.26);ton(s,0,720,.7,.016);ton(s,0,1330,.35,.01);ton(s,0,240,.6,.03);s.papier(0,.5,.006,3600,500);return s.raum(.12).ende(.3)},
   /* die Zahl steht */
   cgong:function(){var s=new Spur(2);glocke(s,0,C5,.6,.5);glocke(s,0,G5,.35,.4);glocke(s,.09,C6,.4,.45);pauke(s,0,.7);return s.raum(.4).ende(.44)}
 };

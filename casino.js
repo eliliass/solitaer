@@ -197,7 +197,7 @@ function regeln(){
   d.innerHTML='<div class="cblatt"><h2>'+opt.name+'</h2><button class="clern">Mit Bildern erklärt</button><ul>'+opt.regeln.map(function(r){return'<li>'+r+'</li>'}).join('')+'</ul><h3>Gewinne</h3><table>'+opt.gewinne.map(function(g){return'<tr><td>'+g[0]+'</td><td>'+g[1]+'</td></tr>'}).join('')+'</table><p>'+opt.ehrlich+'</p><h3>Jackpot</h3><p>Alle Casinospiele füllen denselben Topf: 1 % von jedem Einsatz wandert hinein, 2.000 legt das Haus vor. Er kann bei jeder Runde platzen. Mit 100 Chips passiert das im Schnitt einmal in 1.500 Runden, mit 1.000 Chips einmal in 150, öfter als einmal in 10 nie. Auf Dauer bringt der Topf gut 2 % vom Einsatz zusätzlich zurück.</p><p>Gespielt wird nur mit Spielchips, nie mit Geld.</p><button class="go">Alles klar</button></div>';
   document.body.appendChild(d);function weg(){Weich.weg(d)}
   d.onclick=function(e){if(e.target===d)weg()};d.querySelector('.go').onclick=weg;
-  d.querySelector('.clern').onclick=function(){function f(){Lernen.merke(null,opt.name);Lernen.zeige()}if(window.Lernen){f();return}var s=document.createElement('script');s.src='lernen.js?v=4';s.onload=f;document.head.appendChild(s)};Weich.auf(d,'blatt',{zu:weg});
+  d.querySelector('.clern').onclick=function(){function f(){Lernen.merke(null,opt.name);Lernen.zeige()}if(window.Lernen){f();return}var s=document.createElement('script');s.src='lernen.js?v=5';s.onload=f;document.head.appendChild(s)};Weich.auf(d,'blatt',{zu:weg});
 }
 
 /* ---------- Gewinn ---------- */

@@ -667,7 +667,7 @@ return{
  {t:'Blackjack',x:'Ass und eine Zehn mit den <b>ersten beiden Karten</b> ist ein Blackjack und zahlt extra. Faustregel: Ab 17 halten, bis 11 immer eine Karte nehmen.',
   b:k(118,84,'A','p',{hell:1,r:-8,k:1.15})+k(176,84,'K','h',{hell:1,r:8,k:1.15})+z('s',246,56,26,G)+z('s',270,88,18,G)+z('s',50,70,22,G)}],
 'roulette.html':[
- {t:'Chips aufs Feld',x:'Wähle unten einen Chip und tippe auf den Tisch. Du kannst auf <b>mehrere Felder</b> gleichzeitig setzen, dann rollt die Kugel.',
+ {t:'Chips aufs Feld',x:'Wähle unten einen Chip und tippe auf den Tisch. Du kannst auf <b>mehrere Felder</b> gleichzeitig setzen, dann wirfst du die Kugel: mit <b>Drehen</b> oder mit einem <b>Wisch übers Rad</b>.',
   b:tisch(40,28,28)+ch(54+28*4,70,GE,'5',.72)+ch(54+28*7.150,128,B,'10',.66)},
  {t:'Was zahlt wie viel?',x:'Eine einzelne Zahl bringt das <b>35-Fache</b> dazu, kommt aber selten. Rot oder Schwarz bringt deinen Einsatz <b>einfach</b> dazu, klappt aber fast jedes zweite Mal.',
   b:[['17',T,'35 : 1','eine Zahl'],['1. Dutzend','#2a6b45','2 : 1','zwölf Zahlen'],['Rot',R,'1 : 1','18 Zahlen']].map(function(a,i){return re(24,26+i*46,100,38,7,a[1],'stroke="#fff6"')+tx(74,51+i*46,a[0],16)+tx(172,52+i*46,a[2],20,'#ffd766')+tx(256,51+i*46,a[3],13)}).join('')},

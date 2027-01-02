@@ -75,9 +75,9 @@
 .ro-letzte{grid-area:letzte;display:flex;gap:5px;height:28px;overflow:hidden;justify-content:center;width:100%}
 .ro-letzte i{font-style:normal;flex:none;width:30px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:14px;font-weight:800;box-shadow:inset 0 1px #fff4;opacity:.75}.ro-letzte i:first-child{opacity:1;box-shadow:0 0 0 2px var(--messing) inset}
 .rot{background:linear-gradient(#d8354a,#a81a2e)}.schwarz{background:linear-gradient(#33323b,#141319)}.gruen{background:linear-gradient(#21935c,#0f6139)}
-.kessel{grid-area:kessel;position:relative;width:var(--k,300px);height:var(--k,300px)}.kessel>svg,.kessel>div{position:absolute;inset:0;width:100%;height:100%}
-.kessel .rotor,.kessel .ball{will-change:transform}.kessel .kerg{display:grid;place-items:center;pointer-events:none}
-.kerg span{width:34%;height:34%;border-radius:50%;display:grid;place-items:center;align-content:center;font-size:calc(var(--k)*.15);line-height:1;font-weight:800;letter-spacing:-.04em;box-shadow:0 0 0 calc(var(--k)*.012) var(--messing),0 10px 30px #000b,inset 0 2px #fff5}
+.kessel{grid-area:kessel;position:relative;width:var(--k,300px);height:var(--kh,260px);touch-action:none}.kessel>canvas{position:absolute;pointer-events:none}.kessel>div{position:absolute;inset:0;pointer-events:none}
+.kessel .kerg{display:grid;justify-items:center;align-items:end}
+.kerg span{width:var(--ke);height:var(--ke);margin-bottom:calc(var(--ke)*-.8);transition:opacity .3s,scale .3s;--ke:clamp(54px,calc(var(--k)*.24),96px);border-radius:50%;display:grid;place-items:center;align-content:center;font-size:calc(var(--ke)*.48);line-height:1;font-weight:800;letter-spacing:-.04em;box-shadow:0 0 0 calc(var(--k)*.012) var(--messing),0 10px 30px #000b,inset 0 2px #fff5}
 .tuch{grid-area:tisch;position:relative;touch-action:none;cursor:pointer;display:grid;grid-template-columns:var(--z0) repeat(12,var(--zb)) var(--z0);grid-template-rows:repeat(3,var(--zh)) var(--zu) var(--zu);border-radius:12px;padding:0;background:#f3e6c4;gap:1.500px;box-shadow:0 0 0 1.5px #e4b872,0 0 0 7px #6b3b1f,0 0 0 8px #2a1308,0 14px 26px #0006;margin:8px}
 .tuch>div{display:grid;place-items:center;font-weight:800;font-size:calc(var(--zb)*.52);line-height:1;letter-spacing:-.04em;position:relative;color:#fff}
 .tuch .aussen{background:#17593f;font-size:min(16px,calc(var(--zb)*.5));letter-spacing:-.01em;text-align:center}
@@ -88,8 +88,8 @@
 .tuch .wette .stapel b{font-size:10.500px;padding:2px 5px;top:auto;bottom:calc(var(--sw)*-.18);transform:translate(-50%,0)}.tuch .wette::after{display:none}
 .lupe{position:fixed;z-index:50;transform:translate(-50%,-100%);pointer-events:none;background:#fffaf0;color:#24070f;border-radius:15px;padding:7px 14px;font-weight:800;font-size:19px;text-align:center;white-space:nowrap;box-shadow:0 10px 26px #0009;line-height:1.1}.lupe small{display:block;font-size:12.500px;opacity:.65}
 .quoten{grid-area:quoten;display:flex;flex-wrap:wrap;justify-content:center;gap:5px 16px;font-size:13.500px;opacity:.9}.quoten span{opacity:.8}.quoten b{margin-left:5px;color:var(--messing-hell)}
-.ro .kessel{transition:scale .9s cubic-bezier(.3,.8,.3,1),filter .6s;z-index:1}.ro .tuch,.ro .quoten,.ro .ro-letzte{transition:opacity .6s,filter .6s}
-.ro.spannung .kessel{scale:1.2;z-index:6;filter:drop-shadow(0 0 34px #ffd56699)}.ro.spannung .tuch,.ro.spannung .quoten,.ro.spannung .ro-letzte{opacity:.22;filter:saturate(.3)}
+.ro .kessel{z-index:1}.ro .tuch,.ro .quoten,.ro .ro-letzte{transition:opacity .6s,filter .6s}
+.ro.spannung .kessel{z-index:6}.ro:not(.spannung) .kerg span{opacity:0;scale:.6}.ro.spannung .tuch,.ro.spannung .quoten,.ro.spannung .ro-letzte{opacity:.22;filter:saturate(.3)}
 .kerg span.live{transition:none}.ro.spannung .kerg span{animation:kpuls .55s ease-in-out infinite alternate}@keyframes kpuls{to{scale:1.12}}
 .kerg span.treffer{animation:kknall 1s cubic-bezier(.2,1.6,.4,1)}@keyframes kknall{0%{scale:.6}35%{scale:1.5;box-shadow:0 0 0 calc(var(--k)*.02) #fff,0 0 80px #ffd566}100%{scale:1}}
 /* ---------- Spielautomat ---------- */
@@ -200,3 +200,6 @@
 #ceigen .ctasten{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}#ceigen svg{width:28px;height:20px}
 #ceigen button.go{height:54px;font-size:19px;color:var(--akzent-text,#2a1a00);background:linear-gradient(var(--akzent-a,#ffdc74),var(--akzent-b,#e5b02a))}#ceigen button.go:disabled{opacity:.35}
 @media(max-height:500px) and (orientation:landscape){#ceigen .cblatt{display:grid;grid-template:auto auto auto 1fr/1fr 1.2fr;gap:6px 16px;width:min(640px,100%);padding-top:14px;padding-bottom:14px}#ceigen .ctasten{grid-area:1/2/5/3;margin:0}#ceigen .ctasten button{height:44px}#ceigen .cblatt>.go{align-self:end}#ceigen small,#ceigen .cschnell{margin:0}}
+/* Roulette am Handy: letzte Zahlen stehen in der freien Ecke neben dem runden Kessel, so wird das Rad größer */
+@media(max-width:699px){.ro:not(.flach){grid-template:"kessel" minmax(0,1fr) "tisch" auto "quoten" auto/minmax(0,1fr)}.ro:not(.flach) .ro-letzte{position:absolute;left:10px;top:0;width:28px;height:80px;flex-direction:column;justify-content:flex-start;gap:4px;z-index:2}.ro:not(.flach) .ro-letzte i{width:28px;height:24px;border-radius:8px;font-size:13px}}
+.ro.flach .kerg span{margin-bottom:calc(var(--ke)*-.35);margin-right:-70%}
