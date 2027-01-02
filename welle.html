@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Wellenlänge – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="party.css?v=5"><link rel="stylesheet" href="welle.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="party.css?v=5"><link rel="stylesheet" href="welle.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
 <link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=14"></script></head><body><div id="app"></div>
 <script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="welle-worte.js?v=1"></script><script src="welle-regeln.js?v=1"></script>
 <script>
@@ -60,7 +60,7 @@ var SPIEL={name:'Wellenlänge',kanal:'welle',pre:'wl_',min:1,cfg:{mal:2,karten:7
     if(p==='loesung'){
       var ids=Object.keys(G.tipp),b=G.allein?Math.max.apply(null,ids.map(function(i){return G.plus[i]}).concat(0)):G.plus[me]||0,t=!ids.length?'Keiner hat getippt':!G.allein&&ich?(b>=4?'Perfekt erklärt!':b>=2?'Gut erklärt!':'Das war schwer'):['Daneben!','','Nah dran!','Sehr nah!','Volltreffer!'][b];
       return hinweisBild(G)+skala(G,{ziel:true,nadel:G.allein&&ids.length>0})+'<div class="wplus"><span id="wtx">'+t+'</span><small>'+(G.allein?(b?'+'+b+' Punkte, ':'')+'zusammen '+G.summe:(b?'+'+b+' Punkte für dich':'Diesmal keine Punkte'))+'</small></div>'+
-        (G.allein?'':'<div class="wliste">'+ids.sort(function(a,b){return G.plus[b]-G.plus[a]}).concat(G.plus[G.geber]===undefined||ids.indexOf(G.geber)>=0?[]:[G.geber]).map(function(i){var q=G.plus[i]||0;return'<div class="'+(q?'':'null')+'" style="--t:'+farbe(i)+'"><i data-g="'+i+'">'+gesicht(i)+'</i>'+nameVon(i)+' <b>'+(q?'+'+q:'0')+'</b></div>'}).join('')+'</div>')+
+        (G.allein?'':'<div class="wliste'+(v.spieler.length>4?' eng':'')+'">'+ids.sort(function(a,b){return G.plus[b]-G.plus[a]}).concat(G.plus[G.geber]===undefined||ids.indexOf(G.geber)>=0?[]:[G.geber]).map(function(i){var q=G.plus[i]||0;return'<div class="'+(q?'':'null')+'" style="--t:'+farbe(i)+'"><i data-g="'+i+'">'+gesicht(i)+'</i><span>'+nameVon(i)+'</span> <b>'+(q?'+'+q:'0')+'</b></div>'}).join('')+'</div>')+
         (zuschau?'':'<div class="fuss"><button class="go" id="bereit">'+(G.nr<G.von?'Nächste Karte':'Zum Ergebnis')+'</button></div>');
     }
     var max=G.von*4,x=G.summe/max,h,u;

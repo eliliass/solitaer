@@ -56,7 +56,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 R.los({id:'block',name:'Blockpuzzle',satz:'Leg die Teile so, dass volle Reihen und Spalten verschwinden.',uhr:false,
   stufen:[['8','8 × 8','das Original'],['10','10 × 10','mehr Platz'],['7','7 × 7','ganz eng']],tagStufe:'8',
   bestText:function(b){return'Rekord '+b.toLocaleString('de-DE')},
-  neu:function(o){var n=+o.stufe||8,b=new Array(n*n).fill(0),s={n:n,b:b,p:0,k:0,nr:0,l:0,mk:0,saat:o.tag?'block'+R.tag():''};teile(s);return s},bau:bau});
+  neu:function(o){abschluss();var n=+o.stufe||8,b=new Array(n*n).fill(0),s={n:n,b:b,p:0,k:0,nr:0,l:0,mk:0,saat:o.tag?'block'+R.tag():''};teile(s);return s},bau:bau});
 /* die nächsten drei. Im Tagesrätsel hängen sie nur vom Datum ab, damit alle dieselben bekommen */
 function teile(s){s.nr++;var z=s.saat?R.saat(s.saat+'-'+s.nr):Math.random;var l=Block.drei(z,s.saat?null:s.b,s.n);s.t=l.map(function(f){return[f,1+Math.floor(z()*7)]})}
 function farben(e,f){var c=F[f];e.style.setProperty('--h',c[0]);e.style.setProperty('--b',c[1]);e.style.setProperty('--c',c[2]);e.style.setProperty('--a',misch(c[0],.35,255));e.style.setProperty('--m',c[1]);e.style.setProperty('--m2',misch(c[1],.22,0))}
@@ -128,7 +128,9 @@ function schluss(){
   if(!S.t.some(function(t){return t&&Block.irgendwo(S.b,N,t[0])}))aus();
 }
 /* wartet, solange ein Blatt offen ist, und gilt nur für dieselbe Partie */
-function gleich(ms,f){var s=S;setTimeout(function(){if(S!==s||A.fertig)return;if(document.getElementById('rblatt'))gleich(300,f);else f()},ms)}
+function gleich(ms,f){var s=S;rest=f;setTimeout(function(){if(S!==s||A.fertig||rest!==f)return;if(document.getElementById('rblatt'))gleich(300,f);else{rest=null;f()}},ms)}
+/* wer vor dem Ergebnis schon neu anfängt, bekommt die alte Partie trotzdem gewertet */
+var rest=null;function abschluss(){var f=rest;rest=null;if(f&&A&&!A.vor&&!A.fertig)f()}
 /* von der Stelle aus, an der das Teil liegt, platzen die Steine nach außen */
 function raeume(e,x,y){
   e.weg.forEach(function(j){var z=zellen[j],d=(Math.abs(j%N-x)+Math.abs(Math.floor(j/N)-y))*22,f=F[e.voll[j]];if(S.b[j])return;
@@ -144,6 +146,6 @@ function werte(){return[['Punkte',S.p.toLocaleString('de-DE')],['Linien',S.l],['
 function aus(){
   S.aus=true;var alt=A.tag?0:R.lies('best_'+A.stufe,0),neu=!A.tag&&S.p>alt&&S.p>=100;R.sage('Kein Platz mehr');
   zellen.forEach(function(z,i){if(S.b[i])setTimeout(function(){z.classList.add('grau')},R.RM?0:(N-1-Math.floor(i/N))*70)});
-  gleich(R.RM?500:N*70+500,function(){R.ende({sieg:neu,immer:true,wert:S.p,titel:neu?'Neuer Rekord!':'Kein Platz mehr',text:A.tag?'Dir fehlten noch '+(ZIEL-S.p).toLocaleString('de-DE')+' Punkte bis zum Ziel.':neu?'So weit warst du noch nie.':'Dein Rekord steht bei '+alt.toLocaleString('de-DE')+'.',werte:werte(),punkte:Math.min(250,40+Math.round(S.p/20)),warte:200,weiter:A.tag?['Endlos spielen',function(){R.neu('8')}]:['Nochmal',function(){R.neu(A.stufe)}]})});
+  gleich(R.RM?500:N*70+500,function(){R.ende({sieg:neu,immer:true,wert:S.p,titel:neu?'Neuer Rekord!':'Kein Platz mehr',text:A.tag?'Dir fehlten noch '+(ZIEL-S.p).toLocaleString('de-DE')+' Punkte bis zum Ziel.':neu?'So weit warst du noch nie.':'Dein Rekord steht bei '+Math.max(alt,S.p).toLocaleString('de-DE')+'.',werte:werte(),punkte:Math.min(250,40+Math.round(S.p/20)),warte:200,weiter:A.tag?['Endlos spielen',function(){R.neu('8')}]:['Nochmal',function(){R.neu(A.stufe)}]})});
 }
 })();

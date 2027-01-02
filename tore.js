@@ -161,6 +161,6 @@ R.level({id:'tore',name:'Farbtore',satz:'Schieb jeden Block durch das Tor in sei
   tipp:function(p,st){
     var l=P.bisRaus(p,st,15000);if(!l){R.sage('Geh ein paar Züge zurück, dann kann ich helfen');return}
     var m=l[0],k=m[0];W[k].classList.add('tip');R.sage(l.length===1?'Dieser Block kann jetzt raus':'Noch '+l.length+' Züge, dann ist der nächste draußen');G.busy=true;
-    setTimeout(function(){G.busy=false;if(G.p!==p)return;W[k].classList.remove('tip');if(!G.darf())return;var o=xy(m[1]);if(m[2]){stell(k,o[0],o[1]);setTimeout(function(){if(G.p===p&&G.darf())hinaus(k,o[0],o[1],m[2])},150)}else{G.zug(function(s){s[k]=m[1]});Ton.spiel('plopp',{laut:.35})}},650)}
+    setTimeout(function(){G.busy=false;if(G.p!==p)return;W[k].classList.remove('tip');if(!G.darf())return;var o=xy(m[1]);if(m[2]){stell(k,o[0],o[1]);G.busy=true;setTimeout(function(){G.busy=false;if(G.p===p&&G.darf())hinaus(k,o[0],o[1],m[2])},150)}else{G.zug(function(s){s[k]=m[1]});Ton.spiel('plopp',{laut:.35})}},650)}
 });
 })();
