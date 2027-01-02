@@ -4,8 +4,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Tawla – Spieleabend</title>
 <link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="party.css?v=5"><link rel="stylesheet" href="tawla.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=2"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=11"></script></head><body><div id="app"></div>
-<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="zahl.js?v=9"></script><script src="tawla-regeln.js?v=2"></script>
+<script src="thema.js?v=3"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=12"></script></head><body><div id="app"></div>
+<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=10"></script><script src="tawla-regeln.js?v=2"></script>
 <script>
 /* Tawla: Anzeige. Das Brett steht, die Steine werden nur verschoben.
    Alles wird aus der Sicht dessen gezeichnet, der vor dem Handy sitzt: sein Haus ist unten rechts. */
@@ -227,7 +227,7 @@ function zeilen(G,v){
   var ich=sicht(G);
   [['.twk.selbst',ich],['.twk.gegner',1-ich]].forEach(function(z){
     var e=B.szene.querySelector(z[0]),s=z[1],id=G.sitze[s];e.classList.toggle('s0',s===0);e.classList.toggle('s1',s===1);
-    var bild=id?gesicht(id):ROBOTER,av=e.querySelector('.twav');if(av.dataset.m!==bild){av.dataset.m=bild;av.innerHTML=bild}
+    var bild=id?gesicht(id):Gesicht.svg(spielerName(G,s)),av=e.querySelector('.twav');if(av.dataset.m!==bild){av.dataset.m=bild;av.innerHTML=bild}Gesicht.laune(av,G.phase==='ende'?(G.sieger===s?'f':'s'):'');
     var n=e.querySelector('.twn'),name=spielerName(G,s)+(id&&v.weg[id]?' (weg)':'');if(n.innerHTML!==name)n.innerHTML=name;
     var raus=G.pos[s][0];text(e.querySelector('small'),augen(G.pos[s])+' Augen'+(raus?' · '+raus+' raus':'')+(G.pos[s][25]?' · '+G.pos[s][25]+' geschlagen':''));
     var p=e.querySelector('.twpkt');text(p,G.ziel>1?String(G.punkte[s]):'');

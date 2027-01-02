@@ -86,8 +86,8 @@ function brLeute(G){
   var box=BR.wurzel.querySelector('.br-leute'),d=REGELN.dran(G.S),farben=BRETT.farben||BR_FARBEN;
   var sig=G.sitz.map(function(id,s){return brName(G,s)+(id==='bot'?'':gesicht(id).length)}).join();
   if(box.dataset.sig!==sig){box.dataset.sig=sig;box.className='br-leute n'+G.sitz.length;
-    box.innerHTML=G.sitz.map(function(id,s){var bot=id==='bot';return '<div class="br-wer" style="--t:'+farben[s]+'"><span class="br-av">'+(bot?BR_ROBOTER:gesicht(id))+'</span><span><b>'+brName(G,s)+'</b><small></small></span></div>'}).join('')}
-  [].forEach.call(box.children,function(e,s){e.classList.toggle('dran',s===d&&G.phase!=='ende');text(e.querySelector('small'),BRETT.info?String(BRETT.info(G.S,s)):'')});
+    box.innerHTML=G.sitz.map(function(id,s){var bot=id==='bot';return '<div class="br-wer" style="--t:'+farben[s]+'"><span class="br-av">'+(bot?Gesicht.svg(brName(G,s)):gesicht(id))+'</span><span><b>'+brName(G,s)+'</b><small></small></span></div>'}).join('')}
+  [].forEach.call(box.children,function(e,s){e.classList.toggle('dran',s===d&&G.phase!=='ende');Gesicht.laune(e,G.phase!=='ende'||!G.erg||G.erg.sieger<0?'':G.erg.sieger===s?'f':'s');text(e.querySelector('small'),BRETT.info?String(BRETT.info(G.S,s)):'')});
 }
 function brSage(G,ctx){
   var t=BRETT.text?BRETT.text(ctx):'';

@@ -68,13 +68,54 @@ function sauber(s){return String(s).replace(/[<>&"]/g,'')}
 function sitzHtml(l){
   return '<div class="zsitze n'+l.length+'">'+l.map(function(x){var t=x.bot||x.frei?'button':'div';
     return '<'+t+' class="zs '+(x.bot?'bot ':'')+(x.klasse||'')+'" style="--t:'+x.farbe+'"'+(t==='button'?' data-ein aria-label="Freund einladen statt '+sauber(x.name)+'"':'')+'>'+
-      '<i>'+(x.bot?ROBO:x.bild?'<img src="'+x.bild+'" alt="">':sauber(x.name.charAt(0).toUpperCase()))+(t==='button'?'<em>+</em>':'')+'</i><b>'+sauber(x.name)+'</b>'+(x.unter?'<small>'+x.unter+'</small>':'')+'</'+t+'>'}).join('')+'</div>';
+      '<i>'+(x.bot?(window.Gesicht?Gesicht.svg(x.name):ROBO):x.bild?'<img src="'+x.bild+'" alt="">':sauber(x.name.charAt(0).toUpperCase()))+(t==='button'?'<em>+</em>':'')+'</i><b>'+sauber(x.name)+'</b>'+(x.unter?'<small>'+x.unter+'</small>':'')+'</'+t+'>'}).join('')+'</div>';
 }
 /* Erklärung mit Bildern aus lernen.js, lädt erst beim Antippen */
 function lernen(f){
   if(window.Lernen){f();return}
   var s=document.createElement('script');s.src='lernen.js?v=5';s.onload=f;document.head.appendChild(s);
 }
+/* ---------- Auftakt ----------
+   Startbildschirm eines Spiels: oben groß sein Menübild mit dem Namen, unten fest die Knöpfe, dazwischen die Einstellungen.
+   Passen sie nicht alle hin, wandert der Rest hinter „Mehr Einstellungen“. Bilder: auftakt/NAME.webp */
+var SEITE=typeof location==='undefined'?'':location.pathname.split('/').pop().replace('.html',''),KARTENBILD=/^(arsch|baloot|basra|doko|durak|eins|konkan|luegner|maumau|romme|schwimmen|skat|speed|tarneb|trix)$/.test(SEITE);
+var bildE=null,rollStand=0,mehrAuf=false,mehrK=null;
+function auftakt(box,h,frage){
+  if(!bildE){bildE=document.createElement('img');bildE.alt='';bildE.decoding='async';bildE.src='auftakt/'+SEITE+'.webp?v=1';bildE.onerror=function(){bildE.style.visibility='hidden'}}
+  var held=document.createElement('div'),roll=document.createElement('div'),fuss=document.createElement('div'),row=null,nach=[];
+  held.className='aheld'+(KARTENBILD?' karten':'')+(h.textContent.length>15?' lang':'');roll.className='aroll';fuss.className='afuss';
+  [].slice.call(box.children).forEach(function(e){if(e===h||e===frage)return;if(e.classList.contains('row')&&!row){row=e;return}(row?nach:[roll]).push(e);if(!row)roll.appendChild(e)});
+  held.appendChild(bildE);held.appendChild(h);held.appendChild(frage);box.appendChild(held);box.appendChild(roll);
+  if(row)fuss.appendChild(row);nach.forEach(function(e){if(e.nodeType)fuss.appendChild(e)});box.appendChild(fuss);box.classList.add('auftakt');
+  mehrK=roll;passt2();roll.scrollTop=rollStand;
+  roll.addEventListener('scroll',function(){rollStand=roll.scrollTop;rand()},{passive:true});
+}
+function rand(){var r=mehrK;if(r)r.classList.toggle('unten',r.scrollHeight-r.scrollTop-r.clientHeight>6)}
+/* Was nicht hinpasst: erst lange Auswahllisten kürzen, dann ganze Einstellungen von hinten wegklappen */
+function passt2(){
+  var r=mehrK;if(!r||!r.isConnected)return;
+  r.querySelectorAll('.amehr').forEach(function(e){e.remove()});r.querySelectorAll('.aweg').forEach(function(e){e.classList.remove('aweg')});
+  function voll(){return r.scrollHeight>r.clientHeight+2}
+  function knopf(t,wo,f){var k=document.createElement('button');k.type='button';k.className='amehr';k.textContent=t;k.onclick=f;wo.appendChild(k);return k}
+  function um(auf){return function(){mehrAuf=auf;if(!auf)rollStand=0;passt2();if(auf){r.scrollTop=rollStand}else r.scrollTop=0}}
+  if(!voll()){rand();return}
+  var wahl=r.querySelector('.zblatt')||r.querySelector('.zwahl');if(!wahl){rand();return}
+  if(mehrAuf){knopf('Weniger zeigen',wahl,um(false)).classList.add('breit');rand();return}
+  wahl.querySelectorAll('.chips').forEach(function(c){
+    var l=[].filter.call(c.children,function(x){return x.tagName==='BUTTON'});if(l.length<11||!voll())return;
+    var frei=Math.max(0,8-l.filter(function(x){return x.classList.contains('on')}).length),n=0;
+    l.forEach(function(x){if(x.classList.contains('on'))return;if(frei>0){frei--;return}x.classList.add('aweg');n++});
+    if(n)knopf('+ '+n+' mehr',c,um(true));
+  });
+  if(voll()){
+    /* Gruppen: je eine Überschrift mit allem, was bis zur nächsten dazugehört */
+    var g=[],kn;[].forEach.call(wahl.children,function(e){if(e.classList.contains('amehr'))return;if(e.tagName==='LABEL'||!g.length)g.push([]);g[g.length-1].push(e)});
+    kn=knopf('Mehr Einstellungen',wahl,um(true));kn.classList.add('breit');
+    for(var i=g.length-1;i>0&&voll();i--)g[i].forEach(function(e){e.classList.add('aweg')});
+  }
+  rand();
+}
+if(typeof window!=='undefined')window.addEventListener('resize',function(){passt2()});
 function regelnKnopf(box,titel){
   var h=box&&box.querySelector('h1');if(!h)return;
   var ul=box.querySelector('ul.regeln'),punkte=null,neu=false;
@@ -82,6 +123,7 @@ function regelnKnopf(box,titel){
   try{neu=!localStorage.getItem('gelernt_'+location.pathname.split('/').pop().replace('.html',''))}catch(e){}
   var k=document.createElement('button');k.type='button';k.className='zregel'+(neu?' neu':'');k.innerHTML='<i>?</i>'+(neu?'Neu hier? So geht’s':'So geht’s');
   h.parentNode.insertBefore(k,h.nextSibling);
+  auftakt(box,h,k);
   k.onclick=function(){lernen(function(){Lernen.merke(punkte,titel);Lernen.zeige();k.classList.remove('neu');k.lastChild.data='So geht’s'})};
 }
 if(typeof document!=='undefined'&&document.head)document.head.insertAdjacentHTML('beforeend','<style>'+
@@ -99,6 +141,20 @@ if(typeof document!=='undefined'&&document.head)document.head.insertAdjacentHTML
 '.lobby .zblatt button,.lobby .zwahl button{flex:1;width:auto!important;margin:0;padding:10px 8px!important;font-size:14px}'+
 '.lobby .zwahl .chips button{flex:0 1 auto;min-width:64px;padding:9px 13px!important}'+
 '.lobby .row #start,.lobby .row [data-war=start]{flex:1 1 100%;order:-1;padding:16px;font-size:19px}'+
+'</style>');
+if(typeof document!=='undefined'&&document.head)document.head.insertAdjacentHTML('beforeend','<style>'+
+'.lobby.auftakt{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;height:100%;max-height:820px;margin:auto;overflow:hidden;width:min(390px,100%);padding:4px 2px 0;box-sizing:border-box}'+
+'.auftakt .aheld{position:relative;flex:1 1 clamp(100px,21vh,170px);min-height:clamp(100px,21vh,170px);max-height:270px;border-radius:24px;overflow:hidden;box-shadow:0 14px 30px #0006}'+
+'.auftakt .aheld img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}'+
+'.auftakt .aheld::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(#0000 42%,#000000b8);box-shadow:inset 0 0 0 1px #ffffff26,inset 0 1px #ffffff4d;pointer-events:none}'+
+'.auftakt .aheld.karten{max-height:350px;background:radial-gradient(90% 120% at 50% 30%,#ffffff30,#ffffff08 70%)}.auftakt .aheld.karten img{object-fit:contain;height:84%;top:0}'+
+'.auftakt .aheld h1{position:absolute;z-index:1;left:16px;right:16px;bottom:11px;margin:0;text-align:left;font-size:33px;line-height:1.02;letter-spacing:-.03em;font-weight:800;text-shadow:0 2px 12px #000b;text-wrap:balance}.auftakt .aheld.lang h1{font-size:27px}'+
+'.auftakt .aheld .zregel{position:absolute;z-index:1;right:10px;top:10px;margin:0;min-height:36px;background:#0009;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.auftakt .aheld .zregel.neu{background:#000000a8}'+
+'.auftakt .aroll{flex:0 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -2px;padding:0 2px 6px}.auftakt .aroll::-webkit-scrollbar{display:none}.auftakt .aroll.unten{-webkit-mask:linear-gradient(#000 calc(100% - 34px),#0000);mask:linear-gradient(#000 calc(100% - 34px),#0000)}'+
+'.auftakt .afuss{margin-top:auto}.auftakt .bo-schau{display:none}.auftakt .leute{gap:8px 0;margin-top:12px}.auftakt .leute .kopf{width:auto;flex:0 0 68px}.auftakt .aroll .zsitze{margin-top:12px}.auftakt .afuss{flex:none;padding:6px 0 2px}.auftakt .afuss .row{margin-top:0}.auftakt .afuss #inv{flex:1 1 100%;padding:11px}.auftakt .afuss>p{margin:7px 0 0}'+
+'.aweg{display:none!important}.lobby button.amehr{flex:0 1 auto;min-width:64px;padding:9px 13px!important;background:none!important;box-shadow:inset 0 0 0 1.5px #ffffff40!important;font-size:14px}.lobby button.amehr.breit{display:block;width:100%!important;margin:12px 0 0!important}'+
+'@media(min-width:700px) and (min-height:700px){.lobby.auftakt{width:420px}}'+
+'@media(orientation:landscape) and (max-height:520px){.lobby.auftakt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:minmax(0,1fr) auto;gap:0 14px;width:min(780px,100%);height:100%}.auftakt .aheld{grid-area:1/1;max-height:none;min-height:0}.auftakt .aroll{grid-area:1/2/3/3}.auftakt .afuss{grid-area:2/1}.auftakt .afuss>p{display:none}}'+
 '</style>');
 return{sitzHtml:sitzHtml,regelnKnopf:regelnKnopf,lernen:lernen,SPIELE:SPIELE,STUFEN:STUFEN,SYMBOL:SYMBOL,wahl:wahl,waehle:waehle,passt:passt,stand:stand,merke:merke,blattHtml:blattHtml,blattBinde:blattBinde,klemme:klemme};
 })();

@@ -1,5 +1,5 @@
 /* Aussehen: Tischfarbe, Kartenrücken und Akzent. Gilt auf allen Seiten.
-   Einbinden: <script src="thema.js?v=2"></script> im <head> (weich.js lädt es notfalls selbst nach).
+   Einbinden: <script src="thema.js?v=3"></script> im <head> (weich.js lädt es notfalls selbst nach).
    Im CSS nur die Variablen benutzen, mit dem alten Wert als Rückfall:
      --tisch-hell --tisch --tisch-tief --tisch-grund --tisch-kante   der Tisch (Verlauf von hell nach tief)
      --blatt --blatt-hoch --blatt-tief                               Fenster, Blätter, Bildkreise
@@ -14,6 +14,12 @@ var TISCHE={wein:['Weinrot','#722635','#581a28','#3e101b'],tanne:['Tanne','#1d6b
 var RUECKEN={petrol:['Petrol','#12686b'],rot:['Rubin','#8e1f33'],blau:['Saphir','#1d3f8f'],gruen:['Smaragd','#14603a'],violett:['Amethyst','#4b2080'],rosa:['Beere','#a3355f'],schwarz:['Schwarz','#17181d'],elfenbein:['Elfenbein','#efe4c8']};
 var MUSTER={gitter:'Gitter',punkte:'Punkte',glatt:'Glatt'};
 var AKZENTE={gold:['Gold','#f3c545'],koralle:['Koralle','#ff8a70'],rose:['Rosé','#ff8fb8'],flieder:['Flieder','#bfa2ff'],himmel:['Himmel','#7cc4ff'],mint:['Mint','#7fe3a6'],silber:['Silber','#d9dee6']};
+/* Jedes Spiel hat seine eigene Farbe. Sie gilt, solange der Tisch nicht selbst gewählt wurde */
+var SPIELFARBE={tarneb:'#14523a',luegner:'#4d1a52',eins:'#7c1f1a',maumau:'#0f4f5c',schwimmen:'#14527a',basra:'#6b3d14',trix:'#3d2170',konkan:'#4b4a15',arsch:'#74310f',baloot:'#0c5b4c',speed:'#7a1745',romme:'#2c3a80',skat:'#1f4d24',durak:'#284063',doko:'#553519',
+  impostor:'#5c1426',fakt:'#115c55',stadt:'#1d3a6b',wolf:'#241d57',kritzel:'#11605c',eher:'#842a50',umschreib:'#47289a',funk:'#5a2418',schaetz:'#1b4f8f',werbin:'#8a4a10',bombe:'#5e1622',
+  monopoly:'#1f2b5e',schach:'#1d4d43',dame:'#643317',muehle:'#1f5a80',reversi:'#125238',vier:'#1b4a9a',kniffel:'#3f2a8a',schiffe:'#14466e',halma:'#0f5a55',tawla:'#5c2a14',rauswurf:'#641a2a',domino:'#14544a',leitern:'#2c5a24',wortwerk:'#23503c',paare:'#145045',flickenland:'#2b4a63',kiezkampf:'#33461f',elbland:'#1e5140',poker:'#0f4a36',gipfel:'#234d75',
+  sudoku:'#0f5a58',wort:'#3a2a20',zwei:'#1d5596',minenfeld:'#6a2b4a',bilder:'#7d2c4c',roehren:'#5c1a33',kisten:'#7a4a12',parken:'#2a3a58',eisweg:'#1f5f8c',koenigin:'#4a2c8c',faeden:'#2b2850',strich:'#8a4a14',pfeile:'#274a7a',sonne:'#3a2f6e',bruecken:'#125a8a',leitung:'#0f5f66',hoelzer:'#124a35',zelte:'#1d4f38',rechnen:'#5c1f33',flaechen:'#6e2c44',zielzahl:'#452a90',code:'#5e2a20',lichter:'#221c55',schieben:'#0f5a5c',wortsuche:'#0d5a5e'};
+var EIGEN=SPIELFARBE[location.pathname.split('/').pop().replace('.html','')]||null;
 var HEX=/^#[0-9a-f]{6}$/i;
 
 function rgb(h){return[1,3,5].map(function(i){return parseInt(h.substr(i,2),16)})}
@@ -43,6 +49,7 @@ function laden(){
 
 function tischFarben(k){
   if(TISCHE[k]){var t=TISCHE[k];return{hell:t[1],mitte:t[2],tief:t[3]}}
+  if(k===EIGEN)return{hell:mal(k,1.5),mitte:k,tief:mal(k,.5)};
   /* eigene Farbe: so weit abdunkeln, dass weiße Schrift lesbar bleibt */
   var c=k;for(var i=0;i<40&&licht(c)>.075;i++)c=mal(c,.93);
   return{hell:mal(c,1.28),mitte:c,tief:mal(c,.7)};
@@ -68,7 +75,7 @@ function rueckBild(farbe,muster){
 
 var wahl=laden(),stil=null,aus={};
 function anwenden(){
-  var t=tischFarben(wahl.tisch),a=akzentFarbe(wahl.akzent),v={},std=wahl.tisch===STANDARD.tisch;
+  var tk=wahl.tisch===STANDARD.tisch&&EIGEN||wahl.tisch,t=tischFarben(tk),a=akzentFarbe(wahl.akzent),v={},std=tk===STANDARD.tisch;
   if(!std){
     v['--tisch-hell']=t.hell;v['--tisch']=t.mitte;v['--tisch-tief']=t.tief;
     v['--tisch-grund']=misch(t.mitte,t.tief,.55);v['--tisch-kante']=misch(t.mitte,t.hell,.15);

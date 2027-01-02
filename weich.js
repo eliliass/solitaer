@@ -2,7 +2,7 @@
 /* Ohne Internet läuft die Seite im Rahmen von nah.html: dann gehen alle Nachrichten direkt von Handy zu Handy (nah.js) */
 try{if(window.parent!==window&&parent.Nah){window.NAH=parent.Nah;window.supabase=NAH.fuer(window)}}catch(e){}
 /* Seiten, die thema.js nicht selbst einbinden, bekommen es hier noch vor dem ersten Bild */
-if(!window.Thema&&document.readyState==='loading')document.write('<script src="thema.js?v=2"><\/script>');
+if(!window.Thema&&document.readyState==='loading')document.write('<script src="thema.js?v=3"><\/script>');
 var Weich=(function(){
 /* Echte Uhr und echter Takt: das Casino ersetzt beide später durch seine eigene */
 var takt=window.requestAnimationFrame.bind(window),uhr=performance.now.bind(performance);

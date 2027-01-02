@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Speed – Spieleabend</title>
-<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="speed.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=2"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=11"></script></head><body><div id="app"></div>
-<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="zahl.js?v=9"></script><script src="speed-regeln.js?v=1"></script>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="speed.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=3"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=12"></script></head><body><div id="app"></div>
+<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=10"></script><script src="speed-regeln.js?v=1"></script>
 <script>
 /* Speed: Echtzeit für zwei an einem Gerät. Die Regeln stehen in speed-regeln.js, hier sind Uhr, Computer und Anzeige.
    Spieler 0 sitzt unten, Spieler 1 oben (Computer oder zweiter Mensch, dann steht alles auf dem Kopf). */
@@ -22,7 +22,7 @@ function start(){
   function chips(k,l){return '<div class="row">'+l.map(function(x){return '<button data-k="'+k+'" data-v="'+x[0]+'" class="'+(String(WAHL[k])===String(x[0])?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'}
   var zwei=WAHL.g==='zwei';
   app.innerHTML='<div class="top"><a class="pill" href="index.html">‹ Spiele</a><span class="luft"></span></div><div class="lobby"><h1>Speed</h1>'+
-    Zahl.sitzHtml(zwei?[{name:'Spieler 1',farbe:'#f3c545'},{name:'Spieler 2',farbe:'#ff7a8a'}]:[{name:'Du',farbe:'#f3c545'},{name:'Computer',farbe:'#ff7a8a',bot:true}]).replace(/<button class="zs bot/g,'<div class="zs bot').replace(/<em>\+<\/em>/g,'').replace(/<\/button>/g,'</div>')+
+    Zahl.sitzHtml(zwei?[{name:'Spieler 1',farbe:'#f3c545'},{name:'Spieler 2',farbe:'#ff7a8a'}]:[{name:'Du',farbe:'#f3c545'},{name:'Nour',farbe:'#ff7a8a',bot:true}]).replace(/<button class="zs bot/g,'<div class="zs bot').replace(/<em>\+<\/em>/g,'').replace(/<\/button>/g,'</div>')+
     '<div class="zwahl"><label>Gegner</label>'+chips('g',[['bot','Computer'],['zwei','Zu zweit']])+(zwei?'<label>Ein Gerät in der Mitte</label><small style="opacity:.75">Jeder spielt von seiner Seite, beide gleichzeitig.</small>':'<label>Tempo</label>'+chips('t',[[1,'Gemütlich'],[2,'Flott'],[3,'Blitz']]))+'</div>'+
     '<ul class="regeln"><li>Kein Warten: Beide spielen gleichzeitig, wer schneller ist, gewinnt.</li><li>Tipp auf eine Handkarte, die <b>eins höher oder tiefer</b> ist als eine Karte in der Mitte. König und Ass passen zusammen.</li><li>Die Hand füllt sich sofort aus deinem Stapel wieder auf.</li><li>Kann keiner, zählt ihr 3, 2, 1 und es kommen neue Mittelkarten.</li><li>Mehrere Treffer hintereinander geben eine Serie.</li><li>Wer zuerst alle 21 Karten los ist, gewinnt.</li></ul>'+
     '<div class="row"><button class="go" id="start">Los geht’s</button></div></div>';
@@ -39,7 +39,7 @@ function neu(alt){
   if(!alt){WAHL.n=(WAHL.n||0)+1;schreib('spd_wahl',WAHL)}
   var g=alt?alt.g:WAHL.g,t=alt?alt.t:WAHL.t;
   app.innerHTML='<div class="spd-tisch"><div class="spd-filz"></div><div class="spd-glut o"></div><div class="spd-glut u"></div><div class="spd-ziel"></div><div class="spd-ziel"></div>'+
-    [1,0].map(function(p){return '<div class="spd-info '+(p?'oben':'unten')+(p&&g==='zwei'?' gedreht':'')+'" data-p="'+p+'"><span><em></em>Karten</span><span class="serie"></span><span>'+(g==='zwei'?'Spieler '+(p+1):p?'Computer · '+STUFEN[t]:'Du')+'</span></div>'}).join('')+
+    [1,0].map(function(p){return '<div class="spd-info '+(p?'oben':'unten')+(p&&g==='zwei'?' gedreht':'')+'" data-p="'+p+'"><span><em></em>Karten</span><span class="serie"></span><span>'+(g==='zwei'?'Spieler '+(p+1):p?'<i class="spd-ges">'+Gesicht.svg('Nour')+'</i>'+STUFEN[t]:'Du')+'</span></div>'}).join('')+
     '<div class="spd-karten"></div><canvas id="spd-fx"></canvas>'+
     '<a class="pill spd-zurueck" href="index.html" aria-label="Alle Spiele">‹</a>'+
     '<button class="spd-kn" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>';
@@ -177,7 +177,7 @@ function spiele(p,i,j){
   return true;
 }
 function serie(p){
-  var e=M.el.querySelector('.spd-info[data-p="'+p+'"] .serie'),n=M.serie[p];
+  var e=M.el.querySelector('.spd-info[data-p="'+p+'"] .serie'),n=M.serie[p];if(n>1)Gesicht.laune(M.el.querySelector('.spd-info'),p?'f':'s',1500);
   e.classList.remove('an');if(n>=2){e.textContent='Serie '+n;void e.offsetWidth;e.classList.add('an');
     var z=M.letzt[p];spaet(2200,function(){if(M.letzt[p]===z){M.serie[p]=0;e.classList.remove('an')}})}
 }

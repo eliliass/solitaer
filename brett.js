@@ -113,6 +113,19 @@ function tafel(G,o){
 }
 /* gewonnene Runde: ein kurzer Schauer, das große Feuerwerk bleibt dem Spielsieg */
 function rundensieg(){[.5,.24,.76].forEach(function(f,i){later(180+i*190,function(){var x=T.W*f,y=T.cy*(i?.62:.46);T.S.ring(x,y,8,80,GOLD,{lw:4});T.S.sparks(x,y,24,GOLD,480);T.S.confetti(x,y,14,BUNT,360)})})}
+/* Laune der Computergegner: am Rundenende und wenn jemand plötzlich viele Karten ziehen muss */
+function launeVon(G,s){
+  if(G.phase!=='end'||T.busy)return'';
+  if(G.rang)return G.rang.indexOf(s)<2?'f':G.rang.indexOf(s)===3?'s':'';
+  if(G.durak!==undefined&&G.durak!==null)return G.durak===s?'s':'f';
+  if(G.verl&&G.verl.length)return G.verl.indexOf(s)>=0?'s':'f';
+  var w=typeof G.winner==='number'?G.winner:typeof G.sieger==='number'?G.sieger:typeof G.aus==='number'?G.aus:G.res&&typeof G.res.sieg==='number'?G.res.sieg:null;
+  return w===null?'':(SPIEL.teams?w%2===s%2:w===s)?'f':'s';
+}
+function launen(G,s,e){
+  var n=G.hands&&G.hands[s]?G.hands[s].length:0,war=T.hz=T.hz||{};
+  Gesicht.laune(e,launeVon(G,s));if(G.phase==='play'&&war['r'+s]===G.round&&war[s]&&n-war[s]>1)Gesicht.laune(e,'s',2600);war[s]=n;war['r'+s]=G.round;
+}
 function render(){
   if(gone)return;
   var v=view;
@@ -126,8 +139,8 @@ function render(){
   for(i=0;i<4;i++){
     var s=(mine+i)%4,e=T.seats[i],bot=!v.seats[s],n=nameOf(v,s,mine),active=G.turn===s&&!T.busy&&G.phase==='play',f=SPIEL.sitz(G,s,mine);
     e.style.setProperty('--t',SPIEL.farbe(s));
-    var av=e.querySelector('.av span'),bild=bot?null:bildVon(v,s),mark=bot?'bot':bild||(i?n:nick)[0].toUpperCase();if(av.dataset.m!==mark){av.dataset.m=mark;if(bot)av.innerHTML=ROBOT;else if(bild)av.innerHTML='<img src="'+bild+'" alt="">';else av.textContent=mark;if(!T.fresh)stups(e.querySelector('.av'),.8)}
-    var sm=e.querySelector('small');text(e.querySelector('b'),n+(v.away[s]?' (weg)':''));text(sm,i===0&&active&&f.dran?f.dran:f.t);sm.classList.toggle('knapp',!!f.knapp&&!T.busy);
+    var av=e.querySelector('.av span'),bild=bot?null:bildVon(v,s),mark=bot?'bot'+n:bild||(i?n:nick)[0].toUpperCase();if(av.dataset.m!==mark){av.dataset.m=mark;if(bot)av.innerHTML=Gesicht.svg(n);else if(bild)av.innerHTML='<img src="'+bild+'" alt="">';else av.textContent=mark;if(!T.fresh)stups(e.querySelector('.av'),.8)}
+    launen(G,s,e);var sm=e.querySelector('small');text(e.querySelector('b'),n+(v.away[s]?' (weg)':''));text(sm,i===0&&active&&f.dran?f.dran:f.t);sm.classList.toggle('knapp',!!f.knapp&&!T.busy);
     var si=e.querySelector('.siege');if(si.textContent!==f.marke){text(si,f.marke);if(!T.fresh)stups(si,1.25)}si.classList.toggle('on',!!f.marke);
     e.classList.toggle('turn',active);e.classList.toggle('think',active&&i>0);e.classList.toggle('raus',!!f.raus);
     var bub=e.querySelector('.bub'),said=T.busy?'':G.said[s]||'';if(said){if(bub.textContent!==said&&bub.classList.contains('on'))spring(bub,[{opacity:.2},{opacity:1}],200,{f:'none'});text(bub,said);bub.classList.toggle('no',said==='Ich schiebe');bub.classList.toggle('wut',/!$/.test(said))}

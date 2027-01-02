@@ -45,3 +45,5 @@
 .spd-blatt .row{margin-top:16px}
 @media(min-width:700px) and (min-height:700px){.spd-info{font-size:18px;height:44px}.spd-info em{font-size:24px}.spd-zahl{font-size:52px}.spd-zahl.gross{font-size:150px}.spd-blatt>div{width:420px}.spd-blatt h2{font-size:32px}.spd-blatt p{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.sk,.sk>i{transition:opacity .15s}}
+
+.spd-ges{display:inline-block;width:30px;height:30px;vertical-align:middle;margin:-8px 8px -8px -6px}

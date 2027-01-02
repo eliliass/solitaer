@@ -22,20 +22,25 @@ function $(q){return document.querySelector(q)}
 var FLAMME='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2c1 4-4 6-4 10 0 1 .5 2 1.300 2.500C10 12.500 12 11 12.500 9c2 1.500 4 4 4 7 1-.8 1.700-2.200 1.700-3.800C20.500 15 20 22 12 22S3.500 15.500 6 11.500C8 8.500 12.500 7 13 2Z"/></svg>';
 var STERN='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l3 6.700 7.200.7-5.400 4.900 1.600 7.200L12 17.700 5.600 21.500l1.600-7.200L1.800 9.400 9 8.700Z"/></svg>';
 R.los=function(o){
-  O=o;var app=document.getElementById('app');app.className='rt rt-'+o.id;
+  O=o;var app=document.getElementById('app');if(window.RaetselWelt)RaetselWelt.setze(o.id);app.className='rt rt-'+o.id;
   app.innerHTML='<div class="top"><a class="pill" href="index.html" aria-label="Alle Spiele">‹ Spiele</a><h1>'+o.name+'</h1><button class="pill rneu">Neu</button><button class="pill rfrage" aria-label="So geht’s">?</button></div><div class="rinfo"></div><div class="rfeld"></div><div class="rleiste"></div>';
   feld=R.feld=$('.rfeld');leiste=R.leiste=$('.rleiste');info=$('.rinfo');
   $('.rneu').onclick=function(){blatt(true)};$('.rfrage').onclick=R.hilfe;
   var a=lies('spiel',null);
-  if(a&&a.S&&!a.fertig&&(!a.tag||a.tag===tag())){A=a;bau()}else{vorschau();blatt(false)}
+  if(a&&a.S&&!a.fertig&&(!a.tag||a.tag===tag())){A=a;bau()}else{blatt(false);vorschau()}
   window.addEventListener('pagehide',sichern);document.addEventListener('visibilitychange',function(){if(document.hidden)sichern();else ab()});
-  var rz=0;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(A&&O.mass)O.mass()},60)});
+  var rz=0;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(A&&A.vor)platz();if(A&&O.mass)O.mass()},60)});
   setInterval(function(){if(A&&!A.fertig&&!document.hidden&&!$('#rblatt')&&!document.querySelector('#lernen')&&O.uhr!==false&&A.an){A.zeit++;zeigInfo()}},1000);
   function ab(){uhrT=performance.now()}
   if(window.Lernen)Lernen.erst();
 };
-/* hinter dem Startblatt liegt schon ein Rätsel, verschwommen */
-function vorschau(){A={S:O.neu({stufe:O.stufen?O.stufen[0][0]:'',z:Math.random,tag:false}),zeit:0,vor:true};O.bau(A.S,{});feld.classList.add('vor')}
+/* Über dem Startblatt liegt schon ein Rätsel: das Feld bekommt genau den Platz, den das Blatt frei lässt */
+function platz(){
+  var app=document.getElementById('app'),b=$('#rblatt.still .rbl'),h=b?b.offsetHeight:0;
+  app.classList.toggle('vorab',!!b);app.style.paddingBottom=b?h+26+'px':'';
+  feld.style.visibility=b&&innerHeight-h<190?'hidden':'';
+}
+function vorschau(){platz();A={S:O.neu({stufe:O.stufen?O.stufen[0][0]:'',z:Math.random,tag:false}),zeit:0,vor:true};O.bau(A.S,{});feld.classList.add('vor')}
 R.hilfe=function(){if(window.Lernen)Lernen.zeige()};
 function sichern(){if(A&&!A.vor&&!A.fertig)schreib('spiel',A)}
 R.sichern=sichern;
@@ -47,7 +52,7 @@ function neu(stufe,taeglich){
   sichern();bau();
 }
 R.neu=neu;
-function bau(){feld.classList.remove('vor');feld.innerHTML='';leiste.innerHTML='';zeigInfo();O.bau(A.S,A);if(window.Weich&&Weich.blende)Weich.blende(feld,{y:14})}
+function bau(){var app=document.getElementById('app');app.classList.remove('vorab');app.style.paddingBottom='';feld.style.visibility='';feld.classList.remove('vor');feld.innerHTML='';leiste.innerHTML='';zeigInfo();O.bau(A.S,A);if(window.Weich&&Weich.blende)Weich.blende(feld,{y:14})}
 var werte=[];
 R.info=function(l){werte=l;zeigInfo()};
 function zeigInfo(){
@@ -59,7 +64,7 @@ function zeigInfo(){
 /* ---------- Startblatt ---------- */
 function blatt(zuGeht){
   if($('#rblatt:not(.geht)'))return;sichern();
-  var fertig=lies('tag',{}),heute=fertig.t===tag(),n=serie(),b=document.createElement('div');b.id='rblatt';
+  var fertig=lies('tag',{}),heute=fertig.t===tag(),n=serie(),b=document.createElement('div');b.id='rblatt';if(!zuGeht)b.className='still';
   b.innerHTML='<div class="rbl" role="dialog" aria-label="'+O.name+'"><h2>'+O.name+'</h2><p>'+O.satz+'</p>'+
     (O.ohneTag?'':'<button class="rtag'+(heute?' ok':'')+'"><i>'+(heute?'✓':new Date().getDate())+'</i><span><b>Rätsel des Tages</b><small>'+(heute?(fertig.g?'Geschafft'+(fertig.z?' in '+zeit(fertig.z):''):'Heute nicht geschafft')+', morgen kommt ein neues':'Heute für alle dasselbe')+'</small></span>'+(n?'<em aria-label="Serie: '+n+' Tage">'+FLAMME+n+'</em>':'')+'</button>')+
     (O.stufen?'<div class="rst">'+O.stufen.map(function(s){var be=lies('best_'+s[0],0);return'<button data-s="'+s[0]+'"><b>'+s[1]+'</b><small>'+(be?(O.uhr===false?O.bestText?O.bestText(be):be:'Bestzeit '+zeit(be)):s[2]||'')+'</small></button>'}).join('')+'</div>':'')+

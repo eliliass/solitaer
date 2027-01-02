@@ -4,8 +4,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Mensch ärgere dich nicht – Spieleabend</title>
 <link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="party.css?v=5"><link rel="stylesheet" href="rauswurf.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=2"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=11"></script></head><body class="brettseite"><div id="app"></div>
-<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="zahl.js?v=9"></script><script src="rauswurf-regeln.js?v=2"></script>
+<script src="thema.js?v=3"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=12"></script></head><body class="brettseite"><div id="app"></div>
+<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=10"></script><script src="rauswurf-regeln.js?v=2"></script>
 <script>
 /* Rauswurf: Würfelrennen um einen geschwungenen Rundweg */
 var SITZ=['#f3c545','#ff7a8a','#37b9b4','#a98bff'],NAMEN=['Karim','Yara','Sami','Nour'];
@@ -148,13 +148,13 @@ function malLeute(G,v){
   var sig=reihe.map(function(s){return s+G.sitz[s]+(G.sitz[s]==='bot'?'':gesicht(G.sitz[s]).length+nameVon(G.sitz[s]))}).join();
   if(box.dataset.sig!==sig){
     box.dataset.sig=sig;
-    box.innerHTML=reihe.map(function(s){var id=G.sitz[s],bot=id==='bot';return '<div class="rw-wer" data-s="'+s+'" style="--t:'+SITZ[s]+'"><div class="av"'+(bot?'':' data-g="'+id+'"')+'>'+(bot?ROBOTER:gesicht(id))+'</div>'+
+    box.innerHTML=reihe.map(function(s){var id=G.sitz[s],bot=id==='bot';return '<div class="rw-wer" data-s="'+s+'" style="--t:'+SITZ[s]+'"><div class="av"'+(bot?'':' data-g="'+id+'"')+'>'+(bot?Gesicht.svg(wer(G,s)):gesicht(id))+'</div>'+
       '<svg class="rw-sym" viewBox="-10 -10 20 20" aria-hidden="true"><circle r="10" fill="'+SITZ[s]+'"/>'+zeichen(s,'#24070f',.9)+'</svg><b>'+wer(G,s)+'</b><small></small></div>'}).join('');
   }
   box.querySelectorAll('.rw-wer').forEach(function(e){
     var s=+e.dataset.s,drin=G.f[s].filter(function(p){return p>=40}).length;
     text(e.querySelector('small'),drin+' von '+G.fig+' im Ziel');
-    e.classList.toggle('dran',G.turn===s&&G.phase!=='ende');e.classList.toggle('weg',!!v.weg[G.sitz[s]]);
+    e.classList.toggle('dran',G.turn===s&&G.phase!=='ende');Gesicht.laune(e,G.phase!=='ende'?'':G.sieger===s?'f':'s');e.classList.toggle('weg',!!v.weg[G.sitz[s]]);
   });
 }
 function texte(G){
@@ -180,7 +180,7 @@ function schluss(G,spaet){
   var d=document.createElement('div');d.className='rw-ende';
   d.innerHTML='<h2>'+(ich?'Du hast gewonnen!':wer(G,G.sieger)+' gewinnt')+'</h2><div class="rang">'+l.map(function(s){
     var id=G.sitz[s],bot=id==='bot',siege=bot?0:G.punkte[id]||0,drin=G.f[s].filter(function(p){return p>=40}).length;
-    return '<div class="'+(s===G.sieger?'s1':'')+'" style="--t:'+SITZ[s]+'"><i'+(bot?'':' data-g="'+id+'"')+'>'+(bot?ROBOTER:gesicht(id))+'</i><span>'+wer(G,s)+(siege?' <small>'+siege+(siege===1?' Sieg':' Siege')+'</small>':'')+'</span><b>'+drin+'/'+G.fig+'</b></div>'}).join('')+'</div>'+
+    return '<div class="'+(s===G.sieger?'s1':'')+'" style="--t:'+SITZ[s]+'"><i'+(bot?'':' data-g="'+id+'"')+'>'+(bot?Gesicht.svg(wer(G,s),s===G.sieger?'f':'s'):gesicht(id))+'</i><span>'+wer(G,s)+(siege?' <small>'+siege+(siege===1?' Sieg':' Siege')+'</small>':'')+'</span><b>'+drin+'/'+G.fig+'</b></div>'}).join('')+'</div>'+
     '<div class="fuss">'+(isHost?'<button id="vor">Einstellungen</button>':'')+'<button class="go" id="nochmal">Noch eine Runde</button></div>';
   f.appendChild(d);
   spring(d,[{opacity:0,scale:.9},{opacity:1,scale:1}],520);

@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Tarneb 41 – Spieleabend</title>
 <link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=11"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=2"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=11"></script></head><body><div id="app"></div>
+<script src="thema.js?v=3"></script><link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=12"></script></head><body><div id="app"></div>
 <script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="tarneb-regeln.js?v=2"></script>
 <script>
 var SPIEL={name:'Tarneb 41',kanal:'tarneb41',pre:'t41_',teams:true,cfg:{target:41},
@@ -17,7 +17,7 @@ var SPIEL={name:'Tarneb 41',kanal:'tarneb41',pre:'t41_',teams:true,cfg:{target:4
     botT=setTimeout(function(){act(G,G.turn,botAct(G,G.turn));publish()},
       G.phase==='bid'?(G.bids.some(function(b){return b!==null})?1000:5200):850);
   }};
-</script><script src="zahl.js?v=9"></script><script src="tisch.js?v=18"></script><script>
+</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=10"></script><script src="tisch.js?v=19"></script><script>
 /* ---------- Spieltisch: wird einmal aufgebaut und danach nur noch bewegt ---------- */
 function buildTable(){
   app.className='';
@@ -187,10 +187,11 @@ function render(){
   /* Plätze */
   for(i=0;i<4;i++){
     var s=(mine+i)%4,e=T.seats[i],bot=!v.seats[s],n=nameOf(v,s,mine),active=G.turn===s&&!T.busy&&(G.phase==='bid'||G.phase==='play');
-    var av=e.querySelector('.av span'),bild=bot?null:bildVon(v,s),mark=bot?'bot':bild||(i?n:nick)[0].toUpperCase();if(av.dataset.m!==mark){av.dataset.m=mark;if(bot)av.innerHTML=ROBOT;else if(bild)av.innerHTML='<img src="'+bild+'" alt="">';else av.textContent=mark;if(!T.fresh)stups(e.querySelector('.av'),.8)}
+    var av=e.querySelector('.av span'),bild=bot?null:bildVon(v,s),mark=bot?'bot'+n:bild||(i?n:nick)[0].toUpperCase();if(av.dataset.m!==mark){av.dataset.m=mark;if(bot)av.innerHTML=Gesicht.svg(n);else if(bild)av.innerHTML='<img src="'+bild+'" alt="">';else av.textContent=mark;if(!T.fresh)stups(e.querySelector('.av'),.8)}
     text(e.querySelector('b'),n+(v.away[s]?' (weg)':''));
     var sm=e.querySelector('small'),w=T.won?T.won[s]:0,b=G.bids[s];
     text(sm,b!==null&&!T.busy?w+' von '+b+(w>=b?' ✓':''):i===0&&active?'Du bist dran':i===2?'dein Partner':G.hands[s].length+' Karten');sm.classList.toggle('fertig',b!==null&&w>=b);
+    Gesicht.laune(e,b===null||T.busy?'':w>=b?'f':G.phase==='end'?'s':'');
     var pk=e.querySelector('.siege');text(pk,String(G.score[s]));pk.classList.add('on');
     e.classList.toggle('turn',active);e.classList.toggle('think',active&&i>0);
     var bub=e.querySelector('.bub'),said=G.phase==='bid'&&!T.busy&&b!==null?String(b):'';if(said)text(bub,said);
