@@ -74,7 +74,7 @@ var brKopf=(function(){
   };
 })();
 /* ---------- Anzeige ---------- */
-function brName(G,s){var id=G.sitz[s];return id==='bot'?BR_BOTS[s]:nameVon(id)}
+function brName(G,s){var id=G.sitz[s];if(id!=='bot')return nameVon(id);/* erst die Menschen, dann die Computer: so behält ein Gegner seinen Namen, auch wenn die Plätze tauschen */var h=0,k=0;G.sitz.forEach(function(x,i){if(x&&x!=='bot')h++;if(x==='bot'&&i<s)k++});return BR_BOTS[(h+k)%6]}
 function brLokale(G){return G.sitz.filter(function(i){return brMensch(i)&&hier(i)})}
 function brOptionen(){
   var o=Zahl.stand(BRETT.pre,SPIEL.sitze).opt;

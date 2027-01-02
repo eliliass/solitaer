@@ -30,3 +30,11 @@
 
 @media(orientation:landscape) and (max-height:519px){#rblatt.still{justify-content:flex-end;align-items:center}#rblatt.still .rbl{width:min(44vw,370px);margin:0}}
 @media(orientation:landscape) and (max-height:519px){.rwelt svg{filter:blur(7px) brightness(.8)}}
+/* Handy quer: Brett links über die volle Höhe, Tasten rechts daneben */
+@media(orientation:landscape) and (max-height:519px){
+  #app.rt-code:not(.vorab),#app.rt-sudoku:not(.vorab){display:grid;max-width:880px;grid-template:"top top" 42px "feld info" 40px "feld leiste" minmax(0,1fr)/minmax(0,1fr) minmax(250px,40%);column-gap:14px}
+  .rt-code .top,.rt-sudoku .top{grid-area:top}.rt-code:not(.vorab) .rfeld,.rt-sudoku:not(.vorab) .rfeld{grid-area:feld;height:100%;margin-top:4px;box-sizing:border-box}.rt-code .rinfo,.rt-sudoku .rinfo{grid-area:info;gap:6px;font-size:12px}.rt-code .rleiste,.rt-sudoku .rleiste{grid-area:leiste;align-self:center}
+  .rt-sudoku .ziff{grid-template-columns:repeat(5,1fr)}.rt-sudoku .ziff button{height:min(52px,13dvh)}
+  .rt-code .cp{flex-wrap:wrap;--s:min(46px,11dvh)}
+  .rt.vorab h1{font-size:14px;letter-spacing:-.04em}.rt.vorab .top{gap:4px}.rt.vorab .top .pill{padding:0 9px}.rt.vorab .top .rfrage{width:34px}
+}

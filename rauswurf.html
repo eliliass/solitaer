@@ -153,7 +153,7 @@ function malLeute(G,v){
   }
   box.querySelectorAll('.rw-wer').forEach(function(e){
     var s=+e.dataset.s,drin=G.f[s].filter(function(p){return p>=40}).length;
-    text(e.querySelector('small'),drin+' von '+G.fig+' im Ziel');
+    text(e.querySelector('small'),drin+' von '+G.fig+(innerWidth<346?'':' im Ziel'));
     e.classList.toggle('dran',G.turn===s&&G.phase!=='ende');Gesicht.laune(e,G.phase!=='ende'?'':G.sieger===s?'f':'s');e.classList.toggle('weg',!!v.weg[G.sitz[s]]);
   });
 }

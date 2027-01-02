@@ -212,7 +212,7 @@ function pause(){
   b.querySelector('[data-a=menu]').onclick=function(){schreib('spd_stand',null);start()};
 }
 function schluss(){
-  M.laeuft=false;clearTimeout(M.botT);merke();zeichne();
+  M.laeuft=false;clearTimeout(M.botT);merke();zeichne();if(M.S.sieger>=0&&M.g==='bot')Gesicht.laune(M.el.querySelector('.spd-info'),M.S.sieger?'f':'s');
   var w=M.S.sieger,ich=M.g==='bot'&&w===0;
   var titel=w<0?'Unentschieden':M.g==='zwei'?'Spieler '+(w+1)+' gewinnt':ich?'Du hast gewonnen!':'Der Computer gewinnt';
   if(M.g==='bot'){var key='spd-'+M.n;if(localStorage.getItem('gebucht')!==key){try{localStorage.setItem('gebucht',key)}catch(e){}if(window.Konto)Konto.buchen(ich?100*M.t:0,1,ich?1:0)}}

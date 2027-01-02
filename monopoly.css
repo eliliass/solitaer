@@ -188,3 +188,6 @@ button.mo-zeile{display:flex;align-items:center;gap:7px;text-align:left;padding:
 .br-monopoly.spult .mo-brett{transition:filter .2s;filter:brightness(.72) saturate(.7)}
 
 @media(orientation:landscape) and (max-width:760px) and (max-height:480px){.br-monopoly .br-wer>.mo-tok,.br-leute.n4 .br-wer>.mo-tok{width:22px;height:22px}.br-monopoly .br-wer{padding:5px 4px;gap:4px}.br-monopoly .br-wer *{font-size:13px;text-overflow:clip}}
+
+/* Schmale Handys: Geld in eigener Zeile über die volle Breite, damit es nie abgeschnitten wird */
+@media(max-width:350px){.br-monopoly .br-leute{gap:4px}.br-monopoly .br-leute .br-wer,.br-monopoly .br-leute.n4 .br-wer{grid-template:"tok name" auto "geld geld" auto/auto minmax(0,1fr);column-gap:3px;padding:3px 5px}.br-monopoly .br-wer>.mo-tok,.br-monopoly .br-leute.n4 .br-wer>.mo-tok{width:18px;height:18px}.br-monopoly .br-wer b{font-size:12px}.br-monopoly .br-leute .br-wer small,.br-monopoly .br-leute.n4 .br-wer small{font-size:13px}}

@@ -91,7 +91,7 @@ function male(V,anim){
     var e=sitzEl(s),id=G.sitz[s],raus=V.pleite[s];halt(e,o.x,o.y);
     e.style.setProperty('--t',FARBE[s]);
     e.className='pk-s'+(V.dran===s?' dran':'')+(V.raus[s]?' weg':'')+(raus?' leer':'')+(V.sieger[s]?' sieg':'');
-    setz(e.firstChild,id==='bot'?Gesicht.svg(BR_BOTS[s]):gesicht(id));Gesicht.laune(e,V.sieger[s]?'f':raus?'s':'');
+    setz(e.firstChild,id==='bot'?Gesicht.svg(ctx.name(s)):gesicht(id));Gesicht.laune(e,V.sieger[s]?'f':raus?'s':'');
     setz(e.querySelector('b'),ctx.name(s));
     zaehle(e.querySelector('.pk-schild>span'),V.chips[s],raus,anim);
   }

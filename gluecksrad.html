@@ -84,8 +84,8 @@ B.onpointerdown=function(e){if(busy){eilig=true;return}if(e.button||griff)return
 B.onpointermove=function(e){if(!griff||e.pointerId!==griff.id)return;var a=winkel(e),d=a-griff.a;d=((d+540)%360)-180;griff.a=a;griff.s+=d;Z.w=griff.w+griff.s;griff.l.push([e.timeStamp,griff.s]);if(griff.l.length>40)griff.l.shift();male()};
 B.onpointercancel=function(){if(griff){griff=null;dreh(w0r())}};
 B.onpointerup=function(e){
-  if(!griff||e.pointerId!==griff.id)return;var l=griff.l.filter(function(p){return e.timeStamp-p[0]<150}),v=l.length>1?(l[l.length-1][1]-l[0][1])/Math.max(16,l[l.length-1][0]-l[0][0])*1000:0;s=griff.s;griff=null;
-  if(v>45||s>24){schub=Math.max(520,Math.min(1050,v*1.3));los(frei())}else{if(v<-45||s<-24)C.text('Andersherum: im Uhrzeigersinn');else if(s>5)C.text('Etwas mehr Schwung!');dreh(w0r())}
+  if(!griff||e.pointerId!==griff.id)return;var l=griff.l.filter(function(p){return e.timeStamp-p[0]<150}),v=l.length>1?(l[l.length-1][1]-l[0][1])/Math.max(16,l[l.length-1][0]-l[0][0])*1000:0,s=griff.s,halt=e.timeStamp-griff.l[griff.l.length-1][0]>250;griff=null;
+  if(v>45||s>24&&!halt){schub=Math.max(520,Math.min(1050,v*1.3));los(frei())}else{if(v<-45||s<-24)C.text('Andersherum: im Uhrzeigersinn');else if(s>5)C.text('Etwas mehr Schwung!');dreh(w0r())}
 };
 /* nicht geworfen: die Scheibe rastet wieder so ein, dass kein Stift am Zeiger klemmt */
 function w0r(){var g=Math.round(Z.w/G)*G;return g+Math.max(-G*.3,Math.min(0,Z.w-g))}
