@@ -83,11 +83,11 @@ function blatt(zuGeht){
 }
 R.blatt=blatt;
 /* ---------- Ende ---------- */
-/* o: {sieg, titel, text, wert (für die Bestmarke ohne Uhr), punkte, warte, weiter:[Text, Funktion]} */
+/* o: {sieg, titel, text, wert (für die Bestmarke ohne Uhr), punkte, warte, weiter:[Text, Funktion], immer: Bestmarke auch ohne Sieg} */
 R.ende=function(o){
   if(!A||A.fertig)return;A.fertig=true;schreib('spiel',null);
   var best=false,s=0,a=A;
-  if(o.sieg&&O.stufen&&!A.tag){var k='best_'+A.stufe,be=lies(k,0),w=O.uhr===false?o.wert||0:Math.max(1,A.zeit);if(w&&(!be||(O.uhr===false&&!O.wenigerBesser?w>be:w<be))){schreib(k,w);best=!!be}}
+  if((o.sieg||o.immer)&&O.stufen&&!A.tag){var k='best_'+A.stufe,be=lies(k,0),w=O.uhr===false?o.wert||0:Math.max(1,A.zeit);if(w&&(!be||(O.uhr===false&&!O.wenigerBesser?w>be:w<be))){schreib(k,w);best=!!be}}
   if(A.tag){if(o.sieg){s=serie()+1;schreib('serie',{n:s,t:A.tag})}schreib('tag',{t:A.tag,g:!!o.sieg,z:O.uhr===false?0:A.zeit})}
   if(window.Konto)Konto.buchen(o.sieg?(o.punkte||100)+(A.tag?50:0):20,1,o.sieg?1:0);
   if(o.sieg)Ton.spiel('sieg');else Ton.spiel('schade');

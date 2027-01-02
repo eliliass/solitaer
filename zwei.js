@@ -60,7 +60,7 @@ function zug(r){
 }
 function fertigKnopf(){var l=R.leiste.querySelector('.kn');if(l.querySelector('.zf'))return;var b=document.createElement('button');b.className='zf';b.textContent='Aufhören';b.onclick=function(e){e.stopPropagation();ende()};l.appendChild(b)}
 function zurueck(){if(!S.z||!S.h.length)return;var h=S.h.pop();S.b=h[0];S.p=h[1];S.z--;var f=R.leiste.querySelector('.zf');if(f)f.remove();alles();R.sichern()}
-function ende(){R.ende({sieg:S.hat,wert:S.p,titel:S.hat?'2048 geschafft!':'Kein Zug mehr',text:S.hat?'Starke Leistung.':'Deine größte Kachel war die '+S.max+'.',werte:[['Punkte',S.p.toLocaleString('de-DE')],['Kachel',S.max]],punkte:300})}
+function ende(){R.ende({sieg:S.hat,wert:S.p,immer:true,titel:S.hat?'2048 geschafft!':'Kein Zug mehr',text:S.hat?'Starke Leistung.':'Deine größte Kachel war die '+S.max+'.',werte:[['Punkte',S.p.toLocaleString('de-DE')],['Kachel',S.max]],punkte:300})}
 var w=null;
 R.feld.addEventListener('pointerdown',function(e){w=[e.clientX,e.clientY]});
 R.feld.addEventListener('pointermove',function(e){if(!w)return;var x=e.clientX-w[0],y=e.clientY-w[1];if(Math.max(Math.abs(x),Math.abs(y))<26)return;w=null;zug(Math.abs(x)>Math.abs(y)?(x<0?0:2):(y<0?1:3))});

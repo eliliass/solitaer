@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex"><title>Wellenlänge – Spieleabend</title>
+<link rel="stylesheet" href="tisch.css?v=11"><link rel="stylesheet" href="party.css?v=5"><link rel="stylesheet" href="welle.css?v=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<link rel="stylesheet" href="weich.css?v=5"><script src="weich.js?v=14"></script></head><body><div id="app"></div>
+<script src="ton.js?v=9"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=7"></script><script src="fx.js?v=3"></script><script src="welle-worte.js?v=1"></script><script src="welle-regeln.js?v=1"></script>
+<script>
+/* Wellenlänge: einer kennt das Ziel auf der Skala und gibt einen Hinweis, die anderen stellen den Zeiger */
+var POLE=[['#5fd3ff','#ff8a5c'],['#7ef0b0','#c79bff'],['#ffd35c','#ff7fb0'],['#8fb4ff','#ffe07a'],['#ff9d8a','#73e6dd'],['#b6ea6a','#ff8fd0']],stelle=50,gesendet=null,offenN=null;
+/* Punkt auf dem Halbkreis: v 0 bis 100, r Abstand von der Mitte */
+function pkt(v,r){var a=Math.PI*(1-v/100);return(170+r*Math.cos(a)).toFixed(2)+' '+(172-r*Math.sin(a)).toFixed(2)}
+function keil(a,b,r){a=Math.max(0,a);b=Math.min(100,b);return'M170 172L'+pkt(a,r)+'A'+r+' '+r+' 0 0 1 '+pkt(b,r)+'Z'}
+function halb(r){return'M'+(170-r)+' 172A'+r+' '+r+' 0 0 1 '+(170+r)+' 172Z'}
+function skala(G,o){
+  var f=POLE[G.farbe%6],h='',i,z=G.ziel,R=142;
+  h='<svg viewBox="0 0 340 206"><defs><linearGradient id="wf"><stop stop-color="'+f[0]+'"/><stop offset=".5" stop-color="#fff6e6"/><stop offset="1" stop-color="'+f[1]+'"/></linearGradient><linearGradient id="wg" x2="0" y2="1"><stop stop-color="#fff0c0"/><stop offset=".3" stop-color="#e3b455"/><stop offset=".7" stop-color="#9a6a1c"/><stop offset="1" stop-color="#5f3d0b"/></linearGradient><radialGradient id="wk" cx=".38" cy=".3" r=".8"><stop stop-color="#ffb0a0"/><stop offset=".4" stop-color="#e23b3b"/><stop offset="1" stop-color="#8c1020"/></radialGradient><linearGradient id="wz" x2="1" y2="1"><stop stop-color="var(--tisch-hell,#5a3aa0)"/><stop offset="1" stop-color="var(--tisch-grund,#24104a)"/></linearGradient><radialGradient id="ws" gradientUnits="userSpaceOnUse" cx="170" cy="172" r="142"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient><clipPath id="wc"><path d="'+halb(R)+'"/></clipPath></defs>'+
+    /* Gehäuse: Messingbogen mit Sockel */
+    '<path d="M14 172A156 156 0 0 1 326 172V186Q326 200 312 200H28Q14 200 14 186Z" fill="url(#wg)"/><path d="M15.500 172A154.500 154.500 0 0 1 324.500 172" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.600"/><path d="'+halb(R+4)+'" fill="#1a0c1e"/>'+
+    '<g clip-path="url(#wc)"><path d="'+halb(R)+'" fill="url(#wf)"/>';
+  if(o.ziel){
+    h+='<g class="zone"><path d="'+keil(z-15,z+15,R)+'" fill="#ffd35c"/><path d="'+keil(z-9,z+9,R)+'" fill="#ff9140"/><path d="'+keil(z-3.5,z+3.5,R)+'" fill="#e8304a"/><path d="'+[-15,-9,-3.5,3.5,9,15].map(function(d){return z+d<0||z+d>100?'':'M170 172L'+pkt(z+d,R)}).join('')+'" stroke="#fff" stroke-width="1.600" stroke-opacity=".9"/>'+
+      [[-12,2],[-6.2,3],[0,4],[6.2,3],[12,2]].map(function(q){var v=z+q[0];if(v<2||v>98)return'';var p=pkt(v,120).split(' ');return'<text x="'+p[0]+'" y="'+p[1]+'" font-size="'+(q[1]===4?17:14)+'" font-weight="900" fill="'+(q[1]===2?'#6b3a00':'#fff')+'" text-anchor="middle" dominant-baseline="central" transform="rotate('+((v-50)*1.8).toFixed(1)+' '+p[0]+' '+p[1]+')">'+q[1]+'</text>'}).join('')+'</g>';
+  }
+  for(i=1;i<20;i++)h+='<path d="M'+pkt(i*5,R)+'L'+pkt(i*5,R-(i%5?6:11))+'" stroke="#2a1430" stroke-opacity=".55" stroke-width="'+(i%5?1.400:2.400)+'"/>';
+  h+='<path d="'+halb(R)+'" fill="url(#ws)"/>';
+  /* Deckel: dreht sich nach links weg */
+  h+='<g class="zu"><path d="'+halb(R+1)+'" fill="url(#wz)"/>'+[1,2,3,4,5,6].map(function(i){return'<path d="M'+(170-i*21)+' 172A'+i*21+' '+i*21+' 0 0 1 '+(170+i*21)+' 172" fill="none" stroke="#fff" stroke-opacity="'+(.07+i*.015)+'" stroke-width="3"/>'}).join('')+'<path d="M70 132Q95 92 120 132T170 132T220 132T270 132" fill="none" stroke="#fff" stroke-opacity=".0"/></g></g>';
+  /* fremde Zeiger bei der Auflösung */
+  h+='<g class="fremd"></g>';
+  if(o.nadel)h+='<g class="nadel" style="transform:rotate('+((stelle-50)*1.8)+'deg)"><path d="M167 172L168.600 40H171.400L173 172Z" fill="#000" opacity=".3" transform="translate(2 3)"/><path d="M165 172L168.200 34Q170 29 171.800 34L175 172Z" fill="#1b0d1c"/><path d="M167.200 172L169.200 38Q170 35 170.800 38L172.800 172Z" fill="#fff"/></g>';
+  h+='<circle cx="170" cy="175" r="21" fill="#0005"/><circle cx="170" cy="172" r="21" fill="url(#wg)"/><circle cx="170" cy="172" r="15.500" fill="url(#wk)"/><ellipse cx="165" cy="166" rx="5.500" ry="3.400" fill="#fff" opacity=".55"/><path d="M28 191H312" stroke="#fff" stroke-opacity=".25" stroke-width="1.500" stroke-linecap="round"/></svg>';
+  return'<div class="wtisch"><div class="skala '+(o.kl||'')+'">'+h+'</div><div class="pole" style="--l:'+f[0]+';--r:'+f[1]+'" lang="de">'+[G.p.l,G.p.r].map(function(t){return'<span'+(/\S{13}/.test(t)?' class="lang"':'')+'>'+t+'</span>'}).join('')+'</div></div>';
+}
+function hinweisBild(G){return G.wort?'<div class="whinweis"><small>'+(G.allein?'Der Hinweis':G.geber===me?'Dein Hinweis':'Hinweis von '+nameVon(G.geber))+'</small>'+G.wort+'</div>':''}
+function dreh(n,v){n.style.transform='rotate('+((v-50)*1.8)+'deg)'}
+var SPIEL={name:'Wellenlänge',kanal:'welle',pre:'wl_',min:1,cfg:{mal:2,karten:7,zeit:60,kat:''},ruhig:2000,
+  lobby:function(v,chef){
+    var da=v.spieler.filter(function(i){return!v.weg[i]}).length,ein=da<2;
+    return'<ul class="regeln"><li>Einer sieht das Ziel auf der Skala, zum Beispiel zwischen <b>Kalt</b> und <b>Heiß</b>, und gibt einen Hinweis.</li><li>Die anderen stellen den Zeiger dahin, wo sie das Ziel vermuten.</li><li>Je näher, desto besser: <b>4, 3 oder 2 Punkte</b>.</li><li>'+(ein?'Mit einem Handy: einfach herumgeben, alle spielen zusammen.':da===2?'Zu zweit spielt ihr zusammen.':'Wer den Hinweis gibt, bekommt so viel wie die anderen im Schnitt.')+'</li></ul>'+
+      (chef?(ein?'<label>Karten</label><div class="chips">'+[5,7,10].map(function(n){return opt('karten',n,n)}).join('')+'</div>':'<label>'+(da===2?'Karten':'Jeder gibt Hinweise')+'</label><div class="chips">'+[1,2,3].map(function(n){return opt('mal',n,da===2?n*4:n===1?'einmal':n+'-mal')}).join('')+'</div><label>Zeit zum Raten</label><div class="chips">'+opt('zeit',30,'30 s')+opt('zeit',60,'60 s')+opt('zeit',90,'90 s')+opt('zeit',0,'egal')+'</div>')+
+        '<label>Thema</label><div class="chips">'+opt('kat','','Gemischt')+Object.keys(WELLE_THEMEN).map(function(k){return opt('kat',k,WELLE_THEMEN[k])}).join('')+'</div>':v.cfg.kat?'<label>Thema</label><b style="font-size:19px">'+WELLE_THEMEN[v.cfg.kat]+'</b>':'');
+  },
+  zeigUhr:function(G){return G.phase==='raten'},
+  badge:function(G,r){return G.phase==='ende'?'Fertig':G.phase==='raten'&&frist?r+' s':G.nr+' von '+G.von},
+  bau:function(G,v){
+    var ich=G.geber===me,p=G.phase,zuschau=G.allein&&!ich;
+    if(zuschau&&(p==='geber'||p==='raten'))return'<div><h2>Gleich bist du dabei</h2><p>Hier geht gerade ein Handy herum. Ab der nächsten Karte spielst du mit.</p></div>'+skala(G,{});
+    if(p==='geber'){
+      if(G.allein)return'<div><h2>Wer gibt den Hinweis?</h2><p id="wt">Die anderen schauen weg. Dann deckst du das Ziel auf.</p></div>'+skala(G,{ziel:true})+'<div class="fuss">'+(G.tausch?'<button id="tausch">Andere Karte</button>':'')+'<button class="go" id="auf">Ziel ansehen</button></div>';
+      if(ich)return'<div><h2>Du gibst den Hinweis</h2><p>Was liegt genau an dieser Stelle zwischen den beiden?</p></div>'+skala(G,{ziel:true,kl:'offen'})+'<form class="wfeld" id="wform"><input id="wein" maxlength="40" autocomplete="off" enterkeyhint="send" placeholder="Hinweis eintippen" aria-label="Hinweis"></form><div class="fuss">'+(G.tausch?'<button id="tausch">Andere Karte</button>':'')+'<button class="go" id="fertig">Laut gesagt</button></div>';
+      return'<div><h2>'+nameVon(G.geber)+' denkt nach</h2><p>Gleich kommt ein Hinweis. Wo würdest du ihn einordnen?</p></div>'+skala(G,{})+(isHost?'<div class="fuss"><button class="leise" id="skip">Überspringen</button></div>':'');
+    }
+    if(p==='raten'){
+      var rate=G.allein||!ich;if(rate)stelle=50;
+      return(G.sek&&!G.allein?'<div class="uhr"><i></i></div>':'')+(G.wort?hinweisBild(G):'<div><h2>'+(rate?'Wo liegt das Ziel?':'Die anderen raten')+'</h2><p>'+(G.allein?'Sag deinen Hinweis laut. Die anderen drehen den Zeiger.':rate?nameVon(G.geber)+' sagt den Hinweis laut.':'Sag deinen Hinweis laut, aber nicht mehr.')+'</p></div>')+skala(G,{nadel:rate,ziel:!rate,kl:rate?'frei':'offen'})+
+        (G.allein?'':'<div class="'+(v.spieler.length>4?'wviele':'wkopf')+'">'+koepfe(v.spieler.filter(function(i){return i!==G.geber}))+'</div>')+'<div class="fuss">'+(rate?'<button class="go" id="ab">Hier liegt es</button>':isHost?'<button class="leise" id="skip">Jetzt auflösen</button>':'')+'</div>';
+    }
+    if(p==='loesung'){
+      var ids=Object.keys(G.tipp),b=G.allein?Math.max.apply(null,ids.map(function(i){return G.plus[i]}).concat(0)):G.plus[me]||0,t=!ids.length?'Keiner hat getippt':!G.allein&&ich?(b>=4?'Perfekt erklärt!':b>=2?'Gut erklärt!':'Das war schwer'):['Daneben!','','Nah dran!','Sehr nah!','Volltreffer!'][b];
+      return hinweisBild(G)+skala(G,{ziel:true,nadel:G.allein&&ids.length>0})+'<div class="wplus"><span id="wtx">'+t+'</span><small>'+(G.allein?(b?'+'+b+' Punkte, ':'')+'zusammen '+G.summe:(b?'+'+b+' Punkte für dich':'Diesmal keine Punkte'))+'</small></div>'+
+        (G.allein?'':'<div class="wliste">'+ids.sort(function(a,b){return G.plus[b]-G.plus[a]}).concat(G.plus[G.geber]===undefined||ids.indexOf(G.geber)>=0?[]:[G.geber]).map(function(i){var q=G.plus[i]||0;return'<div class="'+(q?'':'null')+'" style="--t:'+farbe(i)+'"><i data-g="'+i+'">'+gesicht(i)+'</i>'+nameVon(i)+' <b>'+(q?'+'+q:'0')+'</b></div>'}).join('')+'</div>')+
+        (zuschau?'':'<div class="fuss"><button class="go" id="bereit">'+(G.nr<G.von?'Nächste Karte':'Zum Ergebnis')+'</button></div>');
+    }
+    var max=G.von*4,x=G.summe/max,h,u;
+    if(G.zusammen){h=G.summe+' von '+max+' Punkten';u=x>=.8?'Ihr könnt Gedanken lesen.':x>=.6?'Ihr funkt auf derselben Wellenlänge.':x>=.4?'Nicht schlecht, da geht noch was.':'Da rauscht es noch in der Leitung.';
+      return'<div><h2>'+h+'</h2><p>'+u+'</p></div>'+(stelle=0,skala({farbe:1,p:{l:'Nur Rauschen',r:'Gedankenleser'}},{nadel:true,kl:'offen'}))+'<div class="wplus">'+G.voll+'<small>Volltreffer</small></div>'+this.unten()}
+    var l=v.spieler.filter(function(i){return G.punkte[i]!==undefined}).sort(function(a,b){return G.punkte[b]-G.punkte[a]}),best=l.filter(function(i){return G.punkte[i]===G.punkte[l[0]]});
+    return'<div><h2>'+(best.length>1?'Gleichstand!':best[0]===me?'Du hast gewonnen!':nameVon(best[0])+' hat gewonnen')+'</h2><p>'+(G.voll?G.voll+(G.voll===1?' Volltreffer':' Volltreffer')+' in dieser Partie.':'Diesmal traf keiner genau.')+'</p></div>'+rang(G.punkte,null,true)+this.unten();
+  },
+  unten:function(){return'<div class="fuss">'+(isHost?'<button id="vor">Einstellungen</button>':'')+'<button class="go" id="nochmal">Nochmal</button></div>'},
+  nach:function(G,v,spaet){
+    var s=$('.szene:not(.geht)'),k=s.querySelector('.skala'),p=G.phase;s.classList.toggle('w2',!!k);
+    on('nochmal',function(b){b.disabled=true;setTimeout(function(){b.disabled=false},2500);tu({t:'nochmal'})});on('vor',function(){tu({t:'vorraum'})});
+    on('skip',function(b){b.disabled=true;setTimeout(function(){b.disabled=false},900);tu({t:'skip'})});on('bereit',function(){tu({t:'bereit'})});
+    on('tausch',function(b){b.disabled=true;Ton.spiel('karte',{laut:.6});tu({t:'tausch'})});
+    /* ein Handy: erst aufdecken, dann verdeckt weitergeben */
+    on('auf',function(b){
+      if(!k.classList.contains('offen')){k.classList.add('offen');Ton.spiel('zisch',{laut:.4});text(b,'Verdecken, weitergeben');text(document.getElementById('wt'),'Merk dir die Stelle und überleg dir einen Hinweis.');text(s.querySelector('h2'),'Nur für dich');var t=document.getElementById('tausch');if(t)t.remove();return}
+      b.disabled=true;k.classList.remove('offen');Ton.spiel('karte',{laut:.6});later(REDUCE?100:800,function(){tu({t:'hinweis',w:''})});
+    });
+    var f=document.getElementById('wform'),ein=document.getElementById('wein');
+    function ab(){tu({t:'hinweis',w:ein?ein.value:''});Ton.spiel('gut',{laut:.5})}
+    if(f){f.onsubmit=function(e){e.preventDefault();if(ein.value.trim())ab()};ein.oninput=function(){text(document.getElementById('fertig'),ein.value.trim()?'Hinweis senden':'Laut gesagt')}}
+    on('fertig',function(b){b.disabled=true;setTimeout(function(){b.disabled=false},2500);ab()});
+    if(p==='geber'&&!spaet&&G.nr>1)Ton.spiel('karte',{laut:.5});
+    if(p==='raten'){
+      if(k.classList.contains('frei'))zeiger(k,G);
+      on('ab',abgeben);
+      var u=s.querySelector('.uhr i'),r=Math.max(0,frist-Date.now());if(frist&&u&&u.animate)u.animate([{transform:'scaleX('+Math.min(1,r/(G.sek*1000))+')'},{transform:'scaleX(0)',background:'#ff5a6c'}],{duration:Math.max(1,r),fill:'both'});
+      if(frist&&k.classList.contains('frei'))later(Math.max(0,r-1200),abgeben);if(!spaet)Ton.spiel('start',{laut:.5});
+    }
+    if(p==='loesung')this.aufdecken(G,s,k,spaet);
+    if(p==='ende'){
+      var q=G.punkte,b=Math.max.apply(null,Object.keys(q).map(function(i){return q[i]})),gut=G.zusammen?G.summe>=G.von*2.4:q[me]===b&&b>0;
+      if(k){var nn=k.querySelector('.nadel');nn.style.transition='transform 1.6s var(--schwung,ease-out)';later(350,function(){dreh(nn,G.summe/(G.von*4)*100)})}
+      if(gut)later(200,feiern);Ton.spiel(gut?'sieg':'schade',{nach:.2});werten('wl'+room+G.runde+'-'+G.n,G.zusammen?G.summe*4:(q[me]||0)*6,!G.zusammen&&gut);
+    }
+  },
+  /* Deckel auf, dann die Zeiger der anderen */
+  aufdecken:function(G,s,k,spaet){
+    var ruhe=spaet||REDUCE,ids=Object.keys(G.tipp),n=k.querySelector('.nadel'),w=s.querySelector('.wplus'),l=s.querySelector('.wliste'),d=ruhe?0:500;
+    if(n&&G.allein)dreh(n,G.tipp[ids[0]]);
+    if(!ruhe){[w,l].forEach(function(e){if(e)spring(e,[{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],450,{d:1500,f:'both'})})}
+    later(d,function(){k.classList.add('offen');if(!ruhe)Ton.spiel('zisch',{laut:.4})});
+    if(!G.allein){var F=k.querySelector('.fremd'),lage=[];
+      ids.sort(function(a,b){return G.tipp[a]-G.tipp[b]}).forEach(function(i,nr){
+        /* dicht beieinander: die Köpfe rücken abwechselnd nach innen */
+        var v=G.tipp[i],e=document.createElementNS('http://www.w3.org/2000/svg','g'),stufe=0;while(lage[stufe]!==undefined&&v-lage[stufe]<7)stufe++;lage[stufe]=v;var r=104-stufe%4*25,q=pkt(v,r).split(' '),c=farbe(i);
+        e.innerHTML='<path d="M170 172L'+pkt(v,138)+'" stroke="#1b0d1c" stroke-width="5" stroke-linecap="round" opacity=".5"/><path d="M170 172L'+pkt(v,138)+'" stroke="'+c+'" stroke-width="3" stroke-linecap="round"/><foreignObject x="'+(q[0]-12)+'" y="'+(q[1]-12)+'" width="24" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="width:24px;height:24px;border-radius:50%;box-sizing:border-box;border:2px solid '+c+';background:#22101f;color:'+c+';font:800 12px/20px -apple-system,system-ui,sans-serif;text-align:center;overflow:hidden" data-g="'+i+'">'+gesicht(i)+'</div></foreignObject>';
+        e.querySelectorAll('img').forEach(function(m){m.style.cssText='width:100%;height:100%;object-fit:cover;display:block'});F.appendChild(e);
+        if(!ruhe){e.animate([{opacity:0},{opacity:1}],{duration:260,delay:nr*90,fill:'backwards'})}
+      })}
+    later(ruhe?0:1350,function(){
+      var b=G.allein?G.plus[ids[0]]||0:G.plus[me]||0;if(!spaet)Ton.spiel(b>=4?'sieg':b?'gut':'schade',{laut:.7});
+      if(b&&!ruhe){var m=mitte(k),y=m.y+k.offsetHeight*.3;T.S.ring(m.x,y,40,b>3?300:190,b>3?'#ffd566':'#7ff0a8',{lw:5});if(b>=3)T.S.sparks(m.x,y-60,b>3?60:26,'#ffd566',620)}
+    });
+  },
+  stand:function(G,v){
+    var ab=document.getElementById('ab');
+    if(G.phase==='raten'){haken(function(i){return G.tipp[i]!==undefined});if(ab&&!G.allein&&G.tipp[me]!==undefined){ab.disabled=true;text(ab,'Warte auf die anderen');stelle=G.tipp[me];var n=$('.szene:not(.geht) .nadel');if(n)dreh(n,stelle)}}
+    if(G.phase==='loesung'&&!G.allein){var b=document.getElementById('bereit');if(b&&G.bereit[me]){b.disabled=true;var da=v.spieler.filter(function(i){return!v.weg[i]});text(b,'Warte auf die anderen ('+da.filter(function(i){return G.bereit[i]}).length+' von '+da.length+')')}}
+  }};
+function darf(){var G=view&&view.G;return!!(G&&G.phase==='raten'&&G.tipp[me]===undefined&&gesendet!==G.runde+'-'+G.n&&document.getElementById('ab'))}
+function abgeben(){if(!darf())return;var G=view.G;gesendet=G.runde+'-'+G.n;document.getElementById('ab').disabled=true;Ton.spiel('stempel',{laut:.5});tu({t:'tipp',x:stelle})}
+/* Zeiger folgt dem Finger, alle fünf Striche klickt es */
+function zeiger(k,G){
+  var n=k.querySelector('.nadel'),svg=k.querySelector('svg'),id=null,rast=Math.round(stelle/5);
+  function zu(e){var r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*340-170,y=172-(e.clientY-r.top)/r.height*206,a=Math.atan2(Math.max(y,0),x);if(y<0)a=x<0?Math.PI:0;stelle=Math.max(0,Math.min(100,100-a/Math.PI*100));dreh(n,stelle);var q=Math.round(stelle/5);if(q!==rast){rast=q;Ton.spiel('tick',{laut:.5});if(navigator.vibrate)try{navigator.vibrate(4)}catch(x){}}}
+  svg.addEventListener('pointerdown',function(e){if(id!==null||!darf())return;e.preventDefault();id=e.pointerId;try{svg.setPointerCapture(id)}catch(x){}zu(e)});
+  svg.addEventListener('pointermove',function(e){if(e.pointerId===id&&darf())zu(e)});
+  ['pointerup','pointercancel'].forEach(function(t){svg.addEventListener(t,function(e){if(e.pointerId===id)id=null})});
+}
+document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT'||!darf())return;var d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){stelle=Math.max(0,Math.min(100,stelle+d));var n=$('.szene:not(.geht) .nadel');if(n)dreh(n,stelle);e.preventDefault()}else if(e.key==='Enter')abgeben()});
+</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=13"></script><script src="party.js?v=10"></script><script src="team.js?v=25"></script><script>los()</script></body></html>

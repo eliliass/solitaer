@@ -49,6 +49,28 @@ parken:function(){
     var e=l[l.length-1],t=war.get(e);var eo=p.map(function(a,i){return Math.floor(e/P5[i])%5}),g=X.feld(p,eo);return{t:g.map(function(k){return k<0?'.':String.fromCharCode(65+k)}).join(''),s:t}}
   function mache(o){var r=wuerfel(o);return!r||r.s<o[0]||r.s>o[2]?null:r}
   return bau([[10,[3,6,5]],[25,[5,8,8]],[35,[8,10,12]],[50,[12,11,16]],[60,[16,12,20]],[60,[20,13,25]],[60,[25,13,60]],[100,[10,11,18]]],mache)},
+tore:function(){
+  /* o = [Breite, Höhe, Blöcke von, bis, Farben, Umräumzüge von, bis, Chance Pfeilblock, Chance Eis, Füllung] */
+  var S='orul',gross=[9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28];
+  function form(){var r=z();return r<.06?0:r<.3?1+zz(2):r<.42?3+zz(2):r<.55?5:r<.8?6+zz(4):r<.97?gross[zz(gross.length)]:29+zz(2)}
+  function wuerfel(o){
+    var b=o[0],h=o[1],p={b:b,h:h,T:[],B:[]},g=new Int8Array(b*h).fill(-1),n=o[2]+zz(o[3]-o[2]+1),v,nf=Math.min(n,o[4]),far=misch([0,1,2,3,4,5,6,7]).slice(0,nf),voll=0;
+    for(v=0;v<400&&p.B.length<n;v++){var k=form(),F=X.FORM[k],x=zz(b-F.b+1),y=zz(h-F.h+1);if(F.b>b-1||F.h>h-1||!X.passt(p,g,F,x,y))continue;F.c.forEach(function(c){g[(y+c[1])*b+x+c[0]]=p.B.length});voll+=F.c.length;
+      p.B.push({form:k,F:F,x:x,y:y,f:far[p.B.length%nf],r:z()<o[7]?(z()<.5?'h':'v'):'',eis:0})}
+    if(p.B.length<n||voll/(b*h)<o[9])return null;
+    /* ein Tor je Farbe, gerade so breit wie nötig oder etwas breiter */
+    var rand={};
+    for(var i=0;i<nf;i++){var mein=p.B.filter(function(q){return q.f===far[i]}),ok=false;
+      for(v=0;v<40&&!ok;v++){var s=S[zz(4)],q=s==='l'||s==='r',L=q?h:b,br=Math.max.apply(0,mein.map(function(m){return q?m.F.h:m.F.b}))+(z()<.25?1:0),a=zz(Math.max(1,L-br+1));if(br>L||br>4)continue;if(mein.some(function(m){return m.r&&(m.r==='h')!==q}))continue;
+        ok=true;for(var j=a;j<a+br;j++)if(rand[s+j])ok=false;if(ok){for(j=a;j<a+br;j++)rand[s+j]=1;p.T.push({s:s,a:a,l:br,f:far[i]})}}
+      if(!ok)return null}
+    p.B.forEach(function(q){if(!q.r&&z()<o[8])q.eis=1+zz(Math.min(8,Math.max(1,Math.floor(n*.6))))});
+    /* nur Pfeile, die auch wirklich etwas bedeuten, und höchstens die Hälfte im Eis */
+    if(p.B.filter(function(q){return q.eis}).length>n/2)return null;
+    return p}
+  function mache(o){var p=wuerfel(o);if(!p)return null;var st=X.start(p),l=X.loese(p,st,o[10]||500);if(!l||l.um<o[5]||l.um>o[6])return null;
+    return{t:X.text(p),s:l.um*3+l.z+l.tief*2+p.B.filter(function(q){return q.eis||q.r}).length}}
+  return bau([[8,[4,4,2,3,3,0,1,0,0,.3]],[22,[5,5,4,5,4,1,2,0,0,.45]],[30,[5,6,5,7,5,2,4,0,0,.55]],[60,[6,6,7,9,6,3,5,.12,0,.6]],[60,[6,7,8,10,7,4,7,.16,.08,.62]],[60,[6,7,9,11,7,6,10,.2,.12,.64]],[60,[7,7,10,13,8,7,20,.2,.14,.66]],[100,[6,6,7,10,6,4,7,.15,.1,.6]]],mache)},
 eisweg:function(){
   function mache(o){
     var b=o[1],h=o[2],N=b*h,best=null;

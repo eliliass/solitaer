@@ -171,6 +171,27 @@ return{
   b:bu(62,26,'KATZE',[0,2,1,0,0])+tx(120,86,'richtig',13,'#8fe0b4')+tx(160,104,'woanders',13,'#ffd766')+tx(240,86,'nicht dabei',13,'#fffb')+bu(62,122,'TAFEL',[1,2,0,0,0])},
  {t:'Jeden Tag ein neues',x:'Das <b>Rätsel des Tages</b> ist für alle gleich. Löst du es mehrere Tage hintereinander, wächst deine Serie. Im <b>freien Spiel</b> kannst du so oft raten, wie du willst.',
   b:[0,1,2,3].map(function(i){return M.re(42+i*62,52,50,58,10,'#fffaf0')+M.re(42+i*62,52,50,15,7,R)+tx(67+i*62,98,i+1,24,T)+(i<3?ja(86+i*62,108):'')}).join('')+sc(160,146,'Serie: 3 Tage','#f3c545','#2a1a00')}],
+'block.html':[
+ {t:'Drei Teile, ein Feld',x:'Unten liegen immer <b>drei Teile</b>. Zieh sie ins Feld. Drehen geht nicht. Erst wenn alle drei liegen, kommen neue.',
+  b:M.re(96,10,128,104,10,'#0d1f4c')+[0,1,2,3].map(function(j){return[0,1,2,3,4].map(function(i){return M.re(101+i*24,15+j*24,22,22,3,'#1a2a58')}).join('')}).join('')+[[0,3],[1,3],[2,3],[0,2]].map(function(q){return kach(101+q[0]*24,15+q[1]*24,22,'',M.BLAU)}).join('')+[[0,0],[1,0],[1,1]].map(function(q){return kach(60+q[0]*20,130+q[1]*20,19,'',M.ROT)}).join('')+[0,1,2].map(function(q){return kach(130+q*20,140,19,'',M.GRUEN)}).join('')+[[0,0],[1,0],[0,1],[1,1]].map(function(q){return kach(222+q[0]*20,130+q[1]*20,19,'',M.GELB)}).join('')+pf(160,134,186,82)},
+ {t:'Volle Reihen verschwinden',x:'Ist eine <b>Reihe</b> oder <b>Spalte</b> voll, verschwindet sie. Räumst du mehrere auf einmal oder mehrmals hintereinander, gibt es viel mehr Punkte.',
+  b:[0,1,2,3,4,5].map(function(i){return kach(64+i*33,74,30,'',i<3?M.BLAU:i<5?M.GELB:M.GRUEN)}).join('')+M.re(58,68,203,42,9,'none','stroke="#fff" stroke-width="3.500"')+kach(64,112,30,'',M.ROT)+kach(163,40,30,'',M.ROT)+tx(160,166,'die ganze Reihe geht weg',14)},
+ {t:'Wann ist Schluss?',x:'Wenn <b>keins</b> der übrigen Teile mehr passt. Lass deshalb immer etwas Platz für große Teile. Die neuen drei passen am Anfang immer, wenn du sie klug legst.',
+  b:M.re(40,30,120,120,10,'#0d1f4c')+['bb.o','.ggo','gg.r','b.rr'].map(function(r,j){return r.split('').map(function(c,i){return c==='.'?M.re(46+i*28,36+j*28,25,25,3,'#1a2a58'):kach(46+i*28,36+j*28,25,'',{b:M.BLAU,o:M.ORANGE,g:M.GRUEN,r:M.ROT}[c])}).join('')}).join('')+[0,1,2].map(function(q){return kach(204+q*26,76,25,'',M.GELB)}).join('')+ne(243,122)}],
+'tore.html':[
+ {t:'Jeder Block hat sein Tor',x:'Zieh die Blöcke durchs Feld und schieb sie durch das Tor <b>in ihrer Farbe</b> hinaus. Farbe und Zeichen müssen passen. Sind alle draußen, hast du es geschafft.',
+  b:M.re(70,16,170,148,12,'#8579b3')+M.re(82,28,146,124,4,'#241d45')+M.re(226,56,16,62,4,M.ROT)+pf(150,87,216,87)+M.re(92,62,52,50,8,'#8a1420')+M.re(92,58,52,50,8,M.ROT)+M.ci(118,83,9,'#fff')+M.re(104,14,44,15,4,M.BLAU)+M.re(172,120,48,26,7,'#17407e')+M.re(172,116,48,26,7,M.BLAU)+M.pfad('M196 121L204 136H188Z','#fff')},
+ {t:'Groß genug muss es sein',x:'Der Block muss <b>ganz</b> durch sein Tor passen, drehen kannst du ihn nicht. Steht ein anderer im Weg, schieb den erst beiseite.',
+  b:M.re(20,60,126,16,4,'#8579b3')+M.re(50,60,62,16,4,M.GRUEN)+M.re(55,96,52,34,8,M.GRUEN)+pf(81,92,81,80)+ja(124,120)+M.re(174,60,126,16,4,'#8579b3')+M.re(220,60,34,16,4,M.GRUEN)+M.re(206,96,62,34,8,M.GRUEN)+ne(286,120)},
+ {t:'Pfeile und Eis',x:'Blöcke mit <b>Pfeilen</b> gehen nur in diese zwei Richtungen. Blöcke im <b>Eis</b> tauen auf, wenn so viele andere draußen sind, wie die Zahl sagt.',
+  b:M.re(30,64,112,48,10,'#a34607')+M.re(30,60,112,48,10,M.ORANGE)+M.li('M50 84H122M60 74L50 84L60 94M112 74L122 84L112 94','#fff',6)+M.re(184,54,100,68,12,'#2b7bb8')+M.re(184,50,100,68,12,'#bfe6fa','stroke="#fff" stroke-width="3"')+M.li('M196 72l16 -12M196 86l30 -24','#fff',3)+M.ci(234,84,17,'#0d3a66')+tx(234,91,'2',20)+tx(234,146,'noch zwei',14)}],
+'beat.html':[
+ {t:'Triff die Kacheln im Takt',x:'Die Kacheln kommen von oben. Tipp eine Spur an, wenn die Kachel an der <b>hellen Linie</b> ist. Je genauer, desto mehr Punkte.',
+  b:M.re(70,6,180,168,10,'#17133a')+M.li('M115 6V174M160 6V174M205 6V174','#ffffff25',1.500)+[[74,20],[164,44],[209,-0],[119,112]].map(function(q){return M.re(q[0],Math.max(8,q[1]),37,44,7,G)}).join('')+M.li('M72 138H248','#fff4c8',4)+M.ci(137,138,26,'none','stroke="#fff" stroke-width="3"')},
+ {t:'Halten',x:'Eine <b>lange</b> Kachel hältst du so lange gedrückt, bis sie zu Ende ist. Kommen zwei nebeneinander, tippst du mit zwei Fingern.',
+  b:M.re(70,6,180,168,10,'#17133a')+M.li('M115 6V174M160 6V174M205 6V174','#ffffff25',1.500)+M.re(74,16,37,128,8,G,'opacity=".55"')+M.re(74,104,37,40,8,G)+M.re(164,92,37,44,7,M.ROT)+M.re(209,92,37,44,7,M.ROT)+M.li('M72 138H248','#fff4c8',4)},
+ {t:'Mit deiner eigenen Musik',x:'Tipp auf <b>Eigener Song</b> und wähl eine Musikdatei von deinem Handy. Der Takt wird von selbst erkannt. Die Songs bleiben auf deinem Gerät. Als ZIP kannst du sie sichern und wieder laden.',
+  b:M.re(40,34,100,112,12,'#fffaf0')+M.g(92,96,0,'<ellipse cx="-14" cy="22" rx="12" ry="9" fill="'+M.ROT+'"/><ellipse cx="22" cy="14" rx="12" ry="9" fill="'+M.ROT+'"/>'+M.li('M-4 20V-30L32 -38V12',M.ROT,6))+pf(152,90,186,90)+M.re(200,34,84,112,12,'#17133a')+M.re(206,50,34,30,6,G)+M.re(244,88,34,30,6,G)+M.li('M204 124H280','#fff4c8',4)}],
 'zwei.html':[
  {t:'Schieben',x:'Wisch nach links, rechts, oben oder unten. <b>Alle Kacheln</b> rutschen gleichzeitig, so weit es geht.',
   b:M.re(92,22,136,136,14,M.HOLZ)+[0,1,2,3].map(function(j){return[0,1,2,3].map(function(i){return M.re(98+i*32,28+j*32,28,28,5,'#3a1c0c99')}).join('')}).join('')+kach(98,28,28,2,'#fbf3e1','#4a2b16')+kach(98,60,28,4,'#f4e3bd','#4a2b16')+kach(130,60,28,8,'#f5b862','#4a2205')+kach(98,92,28,16,'#ef8f4b')+pf(292,90,240,90)+M.re(194,60,28,28,5,'#fff3')},
@@ -422,6 +443,13 @@ return{
   b:ko(62,112,RO,'Funker')+sp(104,50,'Himmel, 2',{b:106})+wort(228,62,'Stern',RO,'#fff',78)+wort(228,106,'Feder',RO,'#fff',78)+ja(280,60)+ja(280,104)},
  {t:'Vorsicht, Störsender',x:'Das Team deckt auf, solange es trifft. Ein falsches Wort beendet den Zug. Wer den <b>Störsender</b> erwischt, hat sofort verloren.',
   b:wort(84,70,'Löwe',0,0,78)+tx(84,116,'Zug vorbei',13)+wort(232,70,'Pass','#15161b','#fff',78)+M.li('M190 40l12 10M274 40l-12 10M232 28v12M190 100l12 -8M274 100l-12 -8',RO,4)+tx(232,128,'alles verloren',13,'#ff9aa0')}],
+'welle.html':[
+ {t:'Einer kennt das Ziel',x:'Auf der Skala liegt zwischen zwei Gegensätzen ein <b>Ziel</b>, zum Beispiel zwischen Kalt und Heiß. Nur einer darf es sehen.',
+  b:M.pfad('M80 130A80 80 0 0 1 240 130Z','#fff4e0')+M.pfad('M160 130L196 58.500A80 80 0 0 1 222 79Z','#ffd35c')+M.pfad('M160 130L204 63A80 80 0 0 1 215 72Z',RO)+M.li('M74 130A86 86 0 0 1 246 130',G,10)+re(70,130,180,14,4,G)+re(40,152,92,24,9,'#5fd3ff')+tx(86,169,'Kalt',14,T)+re(188,152,92,24,9,'#ff8a5c')+tx(234,169,'Heiß',14,T)},
+ {t:'Ein Hinweis',x:'Wer das Ziel sieht, sagt ein Wort, das genau an diese Stelle passt. Zahlen und die beiden Wörter selbst sind verboten.',
+  b:ko(70,112,G,'D')+sp(176,58,'Kaffee nach zehn Minuten',{b:190})+tx(176,120,'also eher warm als heiß',14)},
+ {t:'Zeiger stellen',x:'Die anderen ziehen den Zeiger dahin, wo sie das Ziel vermuten. Genau getroffen gibt <b>4 Punkte</b>, knapp daneben 3 oder 2. Zu dritt rät jeder für sich, und wer den Hinweis gab, bekommt den Schnitt.',
+  b:M.pfad('M70 140A90 90 0 0 1 250 140Z','#fff4e0')+[[52,84,'#ffd35c'],[58,78,'#ff9140'],[64,72,RO]].map(function(a){function P(v){var w=Math.PI*(1-v/100);return(160+90*Math.cos(w)).toFixed(1)+' '+(140-90*Math.sin(w)).toFixed(1)}return M.pfad('M160 140L'+P(a[0])+'A90 90 0 0 1 '+P(a[1])+'Z',a[2])}).join('')+li('M160 140L194 62',T,7)+li('M160 140L194 62','#fff',3)+ci(160,142,14,RO)+tx(212,46,'4',20,'#ffd766')}],
 'schaetz.html':[
  {t:'Wer schätzt am besten?',x:'Alle bekommen dieselbe Frage und tippen heimlich eine <b>Zahl</b>. Wissen musst du es nicht, nur möglichst nah dran sein.',
   b:re(30,26,260,40,14,'#fffaf0')+tx(160,51,'Wie hoch ist der Brocken in Metern?',13.5,T)+[['900',RO],['1100',B],['2500',GR]].map(function(a,i){return ko(76+i*84,118,a[1],a[0])}).join('')},
