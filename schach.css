@@ -10,7 +10,7 @@
 .sa-punkt{fill:#17564e;opacity:.72;shape-rendering:auto}.sa-ring{fill:none;stroke:#17564e;stroke-width:.09;opacity:.8;shape-rendering:auto}
 .sa-schach{shape-rendering:auto}
 .sa-figuren{position:absolute;inset:0;pointer-events:none}
-.sa-fig{position:absolute;left:0;top:0;width:12.5%;height:12.5%;transition:transform .24s cubic-bezier(.3,.7,.3,1),opacity .22s}
+.sa-fig{position:absolute;left:0;top:0;width:12.5%;height:12.5%;transition:transform .24s var(--feder),opacity .22s}
 .sa-fig.weg{opacity:0}
 .sa-brett.still .sa-fig{transition:none}
 .sa-fig .sa-svg{width:100%;height:100%}

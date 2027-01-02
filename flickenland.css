@@ -41,7 +41,7 @@
 .fli-flieger.platt{width:100px;height:100px;margin:-50px}.fli-flieger.platt canvas{width:100px;height:100px;display:block}
 .fli-plus{position:absolute;left:0;top:0;width:0;height:0}
 .fli-plus b{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:24px;font-weight:900;color:#2a1600;background:linear-gradient(#fff5c4,#ffc533);border-radius:30px;padding:3px 13px;box-shadow:0 0 0 3px var(--t),0 0 24px #ffd45ecc,0 8px 16px #0008;font-variant-numeric:tabular-nums}
-.fli-band{position:absolute;left:50%;top:62px;translate:-50% 0;width:max-content;max-width:94%;z-index:14;background:color-mix(in srgb,var(--blatt,#24070f) 94%,transparent);border-radius:17px;padding:9px 16px;text-align:center;font-size:15px;line-height:1.35;box-shadow:0 14px 34px #000a,inset 0 1px #fff3;opacity:0;transform:translateY(-10px);pointer-events:none;transition:opacity .25s,transform .35s}
+.fli-band{position:absolute;left:50%;top:62px;translate:-50% 0;width:max-content;max-width:94%;z-index:14;background:color-mix(in srgb,var(--blatt,#24070f) 94%,transparent);border-radius:17px;padding:9px 16px;text-align:center;font-size:15px;line-height:1.35;box-shadow:0 14px 34px #000a,inset 0 1px #fff3;opacity:0;transform:translateY(-10px);pointer-events:none;transition:opacity .25s,transform .35s var(--feder)}
 .fli-band.auf{opacity:1;transform:none}
 .fli-band small{display:block;font-size:11px;opacity:.7}.fli-band span{font-weight:800;white-space:nowrap;margin-left:5px}
 .fli-ueber{display:block;margin:7px auto 0;padding:9px 16px;font-size:13px;min-height:40px}.fli-band.auf .fli-ueber{pointer-events:auto}

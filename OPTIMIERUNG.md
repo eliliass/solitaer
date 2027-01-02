@@ -77,3 +77,13 @@ Auslöser war eine Bildschirmaufnahme vom iPhone. Nachgestellt in WebKitGTK 2.52
 | Falsches Startbild beim Zurückgehen | 9 von 9 | 0 von 9 |
 
 Nicht besser: Bis der Übergang beginnt, dauert es hin gleich lang (406 und 429 ms) und zurück länger (223 auf 393 ms), weil erst die fertige Seite gezeigt wird. Kommt die Startseite aus dem Speicher, entfällt das.
+
+## Bewegung nach Apples Regeln, 02.01.2027
+Bausteine in `weich.js`, für neue Spiele bitte diese nehmen statt eigener Kurven:
+- `Weich.werfe(el,[x,y],[vx,vy],{z,r,d,bild,fertig})`: Losgelassenes fliegt mit dem Tempo des Fingers weiter und federt an seinen Platz. Nachschwingen gibt es nur nach einem Schwung
+- `Weich.fange(el)`: mitten im Flug wieder anfassen, liefert Ort und Tempo
+- `Weich.tempo(spur,zeit)`, `Weich.gummi(x,weite)`: Tempo des Fingers, weicher Rand
+- Kurven: `--feder` für alles, was erscheint oder umschaltet, `--schwung` nur für Geworfenes, Gedrehtes und Jubel
+
+Umgestellt: Reiter im Spielmenü (Nachbar hängt mit am Finger), Spielmenü (beim Zugehen auffangbar), Spielauswahl, Solitär, Fake or Fakt, Blockpuzzle, Parken, Schiffe versenken, Monopoly-Brett.
+„Bewegung reduzieren“ gilt zentral in `weich.js` und `weich.css` für alle Spiele: nichts fährt mehr, Blenden bleiben.

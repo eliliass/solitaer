@@ -30,7 +30,7 @@ R.level({id:'parken',name:'Ausparken',satz:'Das rote Auto will raus. Schieb die 
     h+='<path d="M246 92l8 8 -8 8M256 92l8 8 -8 8" fill="none" stroke="#ffd766" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>';G.fest.innerHTML=h;G.bew.setAttribute('transform','translate(14 11)');
     var f=1;W=p.map(function(a,k){var b=a.l*Z,g=G.el('<g'+(a.q?'':' transform="translate(40 0) rotate(90)"')+'>'+auto(a.l,k?f++:0,!k)+'<rect class="ti" x="2" y="3" width="'+(b-4)+'" height="34" rx="10" fill="none" stroke="#ffe27a" stroke-width="3.500"/></g>');g.setAttribute('class','pa');return g});
     G.finger({runter:function(x,y){x-=14;y-=11;var c=Math.floor(x/Z),r=Math.floor(y/Z);if(c<0||r<0||c>5||r>5)return false;var k=P.feld(p,G.st)[r*6+c];if(k<0)return false;griff={k:k,x:x,y:y,o:G.st[k],pl:P.platz(p,G.st,k),n:G.st[k]};W[k].classList.add('zieh')},
-      zieh:function(x,y){if(!griff)return;var a=p[griff.k],d=(a.q?x-14-griff.x:y-11-griff.y)/Z;griff.n=Math.max(griff.pl[0],Math.min(griff.pl[1],griff.o+d));stell(griff.k,griff.n)},
+      zieh:function(x,y){if(!griff)return;var a=p[griff.k],d=(a.q?x-14-griff.x:y-11-griff.y)/Z;var w=griff.o+d;griff.n=Math.max(griff.pl[0],Math.min(griff.pl[1],w));stell(griff.k,griff.n+Weich.gummi(w-griff.n,.12))},
       hoch:function(){if(!griff)return;var g=griff,n=Math.round(g.n);griff=null;W[g.k].classList.remove('zieh');if(n!==g.o)fahr(g.k,n);else stell(g.k,g.o)}})},
   male:function(st){st.forEach(function(o,k){W[k].classList.remove('raus');stell(k,o)})},
   fertig:function(p,st){return st[0]===4},jubel:function(){setTimeout(function(){W[0].classList.add('raus');W[0].style.transform='translate('+11*Z+'px,'+2*Z+'px)';Ton.spiel('zisch',{laut:.5})},160)},

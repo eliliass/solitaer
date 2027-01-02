@@ -10,7 +10,7 @@ if(typeof module!=='undefined')module.exports=Faeden;else(function(){
 var R=Raetsel,G=R.G,X=Faeden,Z=40,WG=[],PU=[],FE=[],zieh=-1,neu=false;
 function farbe(c){return R.FARBEN[c%12]}
 function mitte(i){return[i%G.p.b*Z+28,Math.floor(i/G.p.b)*Z+28]}
-document.head.insertAdjacentHTML('beforeend','<style>.fp{transition:transform .25s var(--schwung);transform-box:fill-box;transform-origin:center}.fp.zu{transform:scale(1.13)}.ff{transition:fill-opacity .25s}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>.fp{transition:transform .25s var(--feder);transform-box:fill-box;transform-origin:center}.fp.zu{transform:scale(1.13)}.ff{transition:fill-opacity .25s}</style>');
 function ende(c,i){var w=G.p.W[c];return i===w[0]||i===w[w.length-1]}
 function komplett(c,st){var w=st[c];return w.length>1&&ende(c,w[0])&&ende(c,w[w.length-1])}
 function aendere(f){G.zug(f,!neu);neu=false}

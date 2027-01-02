@@ -12,7 +12,7 @@ return{lies:lies,moeglich:moeglich,loese:loese};
 })();
 if(typeof module!=='undefined')module.exports=Flaechen;else(function(){
 var R=Raetsel,G=R.G,X=Flaechen,Z=40,ebene,spur,von=null;
-document.head.insertAdjacentHTML('beforeend','<style>.fl{animation:flda .28s var(--schwung) both;transform-box:fill-box;transform-origin:center}@keyframes flda{from{opacity:0;transform:scale(.85)}}@media(prefers-reduced-motion:reduce){.fl{animation:none}}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>.fl{animation:flda .28s var(--feder) both;transform-box:fill-box;transform-origin:center}@keyframes flda{from{opacity:0;transform:scale(.85)}}@media(prefers-reduced-motion:reduce){.fl{animation:none}}</style>');
 function zahl(p,r){var l=p.Q.filter(function(q){return q.x>=r[0]&&q.x<r[0]+r[2]&&q.y>=r[1]&&q.y<r[1]+r[3]});return l.length===1&&l[0].n===r[2]*r[3]?p.Q.indexOf(l[0]):-1}
 function eck(a,x,y){return[Math.min(a[0],x),Math.min(a[1],y),Math.abs(a[0]-x)+1,Math.abs(a[1]-y)+1]}
 function trifft(a,b){return a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3]}

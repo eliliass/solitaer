@@ -1,11 +1,11 @@
 /* Mühle: Holzbrett, Steine und Vorrat. Baut auf tisch.css, party.css und brett-runde.css auf */
 .mue-brett{width:min(var(--w),calc(var(--h) - 72px));aspect-ratio:1;height:auto;flex:none;display:block;touch-action:manipulation}
 .mue-vorrat{display:flex;gap:4px;justify-content:center;align-items:center;height:28px;flex:none}
-.mue-vorrat i{width:22px;height:22px;border-radius:50%;opacity:.14;transform:scale(.7);transition:opacity .3s,transform .3s}
+.mue-vorrat i{width:22px;height:22px;border-radius:50%;opacity:.14;transform:scale(.7);transition:opacity .3s,transform .3s var(--feder)}
 .mue-vorrat i.da{opacity:1;transform:none}
 .mue-v0 i{background:radial-gradient(circle,#fff6de 0 25%,#c9b58c 28% 34%,#f0e2c2 38%);box-shadow:0 2px 4px #0007}
 .mue-v1 i{background:radial-gradient(circle,#4a2a2e 0 25%,#8a5f55 28% 34%,#2b1418 38%);box-shadow:0 0 0 1.5px #b9826a,0 2px 4px #0007}
-.mue-s{transition:transform .32s cubic-bezier(.3,.7,.3,1)}
+.mue-s{transition:transform .32s var(--feder)}
 .mue-s.geht{pointer-events:none}
 .mue-f0 .k{fill:#f2e5c6;stroke:#8c7448;stroke-width:1.5}.mue-f0 .r{fill:none;stroke:#b39c6c;stroke-width:1.6}
 .mue-f1 .k{fill:#2b1418;stroke:#b9826a;stroke-width:1.8}.mue-f1 .r{fill:none;stroke:#8a5f55;stroke-width:1.6}

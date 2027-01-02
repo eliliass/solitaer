@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Minen – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=12"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=13"><link rel="stylesheet" href="casino-schnell.css?v=9"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=7"><script src="weich.js?v=17"></script></head><body><div id="app"></div>
-<script src="ton.js?v=10"></script><script src="fx.js?v=3"></script><script src="casino-regeln.js?v=2"></script><script src="kasse.js?v=8"></script><script src="casino-ton.js?v=4"></script><script src="casino.js?v=19"></script><script src="casino-schnell.js?v=3"></script>
+<link rel="stylesheet" href="tisch.css?v=13"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=14"><link rel="stylesheet" href="casino-schnell.css?v=10"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=8"><script src="weich.js?v=18"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="fx.js?v=3"></script><script src="casino-regeln.js?v=2"></script><script src="kasse.js?v=9"></script><script src="casino-ton.js?v=4"></script><script src="casino.js?v=20"></script><script src="casino-schnell.js?v=3"></script>
 <script>
 (function(){
 var C=Casino,MI=CS.MI,S=null,busy=false,m=C.lies('mi_m',3);if(MI.WAHL.indexOf(m)<0)m=3;
@@ -38,7 +38,7 @@ function alleZu(){K.forEach(function(b){b.className='';b.disabled=!S||S.ende})}
 function bereit(){busy=false;C.text('Wähle deinen Einsatz');g.classList.remove('an');q('.mi-wahl').classList.remove('zu');leiste();C.fuss('chips',[{t:'Start',kl:'go',f:los}])}
 function los(){
   if(busy)return;var e=C.einsatz();if(!C.ab(e))return;busy=true;var war=K.some(function(b){return b.classList.contains('auf')||b.classList.contains('zeig')});
-  S=MI.neu(e,m);C.schreib('mi',S);alleZu();Ton.spiel('gib');K.forEach(function(b,i){if(!C.RM&&b.animate)b.animate([{transform:'scale(.86)'},{transform:'none'}],{duration:340,delay:(i%5+Math.floor(i/5))*22+(war?160:0),fill:'backwards',easing:'cubic-bezier(.2,1.6,.4,1)'})});
+  S=MI.neu(e,m);C.schreib('mi',S);alleZu();Ton.spiel('gib');K.forEach(function(b,i){if(!C.RM&&b.animate)b.animate([{transform:'scale(.86)'},{transform:'none'}],{duration:340,delay:(i%5+Math.floor(i/5))*22+(war?160:0),fill:'backwards',easing:Weich.kurve('--schwung')})});
   setTimeout(function(){busy=false;dran()},war?260:120);
 }
 function dran(){
@@ -54,7 +54,7 @@ async function tippe(f){
     var k=S.auf.length;Ton.spiel('ziel'+Math.min(9,k-1));C.brumm(12);setTimeout(function(){F.sparks(x,y,12,'#aee9ff',300);F.ring(x,y,r.width*.3,r.width*.85,'#7dd3fb',{al:.7,lw:3})},130);
     if(k===25-S.m){await C.warte(500);busy=false;zahle();return}
     /* sofort weiter: wer schnell tippt, soll nicht warten */
-    leiste();var p=q('.mi-topf b');if(p.animate&&!C.RM)p.animate([{transform:'scale(1.3)'},{transform:'none'}],{duration:380,easing:'cubic-bezier(.2,1.5,.4,1)'});await C.warte(110);busy=false;dran();
+    leiste();var p=q('.mi-topf b');if(p.animate&&!C.RM)p.animate([{transform:'scale(1.3)'},{transform:'none'}],{duration:380,easing:Weich.kurve('--schwung')});await C.warte(110);busy=false;dran();
   }else{
     S.n=0;C.fuss('zu',[{t:'Bumm',kl:'go',aus:true}]);C.text('');g.classList.remove('an');await C.warte(200);Ton.spiel('knall');C.brumm([60,30,120]);F.sparks(x,y,44,'#ff8a3d',640);F.ring(x,y,20,r.width*2.6,'#ff5b4d',{al:.9,lw:9});
     if(!C.RM&&q('.mi-rahmen').animate)q('.mi-rahmen').animate([0,-9,8,-6,5,-2,0].map(function(d,i){return{transform:'translate('+d+'px,'+(i%2?d*.5:-d*.5)+'px)'}}),{duration:420});

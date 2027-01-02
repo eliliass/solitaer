@@ -106,7 +106,7 @@ R.ende=function(o){
 /* kleine Meldung über der Leiste */
 var mT=0;
 R.sage=function(t,schlecht){var m=$('.rsage');if(!m){m=document.createElement('div');m.className='rsage';m.setAttribute('role','status');document.getElementById('app').appendChild(m)}m.textContent=t;m.classList.toggle('rot',!!schlecht);m.classList.add('an');clearTimeout(mT);mT=setTimeout(function(){m.classList.remove('an')},1900)};
-R.bewege=function(e,f,ms,o){if(RM||!e||!e.animate)return null;return e.animate(f,Object.assign({duration:ms,easing:'cubic-bezier(.2,.9,.3,1)'},o||{}))};
+R.bewege=function(e,f,ms,o){if(RM||!e||!e.animate)return null;return e.animate(f,Object.assign({duration:ms,easing:'cubic-bezier(.27,.5,.1,1)'},o||{}))};
 R.brumm=function(m){try{if(navigator.vibrate)navigator.vibrate(m)}catch(e){}};
 /* fliegende Papierschnipsel in den Hausfarben */
 R.jubel=function(){

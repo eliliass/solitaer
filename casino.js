@@ -198,7 +198,7 @@ function regeln(){
   d.innerHTML='<div class="cblatt"><h2>'+opt.name+'</h2><button class="clern">Mit Bildern erklärt</button><ul>'+opt.regeln.map(function(r){return'<li>'+r+'</li>'}).join('')+'</ul><h3>Gewinne</h3><table>'+opt.gewinne.map(function(g){return'<tr><td>'+g[0]+'</td><td>'+g[1]+'</td></tr>'}).join('')+'</table><p>'+opt.ehrlich+'</p><h3>Jackpot</h3><p>Alle Casinospiele füllen denselben Topf: 1 % von jedem Einsatz wandert hinein, 2.000 legt das Haus vor. Er kann bei jeder Runde platzen. Mit 100 Chips passiert das im Schnitt einmal in 1.500 Runden, mit 1.000 Chips einmal in 150, öfter als einmal in 10 nie. Auf Dauer bringt der Topf gut 2 % vom Einsatz zusätzlich zurück.</p><p>Gespielt wird nur mit Spielchips, nie mit Geld.</p><button class="go">Alles klar</button></div>';
   document.body.appendChild(d);function weg(){Weich.weg(d)}
   d.onclick=function(e){if(e.target===d)weg()};d.querySelector('.go').onclick=weg;
-  d.querySelector('.clern').onclick=function(){function f(){Lernen.merke(null,opt.name);Lernen.zeige()}if(window.Lernen){f();return}var s=document.createElement('script');s.src='lernen.js?v=10';s.onload=f;document.head.appendChild(s)};Weich.auf(d,'blatt',{zu:weg});
+  d.querySelector('.clern').onclick=function(){function f(){Lernen.merke(null,opt.name);Lernen.zeige()}if(window.Lernen){f();return}var s=document.createElement('script');s.src='lernen.js?v=11';s.onload=f;document.head.appendChild(s)};Weich.auf(d,'blatt',{zu:weg});
 }
 
 /* ---------- Gewinn ---------- */
@@ -268,7 +268,7 @@ function fliege(von,nach,n){
   for(i=0;i<n;i++)(function(i){
     var e=document.createElement('div');e.className='cflug';e.innerHTML=chip(WERTE[i%3]);document.body.appendChild(e);
     var x=a.left+a.width/2,y=a.top+a.height/2,X=b.left+b.width/2,Y=b.top+b.height/2,w=(Math.random()-.5)*110,h=(Math.random()-.5)*50;
-    var an=e.animate([{transform:'translate('+x+'px,'+y+'px) scale(.5)',opacity:0},{transform:'translate('+(x+w)+'px,'+(y+h)+'px) scale(1)',opacity:1,offset:.3,easing:'cubic-bezier(.5,0,.8,.5)'},{transform:'translate('+X+'px,'+Y+'px) scale(.55)',opacity:1}],{duration:720,delay:i*55,easing:'cubic-bezier(.2,.8,.4,1)',fill:'both'});
+    var an=e.animate([{transform:'translate('+x+'px,'+y+'px) scale(.5)',opacity:0},{transform:'translate('+(x+w)+'px,'+(y+h)+'px) scale(1)',opacity:1,offset:.3,easing:'cubic-bezier(.5,0,.8,.5)'},{transform:'translate('+X+'px,'+Y+'px) scale(.55)',opacity:1}],{duration:720,delay:i*55,easing:'cubic-bezier(.27,.5,.1,1)',fill:'both'});
     an.onfinish=function(){e.remove();if(i===0&&nach.animate)nach.animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:400,easing:'ease-out'})};
   })(i);
 }

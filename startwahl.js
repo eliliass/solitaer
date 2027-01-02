@@ -222,15 +222,15 @@ function oeffne(){
   baue();platz=0;reiter=L[wahl[platz]][2];plaetze();liste();seite.classList.add('da');document.documentElement.classList.add('wahl');
 }
 function schliesse(){seite.classList.remove('da');document.documentElement.classList.remove('wahl');offen=false;app.style.transform='';app.style.opacity='';/* Fächer neu ausrichten */window.dispatchEvent(new Event('resize'))}
-function fahre(ziel){
+function fahre(ziel,v){
   var von=p;
   if(lauf){var m=new DOMMatrix(getComputedStyle(seite).transform);von=m.m41/innerWidth+1;lauf.forEach(function(a){a.onfinish=null;a.cancel()});lauf=null}
   offen=!!ziel;setze(ziel);document.documentElement.classList.toggle('wahl',offen);
   function ende(){lauf=null;if(!ziel)schliesse()}
   if(Weich.RM||!seite.animate||Math.abs(von-ziel)<.002){ende();return}
-  var b=innerWidth,o={duration:520,easing:Weich.kurve()};
-  lauf=[seite.animate([{transform:'translateX('+(von-1)*b+'px)'},{transform:'translateX('+(ziel-1)*b+'px)'}],o),
-    app.animate([{transform:'translateX('+von*b+'px)',opacity:1-von},{transform:'translateX('+ziel*b+'px)',opacity:1-ziel}],o)];
+  var b=innerWidth,f=Weich.feder(von,ziel,v||0,.42,1),s1=Weich.rahmen(f,ziel,.0015,function(x){return{transform:'translateX('+((x-1)*b).toFixed(2)+'px)'}}),s2=Weich.rahmen(f,ziel,.0015,function(x){return{transform:'translateX('+(x*b).toFixed(2)+'px)',opacity:Math.max(0,Math.min(1,1-x))}}),o={duration:s1.T*1000,easing:'linear'};
+  lauf=[seite.animate(s1.k,o),
+    app.animate(s2.k,o)];
   lauf[0].onfinish=ende;
 }
 function wische(el){
@@ -245,20 +245,20 @@ function wische(el){
     if(!s.an){
       if(Math.abs(dx)<10&&Math.abs(dy)<10)return;
       if(Math.abs(dy)>=Math.abs(dx)||dx>0){s=null;return}
-      s.an=true;s.x=e.clientX;dx=0;
-      if(lauf){lauf.forEach(function(a){a.onfinish=null;a.cancel()});lauf=null}
+      s.an=true;s.x=e.clientX;dx=0;s.p=p;
+      if(lauf){s.p=new DOMMatrix(getComputedStyle(seite).transform).m41/innerWidth+1;lauf.forEach(function(a){a.onfinish=null;a.cancel()});lauf=null}
       try{el.setPointerCapture(e.pointerId)}catch(x){}
     }
     s.l.push([e.timeStamp,e.clientX]);if(s.l.length>8)s.l.shift();
-    setze(Math.min(1,Math.max(0,1+dx/innerWidth)));
+    setze(Math.min(1,Math.max(0,s.p+dx/innerWidth)));
   });
   function ende(e){
     if(!s||e.pointerId!==s.id)return;var q=s;s=null;if(!q.an)return;
-    var l=q.l.filter(function(x){return e.timeStamp-x[0]<90}),a=l[0],b=l[l.length-1],v=a&&b&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0]):0;
+    var v=Weich.tempo(q.l,e.timeStamp)[0]/1000;
     /* der Klick nach dem Wischen öffnet kein Spiel */
     var stumm=function(x){x.stopPropagation();x.preventDefault()};window.addEventListener('click',stumm,true);setTimeout(function(){window.removeEventListener('click',stumm,true)},60);
-    var z=e.type!=='pointerup'?1:Math.abs(v)>.3?(v>0?1:0):p<.72?0:1;
-    fahre(z);
+    var z=e.type!=='pointerup'?1:p+v*500/innerWidth<.6?0:1;
+    fahre(z,v*1000/innerWidth);
   }
   el.addEventListener('pointerup',ende);el.addEventListener('pointercancel',ende);
 }

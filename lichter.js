@@ -16,7 +16,7 @@ return{um:um,neu:neu,loese:loese};
 })();
 if(typeof module!=='undefined')module.exports=Lichter;else(function(){
 var R=Raetsel,G=R.G,X=Lichter,Z=48,F=[];
-document.head.insertAdjacentHTML('beforeend','<style>.la .li{opacity:0;transition:opacity .22s}.la.an .li{opacity:1}.la{transition:transform .2s var(--schwung);transform-box:fill-box;transform-origin:center}.la.tip .ri{animation:lat .4s 4 alternate}@keyframes lat{to{opacity:1}}.la .ri{opacity:0}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>.la .li{opacity:0;transition:opacity .22s}.la.an .li{opacity:1}.la{transition:transform .2s var(--feder);transform-box:fill-box;transform-origin:center}.la.tip .ri{animation:lat .4s 4 alternate}@keyframes lat{to{opacity:1}}.la .ri{opacity:0}</style>');
 function drueck(i){G.zug(function(s){X.um(G.p,i).forEach(function(j){s.a[j]^=1})});Ton.spiel(G.st.a[i]?'plopp':'tick',{laut:.6});R.bewege(F[i].firstChild,[{transform:'scale(.84)'},{transform:'none'}],260)}
 R.level({id:'lichter',name:'Lichter aus',satz:'Jeder Tipp schaltet eine Lampe und ihre Nachbarn um. Mach alles dunkel.',
   neu:function(n,z){return X.neu(R.schwer(n),z,n)},groesse:function(n){var p=X.neu(R.schwer(n),R.saat('lichter'+n),n);return'geht in '+p.best+' Tipps'},start:function(p){return{a:p.a.slice()}},

@@ -3,10 +3,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Gipfel – Spieleabend</title>
-<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=12"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=13"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>
 .zahlen{position:absolute;left:0;right:0;top:0;display:flex;justify-content:center;align-items:flex-end;gap:26px;text-align:center;pointer-events:none}
 .zahlen div{font-size:12px;opacity:.75;min-width:62px}.zahlen b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}.zahlen .p{opacity:1}.zahlen .p b{font-size:40px;color:var(--akzent-hell,#ffd566);letter-spacing:-.03em}
-.serie{position:absolute;left:0;right:0;text-align:center;font-weight:700;font-size:14px;transition:opacity .25s}.serie i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#0005;margin:0 3px;transition:background .2s,scale .5s var(--schwung)}.serie i.an{background:var(--gold);scale:1.25}
+.serie{position:absolute;left:0;right:0;text-align:center;font-weight:700;font-size:14px;transition:opacity .25s}.serie i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#0005;margin:0 3px;transition:background .2s,scale .5s var(--feder)}.serie i.an{background:var(--gold);scale:1.25}
 .rest{position:absolute;transform:translateX(-50%);font-size:13px;font-weight:700;background:#0006;border-radius:10px;padding:3px 10px;white-space:nowrap}
 #joker{position:absolute;width:var(--jw);height:var(--jh);transform:translate(-50%,-50%);border-radius:calc(var(--jw)*.1);padding:0;display:grid;place-items:center;align-content:center;gap:4px;background:linear-gradient(150deg,#8d72f0,#5a37c9);box-shadow:0 4px 12px #0007,inset 0 1px #fff5;font-size:13px;font-weight:700;z-index:4}
 #joker svg{width:44%;fill:#ffe08a}#joker.on{box-shadow:0 0 0 3px var(--gold),0 0 26px color-mix(in srgb,var(--akzent,#f3c545) 67%,transparent)}#joker:disabled{opacity:.3}
@@ -14,8 +14,8 @@
 .wucht{pointer-events:none}.c.tief .sh{display:none}.c.tipp .fa{box-shadow:0 0 0 3px #5fe0da,0 0 24px #37b9b4}
 @media(min-width:700px) and (min-height:700px){.zahlen{gap:50px}.zahlen div{font-size:16px;min-width:90px}.zahlen b{font-size:30px}.zahlen .p b{font-size:60px}.serie,.rest{font-size:18px}.serie i{width:13px;height:13px;margin:0 5px}#joker{font-size:18px}}
 </style><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=7"><script src="weich.js?v=17"></script></head><body><div id="app"></div>
-<script src="lernen.js?v=10"></script><script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="gipfel-regeln.js?v=1"></script><script>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=8"><script src="weich.js?v=18"></script></head><body><div id="app"></div>
+<script src="lernen.js?v=11"></script><script src="ton.js?v=10"></script><script src="konto.js?v=22"></script><script src="kasse.js?v=9"></script><script src="fx.js?v=3"></script><script src="gipfel-regeln.js?v=1"></script><script>
 /* Gipfel: Anzeige. Jede Karte wird einmal gebaut und danach nur bewegt. */
 document.body.insertAdjacentHTML('beforeend',CARD_DEFS);
 var app=document.getElementById('app'),GOLD=window.Thema?Thema.hell:'#ffd566',TEAL='#5fe0da',BUNT=[GOLD,TEAL,'#ff6f7d','#fff7e6','#a98bff'],G=null,T=null,armed=0,tipT=null;

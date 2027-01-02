@@ -75,7 +75,7 @@ function sitzHtml(l){
 /* Erklärung mit Bildern aus lernen.js, lädt erst beim Antippen */
 function lernen(f){
   if(window.Lernen){f();return}
-  var s=document.createElement('script');s.src='lernen.js?v=10';s.onload=f;document.head.appendChild(s);
+  var s=document.createElement('script');s.src='lernen.js?v=11';s.onload=f;document.head.appendChild(s);
 }
 /* Fragezeichen in der laufenden Partie: dieselbe Erklärung wie in der Lobby */
 var regeln=null;

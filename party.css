@@ -9,7 +9,7 @@
 .kopf{--t:var(--teal);position:relative;width:76px;font-size:13px;font-weight:600;background:none;padding:0;border-radius:18px;transition:opacity .4s,scale .5s var(--feder)}
 .kopf b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.kopf .av{width:54px;height:54px;font-size:22px;margin-bottom:6px;transition:box-shadow .25s}.kopf small{display:block;opacity:.7;font-size:12px}
 .kopf.weg{opacity:.4}.kopf .av::before{display:none}
-.kopf .ok{position:absolute;right:7px;top:36px;width:22px;height:22px;border-radius:50%;background:#7ff0a8;color:#0c3a20;display:grid;place-items:center;scale:.2;opacity:0;transition:scale .5s var(--schwung),opacity .2s;z-index:2}.kopf .ok svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.kopf.fertig .ok{scale:1;opacity:1}
+.kopf .ok{position:absolute;right:7px;top:36px;width:22px;height:22px;border-radius:50%;background:#7ff0a8;color:#0c3a20;display:grid;place-items:center;scale:.2;opacity:0;transition:scale .5s var(--feder),opacity .2s;z-index:2}.kopf .ok svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.kopf.fertig .ok{scale:1;opacity:1}
 button.kopf{padding:8px 2px 8px;width:96px;color:#fff}button.kopf .av{width:64px;height:64px;font-size:26px}button.kopf .ok{right:10px;top:52px}button.kopf.ich{opacity:.35}
 button.kopf.on{box-shadow:none;background:#ffffff1f}button.kopf.on .av,.kopf.licht .av{box-shadow:inset 0 0 0 3px #fff,0 0 0 5px #ff4d62,0 0 34px #ff4d62aa}
 .kopf.dunkel{opacity:.3}.kopf.gross{scale:1.28;z-index:3}

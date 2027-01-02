@@ -10,9 +10,9 @@
 .spd-filz::after{content:"";position:absolute;inset:7px;border-radius:16px;border:1.5px solid #ffd98a33}
 .spd-ziel{position:absolute;left:0;top:0;border-radius:14px;border:2px dashed #ffd98a55;background:#0002;pointer-events:none;transition:box-shadow .2s,border-color .2s}
 .spd-ziel.blitz{border-style:solid;border-color:var(--gold);box-shadow:0 0 30px 6px #f3c545aa}
-.sk{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);will-change:transform;touch-action:none;transition:transform .26s cubic-bezier(.25,1.45,.45,1),opacity .2s;pointer-events:none}
+.sk{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);will-change:transform;touch-action:none;transition:transform .26s var(--schwung),opacity .2s;pointer-events:none}
 .sk.tipp{pointer-events:auto;cursor:pointer}
-.sk>i{position:absolute;inset:0;border-radius:calc(var(--cw)*.1);font-style:normal;transition:transform .22s,opacity .22s;backface-visibility:hidden}
+.sk>i{position:absolute;inset:0;border-radius:calc(var(--cw)*.1);font-style:normal;transition:transform .22s var(--feder),opacity .22s;backface-visibility:hidden}
 .sk .vo{background:#f8f3e8 url(karten.webp) 0 0/1300% 400%;box-shadow:-1px 3px 8px #10020599,inset 0 0 0 .5px #0005}
 .sk .hi{background:var(--rueck,url(rueck.webp)) center/100% 100%;box-shadow:-1px 3px 7px #10020580;opacity:0}
 .sk.zu .vo{opacity:0;transform:rotateY(90deg)}.sk.zu .hi{opacity:1}
@@ -25,7 +25,7 @@
 .spd-info.oben.gedreht{transform:rotate(180deg)}
 .spd-info span{background:#0006;border-radius:11px;padding:6px 11px;white-space:nowrap}
 .spd-info em{font-style:normal;font-variant-numeric:tabular-nums;font-size:19px;color:var(--gold);margin-right:4px}
-.spd-info .serie{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00;opacity:0;transform:scale(.4);transition:transform .25s cubic-bezier(.3,1.8,.5,1),opacity .2s}
+.spd-info .serie{background:linear-gradient(#ffdc74,#e5b02a);color:#2a1a00;opacity:0;transform:scale(.4);transition:transform .25s var(--feder),opacity .2s}
 .spd-info .serie.an{opacity:1;transform:none}
 .spd-info.end em{color:#ff7a8a}.spd-info.end>span:first-child{background:#a3162acc;animation:spdpuls .7s ease-in-out infinite}
 @keyframes spdpuls{50%{transform:scale(1.09)}}

@@ -83,7 +83,7 @@ function auf(){
   function male(d){var x=s[i],l=b.querySelector('.lin');
     l.innerHTML=(x.b?'<div class="lb"><svg viewBox="0 0 320 180" aria-hidden="true">'+x.b+'</svg></div>':'')+'<div class="ls"><h3>'+x.t+'</h3>'+(x.l?'<ul>'+x.l.map(function(r){return'<li>'+r+'</li>'}).join('')+'</ul>':'<p>'+x.x+'</p>')+'</div>';
     b.querySelectorAll('.lpu i').forEach(function(p,k){p.classList.toggle('an',k===i)});b.querySelector('.lzur').style.display=i?'':'none';b.querySelector('.lgo').textContent=i===n-1?'Los geht’s':'Weiter';b.querySelector('.lbl').scrollTop=0;
-    if(d&&l.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)l.animate([{transform:'translateX('+d*36+'px)',opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.2,.9,.3,1)'})}
+    if(d&&l.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)l.animate([{transform:'translateX('+d*36+'px)',opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.27,.5,.1,1)'})}
   function taste(ev){if(ev.key==='ArrowRight'||ev.key==='Enter')geh(1);else if(ev.key==='ArrowLeft')geh(-1);else if(ev.key==='Escape')zu();else return;ev.preventDefault();ev.stopPropagation()}
   addEventListener('keydown',taste,true);
   b.onclick=function(ev){if(ev.target===b){zu();return}var k=ev.target.closest('button');if(!k)return;/* classList statt className: beim Drücken hängt Weich noch 'druck' an den Knopf */if(k.classList.contains('lzu'))zu();else geh(k.classList.contains('lgo')?1:-1)};

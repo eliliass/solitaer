@@ -12,7 +12,7 @@ return{lies:lies,nach:nach,loese:loese};
 if(typeof module!=='undefined')module.exports=Strich;else(function(){
 var R=Raetsel,G=R.G,X=Strich,Z=40,LI,FE=[],ZA=[],kopf,an=false,neu=false;
 function mitte(i){return[i%G.p.b*Z+28,Math.floor(i/G.p.b)*Z+28]}
-document.head.insertAdjacentHTML('beforeend','<style>.sf{transition:fill-opacity .2s}.sz{transition:transform .25s var(--schwung);transform-box:fill-box;transform-origin:center}.sz circle{transition:fill .2s}.sz.an circle.in{fill:#fff}.sz.an text{fill:#a81f38}.sz.dran{animation:sz 1.1s ease-in-out infinite alternate}@keyframes sz{to{transform:scale(1.14)}}@media(prefers-reduced-motion:reduce){.sz.dran{animation:none}}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>.sf{transition:fill-opacity .2s}.sz{transition:transform .25s var(--feder);transform-box:fill-box;transform-origin:center}.sz circle{transition:fill .2s}.sz.an circle.in{fill:#fff}.sz.an text{fill:#a81f38}.sz.dran{animation:sz 1.1s ease-in-out infinite alternate}@keyframes sz{to{transform:scale(1.14)}}@media(prefers-reduced-motion:reduce){.sz.dran{animation:none}}</style>');
 function feld(x,y){var a=Math.floor((x-8)/Z),b=Math.floor((y-8)/Z);return a<0||b<0||a>=G.p.b||b>=G.p.h?-1:b*G.p.b+a}
 function aendere(f){G.zug(f,!neu);neu=false}
 function dran(st,p){var n=0;st.forEach(function(i){if(i===p.z[n])n++});return n}

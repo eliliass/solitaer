@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Schlangen und Leitern – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=12"><link rel="stylesheet" href="party.css?v=6"><link rel="stylesheet" href="brett-runde.css?v=6"><link rel="stylesheet" href="leitern.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=7"><script src="weich.js?v=17"></script></head><body><div id="app"></div>
-<script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=17"></script><script src="leitern-regeln.js?v=1"></script>
+<link rel="stylesheet" href="tisch.css?v=13"><link rel="stylesheet" href="party.css?v=7"><link rel="stylesheet" href="brett-runde.css?v=6"><link rel="stylesheet" href="leitern.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=8"><script src="weich.js?v=18"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="konto.js?v=22"></script><script src="kasse.js?v=9"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=18"></script><script src="leitern-regeln.js?v=1"></script>
 <script>
 var BRETT=(function(){
   var FARBEN=['#f3c545','#ff7a8a','#37b9b4','#a98bff'];
@@ -115,7 +115,7 @@ var BRETT=(function(){
     for(i=0;i<w.w;i++){if(k===REGELN.ZIEL)auf=-1;k+=auf;orte.push(mitte(k))}
     var gehen=w.w*SCHRITT,rutsch=w.nach<w.halt,klettern=w.nach>w.halt,dauer=gehen+(rutsch||klettern?GLEIT:0),ziel=ort(ctx.S.p,w.s);
     b.laeuft=true;Ton.spiel('gib');
-    b.w.animate([{rotate:'0deg',scale:1},{rotate:'200deg',scale:1.16,offset:.55},{rotate:'360deg',scale:1}],{duration:ROLL,easing:'cubic-bezier(.3,.7,.4,1)'});
+    b.w.animate([{rotate:'0deg',scale:1},{rotate:'200deg',scale:1.16,offset:.55},{rotate:'360deg',scale:1}],{duration:ROLL,easing:'cubic-bezier(.27,.5,.1,1)'});
     var n=0;(function flackern(){if(B!==b||b.nr!==nr)return;if(++n>=5){augen(w.w);return}augen(1+Math.floor(Math.random()*6));later(ROLL/5,flackern)})();
     var kf=[{transform:lage(orte[0]),offset:0}],t=0;
     for(i=0;i<w.w;i++){

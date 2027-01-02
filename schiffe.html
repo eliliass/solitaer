@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Schiffe versenken – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=12"><link rel="stylesheet" href="party.css?v=6"><link rel="stylesheet" href="brett-runde.css?v=6"><link rel="stylesheet" href="schiffe.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=7"><script src="weich.js?v=17"></script></head><body><div id="app"></div>
-<script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=17"></script><script src="schiffe-regeln.js?v=1"></script>
+<link rel="stylesheet" href="tisch.css?v=13"><link rel="stylesheet" href="party.css?v=7"><link rel="stylesheet" href="brett-runde.css?v=6"><link rel="stylesheet" href="schiffe.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=8"><script src="weich.js?v=18"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="konto.js?v=22"></script><script src="kasse.js?v=9"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=18"></script><script src="schiffe-regeln.js?v=1"></script>
 <script>
 /* Schiffe versenken: Anzeige. ctx.ich = -1 zeigt nie eine Flotte, solange gespielt wird */
 var BRETT=(function(){
@@ -88,22 +88,25 @@ var BRETT=(function(){
     brett.addEventListener('pointerdown',function(e){
       var c=el._ctx,s=e.target.closest('.sv-schiff.greif');if(!s||!c||!c.darf||g)return;
       e.preventDefault();try{s.setPointerCapture(e.pointerId)}catch(x){}
-      g={s:s,i:+s.dataset.s,x:e.clientX,y:e.clientY,zug:false,id:e.pointerId};s.classList.add('hebt');
+      g={s:s,i:+s.dataset.s,x:e.clientX,y:e.clientY,zug:false,id:e.pointerId,l:[]};var fl=Weich.fange(s);if(fl){g.x-=fl.x;g.y-=fl.y;g.zug=true;s.style.transform='translate('+fl.x+'px,'+fl.y+'px)'}s.classList.add('hebt');
     });
     brett.addEventListener('pointermove',function(e){
       if(!g||e.pointerId!==g.id)return;var dx=e.clientX-g.x,dy=e.clientY-g.y;
       if(Math.abs(dx)+Math.abs(dy)>8)g.zug=true;
+      g.l.push([e.timeStamp,e.clientX,e.clientY]);if(g.l.length>12)g.l.shift();
       if(g.zug)g.s.style.transform='translate('+dx+'px,'+dy+'px)';
     });
     function los(e){
-      if(!g||e.pointerId!==g.id)return;var h=g,c=el._ctx;g=null;h.s.classList.remove('hebt');h.s.style.transform='';
-      if(e.type==='pointercancel'||!c.darf||c.S.ph!=='auf'||c.ich!==c.dran)return;
+      if(!g||e.pointerId!==g.id)return;var h=g,c=el._ctx;g=null;h.s.classList.remove('hebt');var da=h.s.getBoundingClientRect(),tv=Weich.tempo(h.l,e.timeStamp);h.s.style.transform='';
+      /* vom Finger auf den Platz, mit dem Tempo der Hand */
+      function lande(){var n=brett.querySelector('[data-s="'+h.i+'"]');if(!n||!h.zug)return;var r=n.getBoundingClientRect();Weich.werfe(n,[da.left-r.left,da.top-r.top],tv,{r:.32})}
+      if(e.type==='pointercancel'||!c.darf||c.S.ph!=='auf'||c.ich!==c.dran){lande();return}
       if(!h.zug){drehen(c,h.i);return}
       var zelle=brett.querySelector('.sv-netz').getBoundingClientRect().width/10,f=c.S.f[c.ich],o=f[h.i];
       var x=o[0]+Math.round((e.clientX-h.x)/zelle),y=o[1]+Math.round((e.clientY-h.y)/zelle),q=o[2];
       x=Math.max(0,Math.min(10-(q?L[h.i]:1),x));y=Math.max(0,Math.min(10-(q?1:L[h.i]),y));
-      if(x===o[0]&&y===o[1])return;
-      if(REGELN.passt(f,h.i,x,y,q)){Ton.spiel('gib',{laut:.5});c.zug({t:'setze',i:h.i,x:x,y:y,q:q})}else wackeln(h.i);
+      if(x===o[0]&&y===o[1]){lande();return}
+      if(REGELN.passt(f,h.i,x,y,q)){Ton.spiel('gib',{laut:.5});c.zug({t:'setze',i:h.i,x:x,y:y,q:q});lande()}else{Ton.spiel('schade',{laut:.4});lande()}
     }
     brett.addEventListener('pointerup',los);brett.addEventListener('pointercancel',los);
     brett.addEventListener('click',function(e){

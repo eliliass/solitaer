@@ -20,7 +20,7 @@
 .wo-niete{position:absolute;width:5px;height:5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1c2,#c89436 55%,#6a4612);box-shadow:0 1px 1px #000a;pointer-events:none}
 .wo-niete.a{left:2px;top:2px}.wo-niete.b{right:2px;top:2px}.wo-niete.c{left:2px;bottom:2px}.wo-niete.d{right:2px;bottom:2px}
 .wo-fenster{width:100%;height:100%;overflow:hidden;border-radius:8px;background:#0c2620;box-shadow:inset 0 2px 8px #000a;touch-action:none}
-.wo-gitter{position:relative;width:100%;height:100%;display:grid;grid-template:repeat(13,minmax(0,1fr))/repeat(13,minmax(0,1fr));gap:1.5px;padding:3px;transform-origin:0 0;container-type:inline-size;transition:transform .28s cubic-bezier(.3,.7,.3,1)}
+.wo-gitter{position:relative;width:100%;height:100%;display:grid;grid-template:repeat(13,minmax(0,1fr))/repeat(13,minmax(0,1fr));gap:1.5px;padding:3px;transform-origin:0 0;container-type:inline-size;transition:transform .28s var(--feder)}
 .wo-fenster.gross{cursor:grab}
 .wo-f{position:relative;min-width:0;min-height:0;border-radius:18%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;text-align:center;
   background:radial-gradient(120% 120% at 30% 20%,#1f5a4a,#143f34);box-shadow:inset 0 1px 2px #0008,inset 0 -1px #ffffff12;color:#fff}
@@ -49,7 +49,7 @@
 .wo-f.gut .wo-st{box-shadow:inset 0 0 0 1.5px #1f9e5a,0 0 0 1.5px #5dff9c,0 3px 6px #0009}
 .wo-f.falsch .wo-st{box-shadow:inset 0 0 0 1.5px #c3243f,0 0 0 1.5px #ff6b81,0 3px 6px #0009}
 .wo-f.letzt .wo-st{background:linear-gradient(155deg,#fff6d8,#ffd972 55%,#eab64a)}
-.wo-marke{position:absolute;z-index:3;transform:translate(-55%,-60%) scale(.6);opacity:0;pointer-events:none;background:#c3243f;color:#fff;border-radius:99px;padding:.5cqw 1.6cqw;font:800 3.6cqw/1.2 -apple-system,system-ui,sans-serif;box-shadow:0 3px 8px #000a,inset 0 1px #fff5;transition:transform .2s,opacity .2s}
+.wo-marke{position:absolute;z-index:3;transform:translate(-55%,-60%) scale(.6);opacity:0;pointer-events:none;background:#c3243f;color:#fff;border-radius:99px;padding:.5cqw 1.6cqw;font:800 3.6cqw/1.2 -apple-system,system-ui,sans-serif;box-shadow:0 3px 8px #000a,inset 0 1px #fff5;transition:transform .2s var(--feder),opacity .2s}
 .wo-marke.an{opacity:1;transform:translate(-55%,-60%)}.wo-marke.ok{background:#178a4c}
 /* Lupe: runder Messingknopf vorn in der Knopfzeile */
 .br-wortwerk .br-fuss button.wo-lk{width:46px;height:46px;min-width:46px;padding:0;border-radius:50%;font-size:0;box-shadow:0 4px 10px #000a,inset 0 1px #fff8;
@@ -60,7 +60,7 @@
 .wo-bank{display:grid;grid-template-columns:repeat(8,var(--rh));gap:2px;padding:6px 4px 9px;border-radius:12px;touch-action:none;
   background:linear-gradient(180deg,#3a2112 0,#3a2112 62%,#a2703f 62%,#8a5a30 74%,#5b371c);box-shadow:0 8px 16px #0007,inset 0 1px #fff3}
 .br-wortwerk button.wo-platz{display:block;width:var(--rh);height:var(--rh);min-width:0;min-height:0;margin:0;padding:2px;border:0;border-radius:8px;background:none;box-shadow:none;opacity:1;touch-action:none}
-.br-wortwerk button.wo-platz .wo-st{transition:transform .16s}
+.br-wortwerk button.wo-platz .wo-st{transition:transform .16s var(--feder)}
 .br-wortwerk button.wo-platz.wahl .wo-st{transform:translateY(-9px) scale(1.06);box-shadow:inset 0 1px #fff9,0 0 0 2px var(--akzent,#f3c545),0 8px 8px #0008}
 .br-wortwerk button.wo-platz.tausch .wo-st{transform:translateY(-10px) rotate(-6deg);box-shadow:0 0 0 2px #7cc4ff,0 8px 8px #0008}
 .br-wortwerk button.wo-platz.komm .wo-st{visibility:hidden}

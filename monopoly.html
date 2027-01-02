@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Monopoly – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=12"><link rel="stylesheet" href="party.css?v=6"><link rel="stylesheet" href="brett-runde.css?v=6"><link rel="stylesheet" href="monopoly.css?v=9"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=7"><script src="weich.js?v=17"></script></head><body><div id="app"></div>
-<script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=17"></script><script src="monopoly-regeln.js?v=3"></script><script src="monopoly-bilder.js?v=1"></script>
+<link rel="stylesheet" href="tisch.css?v=13"><link rel="stylesheet" href="party.css?v=7"><link rel="stylesheet" href="brett-runde.css?v=6"><link rel="stylesheet" href="monopoly.css?v=10"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=8"><script src="weich.js?v=18"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="konto.js?v=22"></script><script src="kasse.js?v=9"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=18"></script><script src="monopoly-regeln.js?v=3"></script><script src="monopoly-bilder.js?v=1"></script>
 <script>
 /* Monopoly: nur die Anzeige. Die Regeln stehen in monopoly-regeln.js, die Zeichnungen in monopoly-bilder.js */
 var BRETT=(function(){
@@ -85,13 +85,21 @@ var BRETT=(function(){
     fen.addEventListener('click',tipp);
     /* vergrößert: mit dem Finger über das Brett schieben */
     var zug=null;
-    sicht.addEventListener('pointerdown',function(e){if(!e.target.closest('.mo-lupe')){zug={x:e.clientX,y:e.clientY,dx:M.dx,dy:M.dy,id:e.pointerId};M.zog=false}});
+    sicht.addEventListener('pointerdown',function(e){if(!e.target.closest('.mo-lupe')){var f=Weich.fange(M.brett);if(f&&!M.ganz){M.dx+=f.x-M.ort.x;M.dy+=f.y-M.ort.y;M.brett.classList.add('fest');blick(true)}zug={x:e.clientX,y:e.clientY,dx:M.dx,dy:M.dy,id:e.pointerId,l:[]};M.zog=false}});
     sicht.addEventListener('pointermove',function(e){
       if(!zug||e.pointerId!==zug.id||M.ganz)return;var x=e.clientX-zug.x,y=e.clientY-zug.y;
       if(!M.zog&&Math.abs(x)+Math.abs(y)<9)return;if(!M.zog){M.zog=true;try{sicht.setPointerCapture(zug.id)}catch(z){}M.brett.classList.add('fest')}
-      M.dx=zug.dx+x;M.dy=zug.dy+y;blick();
+      zug.l.push([e.timeStamp,e.clientX,e.clientY]);if(zug.l.length>12)zug.l.shift();M.dx=zug.dx+x;M.dy=zug.dy+y;blick(true);
     });
-    function los_(){zug=null;M.brett.classList.remove('fest')}
+    function los_(e){
+      var q=zug;zug=null;if(!q)return;
+      if(!M.ganz&&M.brett.classList.contains('fest')){
+        /* weiter in Wurfrichtung und weich auslaufen, am Rand zurückfedern */
+        var v=e.type==='pointerup'?Weich.tempo(q.l,e.timeStamp):[0,0],a=M.ort;M.dx+=v[0]*.3;M.dy+=v[1]*.3;blick();
+        Weich.werfe(M.brett,[a.x,a.y],v,{z:[M.ort.x,M.ort.y],r:Math.hypot(v[0],v[1])>120?.8:.4,d:1,bild:function(x,y){return 'translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+a.s.toFixed(4)+')'}});
+      }
+      M.brett.offsetWidth;M.brett.classList.remove('fest');
+    }
     sicht.addEventListener('pointerup',los_);sicht.addEventListener('pointercancel',los_);
     if(window.ResizeObserver){M.auge=new ResizeObserver(masse);M.auge.observe(w)}
     masse();
@@ -108,11 +116,12 @@ var BRETT=(function(){
   }
   window.addEventListener('resize',function(){masse()});
   /* Ausschnitt: das ganze Brett oder nah am Feld dessen, der dran ist */
-  function blick(){
+  function blick(zieht){
     var b=M.sicht.clientWidth;if(!b)return;
     var ganz=b/1000,s=M.ganz?ganz:Math.max(ganz*2.1,.78),l=lage(M.feld),x=0,y=0;
     function klemm(v){return Math.max(b-1000*s,Math.min(0,v))}
-    if(!M.ganz){var x0=klemm(b/2-(l[0]+l[2]/2)*s),y0=klemm(b/2-(l[1]+l[3]/2)*s);x=klemm(x0+M.dx);y=klemm(y0+M.dy);M.dx=x-x0;M.dy=y-y0}
+    if(!M.ganz){var x0=klemm(b/2-(l[0]+l[2]/2)*s),y0=klemm(b/2-(l[1]+l[3]/2)*s);x=klemm(x0+M.dx);y=klemm(y0+M.dy);if(zieht){x+=Weich.gummi(x0+M.dx-x,b*.5);y+=Weich.gummi(y0+M.dy-y,b*.5)}else{M.dx=x-x0;M.dy=y-y0;Weich.fange(M.brett)}}else Weich.fange(M.brett);
+    M.ort={x:x,y:y,s:s};
     M.brett.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+s.toFixed(4)+')';
     M.brett.classList.toggle('klein',s<.6);M.sicht.classList.toggle('nah',!M.ganz);M.lupe.classList.toggle('ganz',M.ganz);
   }
@@ -231,7 +240,7 @@ var BRETT=(function(){
     var e=q('.mo-karte'),h=d<0?'':'<div class="mo-kk" style="--g:'+(d?'#1f8f6a':'#2f6fd0')+'">'+B.ico(d?'kasse':'post')+'<b>'+(d?'Stadtkasse':'Elbpost')+'</b></div><p>'+R.KARTEN[d][nr].t+'</p>';
     if(!setz(e,h)&&!neu)return;e.classList.toggle('auf',!!h);
     if(!h||!neu)return;Ton.spiel('karte',{laut:.7});
-    if(!REDUCE)e.animate([{transform:'translate(-50%,-50%) translate('+(d?95:-95)+'%,110%) rotateX(60deg) rotate('+(d?-30:30)+'deg) scale(.25)',opacity:.4},{transform:'translate(-50%,-50%) translateY(-6%) scale(1.05)',opacity:1,offset:.75},{transform:'translate(-50%,-50%)',opacity:1}],{duration:560,easing:'cubic-bezier(.2,.8,.3,1)'});
+    if(!REDUCE)e.animate([{transform:'translate(-50%,-50%) translate('+(d?95:-95)+'%,110%) rotateX(60deg) rotate('+(d?-30:30)+'deg) scale(.25)',opacity:.4},{transform:'translate(-50%,-50%) translateY(-6%) scale(1.05)',opacity:1,offset:.75},{transform:'translate(-50%,-50%)',opacity:1}],{duration:560,easing:'cubic-bezier(.27,.5,.1,1)'});
   }
   /* ---------- Urkunde ---------- */
   function besitzer(ctx,i){var o=ctx.S.bes[i];return o<0?'noch frei':ctx.name(o)==='Du'?'gehört dir':'gehört '+ctx.name(o)}
@@ -363,7 +372,7 @@ var BRETT=(function(){
     d.innerHTML='<div class="kopf2">'+(f.a==='str'?B.bau(f.g):B.ico(symbol(f)))+'</div><b>'+f.n+'</b><i>'+eur(f.p)+'</i><u>Verkauft</u>';document.body.appendChild(d);
     var mx=b.left+b.width/2,my=b.top+b.height/2,ms=ctx.name(s)==='Du'?1500:1150;
     d.animate([
-      {transform:'translate('+(a.left+a.width/2-mx)+'px,'+(a.top+a.height/2-my)+'px) scale('+Math.min(.3,a.width/g)+') rotateY(180deg)',opacity:.6,easing:'cubic-bezier(.2,.9,.3,1)'},
+      {transform:'translate('+(a.left+a.width/2-mx)+'px,'+(a.top+a.height/2-my)+'px) scale('+Math.min(.3,a.width/g)+') rotateY(180deg)',opacity:.6,easing:'cubic-bezier(.27,.5,.1,1)'},
       {transform:'scale(1.06) rotateY(0)',opacity:1,offset:.28},{transform:'scale(1)',opacity:1,offset:.66,easing:'cubic-bezier(.6,0,.8,.5)'},
       {transform:'translate('+(z.left+z.width/2-mx)+'px,'+(z.top+z.height/2-my)+'px) scale(.12) rotate(14deg)',opacity:.9}],{duration:ms,fill:'both'}).onfinish=function(){d.remove();if(M)stups(ziel)};
     d.lastChild.animate([{opacity:0,transform:'translate(-50%,-50%) rotate(-14deg) scale(2.6)'},{opacity:1,transform:'translate(-50%,-50%) rotate(-14deg) scale(1)'}],{duration:190,delay:ms*.36,fill:'both',easing:'cubic-bezier(.5,0,.9,.6)'});

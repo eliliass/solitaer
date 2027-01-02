@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Konkan – Spieleabend</title>
-<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=12"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css"><link rel="stylesheet" href="tisch.css?v=13"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}</style><style>
 /* Großdruck: der Rang oben links bleibt auch im engen Fächer und in den kleinen Auslagen lesbar */
 .c .fa i.kk{background-color:#f8f3e8;color:#17181d;font-style:normal;overflow:hidden}
 .c .fa i.kk:not(.hof){background-image:none}
@@ -42,8 +42,8 @@
 /* sehr niedrige Bildschirme: die eigene Zeile macht den Auslagen Platz */
 @media(max-height:600px){.r0{visibility:hidden}}
 </style><style>html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<link rel="stylesheet" href="weich.css?v=7"><script src="weich.js?v=17"></script></head><body><div id="app"></div>
-<script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="konkan-regeln.js?v=1"></script>
+<link rel="stylesheet" href="weich.css?v=8"><script src="weich.js?v=18"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="konto.js?v=22"></script><script src="kasse.js?v=9"></script><script src="fx.js?v=3"></script><script src="konkan-regeln.js?v=1"></script>
 <script>
 /* Konkan: 14 Karten auf der Hand, oben die anderen, in der Mitte Stapel, Ablage und Auslagen */
 /* eigene Kartenbilder mit großem Rang, beide Blätter gleich */
@@ -260,7 +260,7 @@ var SPIEL={name:'Konkan',kanal:'konkan',pre:'konk_',teams:false,gross:1.1,cfg:{t
       zeilen:['<div class="kopf"><span></span><i>Runde</i><i>Gesamt</i></div>'].concat(o.map(function(p){return '<div class="'+(fertig&&p===G.winner?'s1':p===mine?'wir':'')+'"><span>'+esc(nameOf(v,p,mine))+'</span><b class="'+(G.res[p]<0?'gut':'')+'">'+z(G.res[p])+'</b><b>'+z(G.total[p])+'</b></div>'})),
       knopf:fertig?'Neues Spiel':'Nächste Runde',sieg:fertig&&ich,ton:fertig?(ich?'sieg':'schade'):ich?'frei':'',punkte:400,zaehlt:fertig})});
   }};
-</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=17"></script><script src="tisch.js?v=21"></script><script src="brett.js?v=9"></script><script>
+</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=18"></script><script src="tisch.js?v=21"></script><script src="brett.js?v=9"></script><script>
 /* auch beim Austeilen landen die Karten gleich auf ihrem Platz */
 platzHand=platzKonk;
 </script><script src="team.js?v=26"></script></body></html>

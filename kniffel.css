@@ -1,7 +1,7 @@
 /* Kniffel: fünf Elfenbeinwürfel über einem zweigeteilten Block */
 .br-kniffel .br-feld{justify-content:flex-start;gap:8px}
 .kn-wuerfel{display:flex;gap:9px;justify-content:center;flex:none;width:100%;padding:8px 0 2px}
-.szene .kn-w{width:min(60px,calc((var(--w) - 52px)/5));aspect-ratio:1;height:auto;min-width:0;min-height:0;padding:0;margin:0;background:none;box-shadow:none;border-radius:14px;transition:transform .18s,opacity .18s}
+.szene .kn-w{width:min(60px,calc((var(--w) - 52px)/5));aspect-ratio:1;height:auto;min-width:0;min-height:0;padding:0;margin:0;background:none;box-shadow:none;border-radius:14px;transition:transform .18s var(--feder),opacity .18s}
 .szene .kn-w:disabled{opacity:1}
 .kn-w svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 3px #0007)}
 .kn-w rect{fill:#f4e9d0;stroke:#c9b48a;stroke-width:1.5}.kn-w circle{fill:#3a0e19}

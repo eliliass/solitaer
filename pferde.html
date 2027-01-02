@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Pferderennen – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=12"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=13"><link rel="stylesheet" href="casino-schnell.css?v=9"><link rel="stylesheet" href="pferde.css?v=6"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=7"><script src="weich.js?v=17"></script></head><body><div id="app"></div>
-<script src="ton.js?v=10"></script><script src="fx.js?v=3"></script><script src="casino-regeln.js?v=2"></script><script src="kasse.js?v=8"></script><script src="casino-ton.js?v=4"></script><script src="casino.js?v=19"></script><script src="pferde-regeln.js?v=1"></script>
+<link rel="stylesheet" href="tisch.css?v=13"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="casino.css?v=14"><link rel="stylesheet" href="casino-schnell.css?v=10"><link rel="stylesheet" href="pferde.css?v=6"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=8"><script src="weich.js?v=18"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="fx.js?v=3"></script><script src="casino-regeln.js?v=2"></script><script src="kasse.js?v=9"></script><script src="casino-ton.js?v=4"></script><script src="casino.js?v=20"></script><script src="pferde-regeln.js?v=1"></script>
 <script>
 /* Pferderennen: Wettzettel, Rennbahn und Siegerehrung. Ergebnis und Quoten stehen in pferde-regeln.js. */
 (function(){
@@ -167,8 +167,8 @@ function zettel(neu){
     return'<div class="pf-zeile">'+tuch(i)+bildchen(i,2,54)+'<div class="pf-name"><b>'+h.name+'</b><small><u style="width:'+Math.round(h.p/.45*100)+'%;--a:'+P[i].a+'"></u></small></div>'+k('s','Sieg',h.sieg)+k('p','Platz',h.platz)+'</div>';
   }).join('');
   liste.querySelectorAll('button').forEach(function(b){b.onclick=function(){setze(b.dataset.w)}});
-  if(neu){var b=liste.querySelector('[data-w="'+neu+'"] em');if(b&&b.animate&&!C.RM)b.animate([{transform:'translateY(-18px) scale(1.6)',opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.3,.7,.4,1)'})}
-  else if(neu===0&&!C.RM)[].forEach.call(liste.children,function(z,i){z.animate([{transform:'translateX(40px)',opacity:0},{transform:'none',opacity:1}],{duration:360,delay:i*45,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'})});
+  if(neu){var b=liste.querySelector('[data-w="'+neu+'"] em');if(b&&b.animate&&!C.RM)b.animate([{transform:'translateY(-18px) scale(1.6)',opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.27,.5,.1,1)'})}
+  else if(neu===0&&!C.RM)[].forEach.call(liste.children,function(z,i){z.animate([{transform:'translateX(40px)',opacity:0},{transform:'none',opacity:1}],{duration:360,delay:i*45,easing:'cubic-bezier(.27,.5,.1,1)',fill:'backwards'})});
   q('.pf-hist').innerHTML=HIST.length?'<span>Zuletzt:</span>'+HIST.slice(-6).reverse().map(function(i){return tuch(i,'kl')}).join(''):'';
 }
 function setze(w){
@@ -292,7 +292,7 @@ function ehrung(r){
   C.feld.appendChild(d);
   if(!C.RM){d.animate([{opacity:0},{opacity:1}],{duration:250});
     d.querySelectorAll('.pf-podest>div').forEach(function(x,i){x.animate([{transform:'translateY(60px)',opacity:0},{transform:'none',opacity:1}],{duration:520,delay:[380,720,150][i],easing:'cubic-bezier(.2,1.400,.4,1)',fill:'backwards'})});
-    d.querySelector('.pf-foto').animate([{transform:'rotate(-7deg) scale(1.3)',opacity:0},{transform:'rotate(-1.500deg)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.8,.3,1)'})}
+    d.querySelector('.pf-foto').animate([{transform:'rotate(-7deg) scale(1.3)',opacity:0},{transform:'rotate(-1.500deg)',opacity:1}],{duration:420,easing:'cubic-bezier(.27,.5,.1,1)'})}
   var sieger=d.querySelector('.p1');
   C.text(netto>0?'Gewonnen +'+C.zahl(netto):netto===0?'Einsatz zurück':'Verloren '+C.zahl(-netto),netto>0?'gut':'aus');
   setTimeout(async function(){

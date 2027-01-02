@@ -221,7 +221,7 @@ function wisch(el,o){
   function ab(){s=null;if(o.lass)o.lass()}
   function ende(e){
     if(!s||e.pointerId!==s.id)return;var q=s;if(!q.an){s=null;if(o.lass)o.lass();return}s=null;
-    var l=q.l.filter(function(x){return e.timeStamp-x[0]<90}),a=l[0],b=l[l.length-1],v=a&&b&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0])*1000:0;
+    var v=Weich.tempo(q.l,e.timeStamp)[0];
     stumm();o.ende(q.dx||0,v,e.type==='pointercancel');
   }
   el.addEventListener('pointerup',ende);el.addEventListener('pointercancel',ende);

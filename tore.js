@@ -91,7 +91,7 @@ function torBild(t,p){
 }
 function zeichenAuf(t,X){var d={o:0,u:180,l:90,r:-90}[t.s];return'<g transform="translate('+X+' 7.500) rotate('+d+')"><g fill="#fff">'+ZEI[t.f].replace('<','<')+'</g></g>'}
 document.head.insertAdjacentHTML('beforeend','<style>.to{transition:transform .13s ease-out;cursor:grab}.to.zieh{transition:none}.to .in{transition:transform .22s var(--feder);transform-box:fill-box;transform-origin:center}.to.zieh .in{transform:translateY(-3px) scale(1.025)}.to .ti{opacity:0}.to.tip .ti{animation:tip .5s 3 alternate}@keyframes tip{to{opacity:1}}.to.fest .in{animation:wackel .3s}'+
-'.tw{transition:transform .18s}.tt.auf .tw{transform:translateY(-4px)}.eis{transition:opacity .5s,transform .5s;transform-box:fill-box;transform-origin:center}.eis.weg{opacity:0;transform:scale(1.25)}'+
+'.tw{transition:transform .18s var(--feder)}.tt.auf .tw{transform:translateY(-4px)}.eis{transition:opacity .5s,transform .5s var(--feder);transform-box:fill-box;transform-origin:center}.eis.weg{opacity:0;transform:scale(1.25)}'+
 '</style>');
 function xy(s){var b=G.p.b,x=s%b;return[x,(s-x)/b]}
 function stell(k,x,y){W[k].style.transform='translate('+(x*Z).toFixed(2)+'px,'+(y*Z).toFixed(2)+'px)'}

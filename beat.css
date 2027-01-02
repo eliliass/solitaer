@@ -3,7 +3,7 @@
   /* Farben kommen aus thema.js. --bg und --bgr setzt beat.js passend zum Tisch */
   --bg:#17133a; --bgr:23,19,58; --flaeche:color-mix(in srgb,var(--bg) 90%,#fff); --flaeche2:color-mix(in srgb,var(--bg) 83%,#fff); --linie:color-mix(in srgb,var(--bg) 74%,#fff);
   --text:#fff; --leise:color-mix(in srgb,var(--bg) 34%,#fff); --lila:var(--akzent,#f3c545); --lila-hell:var(--akzent-hell,#ffd566); --mint:#6ff2c8; --rosa:#ff7f9d; --ton:var(--akzent-b,#e5b02a); --ton2:var(--akzent-a,#ffdc74);
-  --dunkel:var(--akzent-text,#2a1a00); --feder:cubic-bezier(.34,1.56,.64,1);
+  --dunkel:var(--akzent-text,#2a1a00); --feder:cubic-bezier(.27,.5,.1,1);
   --oben:env(safe-area-inset-top,0px); --unten:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -104,7 +104,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 #punkte{display:inline-block;transform-origin:left center;font-size:34px;font-weight:500;letter-spacing:-.01em;line-height:1;font-variant-numeric:tabular-nums}
 #serie{color:var(--leise);font-size:15px;margin-top:5px;min-height:19px;font-variant-numeric:tabular-nums}
 #fluss{width:104px;height:5px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:7px;overflow:hidden}
-#fluss i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--lila-hell),var(--rosa));transform-origin:left;transform:scaleX(0);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#fluss i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--lila-hell),var(--rosa));transform-origin:left;transform:scaleX(0);transition:transform .3s var(--feder)}
 #pauseBtn{pointer-events:auto;width:48px;height:48px;border-radius:50%;background:var(--flaeche2);display:grid;place-items:center}
 #balken{position:absolute;top:0;left:0;height:3px;width:100%;background:linear-gradient(90deg,var(--lila),var(--rosa));transform-origin:left;transform:scaleX(0)}
 

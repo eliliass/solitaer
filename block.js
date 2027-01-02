@@ -50,7 +50,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '.bteil{display:grid;gap:2px;--k:calc(min(124px,18dvh)/5.5);grid-auto-rows:var(--k);grid-auto-columns:var(--k);pointer-events:none}.bteil.flug{position:fixed;left:0;top:0;z-index:30;filter:drop-shadow(0 12px 10px #0008);will-change:transform}'+
 '.bbrett>.bwort{width:auto;height:auto;display:block;position:absolute;left:50%;top:42%;z-index:6;translate:-50% -50%;text-align:center;font-weight:900;font-size:min(11vw,46px);letter-spacing:-.03em;white-space:nowrap;color:#fff;text-shadow:0 3px 0 #0006,0 0 26px var(--gl,#ffd766);pointer-events:none}.bbrett .bwort small{display:block;font-size:.5em;letter-spacing:0;color:var(--akzent,#f3c545)}'+
 '.bfunk{position:absolute;z-index:5;width:16%;height:16%;border-radius:3px;pointer-events:none}'+
-'.bziel{height:8px;border-radius:9px;background:#0006;overflow:hidden;margin:0 4px 10px}.bziel u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--akzent-b,#e5b02a),var(--akzent-a,#ffdc74));transform-origin:left;transition:transform .5s}'+
+'.bziel{height:8px;border-radius:9px;background:#0006;overflow:hidden;margin:0 4px 10px}.bziel u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--akzent-b,#e5b02a),var(--akzent-a,#ffdc74));transform-origin:left;transition:transform .5s var(--feder)}'+
 '@media(orientation:landscape) and (max-height:519px){#app.rt-block:not(.vorab){display:grid;max-width:820px;grid-template:"top top" 42px "feld info" 40px "feld leiste" minmax(0,1fr)/minmax(0,1fr) minmax(250px,46%);column-gap:16px}.rt-block .top{grid-area:top}.rt-block:not(.vorab) .rfeld{grid-area:feld;height:100%}.rt-block .rinfo{grid-area:info}.rt-block .rleiste{grid-area:leiste;align-self:center}.rt-block .bbrett{width:min(100%,calc(100dvh - 76px))}.rt-block .bbank{height:140px}.rt-block .bteil{--k:20px}}'+
 '</style>');
 R.los({id:'block',name:'Blockpuzzle',satz:'Leg die Teile so, dass volle Reihen und Spalten verschwinden.',uhr:false,
@@ -82,7 +82,7 @@ function bank(neu){
 function nimm(e,i,p){
   if(griff||e.button||!S.t[i]||A.fertig||A.vor||S.aus)return;e.preventDefault();
   var r=zellen[0].getBoundingClientRect(),g=r.width,f=Block.FORM[S.t[i][0]],b=teilBild(S.t[i],g),klein=p.firstChild;b.classList.add('flug');document.body.appendChild(b);klein.style.visibility='hidden';
-  griff={id:e.pointerId,i:i,b:b,g:g,f:f,klein:klein,hoch:e.pointerType==='mouse'?0:g*1.300+22,x0:e.clientX,y0:e.clientY,z:null,da:0};
+  griff={id:e.pointerId,i:i,b:b,g:g,f:f,klein:klein,hoch:e.pointerType==='mouse'?0:g*1.300+22,x0:e.clientX,y0:e.clientY,z:null,da:0,l:[]};
   try{p.setPointerCapture(e.pointerId)}catch(x){}Ton.spiel('tick');lauf(e);
   if(!R.RM)b.animate([{scale:.55},{scale:1}],{duration:130,easing:'ease-out'});
 }
@@ -91,7 +91,7 @@ function lauf(e){
   /* das Teil schwebt über dem Finger und läuft etwas voraus, damit man mit dem Daumen überall hinkommt */
   var dx=(e.clientX-q.x0)*.18,dy=(e.clientY-q.y0)*.22,x=e.clientX-bb/2+dx,y=e.clientY-hh-q.hoch+Math.min(0,dy);
   if(e.pointerType==='mouse'){x=e.clientX-bb/2;y=e.clientY-hh/2}
-  q.b.style.transform='translate('+x+'px,'+y+'px)';
+  q.x=x;q.y=y;q.l.push([e.timeStamp,x,y]);if(q.l.length>12)q.l.shift();q.b.style.transform='translate('+x+'px,'+y+'px)';
   var r=zellen[0].getBoundingClientRect(),cx=(x-r.left)/w,cy=(y-r.top)/w,best=null,nah=.95;
   /* der nächste freie Platz in der Umgebung zählt, genau zielen muss keiner */
   for(var j=Math.floor(cy);j<=Math.floor(cy)+1;j++)for(var i=Math.floor(cx);i<=Math.floor(cx)+1;i++){var d=Math.hypot(i-cx,j-cy);if(d<nah&&Block.passt(S.b,N,S.t[q.i][0],i,j)){nah=d;best=[i,j]}}
@@ -106,7 +106,7 @@ function geist(){
 window.addEventListener('pointermove',function(e){if(griff&&e.pointerId===griff.id)lauf(e)},{passive:true});
 function los(e){
   if(!griff||e.pointerId!==griff.id)return;var q=griff;if(e.type==='pointerup')lauf(e);griff=null;zellen.forEach(function(z,i){z.classList.remove('lichte');if(!S.b[i])z.className=''});
-  if(e.type!=='pointerup'||!q.z){var r=q.klein.getBoundingClientRect(),n=getComputedStyle(q.b).transform,k=r.width/q.b.offsetWidth;q.b.style.transformOrigin='0 0';var a=R.bewege(q.b,[{transform:n},{transform:'translate('+r.left+'px,'+r.top+'px) scale('+k+')'}],220);function zu(){q.b.remove();q.klein.style.visibility=''}if(a)a.onfinish=zu;else zu();return}
+  if(e.type!=='pointerup'||!q.z){var r=q.klein.getBoundingClientRect(),k=r.width/q.b.offsetWidth;q.b.style.transformOrigin='0 0';q.b.style.transform='translate('+r.left+'px,'+r.top+'px) scale('+k+')';Weich.werfe(q.b,[q.x,q.y],Weich.tempo(q.l,e.timeStamp),{z:[r.left,r.top],r:.3,bild:function(x,y,t){return 'translate('+x.toFixed(2)+'px,'+y.toFixed(2)+'px) scale('+(k+(1-k)*t).toFixed(4)+')'},fertig:function(){q.b.remove();q.klein.style.visibility=''}});return}
   q.b.remove();setze(q.i,q.z[0],q.z[1]);
 }
 window.addEventListener('pointerup',los);window.addEventListener('pointercancel',los);

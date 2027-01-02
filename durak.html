@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Durak – Spieleabend</title>
-<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=12"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>
+<link rel="preload" as="image" href="karten.webp"><link rel="stylesheet" href="karten.css?v=1"><link rel="stylesheet" href="tisch.css?v=13"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}</style><style>
 .seat.greift .av{box-shadow:inset 0 0 0 2px var(--t),0 0 0 3px #ff4d6288,0 4px 12px #0006}
 .seat.wehrt .av{box-shadow:inset 0 0 0 2px var(--t),0 0 0 3px #37d0ca99,0 4px 12px #0006}
 .rest{position:absolute;width:60px;margin-left:-30px;text-align:center;font-size:12px;font-weight:700;text-shadow:0 1px 5px #000c}
@@ -12,8 +12,8 @@
 @media(min-width:700px) and (min-height:700px){.zeig{font-size:17px}.rest{font-size:15px}}
 .bub{font-size:14px;padding:4px 9px}
 </style><style>html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=7"><script src="weich.js?v=17"></script></head><body><div id="app"></div>
-<script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="durak-regeln.js?v=1"></script>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=8"><script src="weich.js?v=18"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="konto.js?v=22"></script><script src="kasse.js?v=9"></script><script src="fx.js?v=3"></script><script src="durak-regeln.js?v=1"></script>
 <script>
 /* Durak: Angriffe und Abwehr in der Mitte, links unten der Stapel mit der offenen Trumpfkarte */
 var SPIEL={name:'Durak',kanal:'durak',pre:'dur_',teams:false,cfg:{schieben:false},
@@ -108,4 +108,4 @@ var SPIEL={name:'Durak',kanal:'durak',pre:'dur_',teams:false,cfg:{schieben:false
     later(T.fresh?0:1500,function(){tafel(G,{titel:d===mine?'Du bist der Durak':ich?'Als Erster fertig!':d===null?'Kein Durak':'Du bist gerettet',unter:d===null?'Die letzten beiden wurden gleichzeitig fertig.':d===mine?'In der nächsten Runde geht es zuerst auf dich.':esc(nameOf(v,d,mine))+' sitzt auf den Karten.',
       zeilen:o.map(function(p,i){return '<div class="'+(p===mine?'s1':'')+'"><span>'+(p===d?'':(i+1)+'. ')+esc(nameOf(v,p,mine))+'</span><b>'+(p===d?'Durak':'★'+G.wins[p])+'</b></div>'}),knopf:'Nächste Runde',sieg:ich,ton:ich?'sieg':d===mine?'schade':'frei',punkte:250,zaehlt:true})});
   }};
-</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=17"></script><script src="tisch.js?v=21"></script><script src="brett.js?v=9"></script><script src="team.js?v=26"></script></body></html>
+</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=18"></script><script src="tisch.js?v=21"></script><script src="brett.js?v=9"></script><script src="team.js?v=26"></script></body></html>

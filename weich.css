@@ -47,7 +47,10 @@ html.w-da #app>a,html.w-da #plus,html.w-da #team,html.w-da h1 span,html.w-da .fr
 html.w-alt body{animation:wein .3s ease-out both}html.w-alt.w-raus body{opacity:0;transition:opacity .16s ease-in;animation:none}
 @keyframes wein{from{opacity:0}}
 /* Wer weniger Bewegung eingestellt hat, bekommt nur sanftes Blenden */
-@media(prefers-reduced-motion:reduce){.druck{scale:1!important;opacity:.7!important}}
+@media(prefers-reduced-motion:reduce){.druck{scale:1!important;opacity:.7!important}
+*,::before,::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-property:opacity,color,background-color,border-color,fill,fill-opacity!important}}
+/* Wer weniger Durchsicht eingestellt hat: kein Milchglas, kräftigerer Schleier */
+@media(prefers-reduced-transparency:reduce){*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.wsch{background:#000c}}
 /* ---- iPhone und iPad, Start vom Home-Bildschirm (iOS 26) ----
    1. iOS macht die Seite um die Höhe der Statusleiste zu kurz, solange sie nicht so hoch wie der Bildschirm ist.
       Dann bleibt unten ein Rand. Die Mindesthöhe gibt der Seite den ganzen Bildschirm.

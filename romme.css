@@ -23,7 +23,7 @@
 .rk{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);will-change:transform;transform-origin:0 0;touch-action:manipulation;
   transition:transform .42s cubic-bezier(.22,.9,.24,1.08),opacity .25s;pointer-events:none}
 .rk.tipp{pointer-events:auto;cursor:pointer}
-.rk>i{position:absolute;inset:0;border-radius:calc(var(--cw)*.11);box-shadow:-1px 2px 5px #1002058c;transition:transform .42s,opacity .2s;font-style:normal}
+.rk>i{position:absolute;inset:0;border-radius:calc(var(--cw)*.11);box-shadow:-1px 2px 5px #1002058c;transition:transform .42s var(--feder),opacity .2s;font-style:normal}
 .rk .vo{background:linear-gradient(150deg,#fffefa 0%,#f9f3e6 60%,#eee3cc 100%);color:#17181d;overflow:hidden;box-shadow:-1px 2px 5px #1002058c,inset 0 0 0 .5px #0005}
 .rk .hi{background:var(--rueck,url(rueck.webp)) center/100% 100%;opacity:0}
 .rk.zu .vo{opacity:0;transform:rotateY(90deg)}.rk.zu .hi{opacity:1}

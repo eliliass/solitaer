@@ -15,6 +15,52 @@ function feder(a,z,v,r,d){
   var q=w*Math.sqrt(1-d*d);B=(v+d*w*A)/q;
   return function(t){var e=Math.exp(-d*w*t),c=Math.cos(q*t),s=Math.sin(q*t),x=A*c+B*s;return[z+x*e,e*(q*(B*c-A*s)-d*w*x)]};
 }
+/* Bilder einer Feder für Element.animate: fn macht aus dem Wert ein Bild, k ist die Reihe, T die Dauer in Sekunden */
+function rahmen(f,z,fein,fn){
+  var T=0,i,n,k=[];do{T+=1/60;i=f(T)}while(T<1.8&&(Math.abs(i[0]-z)>fein||Math.abs(i[1])>fein*12));
+  n=Math.round(T*60);for(i=0;i<=n;i++)k.push(fn(i===n?z:f(i/60)[0],i/60));return{k:k,T:T};
+}
+/* ---------- Loslassen ----------
+   Was der Finger loslässt, fliegt mit genau seinem Tempo weiter und federt an seinen Platz. Waagerecht und senkrecht sind zwei eigene Federn.
+   a=[x,y] jetzt, v=[x,y] Tempo in Punkten pro Sekunde, o.z Ziel (sonst 0,0), o.bild(x,y,q) das Aussehen, q läuft von 1 nach 0.
+   Der Ruhezustand muss schon im Style stehen. Nachschwingen gibt es nur nach einem Schwung. */
+var WURF=new WeakMap();
+function werfe(el,a,v,o){
+  o=o||{};v=v||[0,0];var z=o.z||[0,0],ende=o.fertig;fange(el);
+  if(RM||!el||!el.animate){if(ende)ende();return null}
+  v=[klemme(v[0],-5000,5000),klemme(v[1],-5000,5000)];
+  var r=o.r||.38,d=o.d||(Math.hypot(v[0],v[1])>350?.82:1),fx=feder(a[0],z[0],v[0],r,d),fy=feder(a[1],z[1],v[1],r,d),fq=feder(1,0,0,r,1),
+    bild=o.bild||function(x,y){return'translate('+x.toFixed(2)+'px,'+y.toFixed(2)+'px)'},k=[],T=0,i,n,A,B;
+  do{T+=1/60;A=fx(T);B=fy(T)}while(T<1.8&&(Math.abs(A[0]-z[0])+Math.abs(B[0]-z[1])>.4||Math.abs(A[1])+Math.abs(B[1])>14||fq(T)[0]>.004));
+  n=Math.round(T*60);for(i=0;i<=n;i++)k.push({transform:i===n?bild(z[0],z[1],0):bild(fx(i/60)[0],fy(i/60)[0],fq(i/60)[0])});
+  var an=el.animate(k,{duration:T*1000,easing:'linear'}),w={an:an,fx:fx,fy:fy};WURF.set(el,w);
+  an.onfinish=function(){if(WURF.get(el)===w)WURF.delete(el);if(ende)ende()};return an;
+}
+/* mitten im Flug wieder anfassen: hält an und sagt, wo es gerade ist und wie schnell */
+function fange(el){
+  var w=el&&WURF.get(el);if(!w)return null;WURF.delete(el);var t=(w.an.currentTime||0)/1000,x=w.fx(t),y=w.fy(t);
+  w.an.onfinish=null;w.an.cancel();return{x:x[0],y:y[0],vx:x[1],vy:y[1]};
+}
+/* Tempo des Fingers aus der Spur [[Zeit,x,y],...]. Wer vor dem Loslassen stehen bleibt, wirft nicht */
+function tempo(l,t){
+  /* auf langsamen Handys liegen zwei Punkte weiter auseinander: dann zählen die letzten beiden */
+  var n=l.length,m=l.filter(function(p){return t-p[0]<90});if(m.length<2&&n>1&&t-l[n-1][0]<Math.max(90,1.5*(l[n-1][0]-l[n-2][0]))&&l[n-1][0]-l[n-2][0]<250)m=l.slice(-2);
+  var a=m[0],b=m[m.length-1];
+  return a&&b&&b[0]>a[0]?[(b[1]-a[1])/(b[0]-a[0])*1000,((b[2]||0)-(a[2]||0))/(b[0]-a[0])*1000]:[0,0];
+}
+/* Gummiband: je weiter über den Rand, desto weniger folgt es */
+function gummi(x,weite){return x*weite*.55/(weite+.55*Math.abs(x))}
+/* „Bewegung reduzieren“: nichts fährt oder springt mehr, Blenden und Farben bleiben. Gilt für jede Bewegung in jedem Spiel.
+   Was sich bewegen würde, steht sofort am Ziel, die Dauer bleibt, damit Abläufe weiterzählen. */
+if(RM&&window.Element&&Element.prototype.animate)(function(){
+  var roh=Element.prototype.animate,BEW=/^(transform|translate|rotate|scale|offsetDistance|left|top|right|bottom|width|height)$/;
+  function ruhig(k){
+    var e={},p;if(!k)return k;
+    if(Array.isArray(k)){k.forEach(function(b){for(p in b)if(BEW.test(p))e[p]=b[p]});return k.map(function(b){var n={},p;for(p in b)if(!BEW.test(p))n[p]=b[p];for(p in e)n[p]=e[p];return n})}
+    for(p in k)e[p]=BEW.test(p)&&Array.isArray(k[p])?[k[p][k[p].length-1],k[p][k[p].length-1]]:k[p];return e;
+  }
+  Element.prototype.animate=function(k,o){return roh.call(this,ruhig(k),o)};
+})();
 var KURV={};
 function kurve(name){name=name||'--feder';return KURV[name]||(KURV[name]=getComputedStyle(R).getPropertyValue(name).trim())||'cubic-bezier(.27,.5,.1,1)'}
 
@@ -246,11 +292,11 @@ function ziehbar(w){
   el.addEventListener('touchend',fingerWeg);el.addEventListener('touchcancel',fingerWeg);
   function ende(e){
     if(!s||e.pointerId!==s.id)return;var q=s;s=null;if(!q.an)return;
-    var l=q.l.filter(function(x){return e.timeStamp-x[0]<90}),a=l[0],b=l[l.length-1],v=a&&b&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0])*1000:0;
+    var v=tempo(q.l,e.timeStamp)[0];
     w.v=-v/w.H;
     /* der Klick nach dem Ziehen zählt nicht */
     var stumm=function(x){x.stopPropagation();x.preventDefault()};window.addEventListener('click',stumm,true);setTimeout(function(){window.removeEventListener('click',stumm,true)},60);
-    if(e.type==='pointerup'&&w.p*w.H-v*.4<w.H*.66)w.zu();else bewege(w,1,.38,.86);
+    if(e.type==='pointerup'&&w.p*w.H-v*.5<w.H*.6)w.zu();else bewege(w,1,.38,.86);
   }
   el.addEventListener('pointerup',ende);el.addEventListener('pointercancel',ende);
 }
@@ -261,27 +307,29 @@ function hochziehen(quelle,el,klasse,o){
   var s=null,w=null;
   function folge(p){if(o.folge)o.folge(klemme(p,0,1))}
   quelle.addEventListener('pointerdown',function(e){
-    if(e.button||s||RM||el.classList.contains(klasse)||el.classList.contains('geht')||e.target.closest('input,.c'))return;
+    if(e.button||s||RM||el.classList.contains(klasse)||e.target.closest('input,.c'))return;
     s={id:e.pointerId,x:e.clientX,y:e.clientY,an:false,l:[]};
   });
   quelle.addEventListener('pointermove',function(e){
     if(!s||e.pointerId!==s.id)return;
     var dx=e.clientX-s.x,dy=e.clientY-s.y,p,m;
     if(!s.an){
-      if(Math.abs(dy)<9&&Math.abs(dx)<9)return;if(dy>0||Math.abs(dx)>Math.abs(dy)){s=null;return}
-      s.an=true;s.y=e.clientY;dy=0;los(true);try{quelle.setPointerCapture(e.pointerId)}catch(x){}
-      w=hole(el,'blatt',o);el.style.display='flex';messen(w);
+      /* fährt das Blatt gerade zu, lässt es sich in beide Richtungen wieder fangen */
+      var faengt=el.classList.contains('geht')&&W.get(el);
+      if(Math.abs(dy)<9&&Math.abs(dx)<9)return;if(dy>0&&!faengt||Math.abs(dx)>Math.abs(dy)){s=null;return}
+      s.an=true;s.y=e.clientY;s.p=faengt?stand(faengt)[0]:0;dy=0;los(true);try{quelle.setPointerCapture(e.pointerId)}catch(x){}
+      w=hole(el,'blatt',o);el.style.display='flex';el.classList.remove('geht');if(!faengt)messen(w);
     }
     s.l.push([e.timeStamp,e.clientY]);if(s.l.length>12)s.l.shift();
-    p=Math.max(0,-dy/w.H);if(p>1){m=(p-1)*w.H;p=1+m*.55*90/(90+.55*m)/w.H}
+    p=Math.max(0,s.p-dy/w.H);if(p>1){m=(p-1)*w.H;p=1+m*.55*90/(90+.55*m)/w.H}
     setze(w,p);folge(p);
   });
   function ende(e){
     if(!s||e.pointerId!==s.id)return;var q=s;s=null;if(!q.an)return;
-    var l=q.l.filter(function(x){return e.timeStamp-x[0]<90}),a=l[0],b=l[l.length-1],v=a&&b&&b[0]>a[0]?(a[1]-b[1])/(b[0]-a[0])*1000:0;
+    var v=-tempo(q.l,e.timeStamp)[0];
     w.v=v/w.H;
     var stumm=function(x){x.stopPropagation();x.preventDefault()};window.addEventListener('click',stumm,true);setTimeout(function(){window.removeEventListener('click',stumm,true)},60);
-    if(e.type==='pointerup'&&w.p*w.H+v*.25>Math.min(130,w.H*.22))o.auf();else{folge(0);bewege(w,0,.4,1,function(){el.style.display=''})}
+    if(e.type==='pointerup'&&v>-250&&w.p*w.H+v*.5>Math.min(130,w.H*.22))o.auf();else{folge(0);bewege(w,0,.4,1,function(){el.style.display=''})}
   }
   quelle.addEventListener('pointerup',ende);quelle.addEventListener('pointercancel',ende);
 }
@@ -408,5 +456,5 @@ window.addEventListener('pageshow',function(e){geht=false;R.classList.remove('w-
 document.addEventListener('click',function(e){
   var a=e.target.closest&&e.target.closest('a.pill');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey)return;e.preventDefault();gehe(a.href);
 });
-return{bereit:bereit,wechselt:function(){return!!warten},feder:feder,auf:auf,offen:offen,ausSpiel:ausSpiel,zu:zu,weg:weg,binde:binde,hochziehen:hochziehen,wachse:wachse,blende:blende,fort:fort,breite:breite,umbau:umbau,szene:szene,kurve:kurve,gehe:gehe,takt:takt,uhr:uhr,get spar(){return spar},zurueck:!!ausSpiel,RM:RM};
+return{werfe:werfe,fange:fange,tempo:tempo,gummi:gummi,rahmen:rahmen,bereit:bereit,wechselt:function(){return!!warten},feder:feder,auf:auf,offen:offen,ausSpiel:ausSpiel,zu:zu,weg:weg,binde:binde,hochziehen:hochziehen,wachse:wachse,blende:blende,fort:fort,breite:breite,umbau:umbau,szene:szene,kurve:kurve,gehe:gehe,takt:takt,uhr:uhr,get spar(){return spar},zurueck:!!ausSpiel,RM:RM};
 })();

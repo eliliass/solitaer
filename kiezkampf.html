@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Kiezkampf – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=12"><link rel="stylesheet" href="party.css?v=6"><link rel="stylesheet" href="brett-runde.css?v=6"><link rel="stylesheet" href="kiezkampf.css?v=2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=7"><script src="weich.js?v=17"></script></head><body><div id="app"></div>
-<script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=17"></script><script src="kiezkampf-regeln.js?v=1"></script><script src="kiezkampf-karte.js?v=1"></script><script src="kiezkampf-bilder.js?v=2"></script>
+<link rel="stylesheet" href="tisch.css?v=13"><link rel="stylesheet" href="party.css?v=7"><link rel="stylesheet" href="brett-runde.css?v=6"><link rel="stylesheet" href="kiezkampf.css?v=3"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:var(--tisch-kante,#5c1d2b)!important}html{background:var(--tisch-grund,#49141f)!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=8"><script src="weich.js?v=18"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="konto.js?v=22"></script><script src="kasse.js?v=9"></script><script src="fx.js?v=3"></script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=18"></script><script src="kiezkampf-regeln.js?v=1"></script><script src="kiezkampf-karte.js?v=1"></script><script src="kiezkampf-bilder.js?v=2"></script>
 <script>
 /* Kiezkampf: Anzeige. Die Karte wird einmal aufgebaut, danach ändert sich nur, was sich im Stand geändert hat. */
 var BRETT=(function(){
@@ -192,7 +192,7 @@ var BRETT=(function(){
       fertig();
     }
     if(REDUCE){ende();return}
-    alleW.forEach(function(e,i){augen(e,1+Math.floor(Math.random()*6));e.animate([{transform:'translate('+(i<da.length?-60:60)+'px,-24px) rotate('+(i<da.length?-420:420)+'deg) scale(.6)',opacity:0},{transform:'translate(0,6px) rotate(20deg) scale(1.1)',opacity:1,offset:.6},{transform:'translate(0,-5px) rotate(-10deg)',offset:.8},{transform:'none'}],{duration:620,delay:(i%3)*40,easing:'cubic-bezier(.3,.6,.4,1)',fill:'backwards'})});
+    alleW.forEach(function(e,i){augen(e,1+Math.floor(Math.random()*6));e.animate([{transform:'translate('+(i<da.length?-60:60)+'px,-24px) rotate('+(i<da.length?-420:420)+'deg) scale(.6)',opacity:0},{transform:'translate(0,6px) rotate(20deg) scale(1.1)',opacity:1,offset:.6},{transform:'translate(0,-5px) rotate(-10deg)',offset:.8},{transform:'none'}],{duration:620,delay:(i%3)*40,easing:'cubic-bezier(.27,.5,.1,1)',fill:'backwards'})});
     Ton.spiel('gib',{laut:.6});
     (function w2(){if(!M||M.nr!==nr)return;if(++n>6){Ton.spiel('gib',{laut:.8,hoch:.8});ende();return}alleW.forEach(function(e){augen(e,1+Math.floor(Math.random()*6))});setTimeout(w2,75)})();
   }

@@ -22,7 +22,7 @@
 /* ---------- Brett ---------- */
 .mo-sicht{position:relative;width:100%;height:100%;overflow:hidden;border-radius:16px;background:#0c1030;box-shadow:0 0 0 2px #e6bd62,0 0 0 5px #3a1a12,0 18px 44px #0009}
 .mo-sicht.nah{touch-action:none}
-.mo-brett{position:absolute;left:0;top:0;width:1000px;height:1000px;transform-origin:0 0;transition:transform .5s cubic-bezier(.3,.8,.25,1);background:#0c1030}
+.mo-brett{position:absolute;left:0;top:0;width:1000px;height:1000px;transform-origin:0 0;transition:transform .5s var(--feder);background:#0c1030}
 .mo-brett.fest{transition:none}
 button.mo-f{position:absolute;margin:0;padding:0;border:0;border-radius:0;background:linear-gradient(170deg,#2c3672,#1e2656);color:#fff;box-shadow:inset 0 0 0 1px #0c1030,inset 0 0 0 2px #ffffff14;font:700 14.5px/1.1 -apple-system,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;--t:transparent;text-align:center}
 button.mo-f.druck{scale:1!important;filter:brightness(1.25)}
@@ -56,7 +56,7 @@ button.mo-f.druck{scale:1!important;filter:brightness(1.25)}
 .klein .mo-f.s0.a-str .mo-fu,.klein .mo-f.s2.a-str .mo-fu{flex-direction:column}.klein .mo-f .mo-bau{width:62px;height:52px}.klein .mo-ico{width:62px;height:62px}.klein .mo-f.s1 .mo-bau,.klein .mo-f.s3 .mo-bau{width:42px;height:35px}.klein .mo-f.s1 .mo-ico,.klein .mo-f.s3 .mo-ico{width:50px;height:50px}.klein .s1 .mo-p,.klein .s3 .mo-p{font-size:24px}.klein .mo-f.s1 .mo-fu,.klein .mo-f.s3 .mo-fu{gap:3px}
 .mo-mitte{position:absolute;left:132px;top:132px;width:736px;height:736px;overflow:hidden;box-shadow:0 0 0 2px #e6bd62}
 .mo-stadt{display:block;width:100%;height:100%;font-family:-apple-system,system-ui,sans-serif}
-.mo-ring{position:absolute;left:0;top:0;pointer-events:none;border-radius:4px;box-shadow:0 0 0 4px #ffe08a,0 0 26px 6px #ffd23fcc,inset 0 0 18px #ffe08a88;transition:transform .12s;animation:moring 1.6s ease-in-out infinite}
+.mo-ring{position:absolute;left:0;top:0;pointer-events:none;border-radius:4px;box-shadow:0 0 0 4px #ffe08a,0 0 26px 6px #ffd23fcc,inset 0 0 18px #ffe08a88;transition:transform .12s var(--feder);animation:moring 1.6s ease-in-out infinite}
 @keyframes moring{50%{opacity:.55}}
 /* ---------- Figuren ---------- */
 .mo-fig{position:absolute;inset:0;pointer-events:none;transition:transform var(--takt,420ms) cubic-bezier(.35,.1,.35,1)}
@@ -80,7 +80,7 @@ button.mo-wuerfel.druck{scale:1!important;opacity:1!important}
 .mo-wk .f>i{position:relative;width:68%;height:68%;border-radius:50%;place-self:center}.mo-wk .f>i.an{background:#4a1026}
 .mo-wk .f>u{position:absolute;inset:0;background:#2a1540;opacity:.2}
 .mo-wk .k1{transform:rotateX(90deg) translateZ(calc(var(--d)/2))}.mo-wk .k2{transform:translateZ(calc(var(--d)/2))}.mo-wk .k3{transform:rotateY(90deg) translateZ(calc(var(--d)/2))}.mo-wk .k4{transform:rotateY(-90deg) translateZ(calc(var(--d)/2))}.mo-wk .k5{transform:rotateY(180deg) translateZ(calc(var(--d)/2))}.mo-wk .k6{transform:rotateX(-90deg) translateZ(calc(var(--d)/2))}
-.mo-zahl{position:absolute;left:50%;top:66.5%;display:flex;align-items:center;gap:6px;transform:translate(-50%,-50%) scale(.5);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .15s}
+.mo-zahl{position:absolute;left:50%;top:66.5%;display:flex;align-items:center;gap:6px;transform:translate(-50%,-50%) scale(.5);opacity:0;transition:transform .35s var(--feder),opacity .15s}
 .mo-zahl.auf{transform:translate(-50%,-50%);opacity:1}
 .mo-zahl b,.mo-zahl span{font-weight:800;border-radius:99px;box-shadow:0 5px 16px #0008;font-size:calc(var(--d)*.36);line-height:1;padding:.32em .62em}.mo-zahl b{background:#fff6e2;color:#241a3a}.mo-zahl span{background:#ffd23f;color:#3a2400}
 .mo-karte{position:absolute;left:50%;top:44%;width:min(56%,420px);transform:translate(-50%,-50%);background:linear-gradient(#fffaf0,#f4e8cc);color:#241a3a;border-radius:16px;overflow:hidden;box-shadow:0 24px 50px #000b,0 0 0 4px #fffaf0;display:none;text-align:center}

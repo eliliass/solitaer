@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex"><title>Fake or Fakt – Spieleabend</title>
-<link rel="stylesheet" href="tisch.css?v=12"><link rel="stylesheet" href="party.css?v=6"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
-<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=7"><script src="weich.js?v=17"></script></head><body><div id="app"></div>
-<script src="ton.js?v=10"></script><script src="konto.js?v=21"></script><script src="kasse.js?v=8"></script><script src="fx.js?v=3"></script><script src="fakt-fragen.js?v=3"></script><script src="fakt-regeln.js?v=3"></script>
+<link rel="stylesheet" href="tisch.css?v=13"><link rel="stylesheet" href="party.css?v=7"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Spieleabend"><meta name="theme-color" content="#5c1d2b"><style>html,body{background-color:#5c1d2b!important}html{background:#49141f!important}html.app #app{top:calc(var(--kopf) - 6px)}</style><script>if(navigator.standalone)document.documentElement.classList.add("app")</script>
+<script src="thema.js?v=6"></script><link rel="stylesheet" href="weich.css?v=8"><script src="weich.js?v=18"></script></head><body><div id="app"></div>
+<script src="ton.js?v=10"></script><script src="konto.js?v=22"></script><script src="kasse.js?v=9"></script><script src="fx.js?v=3"></script><script src="fakt-fragen.js?v=3"></script><script src="fakt-regeln.js?v=3"></script>
 <script>
 /* Fake or Fakt: Karte nach rechts = Fakt, nach links = Fake */
 var risiko=false;
@@ -66,13 +66,13 @@ function antworte(w,v){
 /* Karte hängt am Finger */
 function ziehbar(k){
   var s=null;
-  k.addEventListener('pointerdown',function(e){if(e.button||s||view.G.antwort[me])return;s={id:e.pointerId,x:e.clientX,y:e.clientY,l:[],o:e.clientY-k.getBoundingClientRect().top>k.offsetHeight/2?-1:1};try{k.setPointerCapture(e.pointerId)}catch(x){}});
-  k.addEventListener('pointermove',function(e){if(!s||e.pointerId!==s.id)return;var x=e.clientX-s.x,y=(e.clientY-s.y)*.35;s.l.push([e.timeStamp,e.clientX]);if(s.l.length>10)s.l.shift();s.dx=x;k.style.transform='translate('+x+'px,'+y+'px) rotate('+x*.055*s.o+'deg)';marke(k,(x-Math.sign(x)*12)/70)});
+  k.addEventListener('pointerdown',function(e){if(e.button||s||view.G.antwort[me])return;var f=Weich.fange(k)||{x:0,y:0};s={id:e.pointerId,x:e.clientX-f.x,y:e.clientY-f.y/.35,l:[],o:e.clientY-k.getBoundingClientRect().top>k.offsetHeight/2?-1:1};try{k.setPointerCapture(e.pointerId)}catch(x){}});
+  k.addEventListener('pointermove',function(e){if(!s||e.pointerId!==s.id)return;var x=e.clientX-s.x,y=(e.clientY-s.y)*.35;s.l.push([e.timeStamp,e.clientX]);if(s.l.length>10)s.l.shift();s.dx=x;s.dy=y;k.style.transform='translate('+x+'px,'+y+'px) rotate('+x*.055*s.o+'deg)';marke(k,(x-Math.sign(x)*12)/70)});
   function ende(e){
-    if(!s||e.pointerId!==s.id)return;var q=s;s=null;var x=q.dx||0,l=q.l.filter(function(p){return e.timeStamp-p[0]<90}),a=l[0],b=l[l.length-1],v=a&&b&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0])*1000:0,w=x+v*.12;
+    if(!s||e.pointerId!==s.id)return;var q=s;s=null;var x=q.dx||0,v=Weich.tempo(q.l,e.timeStamp)[0],w=x+v*.12;
     if(e.type==='pointerup'&&Math.abs(w)>90&&w*x>0){antworte(w>0,v);return}
-    var von=k.style.transform||'none';k.style.transform='';marke(k,0);if(x)spring(k,[{transform:von},{transform:'none'}],520,{f:'none'});
+    k.style.transform='';marke(k,0);if(x)Weich.werfe(k,[x,q.dy||0],[v,0],{bild:function(a,b){return 'translate('+a.toFixed(2)+'px,'+b.toFixed(2)+'px) rotate('+(a*.055*q.o).toFixed(2)+'deg)'}});
   }
   k.addEventListener('pointerup',ende);k.addEventListener('pointercancel',ende);
 }
-</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=17"></script><script src="party.js?v=11"></script><script src="team.js?v=26"></script><script>los()</script></body></html>
+</script><script src="gesichter.js?v=1"></script><script src="zahl.js?v=18"></script><script src="party.js?v=11"></script><script src="team.js?v=26"></script><script>los()</script></body></html>
